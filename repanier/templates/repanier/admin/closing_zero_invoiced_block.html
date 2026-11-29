@@ -1,0 +1,41 @@
+{% load i18n l10n %}
+<div id="zero-invoiced-block">
+{% if zero_invoiced_purchases %}
+<details style="margin-top:10px;" open>
+    <summary style="cursor:pointer; font-weight:600;">{% translate "Ordered lines with zero invoiced quantity" %} ({{ zero_invoiced_purchases|length }})</summary>
+    <table class="table table-sm" style="margin-top:8px;">
+        <thead>
+            <tr>
+                <th>{% translate "Producer" %}</th>
+                <th>{% translate "Product" %}</th>
+                <th>{% translate "Member" %}</th>
+                <th>{% translate "Ordered" %}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in zero_invoiced_purchases %}
+            <tr>
+                <td>{{ p.producer.short_profile_name }}</td>
+                <td>{{ p.offer_item.long_name_v2 }}</td>
+                <td>{{ p.customer.short_basket_name }}</td>
+                <td>{{ p.quantity_ordered|floatformat:"-4" }}</td>
+                <td style="white-space:nowrap;">
+                    <button type="button" class="button"
+                        hx-post="{% url 'admin:permanence-closing-zero-invoiced' permanence.id p.id %}"
+                        hx-vals='{"decision":"delivered"}'
+                        hx-target="#zero-invoiced-block"
+                        hx-swap="outerHTML">{% translate "Delivered" %}</button>
+                    <button type="button" class="button"
+                        hx-post="{% url 'admin:permanence-closing-zero-invoiced' permanence.id p.id %}"
+                        hx-vals='{"decision":"not_delivered"}'
+                        hx-target="#zero-invoiced-block"
+                        hx-swap="outerHTML">{% translate "Not delivered" %}</button>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</details>
+{% endif %}
+</div>

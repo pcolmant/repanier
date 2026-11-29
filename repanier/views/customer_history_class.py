@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from django.http import Http404
 from django.views.generic import DetailView
 from repanier.const import SaleStatus
@@ -15,7 +17,7 @@ class CustomerHistoryView(DetailView):
     my_invoices = False
 
     def get_object(self, queryset=None):
-        # Important to handle customer without any invoice
+        # Keep rendering for an existing customer with no invoice, or a missing customer id.
         try:
             obj = super().get_object(queryset)
         except Http404:
@@ -27,40 +29,57 @@ class CustomerHistoryView(DetailView):
         context["REPANIER_MANAGE_MEMBER_BALANCES"] = AccountingPolicy.manage_member_balances()
         context["my_invoices"] = self.my_invoices
         customer = context["object"]
-        if customer is not None:
-            # This customer exists
-            not_invoiced_customer_invoice_set = CustomerInvoice.objects.filter(
-                customer_id=customer.id,
-                status__lt=SaleStatus.INVOICED,
+        if customer is None:
+            customer_id = self.kwargs.get("pk") or self.kwargs.get("customer_id")
+            context["object"] = SimpleNamespace(
+                id=customer_id,
+                short_basket_name="",
+                long_basket_name="",
+                phone1="",
+                user=SimpleNamespace(email=""),
+                get_customer_balance=lambda: None,
             )
-            context["not_invoiced_customer_invoice_set"] = not_invoiced_customer_invoice_set
-            not_invoiced_bank_account_set = BankAccount.objects.filter(
-                customer=customer.id,
-                customer_invoice__isnull=True,
-            ).order_by("operation_date")
-            context["not_invoiced_bank_account_set"] = not_invoiced_bank_account_set
-            
-            # Prefetch bank accounts for all invoices to avoid N+1 queries
-            customer_invoice_set = CustomerInvoice.objects.filter(
-                customer_id=customer.id,
-                status=SaleStatus.INVOICED,
-            ).order_by("-invoice_sort_order").prefetch_related(
-                'bankaccount_set'  # Prefetch all bank accounts for these invoices
-            )
-            invoiced_array = []
-            for customer_invoice in customer_invoice_set:
-                # bank_account_set is already prefetched, no additional query needed
-                bank_account_set = customer_invoice.bankaccount_set.all().order_by("operation_date")
-                invoiced_array.append({
+            context["not_invoiced_customer_invoice_set"] = CustomerInvoice.objects.none()
+            context["not_invoiced_bank_account_set"] = BankAccount.objects.none()
+            context["invoiced_array"] = []
+            context["archived_customer_invoice_set"] = CustomerInvoice.objects.none()
+            return context
+
+        # This customer exists (possibly without invoices).
+        not_invoiced_customer_invoice_set = CustomerInvoice.objects.filter(
+            customer_id=customer.id,
+            status__lt=SaleStatus.INVOICED,
+        )
+        context["not_invoiced_customer_invoice_set"] = not_invoiced_customer_invoice_set
+        not_invoiced_bank_account_set = BankAccount.objects.filter(
+            customer=customer.id,
+            customer_invoice__isnull=True,
+        ).order_by("operation_date")
+        context["not_invoiced_bank_account_set"] = not_invoiced_bank_account_set
+
+        # Prefetch bank accounts for all invoices to avoid N+1 queries
+        customer_invoice_set = CustomerInvoice.objects.filter(
+            customer_id=customer.id,
+            status=SaleStatus.INVOICED,
+        ).order_by("-invoice_sort_order").prefetch_related(
+            "bankaccount_set"  # Prefetch all bank accounts for these invoices
+        )
+        invoiced_array = []
+        for customer_invoice in customer_invoice_set:
+            # bank_account_set is already prefetched, no additional query needed
+            bank_account_set = customer_invoice.bankaccount_set.all().order_by("operation_date")
+            invoiced_array.append(
+                {
                     "customer_invoice": customer_invoice,
                     "bank_account_set": bank_account_set,
-                })
-            context["invoiced_array"] = invoiced_array
-            archived_customer_invoice_set = CustomerInvoice.objects.filter(
-                    customer_id=customer.id,
-                    status=SaleStatus.ARCHIVED,
-            ).order_by("-id")
-            context["archived_customer_invoice_set"] = archived_customer_invoice_set
+                }
+            )
+        context["invoiced_array"] = invoiced_array
+        archived_customer_invoice_set = CustomerInvoice.objects.filter(
+            customer_id=customer.id,
+            status=SaleStatus.ARCHIVED,
+        ).order_by("-id")
+        context["archived_customer_invoice_set"] = archived_customer_invoice_set
         return context
 
     def get_queryset(self):

@@ -34,7 +34,6 @@ from repanier.preparation_closure import (
 
 
 @override_settings(
-    REPANIER_SETTINGS_MANAGE_ACCOUNTING=True,
     SECURE_SSL_REDIRECT=False,
 )
 class PreparationClosureTest(TestCase):
@@ -214,18 +213,6 @@ class PreparationClosureTest(TestCase):
             self.permanence, parcel_dispositions=[]
         )
         self.assertEqual(result["reason"], "invalid_parcel_dispositions")
-
-    def test_demo_permanence_cannot_be_promoted(self):
-        self.permanence.is_demo = True
-        self.permanence.save(update_fields=["is_demo"])
-
-        result = promote_preparation_to_accounting(
-            self.permanence,
-            user=self.user,
-        )
-
-        self.assertEqual(result["status"], "rejected")
-        self.assertEqual(result["reason"], "demo_permanence")
 
     def test_substitution_lost_disposition_and_deposit_credit_are_consistent(self):
         from repanier.models.preparation import (

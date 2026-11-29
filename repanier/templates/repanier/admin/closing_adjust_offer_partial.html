@@ -1,0 +1,116 @@
+{% load i18n l10n %}
+<div style="border:1px solid #ddd; padding:10px; margin:4px 0; background:#fafafa;">
+  <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+    <strong>{{ offer_item.get_long_name_with_producer_price }}</strong>
+    <span style="color:#666; font-size:12px;">
+      {% translate "Producer unit price" %}: {{ offer_item.producer_unit_price }}
+      {% if is_weight %}— {% translate "Rule of 3" %} {% translate "available" %}{% endif %}
+    </span>
+  </div>
+
+  <form method="post"
+        hx-post="{% url 'admin:permanence-closing-adjust-offer' permanence.id offer_item.pk %}"
+        hx-target="#closing-products-detail"
+        hx-swap="innerHTML"
+        style="margin-top:8px;">
+    {% csrf_token %}
+    <div style="display:grid; grid-template-columns: 66fr 17fr 17fr; gap:24px; margin-bottom:8px; padding:8px; background:#fafafa; border:1px solid #ddd;">
+      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
+        <span>{% translate "Name (this delivery)" %}</span>
+        <input type="text" name="offer_long_name" value="{{ offer_item.long_name_v2 }}" maxlength="100" style="width:100%;">
+      </label>
+      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
+        <span>{% translate "Producer unit price" %}</span>
+        <span class="repanier-money-input-container" style="width:100%;">
+          {% if not repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
+          <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
+          <input type="text" name="offer_producer_unit_price" value="{{ offer_item.producer_unit_price.amount|floatformat:'2' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value)" style="width:100%; min-width:0;">
+          {% if repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
+        </span>
+      </label>
+      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
+        <span>{% translate "Deposit" %}</span>
+        <span class="repanier-money-input-container" style="width:100%;">
+          {% if not repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
+          <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
+          <input type="text" name="offer_unit_deposit" value="{{ offer_item.unit_deposit.amount|floatformat:'2' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value)" style="width:100%; min-width:0;">
+          {% if repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
+        </span>
+      </label>
+    </div>
+    <table class="table table-sm" style="margin-bottom:8px;">
+      <thead>
+        <tr>
+          <th>{% translate "Member" %}</th>
+          <th>{% translate "Qty invoiced" %}</th>
+          {% if is_weight %}<th>{% translate "Amount" %}</th>{% endif %}
+          <th>{% translate "Comment" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in purchases %}
+        <tr>
+          <td>{{ p.customer.short_basket_name }}</td>
+          <td>
+            <input type="text" name="qty_{{ p.id|unlocalize }}" value="{{ p.quantity_invoiced|floatformat:'-4' }}" style="width:90px;" inputmode="decimal">
+          </td>
+          {% if is_weight %}
+          <td>
+            <span class="repanier-money-input-container">
+              {% if not repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
+              <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
+              <input type="text" name="price_{{ p.id|unlocalize }}" value="{{ p.purchase_price.amount|floatformat:'2' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value)" style="width:90px;">
+              {% if repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
+            </span>
+          </td>
+          {% endif %}
+          <td>
+            <input type="text" name="comment_{{ p.id|unlocalize }}" value="{{ p.comment|default:'' }}" style="width:100%; min-width:120px;">
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="{% if is_weight %}4{% else %}3{% endif %}">{% translate "No purchases for this producer in this delivery." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if is_weight %}
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:8px; padding:8px; background:#fff; border:1px solid #eee;">
+      <span style="font-weight:600;">{% translate "Rule of 3" %}</span>
+      <label>
+        {% translate "Amount claimed by the producer" %}:
+        <span class="repanier-money-input-container">
+          {% if not repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
+          <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
+          <input type="text" name="rule_of_3_target" value="{{ total_purchase|floatformat:'2' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value)" style="width:100px;">
+          {% if repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
+        </span>
+      </label>
+      <button type="button" class="button"
+        hx-post="{% url 'admin:permanence-closing-adjust-offer' permanence.id offer_item.pk %}"
+        hx-include="closest form"
+        hx-target="#closing-products-detail"
+        hx-swap="innerHTML"
+        hx-vals='{"preview":"1"}'>{% translate "Preview distribution" %}</button>
+      <span style="color:#666; font-size:12px;">{% translate "Distribute this total over invoiced quantities." %}</span>
+    </div>
+    {% endif %}
+    {% if is_preview %}
+    <div style="margin-bottom:8px; padding:8px; background:#fff3cd; border:1px solid #ffeeba; color:#856404;">
+      {% translate "Preview only — changes are not saved yet." %}
+    </div>
+    {% endif %}
+    {% if preview_warning %}
+    <div style="margin-bottom:8px; padding:8px; background:#f8d7da; border:1px solid #f5c6cb; color:#721c24;">
+      {{ preview_warning }}
+    </div>
+    {% endif %}
+
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button type="submit" class="button default">{% translate "Save" %}</button>
+      {% if offer_item.product_id %}
+      <a href="{% url 'admin:repanier_product_change' offer_item.product_id %}" target="_blank" rel="noopener" style="margin-left:auto; font-size:12px;">{% translate "Catalogue product sheet" %}</a>
+      {% endif %}
+    </div>
+  </form>
+</div>

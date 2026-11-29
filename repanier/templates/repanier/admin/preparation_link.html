@@ -37,20 +37,14 @@
         </div>
     {% endif %}
 
-    {% if can_generate %}
-        <form method="post" class="d-flex flex-wrap gap-2">
-            {% csrf_token %}
-            <button class="btn btn-success" type="submit" name="action" value="generate">
-                {% translate "Generate or renew the link" %}
-            </button>
-            <button class="btn btn-outline-danger" type="submit" name="action" value="revoke">
-                {% translate "Revoke access" %}
-            </button>
-        </form>
-    {% else %}
-        <div class="alert alert-warning">
-            {% translate "A demonstration permanence cannot be given real accounting access." %}
-        </div>
-    {% endif %}
+    <form method="post" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        <button class="btn btn-success" type="submit" name="action" value="generate">
+            {% translate "Generate or renew the link" %}
+        </button>
+        <button class="btn btn-outline-danger" type="submit" name="action" value="revoke">
+            {% translate "Revoke access" %}
+        </button>
+    </form>
 </main>
 {% endblock %}

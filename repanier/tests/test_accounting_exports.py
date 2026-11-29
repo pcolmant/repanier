@@ -2,7 +2,9 @@ import datetime
 from io import BytesIO
 
 from django.contrib.auth.models import User
-from django.test import RequestFactory, TestCase, override_settings
+from django.core.cache import cache
+from django.test import RequestFactory, TestCase
+from django.utils.translation import gettext as _
 from openpyxl import load_workbook
 
 from repanier import apps
@@ -24,15 +26,20 @@ from repanier.xlsx.xlsx_accounting_exports import (
 )
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class AccountingExportsTest(TestCase):
     def setUp(self):
         self.previous_mode = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
         self.previous_groups = apps.REPANIER_SETTINGS_USE_GROUPS
         self.previous_deposits = apps.REPANIER_SETTINGS_USE_DEPOSITS
+        self.previous_cache_mode = cache.get("repanier_accounting_mode")
+        self.previous_cache_groups = cache.get("repanier_use_groups")
+        self.previous_cache_deposits = cache.get("repanier_use_deposits")
         apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.INTERNAL_BANK
         apps.REPANIER_SETTINGS_USE_GROUPS = True
         apps.REPANIER_SETTINGS_USE_DEPOSITS = True
+        cache.set("repanier_accounting_mode", AccountingMode.INTERNAL_BANK, None)
+        cache.set("repanier_use_groups", True, None)
+        cache.set("repanier_use_deposits", True, None)
 
         producer_user = User.objects.create_user(
             username="export-producer",
@@ -67,12 +74,20 @@ class AccountingExportsTest(TestCase):
         apps.REPANIER_SETTINGS_ACCOUNTING_MODE = self.previous_mode
         apps.REPANIER_SETTINGS_USE_GROUPS = self.previous_groups
         apps.REPANIER_SETTINGS_USE_DEPOSITS = self.previous_deposits
+        for key, value in (
+            ("repanier_accounting_mode", self.previous_cache_mode),
+            ("repanier_use_groups", self.previous_cache_groups),
+            ("repanier_use_deposits", self.previous_cache_deposits),
+        ):
+            if value is None:
+                cache.delete(key)
+            else:
+                cache.set(key, value, None)
 
     def test_filter_form_accepts_combined_filters(self):
         form = AccountingExportFilterForm(
             {
-                "date_from": "2026-01-01",
-                "date_to": "2026-12-31",
+                "year": "2026",
                 "permanence": self.permanence.pk,
                 "producer": self.producer.pk,
                 "status": SaleStatus.INVOICED,
@@ -94,7 +109,7 @@ class AccountingExportsTest(TestCase):
         wb.save(buffer)
         buffer.seek(0)
         workbook = load_workbook(buffer, data_only=True)
-        self.assertIn("Producer closures", workbook.sheetnames)
+        self.assertIn(str(_("Producer closures")), workbook.sheetnames)
 
     def test_member_account_export_is_xlsx(self):
         wb = export_member_accounts()
@@ -103,7 +118,7 @@ class AccountingExportsTest(TestCase):
         wb.save(buffer)
         buffer.seek(0)
         workbook = load_workbook(buffer, data_only=True)
-        self.assertIn("Member accounts", workbook.sheetnames)
+        self.assertIn(str(_("Member accounts")), workbook.sheetnames)
 
     def test_producer_closure_http_response(self):
         response = export_closing_producer_response(
@@ -115,27 +130,48 @@ class AccountingExportsTest(TestCase):
             response["Content-Type"],
         )
         workbook = load_workbook(BytesIO(response.content), data_only=True)
-        self.assertIn("Producer closures", workbook.sheetnames)
+        self.assertIn(str(_("Producer closures")), workbook.sheetnames)
 
     def test_member_account_http_response(self):
         response = export_member_accounts_response()
         self.assertIsNotNone(response)
         workbook = load_workbook(BytesIO(response.content), data_only=True)
-        self.assertIn("Member accounts", workbook.sheetnames)
+        self.assertIn(str(_("Member accounts")), workbook.sheetnames)
 
     def test_simple_orders_disables_exports(self):
+        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous_cache = cache.get("repanier_accounting_mode")
         apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
-        self.assertIsNone(export_producer_closures())
-        self.assertIsNone(export_member_accounts())
+        cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
+        try:
+            self.assertIsNone(export_producer_closures())
+            self.assertIsNone(export_member_accounts())
+        finally:
+            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            if previous_cache is None:
+                cache.delete("repanier_accounting_mode")
+            else:
+                cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_producer_seller_disables_member_bank_sheet(self):
+        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous_cache = cache.get("repanier_accounting_mode")
         apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.PRODUCER_SELLER
-        wb = export_member_accounts()
-        if wb is not None:
-            self.assertNotIn("Member movements", wb.sheetnames)
+        cache.set("repanier_accounting_mode", AccountingMode.PRODUCER_SELLER, None)
+        try:
+            wb = export_member_accounts()
+            if wb is not None:
+                self.assertNotIn("Member movements", wb.sheetnames)
+        finally:
+            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            if previous_cache is None:
+                cache.delete("repanier_accounting_mode")
+            else:
+                cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_groups_disabled_filters_out_group_memberships(self):
         apps.REPANIER_SETTINGS_USE_GROUPS = False
+        cache.set("repanier_use_groups", False, None)
         filters = AccountingExportFilters({"group": "1"})
         customers = filters.member_accounts()
         self.assertEqual(customers.count(), 1)
@@ -180,18 +216,7 @@ class AccountingExportsTest(TestCase):
         )
         wb = export_purchase_lines(filters)
         self.assertIsNotNone(wb)
-        self.assertIn("Purchase lines", wb.sheetnames)
-
-    def test_purchase_lines_exclude_demo_permanences(self):
-        demo = Permanence.objects.create(
-            permanence_date=datetime.date.today(),
-            status=SaleStatus.INVOICED,
-            is_demo=True,
-        )
-        filters = AccountingExportFilters({"permanence": str(demo.pk)})
-        self.assertEqual(filters.purchase_lines().count(), 0)
-        wb = export_purchase_lines(filters)
-        self.assertIsNotNone(wb)
+        self.assertIn(str(_("Purchase lines")), wb.sheetnames)
 
     def test_status_filter(self):
         filters = AccountingExportFilters({"status": SaleStatus.INVOICED})
@@ -207,7 +232,3 @@ class AccountingExportsTest(TestCase):
         movements = filters.bank_movements()
         self.assertEqual(movements.count(), 0)
 
-    @override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=False)
-    def test_legacy_no_accounting_disables_exports(self):
-        self.assertIsNone(export_producer_closures())
-        self.assertIsNone(export_member_accounts())

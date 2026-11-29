@@ -12,10 +12,11 @@ from decimal import Decimal
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.utils import timezone
 
-from repanier.const import BankMovement, SaleStatus
+from repanier import apps
+from repanier.const import AccountingMode, BankMovement, SaleStatus
 from repanier.management.commands.audit_accounting import (
     audit_bank,
     audit_customer_accounts,
@@ -83,7 +84,6 @@ class AuditAccountingTestCaseMixin(AccountingJourneyMixin):
         return sorted(finding.code for finding in findings)
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class AuditCleanJournalTest(AuditAccountingTestCaseMixin, TestCase):
     """The whole journey replays square: no finding allowed."""
 
@@ -117,7 +117,6 @@ class AuditCleanJournalTest(AuditAccountingTestCaseMixin, TestCase):
         self.assertEqual(stdout.getvalue().count("0 finding(s)"), 6)
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class AuditScratchedJournalTest(AuditAccountingTestCaseMixin, TestCase):
     """One scratch per class of invariant: the finding is expected."""
 
@@ -278,7 +277,6 @@ class AuditScratchedJournalTest(AuditAccountingTestCaseMixin, TestCase):
         self.assertIn("A1", stdout.getvalue())
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class AuditEraAndDrillDownTest(AuditAccountingTestCaseMixin, TestCase):
     """--since scopes the era, --invoice drills down one book."""
 
@@ -410,7 +408,6 @@ class AuditEraAndDrillDownTest(AuditAccountingTestCaseMixin, TestCase):
             call_command("audit_accounting", invoice="c:not-an-id")
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class AuditMarginTest(AuditAccountingTestCaseMixin, TestCase):
     """The sites which resell above the purchase price keep the
     difference: the audit must recognize the resale margin, not ring
@@ -517,8 +514,12 @@ class AuditMarginTest(AuditAccountingTestCaseMixin, TestCase):
         # The federated order sites: Repanier manages no money there -
         # the A, B, E and F identities would fire on every account.
         stdout = io.StringIO()
-        with override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=False):
+        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        try:
             call_command("audit_accounting", stdout=stdout)
+        finally:
+            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
         output = stdout.getvalue()
         self.assertIn("C. Book totals", output)
         self.assertIn("D. Round totals", output)
@@ -575,7 +576,6 @@ class AuditMarginTest(AuditAccountingTestCaseMixin, TestCase):
         self.assertIn("never", b2.suggestion)
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class AuditMembershipFeeRowTest(AuditAccountingTestCaseMixin, TestCase):
     """The old invoicing flows left MEMBERSHIP_FEE bank rows behind.
 

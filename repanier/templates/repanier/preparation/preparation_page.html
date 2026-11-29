@@ -5,31 +5,7 @@
 <main class="container py-3 preparation-page"
       data-permanence-id="{{ permanence.id }}"
       data-preparation-snapshot="{{ snapshot_url }}"
-      data-preparation-sync="{{ sync_url }}"
-      data-demo-reset-url="{% url 'repanier:demo_mobile_preparation_reset' permanence.id %}"
-      data-demo-replay-url="{% url 'repanier:demo_mobile_preparation_replay' permanence.id %}">
-    {% if is_demo %}
-    <section class="alert alert-warning" data-demo-tour>
-        <strong>TEST DATA - données de démonstration</strong>
-        <ol class="mb-2">
-            <li>Choisir une ligne et utiliser « 1 tap = conforme ».</li>
-            <li>Tester une substitution ou une demande express.</li>
-            <li>Simuler une coupure réseau, puis synchroniser à nouveau.</li>
-        </ol>
-        <div class="d-grid gap-2 d-sm-flex">
-            <button type="button" class="btn btn-outline-dark" data-demo-network-simulate>
-                Rejouer hors ligne
-            </button>
-            <button type="button" class="btn btn-outline-danger" data-demo-reset>
-                Réinitialiser l'essai
-            </button>
-            <a class="btn btn-outline-primary" data-demo-export
-               href="{% url 'repanier:demo_mobile_preparation_export' permanence.id %}">
-                Exporter uniquement l'état fictif
-            </a>
-        </div>
-    </section>
-    {% endif %}
+      data-preparation-sync="{{ sync_url }}">
     <header class="d-flex align-items-center justify-content-between mb-3">
         <div>
             <h1 class="h4 mb-1">{{ permanence }}</h1>

@@ -54,7 +54,7 @@ class BigBlindStorageFallbackTest(SimpleTestCase):
             for entry in file_patterns
         ]
         joined = " ".join(regexes)
-        self.assertIn("url\(", joined)
+        self.assertIn(r"url\(", joined)
         self.assertIn("@import", joined)
 
     def test_pwa_static_assets_are_covered_by_big_blind_fallback(self):

@@ -198,7 +198,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
     list_per_page = 20
     list_max_show_all = 20
     list_filter = ("invoice_by_basket",)
-    actions = ["export_product_prices"]
+    actions = None
 
     def has_delete_permission(self, request, producer=None):
         user = request.user
@@ -358,24 +358,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
         return qs
 
     def get_actions(self, request):
-        actions = super().get_actions(request)
-        this_year = timezone.now().year
-        actions.update(
-            OrderedDict(
-                create__producer_action(y)
-                for y in [this_year, this_year - 1, this_year - 2, this_year - 3]
-            )
-        )
-        if "delete_selected" in actions:
-            del actions["delete_selected"]
-        if not actions:
-            try:
-                self.list_display.remove("action_checkbox")
-            except ValueError:
-                pass
-            except AttributeError:
-                pass
-        return actions
+        return OrderedDict()
 
     def save_model(self, request, producer, form, change):
         producer.web_services_activated, _, _ = web_services_activated(

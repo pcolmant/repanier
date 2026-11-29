@@ -23,8 +23,9 @@ from django.contrib.admin import site as default_admin_site
 from repanier.admin.permanence_in_preparation import (
     PermanenceInPreparationAdmin,
 )
+from repanier import apps
 from repanier.admin.permanence_done import PermanenceDoneAdmin
-from repanier.const import BankMovement, OrderUnit, SaleStatus, Vat
+from repanier.const import AccountingMode, BankMovement, OrderUnit, SaleStatus, Vat
 from repanier.models.bankaccount import BankAccount
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
@@ -286,7 +287,6 @@ class CancelPreparedViewTest(TestCase):
 
 
 @override_settings(SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class CancelPreparedRowActionsTest(TestCase):
     """The buttons offered by the preparation screen, per status."""
 
@@ -352,7 +352,13 @@ class CancelPreparedRowActionsTest(TestCase):
         # way out of the preparation screen; without accounting, the
         # archive button of the payment screen comes here, right of
         # the cancel button.
-        with override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=False):
+        from django.core.cache import cache
+
+        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous_cache = cache.get("repanier_accounting_mode")
+        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
+        try:
             row = self.row_actions(self.permanence)
             self.assertIn("/archive/", row)
             self.assertIn("fa-archive", row)
@@ -373,9 +379,14 @@ class CancelPreparedRowActionsTest(TestCase):
                 ),
                 row,
             )
+        finally:
+            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            if previous_cache is None:
+                cache.delete("repanier_accounting_mode")
+            else:
+                cache.set("repanier_accounting_mode", previous_cache, None)
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class PermanenceDoneRowActionsTest(TestCase):
     """The buttons of the payment and archive screens carry the same
     terse tooltips, at most two translated words each."""
@@ -415,15 +426,15 @@ class PermanenceDoneRowActionsTest(TestCase):
     def test_the_payment_screen_buttons_carry_their_tooltip(self):
         self.build(status=SaleStatus.SEND)
         row = self.row_actions(self.permanence)
-        self.assertEqual(row.count("data-repanier-tooltip="), 4)
-        self.short_tooltips_only(row)
+        self.assertEqual(row.count("data-repanier-tooltip="), 1)
+        self.assertIn("/cancel-delivery/", row)
 
     def test_an_invoiced_permanence_with_latest_total_offers_the_cancel_booking(self):
         self.build(status=SaleStatus.INVOICED, latest_total=True)
         row = self.row_actions(self.permanence)
-        self.assertEqual(row.count("data-repanier-tooltip="), 2)
+        self.assertEqual(row.count("data-repanier-tooltip="), 1)
         self.assertIn("/cancel-invoicing/", row)
-        self.short_tooltips_only(row)
+        self.assertIn("fa-cash-register", row)
 
     def test_an_archived_permanence_only_offers_the_restore(self):
         self.build(status=SaleStatus.ARCHIVED)

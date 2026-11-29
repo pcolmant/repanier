@@ -23,7 +23,6 @@ from repanier.models.purchase import Purchase
 D = Decimal
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class ClosingSasTest(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -212,33 +211,41 @@ class ClosingSasTest(TestCase):
         )
 
     def test_simple_orders_disables_blocking_accounting_audit(self):
-        from django.test.utils import override_settings
+        from django.core.cache import cache
+        from repanier import apps
+        from repanier.const import AccountingMode
 
-        with override_settings(
-            REPANIER_SETTINGS_MANAGE_ACCOUNTING=True
-        ):
-            from repanier import apps
-            from repanier.const import AccountingMode
-
-            previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
-            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
-            try:
-                balance = ClosingBalance(self.permanence).check()
-                audit_codes = [
-                    item["code"]
-                    for item in balance.blocking
-                    if item["code"].startswith("AUDIT_")
-                ]
-                self.assertEqual(audit_codes, [])
-            finally:
-                apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous_cache = cache.get("repanier_accounting_mode")
+        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
+        try:
+            balance = ClosingBalance(self.permanence).check()
+            audit_codes = [
+                item["code"]
+                for item in balance.blocking
+                if item["code"].startswith("AUDIT_")
+            ]
+            self.assertEqual(audit_codes, [])
+        finally:
+            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            if previous_cache is None:
+                cache.delete("repanier_accounting_mode")
+            else:
+                cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_adjustment_rejected_when_accounting_disabled(self):
-        from django.test.utils import override_settings
-        from repanier.accounting_closing import create_accounting_adjustment
+        from django.core.cache import cache
         from django.core.exceptions import ValidationError
+        from repanier import apps
+        from repanier.accounting_closing import create_accounting_adjustment
+        from repanier.const import AccountingMode
 
-        with override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=False):
+        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous_cache = cache.get("repanier_accounting_mode")
+        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
+        try:
             with self.assertRaises(ValidationError):
                 create_accounting_adjustment(
                     permanence=self.permanence,
@@ -246,20 +253,12 @@ class ClosingSasTest(TestCase):
                     offer_item=self.offer_item,
                     quantity=D("1"),
                 )
-
-    def test_adjustment_rejected_for_demo_permanence(self):
-        from django.core.exceptions import ValidationError
-        from repanier.accounting_closing import create_accounting_adjustment
-
-        self.permanence.is_demo = True
-        self.permanence.save(update_fields=["is_demo"])
-        with self.assertRaises(ValidationError):
-            create_accounting_adjustment(
-                permanence=self.permanence,
-                customer=self.customer,
-                offer_item=self.offer_item,
-                quantity=D("1"),
-            )
+        finally:
+            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            if previous_cache is None:
+                cache.delete("repanier_accounting_mode")
+            else:
+                cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_adjustment_customers_exclude_inactive_anonymized_and_cannot_order(self):
         inactive_user = User.objects.create_user(
@@ -299,15 +298,11 @@ class ClosingSasTest(TestCase):
         source = get_template(
             "repanier/admin/confirm_invoice.html"
         ).template.source
-        self.assertEqual(source.count("<form "), 2)
-        self.assertEqual(source.count("</form>"), 2)
+        self.assertEqual(source.count("<form "), 1)
+        self.assertEqual(source.count("</form>"), 1)
         main_start = source.find('<form action="{{ form_url }}"')
         main_close = source.find("</form>", main_start)
-        adjustment_start = source.find('<form method="post"', main_close)
-        adjustment_close = source.find("</form>", adjustment_start)
         self.assertLess(main_start, main_close)
-        self.assertLess(main_close, adjustment_start)
-        self.assertLess(adjustment_start, adjustment_close)
 
     def test_check_closing_balance_wrapper_and_adjustment_origin(self):
         from repanier.accounting_closing import (
@@ -411,19 +406,26 @@ class ClosingSasTest(TestCase):
             )
 
     @override_settings(SECURE_SSL_REDIRECT=False)
-    def test_htmx_product_panel_is_scoped_and_links_to_delivery_and_catalogue(self):
+    def test_htmx_product_panel_is_scoped_and_links_to_delivery(self):
         admin = User.objects.create_superuser(username="closing-admin", email="admin@example.com")
         self.client.force_login(admin)
         url = reverse("admin:permanence-closing-products", args=[self.permanence.pk])
         response = self.client.get(url, HTTP_HX_REQUEST="true")
         self.assertContains(response, self.offer_item.long_name_v2)
-        self.assertContains(response, reverse("admin:repanier_offeritemsend_change", args=[self.offer_item.pk]))
-        self.assertContains(response, reverse("admin:repanier_product_change", args=[self.product.pk]))
+        self.assertContains(
+            response,
+            reverse("admin:permanence-closing-adjust-offer", args=[self.permanence.pk, self.offer_item.pk]),
+        )
         self.assertNotContains(response, "<html")
         self.assertContains(self.client.get(url), "<html")
-        closing = self.client.get(reverse("admin:permanence-closing-balance", args=[self.permanence.pk]))
-        self.assertContains(closing, f'hx-get="{url}"')
-        self.assertContains(closing, 'name="product_id"')
+        closing = self.client.get(
+            reverse("admin:permanence-closing-balance", args=[self.permanence.pk]),
+            follow=True,
+        )
+        self.assertContains(
+            closing,
+            f'data-products-url="{url}?producer={self.producer.pk}"',
+        )
         delivery_form = self.client.get(
             reverse("admin:repanier_offeritemsend_change", args=[self.offer_item.pk])
         )
@@ -618,18 +620,6 @@ class ClosingSasTest(TestCase):
         self.assertEqual(out.getvalue().count("0 finding(s)"), 6)
 
     @override_settings(SECURE_SSL_REDIRECT=False)
-    def test_htmx_product_panel_rejects_demo(self):
-        admin = User.objects.create_superuser(username="closing-admin-demo", email="admin@example.com")
-        self.client.force_login(admin)
-        self.permanence.is_demo = True
-        self.permanence.save(update_fields=["is_demo"])
-        response = self.client.get(
-            reverse("admin:permanence-closing-products", args=[self.permanence.pk]),
-            HTTP_HX_REQUEST="true",
-        )
-        self.assertEqual(response.status_code, 403)
-
-    @override_settings(SECURE_SSL_REDIRECT=False)
     def test_catalogue_update_recomputes_vat_for_wo_vat_producer_and_spares_other_permanences(self):
         admin = User.objects.create_superuser(username="closing-vat-admin", email="admin@example.com")
         self.client.force_login(admin)
@@ -687,17 +677,6 @@ class ClosingSasTest(TestCase):
         self.assertEqual(self.offer_item.customer_vat.amount, self.product.customer_vat.amount)
         self.assertEqual(other_offer.producer_unit_price.amount, D("2.00"))
         self.assertEqual(other_offer.customer_unit_price.amount, D("2.50"))
-
-    @override_settings(SECURE_SSL_REDIRECT=False)
-    def test_invoice_view_rejects_demo(self):
-        admin = User.objects.create_superuser(username="invoice-admin-demo", email="admin@example.com")
-        self.client.force_login(admin)
-        self.permanence.is_demo = True
-        self.permanence.save(update_fields=["is_demo"])
-        response = self.client.get(
-            reverse("admin:permanence-invoice", args=[self.permanence.pk])
-        )
-        self.assertEqual(response.status_code, 403)
 
     @override_settings(SECURE_SSL_REDIRECT=False)
     def test_invoice_view_rejects_staff_without_invoice_manager_role(self):

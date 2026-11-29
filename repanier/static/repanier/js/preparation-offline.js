@@ -398,29 +398,7 @@
     });
   }
 
-  async function clearOfflineDemoState() {
-    const db = await openDatabase();
-    const page = document.querySelector("[data-preparation-sync]");
-    if (!page) throw new Error("Missing preparation page");
-    const removeMatching = (storeName, matches) => new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, "readwrite");
-      const request = tx.objectStore(storeName).openCursor();
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (cursor) {
-          if (matches(cursor.value)) cursor.delete();
-          cursor.continue();
-        }
-      };
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-    });
-    await Promise.all([
-      removeMatching("sync_queue", (event) => event.sync_url === page.dataset.preparationSync),
-      removeMatching("conflicts", (conflict) => conflict.event.sync_url === page.dataset.preparationSync),
-      transaction(db, "snapshots", "readwrite", (store) => store.delete(Number(page.dataset.permanenceId))),
-    ]);
-  }
+
 
   function preparationSort(a, b) {
     const producer = String(a.producer || "").localeCompare(String(b.producer || ""));
@@ -874,41 +852,7 @@
             document.querySelector("[data-parcel-disposition]").value,
           ));
 
-    const demoReset = document.querySelector("[data-demo-reset]");
-    if (demoReset) {
-      demoReset.addEventListener("click", async () => {
-        const page = document.querySelector("[data-preparation-sync]");
-        const main = document.querySelector("[data-demo-reset-url]");
-        if (!page || !main) return;
-        const response = await fetch(main.dataset.demoResetUrl, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() },
-        });
-        if (response.ok) {
-          await clearOfflineDemoState();
-          window.location.reload();
-        }
-      });
-    }
 
-    const demoReplay = document.querySelector("[data-demo-network-simulate]");
-    if (demoReplay) {
-      demoReplay.addEventListener("click", async () => {
-        const main = document.querySelector("[data-demo-replay-url]");
-        if (main) {
-          await fetch(main.dataset.demoReplayUrl, {
-            method: "POST",
-            headers: { "X-CSRFToken": getCsrfToken() },
-          });
-        }
-        await clearOfflineDemoState();
-        window.dispatchEvent(new Event("offline"));
-        updateState(document.querySelector("[data-preparation-network-state]"), "offline", "Hors ligne");
-        await new Promise((resolve) => window.setTimeout(resolve, 800));
-        window.dispatchEvent(new Event("online"));
-        await synchronizeQueue();
-      });
-    }
 
     const state = document.querySelector("[data-preparation-network-state]");
     const page = document.querySelector("[data-preparation-snapshot]");

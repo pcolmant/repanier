@@ -338,7 +338,6 @@ class OfferItemSendAdmin(admin.ModelAdmin):
             return False
         return offer_item is None or (
             offer_item.permanence.status == SaleStatus.SEND
-            and not offer_item.permanence.is_demo
         )
 
     def save_model(self, request, obj, form, change):

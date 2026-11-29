@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.formats import number_format
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
+from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
     EMPTY_STRING,
     DECIMAL_ZERO,
@@ -82,7 +83,7 @@ class Producer(models.Model):
         _("Web services activated"), default=False
     )
     invoice_by_basket = models.BooleanField(
-        _("Billing is done on a consumer-by-consumer basis"), default=False
+        _("Preparation is done on a consumer-by-consumer basis"), default=False
     )
     producer_price_are_wo_vat = models.BooleanField(
         _("The prices of the products of this producer are encoded excluding VAT"),
@@ -199,7 +200,7 @@ class Producer(models.Model):
     get_admin_balance.short_description = _("Balance")
 
     def get_order_not_invoiced(self):
-        if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+        if AccountingPolicy.manage_accounting():
             result_set = ProducerInvoice.objects.filter(
                 producer_id=self.id,
                 status__gte=SaleStatus.OPENED,
@@ -237,7 +238,7 @@ class Producer(models.Model):
         return order_not_invoiced
 
     def get_bank_not_invoiced(self):
-        if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+        if AccountingPolicy.manage_accounting():
             result_set = BankAccount.objects.filter(
                 producer_id=self.id, producer_invoice__isnull=True
             ).aggregate(

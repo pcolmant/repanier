@@ -277,6 +277,8 @@ class RepanierEmail(EmailMultiAlternatives):
     @classmethod
     def send_startup_email(cls, argv_0):
         if argv_0 == "uwsgi":  # Maybe better != manage.py',
+            from repanier.accounting_policy import AccountingPolicy
+
             subject = "Start of instance {}".format(settings.ALLOWED_HOSTS[0])
             body = "\n".join([
                 f"[{settings.REPANIER_SETTINGS_GROUP_NAME} : {settings.ALLOWED_HOSTS[0]}]",
@@ -286,7 +288,7 @@ class RepanierEmail(EmailMultiAlternatives):
                 f"REPANIER_SETTINGS_BOOTSTRAP_CSS : {settings.REPANIER_SETTINGS_BOOTSTRAP_CSS}",
                 f"REPANIER_SETTINGS_COUNTRY : {settings.REPANIER_SETTINGS_COUNTRY}",
                 f"REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER : {settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER}",
-                f"REPANIER_SETTINGS_MANAGE_ACCOUNTING : {settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING}",
+                f"REPANIER_SETTINGS_ACCOUNTING_MODE : {AccountingPolicy.accounting_mode()}",
                 f"REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO : {settings.REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO}",
                 f"REPANIER_SETTINGS_ROUND_INVOICES : {settings.REPANIER_SETTINGS_ROUND_INVOICES}",
                 f"REPANIER_SETTINGS_SMS_GATEWAY_MAIL : {settings.REPANIER_SETTINGS_SMS_GATEWAY_MAIL}",

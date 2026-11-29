@@ -59,11 +59,4 @@ class Phase4OnboardingTest(TestCase):
         self.assertFalse(access.is_valid())
         self.assertIsNone(resolve_preparation_token(token))
 
-    def test_demo_permanence_never_gets_real_mobile_token(self):
-        self.permanence.is_demo = True
-        self.permanence.save(update_fields=["is_demo"])
 
-        access_count = PermanencePreparationAccess.objects.filter(
-            permanence=self.permanence,
-        ).count()
-        self.assertEqual(access_count, 0)

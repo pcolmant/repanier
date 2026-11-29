@@ -16,8 +16,6 @@ class ParcelDisposition:
 
 @transaction.atomic
 def promote_preparation_to_accounting(permanence, *, user=None, parcel_dispositions=None):
-    if getattr(permanence, "is_demo", False):
-        return {"status": "rejected", "reason": "demo_permanence"}
     if not getattr(permanence, "preparation_enabled", False):
         return {"status": "applied", "reason": "mobile_preparation_not_used"}
 

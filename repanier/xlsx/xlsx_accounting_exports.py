@@ -20,17 +20,48 @@ from repanier.xlsx.export_tools import (
 
 class AccountingExportFilters:
     def __init__(self, params=None):
+        import datetime as _dt
+
         params = params or {}
+        self.year = params.get("year")
         self.date_from = params.get("date_from") or params.get("from")
         self.date_to = params.get("date_to") or params.get("to")
+        if self.year:
+            try:
+                y = int(self.year)
+                self.date_from = _dt.date(y, 1, 1)
+                self.date_to = _dt.date(y, 12, 31)
+            except (TypeError, ValueError):
+                self.year = None
         self.permanence_id = params.get("permanence")
         self.offer_id = params.get("offer")
-        self.producer_id = params.get("producer")
+        producer = params.get("producer")
+        customer = params.get("customer")
+        self.producer_ids = self._normalize_ids(producer)
+        self.customer_ids = self._normalize_ids(customer)
+        self.producer_id = self.producer_ids[0] if len(self.producer_ids) == 1 else None
         self.group_id = params.get("group")
-        self.customer_id = params.get("customer")
+        self.customer_id = self.customer_ids[0] if len(self.customer_ids) == 1 else None
         self.status = params.get("status")
         self.validation_status = params.get("validation_status")
         self.operation_status = params.get("operation_status")
+
+    @staticmethod
+    def _normalize_ids(value):
+        if not value or value == "__all__":
+            return []
+        if isinstance(value, (list, tuple, set)):
+            values = list(value)
+        else:
+            values = [value]
+        normalized = []
+        for v in values:
+            if not v or v == "__all__":
+                return []
+            if hasattr(v, "pk"):
+                v = v.pk
+            normalized.append(v)
+        return normalized
 
     def apply_permanence(self, queryset):
         if self.date_from:
@@ -44,7 +75,7 @@ class AccountingExportFilters:
         return queryset
 
     def apply_invoice(self, queryset):
-        queryset = queryset.filter(permanence__is_demo=False)
+        queryset = queryset
         if self.date_from:
             queryset = queryset.filter(permanence__permanence_date__gte=self.date_from)
         if self.date_to:
@@ -60,8 +91,8 @@ class AccountingExportFilters:
     def producer_closures(self):
         queryset = ProducerInvoice.objects.all()
         queryset = self.apply_invoice(queryset)
-        if self.producer_id:
-            queryset = queryset.filter(producer_id=self.producer_id)
+        if self.producer_ids:
+            queryset = queryset.filter(producer_id__in=self.producer_ids)
         return queryset.select_related("permanence", "producer").order_by(
             "-permanence__permanence_date",
             "producer__short_profile_name",
@@ -75,15 +106,15 @@ class AccountingExportFilters:
             queryset = queryset.filter(group__isnull=True)
         elif self.group_id:
             queryset = queryset.filter(group_id=self.group_id)
-        if self.customer_id:
-            queryset = queryset.filter(pk=self.customer_id)
+        if self.customer_ids:
+            queryset = queryset.filter(pk__in=self.customer_ids)
         return queryset.select_related("user", "group").order_by(
             "short_basket_name"
         )
 
     def purchase_lines(self):
         """Offer filter applies only to detailed purchase-line exports."""
-        queryset = Purchase.objects.filter(permanence__is_demo=False)
+        queryset = Purchase.objects.all()
         if self.date_from:
             queryset = queryset.filter(permanence__permanence_date__gte=self.date_from)
         if self.date_to:
@@ -92,10 +123,10 @@ class AccountingExportFilters:
             queryset = queryset.filter(permanence_id=self.permanence_id)
         if getattr(self, "offer_id", None):
             queryset = queryset.filter(offer_item_id=self.offer_id)
-        if self.producer_id:
-            queryset = queryset.filter(producer_id=self.producer_id)
-        if self.customer_id:
-            queryset = queryset.filter(customer_id=self.customer_id)
+        if self.producer_ids:
+            queryset = queryset.filter(producer_id__in=self.producer_ids)
+        if self.customer_ids:
+            queryset = queryset.filter(customer_id__in=self.customer_ids)
         if self.group_id and AccountingPolicy.use_groups():
             queryset = queryset.filter(customer__group_id=self.group_id)
         if self.status:
@@ -114,17 +145,17 @@ class AccountingExportFilters:
     def bank_movements(self):
         if not AccountingPolicy.manage_bank_account():
             return BankAccount.objects.none()
-        queryset = BankAccount.objects.filter(permanence__is_demo=False)
+        queryset = BankAccount.objects.all()
         if self.date_from:
             queryset = queryset.filter(operation_date__gte=self.date_from)
         if self.date_to:
             queryset = queryset.filter(operation_date__lte=self.date_to)
         if self.permanence_id:
             queryset = queryset.filter(permanence_id=self.permanence_id)
-        if self.producer_id:
-            queryset = queryset.filter(producer_id=self.producer_id)
-        if self.customer_id:
-            queryset = queryset.filter(customer_id=self.customer_id)
+        if self.producer_ids:
+            queryset = queryset.filter(producer_id__in=self.producer_ids)
+        if self.customer_ids:
+            queryset = queryset.filter(customer_id__in=self.customer_ids)
         if self.group_id and AccountingPolicy.use_groups():
             queryset = queryset.filter(customer__group_id=self.group_id)
         if self.operation_status:
@@ -134,6 +165,53 @@ class AccountingExportFilters:
             "producer",
             "customer",
         ).order_by("-operation_date", "-id")
+
+    def preparation_trace_events(self):
+        from repanier.models.preparation import PreparationSyncEvent
+
+        queryset = PreparationSyncEvent.objects.all()
+        if self.date_from:
+            queryset = queryset.filter(permanence__permanence_date__gte=self.date_from)
+        if self.date_to:
+            queryset = queryset.filter(permanence__permanence_date__lte=self.date_to)
+        if self.permanence_id:
+            queryset = queryset.filter(permanence_id=self.permanence_id)
+        if self.producer_ids:
+            queryset = queryset.filter(purchase__producer_id__in=self.producer_ids)
+        if self.customer_ids:
+            queryset = queryset.filter(purchase__customer_id__in=self.customer_ids)
+        if self.group_id and AccountingPolicy.use_groups():
+            queryset = queryset.filter(purchase__customer__group_id=self.group_id)
+        if self.status:
+            queryset = queryset.filter(permanence__status=self.status)
+        return queryset.select_related(
+            "permanence",
+            "purchase",
+            "purchase__offer_item",
+            "validated_by",
+        ).order_by("permanence_id", "client_timestamp", "id")
+
+    def preparation_trace_receipts(self):
+        from repanier.models.preparation import DepositReceipt
+
+        queryset = DepositReceipt.objects.all()
+        if self.date_from:
+            queryset = queryset.filter(permanence__permanence_date__gte=self.date_from)
+        if self.date_to:
+            queryset = queryset.filter(permanence__permanence_date__lte=self.date_to)
+        if self.permanence_id:
+            queryset = queryset.filter(permanence_id=self.permanence_id)
+        if self.customer_ids:
+            queryset = queryset.filter(customer_id__in=self.customer_ids)
+        if self.group_id and AccountingPolicy.use_groups():
+            queryset = queryset.filter(customer__group_id=self.group_id)
+        if self.status:
+            queryset = queryset.filter(permanence__status=self.status)
+        return queryset.select_related(
+            "permanence",
+            "customer",
+            "container_type",
+        ).order_by("permanence_id", "client_timestamp", "id")
 
 
 def export_purchase_lines(filters=None):
@@ -155,7 +233,7 @@ def export_purchase_lines(filters=None):
     wb, ws = new_landscape_a4_sheet(
         None,
         _("Purchase lines"),
-        _("Real accounting only"),
+        _("Accounting export"),
         header,
     )
     row = 2
@@ -175,14 +253,7 @@ def export_purchase_lines(filters=None):
 
 
 def export_preparation_trace(filters=None):
-    from repanier.models.preparation import DepositReceipt, PreparationSyncEvent
-
     filters = filters or AccountingExportFilters()
-    queryset = PreparationSyncEvent.objects.filter(
-        permanence__is_demo=False,
-    )
-    if filters.permanence_id:
-        queryset = queryset.filter(permanence_id=filters.permanence_id)
 
     header = [
         (_("Permanence"), 25),
@@ -198,16 +269,11 @@ def export_preparation_trace(filters=None):
     wb, ws = new_landscape_a4_sheet(
         None,
         _("Preparation trace"),
-        _("Real accounting only"),
+        _("Accounting export"),
         header,
     )
     row = 2
-    for event in queryset.select_related(
-        "permanence",
-        "purchase",
-        "purchase__offer_item",
-        "validated_by",
-    ).order_by("permanence_id", "client_timestamp", "id"):
+    for event in filters.preparation_trace_events().iterator(chunk_size=500):
         ws.cell(row=row, column=1, value=str(event.permanence))
         ws.cell(row=row, column=2, value=str(event.uuid))
         ws.cell(row=row, column=3, value=event.operation)
@@ -219,13 +285,10 @@ def export_preparation_trace(filters=None):
         ws.cell(row=row, column=9, value=event.conflict_reason)
         row += 1
 
-    receipt_qs = DepositReceipt.objects.filter(permanence__is_demo=False)
-    if filters.permanence_id:
-        receipt_qs = receipt_qs.filter(permanence_id=filters.permanence_id)
     wb, receipts_ws = new_landscape_a4_sheet(
         wb,
         _("Deposit receipts"),
-        _("Real accounting only"),
+        _("Accounting export"),
         [
             (_("Permanence"), 25),
             (_("UUID"), 38),
@@ -238,11 +301,7 @@ def export_preparation_trace(filters=None):
         ],
     )
     row = 2
-    for receipt in receipt_qs.select_related(
-        "permanence",
-        "customer",
-        "container_type",
-    ).order_by("permanence_id", "client_timestamp", "id"):
+    for receipt in filters.preparation_trace_receipts().iterator(chunk_size=500):
         receipts_ws.cell(row=row, column=1, value=str(receipt.permanence))
         receipts_ws.cell(row=row, column=2, value=str(receipt.uuid))
         receipts_ws.cell(row=row, column=3, value=str(receipt.customer) if receipt.customer else "")

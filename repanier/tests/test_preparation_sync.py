@@ -6,6 +6,7 @@ from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.core import signing
+from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
@@ -243,18 +244,11 @@ class PreparationSyncTest(TestCase):
         self.purchase.refresh_from_db()
         self.assertEqual(self.purchase.preparation_status, PreparationStatus.HANDED_TO_GROUP)
 
-    def test_group_demo_conflict_and_delay_are_excluded(self):
+    def test_group_conflict_and_delay_are_excluded(self):
         self._group_handover()
         call_command("auto_validate_group_deliveries", days=2, stdout=StringIO())
         self.purchase.refresh_from_db()
         self.assertEqual(self.purchase.preparation_status, PreparationStatus.HANDED_TO_GROUP)
-        self.permanence.is_demo = True
-        self.permanence.save(update_fields=["is_demo"])
-        call_command("auto_validate_group_deliveries", days=0, stdout=StringIO())
-        self.purchase.refresh_from_db()
-        self.assertEqual(self.purchase.preparation_status, PreparationStatus.HANDED_TO_GROUP)
-        self.permanence.is_demo = False
-        self.permanence.save(update_fields=["is_demo"])
         for status in (
             PreparationSyncEvent.STATUS_CONFLICT,
             PreparationSyncEvent.STATUS_REJECTED,
@@ -599,7 +593,9 @@ class PreparationSyncTest(TestCase):
         from repanier import apps
 
         previous = apps.REPANIER_SETTINGS_USE_DEPOSITS
+        previous_cache = cache.get("repanier_use_deposits")
         apps.REPANIER_SETTINGS_USE_DEPOSITS = False
+        cache.set("repanier_use_deposits", False, None)
         try:
             disabled = apply_preparation_sync(
                 self.permanence,
@@ -620,6 +616,10 @@ class PreparationSyncTest(TestCase):
             self.assertEqual(disabled["reason"], "deposits_disabled")
         finally:
             apps.REPANIER_SETTINGS_USE_DEPOSITS = previous
+            if previous_cache is None:
+                cache.delete("repanier_use_deposits")
+            else:
+                cache.set("repanier_use_deposits", previous_cache, None)
 
     def test_invalid_quantity_returns_rejected(self):
         result = apply_preparation_sync(
@@ -717,47 +717,6 @@ class PreparationSyncTest(TestCase):
         )
         self.assertEqual(result["status"], PreparationSyncEvent.STATUS_REJECTED)
         self.assertEqual(result["reason"], "invalid_deposit_count")
-
-    def test_demo_rejects_accounting_operations(self):
-        demo = Permanence.objects.create(
-            permanence_date=datetime.date.today(),
-            status=SaleStatus.SEND,
-            preparation_enabled=True,
-            is_demo=True,
-        )
-        result = apply_preparation_sync(
-            demo,
-            {
-                "uuid": str(uuid.uuid4()),
-                "client_timestamp": timezone.now().isoformat(),
-                "operation": "express_request",
-                "offer_item_id": self.offer_item.id,
-                "customer_id": self.customer.id,
-                "quantity": "1",
-            },
-        )
-        self.assertEqual(result["status"], PreparationSyncEvent.STATUS_REJECTED)
-        self.assertEqual(result["reason"], "demo_not_allowed")
-
-    def test_demo_sync_does_not_link_real_accounting(self):
-        demo = Permanence.objects.create(
-            permanence_date=datetime.date.today(),
-            status=SaleStatus.SEND,
-            preparation_enabled=True,
-            is_demo=True,
-        )
-        result = apply_preparation_sync(
-            demo,
-            {
-                "uuid": str(uuid.uuid4()),
-                "client_timestamp": timezone.now().isoformat(),
-                "operation": "prepare",
-                "purchase_id": self.purchase.id,
-                "quantity": "1.0000",
-            },
-        )
-        self.assertEqual(result["status"], PreparationSyncEvent.STATUS_REJECTED)
-        self.assertEqual(result["reason"], "purchase_not_in_permanence")
 
     def test_four_preparation_states_are_isolated_from_sale_status(self):
         prepared = apply_preparation_sync(

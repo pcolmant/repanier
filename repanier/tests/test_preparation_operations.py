@@ -2,7 +2,8 @@ import datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.core.cache import cache
+from django.test import TestCase
 from django.utils import timezone
 
 from repanier import apps
@@ -26,7 +27,6 @@ from repanier.models.purchase import Purchase
 from repanier.preparation_sync import apply_preparation_sync
 
 
-@override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
 class PreparationOperationsTest(TestCase):
     def setUp(self):
         user = User.objects.create_user(
@@ -273,7 +273,9 @@ class PreparationOperationsTest(TestCase):
             is_active=True,
         )
         previous = apps.REPANIER_SETTINGS_USE_DEPOSITS
+        previous_cache = cache.get("repanier_use_deposits")
         apps.REPANIER_SETTINGS_USE_DEPOSITS = False
+        cache.set("repanier_use_deposits", False, None)
         try:
             result = apply_preparation_sync(
                 self.permanence,
@@ -289,5 +291,9 @@ class PreparationOperationsTest(TestCase):
             )
         finally:
             apps.REPANIER_SETTINGS_USE_DEPOSITS = previous
+            if previous_cache is None:
+                cache.delete("repanier_use_deposits")
+            else:
+                cache.set("repanier_use_deposits", previous_cache, None)
         self.assertEqual(result["status"], PreparationSyncEvent.STATUS_REJECTED)
         self.assertEqual(result["reason"], "deposits_disabled")

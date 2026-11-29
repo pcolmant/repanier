@@ -112,3 +112,8 @@ def configuration_post_save(sender, **kwargs):
         toolbar_pool.unregister(repanier.cms_toolbar.RepanierToolbar)
         toolbar_pool.register(repanier.cms_toolbar.RepanierToolbar)
         cache.clear()
+        cache.set("repanier_accounting_mode", config.accounting_mode, None)
+        cache.set("repanier_use_groups", bool(config.use_groups), None)
+        cache.set("repanier_use_invoice_by_basket", bool(config.use_invoice_by_basket), None)
+        cache.set("repanier_use_deposits", bool(config.use_deposits), None)
+        cache.set("repanier_use_mobile_preparation", bool(config.use_mobile_preparation), None)

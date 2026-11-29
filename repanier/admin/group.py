@@ -280,13 +280,8 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
 
     def get_actions(self, request):
         actions = super().get_actions(request)
-        this_year = timezone.now().year
-        actions.update(
-            OrderedDict(
-                create__group_action(y)
-                for y in [this_year, this_year - 1, this_year - 2]
-            )
-        )
+        if "delete_selected" in actions:
+            del actions["delete_selected"]
         return actions
 
     def get_fieldsets(self, request, group=None):

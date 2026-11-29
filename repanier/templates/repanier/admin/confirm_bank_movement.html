@@ -4,7 +4,7 @@
 {% block breadcrumbs %}
     <div class="breadcrumbs">
         {% translate 'Manage' %}
-        &rsaquo; <a href="{% url 'admin:repanier_permanencedone_changelist' %}">{% translate 'Offers in payment' %}</a>
+        &rsaquo; <a href="{% url 'admin:repanier_permanencedone_changelist' %}">{% translate 'Offers history' %}</a>
         &rsaquo;
         {{ permanence }}
     </div>
@@ -12,13 +12,12 @@
 
 {% block content %}
     <div id="content-main">
-        <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form">{% csrf_token %}
-            <h1>{{ permanence }}</h1>
-            <p>{% translate "Please make the following payments" %}</p>
-            <p>{% translate "The corresponding account transactions have been generated" %}</p>
-            <div class="submit-row">
-                <input type="submit" name="done" value="{% translate "Done" %}" class="default">
-            </div>
+        <h1>{{ permanence }}</h1>
+        <p>{% translate "Please make the following payments" %}</p>
+        <p>{% translate "The corresponding account transactions have been generated" %}</p>
+        <div class="submit-row">
+            <a href="{% url 'admin:permanence-caisse' %}" class="button default">{% translate "Back to cash desk" %}</a>
+        </div>
         {% for bankaccount in bankaccounts %}
             <div class="form-row">
                 <ul class="repanier-flex-ul">
@@ -28,8 +27,5 @@
                 </ul>
             </div>
         {% endfor %}
-        <input type="hidden" name="{{ action_checkbox_name }}" value="{{ permanence.id|unlocalize }}"/>
-        <input type="hidden" name="action" value="{{ action }}"/>
-        </form>
     </div>
 {% endblock %}

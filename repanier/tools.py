@@ -189,6 +189,8 @@ def get_base_unit(order_unit, qty=0):
 
 
 def payment_message(customer, permanence, customer_invoice):
+    from repanier.accounting_policy import AccountingPolicy
+
     total_price_with_tax = customer_invoice.get_total_price_with_tax()
     customer_order_amount = _("The amount of your order is {amount}.").format(amount=total_price_with_tax)
     bank_account_number = apps.REPANIER_SETTINGS_BANK_ACCOUNT
@@ -199,7 +201,7 @@ def payment_message(customer, permanence, customer_invoice):
     # balance = const.DECIMAL_ZERO
 
     # if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER or customer_invoice.is_order_confirm_send:
-    if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+    if AccountingPolicy.manage_accounting():
         balance = customer.get_admin_balance()
         if balance.amount != const.DECIMAL_ZERO:
             if balance.amount < const.DECIMAL_ZERO:
@@ -525,6 +527,7 @@ def reorder_offer_items(permanence_id):
 
 
 def update_offer_item(product=None, producer_id=None):
+    from repanier.accounting_policy import AccountingPolicy
     from repanier.models.permanence import Permanence
     from repanier.models.offeritem import OfferItem
 
@@ -553,7 +556,7 @@ def update_offer_item(product=None, producer_id=None):
             permanence.clean_offer_item(offer_item_qs=offer_item_qs)
             permanence.calculate_order_amount()
 
-    if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+    if AccountingPolicy.manage_accounting():
         for permanence in Permanence.objects.filter(
             status=const.SaleStatus.SEND,
             producers=producer_id,
@@ -597,6 +600,8 @@ def web_services_activated(reference_site=None):
 
 
 def get_html_basket_message(customer, permanence, status, customer_invoice):
+    from repanier.accounting_policy import AccountingPolicy
+
     invoice_msg = const.EMPTY_STRING
     payment_msg = const.EMPTY_STRING
     (
@@ -604,7 +609,7 @@ def get_html_basket_message(customer, permanence, status, customer_invoice):
         customer_payment_needed,
         customer_order_amount,
     ) = payment_message(customer, permanence, customer_invoice)
-    if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING and customer_last_balance:
+    if AccountingPolicy.manage_accounting() and customer_last_balance:
         invoice_msg = "<br>{}".format(
             customer_last_balance
         )

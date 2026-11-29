@@ -239,36 +239,63 @@ div.repanier-objects-tools {
 }
 
 .repanier-money-input-container {
-    display: flex;
+    display: inline-flex;
+    align-items: stretch;
     width: max-content;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--body-bg);
+    overflow: hidden;
+}
+
+.repanier-money-input-container:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-fg), 0 0 0 4px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .repanier-money-input-icon {
-    padding-top: 6px;
-    background: var(--info-border-color);
-    color: white;
-    min-width: 50px;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    background: var(--darkened-bg);
+    color: var(--body-quiet-color);
+    font-size: 0.85em;
+    border-left: 1px solid var(--border-color);
+}
+
+.repanier-money-input-container > .repanier-money-input-icon:first-child {
+    border-left: 0;
+    border-right: 1px solid var(--border-color);
 }
 
 .repanier-money-input-calculator {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     padding: 0 8px;
-    background: var(--info-border-color);
-    color: white;
+    background: var(--darkened-bg);
+    color: var(--body-quiet-color);
+    border-right: 1px solid var(--border-color);
     cursor: help;
+    font-size: 0.85em;
 }
 
 .repanier-money-input-field {
     width: 90px;
     text-align: right;
-    padding: 10px;
-    border: var(--border-height) solid var(--info-hover-border-color);
+    padding: 4px 8px;
+    border: 0 !important;
+    background: transparent;
+    color: var(--body-fg);
+    outline: none;
+    box-shadow: none !important;
 }
 
 .repanier-money-input-field:focus {
-    border: var(--border-height) solid var(--info-hover-border-color);
+    border: 0 !important;
+    outline: none;
+    box-shadow: none !important;
 }
 
 .repanier-flex-ul-li {

@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.models import AnonymousUser
-from django.test import RequestFactory, TestCase, override_settings
+from django.core.cache import cache
+from django.test import RequestFactory, TestCase
 
 from repanier import apps
 from repanier.accounting_policy import AccountingPolicy
@@ -23,30 +24,52 @@ class AccountingProgressiveUiTest(TestCase):
         self.previous_groups = apps.REPANIER_SETTINGS_USE_GROUPS
         self.previous_invoice_basket = apps.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET
         self.previous_deposits = apps.REPANIER_SETTINGS_USE_DEPOSITS
+        self.previous_cache_mode = cache.get("repanier_accounting_mode")
+        self.previous_cache_groups = cache.get("repanier_use_groups")
+        self.previous_cache_invoice_basket = cache.get("repanier_use_invoice_by_basket")
+        self.previous_cache_deposits = cache.get("repanier_use_deposits")
+
+    def _restore_cache(self, key, value):
+        if value is None:
+            cache.delete(key)
+        else:
+            cache.set(key, value, None)
 
     def tearDown(self):
         apps.REPANIER_SETTINGS_ACCOUNTING_MODE = self.previous_mode
         apps.REPANIER_SETTINGS_USE_GROUPS = self.previous_groups
         apps.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET = self.previous_invoice_basket
         apps.REPANIER_SETTINGS_USE_DEPOSITS = self.previous_deposits
+        self._restore_cache("repanier_accounting_mode", self.previous_cache_mode)
+        self._restore_cache("repanier_use_groups", self.previous_cache_groups)
+        self._restore_cache("repanier_use_invoice_by_basket", self.previous_cache_invoice_basket)
+        self._restore_cache("repanier_use_deposits", self.previous_cache_deposits)
 
     def configure(self, mode=None, groups=True, invoice_basket=True, deposits=True):
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = mode or AccountingMode.INTERNAL_BANK
+        mode = mode or AccountingMode.INTERNAL_BANK
+        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = mode
         apps.REPANIER_SETTINGS_USE_GROUPS = groups
         apps.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET = invoice_basket
         apps.REPANIER_SETTINGS_USE_DEPOSITS = deposits
+        cache.set("repanier_accounting_mode", mode, None)
+        cache.set("repanier_use_groups", bool(groups), None)
+        cache.set("repanier_use_invoice_by_basket", bool(invoice_basket), None)
+        cache.set("repanier_use_deposits", bool(deposits), None)
 
     def request(self):
         request = self.factory.get("/")
         request.user = AnonymousUser()
         return request
 
-    @override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
     def test_internal_bank_defaults_are_fallback_safe(self):
         apps.REPANIER_SETTINGS_ACCOUNTING_MODE = None
         apps.REPANIER_SETTINGS_USE_GROUPS = True
         apps.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET = True
         apps.REPANIER_SETTINGS_USE_DEPOSITS = True
+        cache.delete("repanier_accounting_mode")
+        cache.set("repanier_use_groups", True, None)
+        cache.set("repanier_use_invoice_by_basket", True, None)
+        cache.set("repanier_use_deposits", True, None)
 
         self.assertEqual(AccountingPolicy.accounting_mode(), AccountingMode.INTERNAL_BANK)
         self.assertTrue(AccountingPolicy.use_groups())
@@ -63,22 +86,12 @@ class AccountingProgressiveUiTest(TestCase):
         self.assertFalse(AccountingPolicy.manage_member_balances())
         self.assertTrue(AccountingPolicy.manage_archive_flow())
 
-    @override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=True)
     def test_producer_seller_keeps_accounting_without_central_bank(self):
         self.configure(mode=AccountingMode.PRODUCER_SELLER)
 
         self.assertTrue(AccountingPolicy.manage_accounting())
         self.assertFalse(AccountingPolicy.manage_bank_account())
         self.assertTrue(AccountingPolicy.manage_member_balances())
-
-    @override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=False)
-    def test_legacy_global_setting_overrides_all_modes(self):
-        self.configure(mode=AccountingMode.INTERNAL_BANK)
-
-        self.assertFalse(AccountingPolicy.manage_accounting())
-        self.assertFalse(AccountingPolicy.manage_bank_account())
-        self.assertFalse(AccountingPolicy.manage_member_balances())
-        self.assertTrue(AccountingPolicy.manage_archive_flow())
 
     def test_group_admin_permission_and_fieldset_follow_flag(self):
         model_admin = GroupWithUserDataAdmin(Group, admin.site)
@@ -143,3 +156,9 @@ class AccountingProgressiveUiTest(TestCase):
 
         self.assertNotIn("/permanence-invoice/", str(row))
         self.assertIn("/cancel-delivery/", str(row))
+
+    def test_group_flag_controls_delivery_points_and_groups_visibility(self):
+        self.configure(groups=False)
+        self.assertFalse(AccountingPolicy.use_groups())
+        self.configure(groups=True)
+        self.assertTrue(AccountingPolicy.use_groups())

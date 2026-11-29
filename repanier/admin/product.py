@@ -442,6 +442,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             "vat_level",
             "is_active",
         ]
+        return fields
 
     def get_form(self, request, product=None, **kwargs):
 

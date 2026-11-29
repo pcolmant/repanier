@@ -9,6 +9,7 @@ from django.core.management.base import CommandError
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
@@ -93,7 +94,10 @@ class DistributionPickupTest(TestCase):
         fragment = invoice.get_html_my_order_confirmation(
             permanence=self.permanence, is_basket=True
         )["#span_btn_confirm_order"]
-        self.assertIn("uncertain", str(fragment).lower())
+        self.assertIn(
+            str(_("The arrival of this offer is uncertain; the pickup slot remains available.")).lower(),
+            str(fragment).lower(),
+        )
 
     def test_customer_invoice_pickup_slot_is_permanence_scoped(self):
         user = User.objects.create_user(
@@ -198,7 +202,7 @@ class DistributionPickupTest(TestCase):
         with self.assertRaises(CommandError):
             call_command("suggest_product_aliases", "apple", threshold=101)
 
-    def test_benchmarks_normalize_per_sale_and_exclude_demo(self):
+    def test_benchmarks_normalize_per_sale(self):
         from repanier.management.commands.compute_producer_benchmarks import compute_benchmarks
 
         customers = [
@@ -209,9 +213,9 @@ class DistributionPickupTest(TestCase):
             for i in range(2)
         ]
         product = Product.objects.create(producer=self.producer, long_name_v2="Bench product")
-        for quantity, demo in [(4, False), (8, False), (100, True)]:
+        for quantity in [4, 8]:
             permanence = Permanence.objects.create(
-                permanence_date=datetime.date.today(), status=SaleStatus.SEND, is_demo=demo
+                permanence_date=datetime.date.today(), status=SaleStatus.SEND
             )
             item = OfferItem.objects.create(
                 permanence=permanence, product=product, producer=self.producer,

@@ -80,7 +80,7 @@ class Command(BaseCommand):
         candidate_ids = list(Permanence.objects.filter(
             status=SaleStatus.SEND,
             permanence_date__lte=cutoff,
-            is_demo=False,
+
             preparation_enabled=True,
             purchase__preparation_status=PreparationStatus.HANDED_TO_GROUP,
         ).order_by("id").values_list("id", flat=True).distinct())
@@ -90,7 +90,7 @@ class Command(BaseCommand):
             with transaction.atomic():
                 permanence = Permanence.objects.select_for_update().filter(
                     pk=permanence_id, status=SaleStatus.SEND,
-                    permanence_date__lte=cutoff, is_demo=False,
+                    permanence_date__lte=cutoff,
                     preparation_enabled=True,
                 ).first()
                 if permanence is None:

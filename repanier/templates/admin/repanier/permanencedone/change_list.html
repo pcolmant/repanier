@@ -2,7 +2,7 @@
 {% load i18n admin_urls static admin_list %}
 
 {% block object-tools-items %}
-    {% if REPANIER_ADMIN_MANAGE_ACCOUNTING is True %}
+    {% if REPANIER_MANAGE_ACCOUNTING %}
         <li><a href='{% url "admin:permanence-import-new-invoice" %}'
                class="import_link">{% translate "Import an invoice" %}</a></li>
     {% endif %}
@@ -12,6 +12,6 @@
 {% block breadcrumbs %}
     <div class="breadcrumbs">
         {% translate 'Manage' %}
-        &rsaquo; {% if REPANIER_ADMIN_MANAGE_ACCOUNTING is False %}{% translate "Offers in archiving" %}{% else %}{% translate "Offers in payment" %}{% endif %}
+        &rsaquo; {% translate "Offers history" %}
     </div>
 {% endblock %}

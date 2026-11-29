@@ -1,7 +1,10 @@
+from urllib.parse import quote
+
 from django.contrib import messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, QueryDict
 from django.shortcuts import render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from repanier.const import EMPTY_STRING
 
@@ -36,6 +39,22 @@ def import_xslx_view(
     Returns:
         HttpResponseRedirect: Redirects to the current path after processing.
     """
+    def _safe_next(value):
+        if value and url_has_allowed_host_and_scheme(value, allowed_hosts={request.get_host()}):
+            return value
+        return None
+
+    next_url = _safe_next(request.POST.get("next")) or _safe_next(request.GET.get("next"))
+    if not next_url:
+        filters = request.GET.get("_changelist_filters")
+        if filters:
+            next_url = _safe_next(QueryDict(filters).get("next"))
+
+    if "cancel" in request.POST:
+        if next_url:
+            return HttpResponseRedirect(next_url)
+        return HttpResponseRedirect(request.get_full_path())
+
     if "apply" in request.POST:
         form = form_klass(request.POST, request.FILES)
         if form.is_valid():
@@ -73,6 +92,8 @@ def import_xslx_view(
                         request,
                         _("Successfully imported {}.").format(file_to_import.name),
                     )
+                    if next_url:
+                        return HttpResponseRedirect(next_url)
                     full_path = request.get_full_path()
                     split_path = full_path.split("/")
                     if len(split_path) > 5:
@@ -90,7 +111,11 @@ def import_xslx_view(
             admin_ui.message_user(
                 request, _("No file to import."), level=messages.WARNING
             )
-        return HttpResponseRedirect(request.get_full_path())
+        redirect_url = request.get_full_path()
+        if next_url and "next=" not in redirect_url and "next%3D" not in redirect_url:
+            sep = "&" if "?" in redirect_url else "?"
+            redirect_url = "{}{}next={}".format(redirect_url, sep, quote(next_url))
+        return HttpResponseRedirect(redirect_url)
     form = form_klass(
         initial={"_selected_action": request.POST.getlist(ACTION_CHECKBOX_NAME)}
     )
@@ -103,5 +128,6 @@ def import_xslx_view(
             "form": form,
             "action": action,
             "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "next": next_url or "",
         },
     )

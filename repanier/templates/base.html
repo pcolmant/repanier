@@ -202,7 +202,9 @@
 {% endspaceless %}
 {% render_block "js" %}
 {% render_block "lastjs" %}
+{% if REPANIER_USE_MOBILE_PREPARATION %}
 <script src="{% static 'repanier/js/preparation-offline.js' %}" defer></script>
+{% endif %}
 <script>
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
@@ -216,9 +218,11 @@ if ("serviceWorker" in navigator) {
     });
 }
 </script>
+{% if REPANIER_USE_MOBILE_PREPARATION %}
 <div class="preparation-network-state" data-preparation-network-state>
     À jour
 </div>
 <span class="visually-hidden" data-preparation-pending-count>0</span>
+{% endif %}
 </body>
 </html>

@@ -48,9 +48,16 @@ def check_cancel_in_post(func):
         # args[0] = self
         # args[1] = request
         if "cancel" in args[1].POST:
+            from django.utils.http import url_has_allowed_host_and_scheme
+
             user_message = _("Action cancelled by the user.")
             user_message_level = messages.INFO
             args[0].message_user(args[1], user_message, user_message_level)
+            next_url = args[1].POST.get("next") or args[1].GET.get("next")
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url, allowed_hosts={args[1].get_host()}
+            ):
+                return HttpResponseRedirect(next_url)
             return HttpResponseRedirect(
                 get_back_to_change_list_url(args[1], args[0])
             )

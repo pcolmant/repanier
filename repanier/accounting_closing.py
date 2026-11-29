@@ -1,10 +1,10 @@
 from decimal import Decimal
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import DecimalValidator
 from django.db import transaction
 from django.db.models import F, Q, Sum
+from django.utils.translation import gettext as _
 
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
@@ -52,18 +52,10 @@ class ClosingBalance:
         return not self.blocking
 
     def check(self):
-        if getattr(self.permanence, "is_demo", False):
-            self.add_blocking(
-                "DEMO",
-                "Demo/test permanences cannot enter real accounting closure.",
-                "isolation",
-            )
-            return self
-
         if self.permanence.status != SaleStatus.SEND:
             self.add_blocking(
                 "STATUS",
-                "This permanence is not in the closing state.",
+                _("This permanence is not in the closing state."),
                 "status",
             )
 
@@ -74,7 +66,7 @@ class ClosingBalance:
             if unvalidated.exists():
                 self.add_blocking(
                     "PREPARATION_VALIDATION",
-                    "All mobile-preparation purchases must be validated before accounting closure.",
+                    _("All mobile-preparation purchases must be validated before accounting closure."),
                     "preparation",
                 )
 
@@ -87,7 +79,7 @@ class ClosingBalance:
             if quantity_gaps.exists():
                 self.add_warning(
                     "PREPARATION_QUANTITY_GAP",
-                    "Prepared or received quantities differ from the recorded order.",
+                    _("Prepared or received quantities differ from the recorded order."),
                     "quantity",
                 )
 
@@ -102,7 +94,7 @@ class ClosingBalance:
             if unsettled.exists():
                 self.add_blocking(
                     "PREPARATION_SYNC_PENDING",
-                    "Preparation synchronization events are pending or conflicting.",
+                    _("Preparation synchronization events are pending or conflicting."),
                     "synchronization",
                 )
 
@@ -112,7 +104,7 @@ class ClosingBalance:
             ).exists():
                 self.add_blocking(
                     "PREPARATION_SYNC_CONFLICT",
-                    "Preparation synchronization conflicts must be resolved.",
+                    _("Preparation synchronization conflicts must be resolved."),
                     "synchronization",
                 )
 
@@ -129,7 +121,7 @@ class ClosingBalance:
         if incomplete_purchases.exists():
             self.add_blocking(
                 "PURCHASE_LINKS",
-                "One or more purchase lines are missing required links.",
+                _("One or more purchase lines are missing required links."),
             )
 
         incoherent_links = False
@@ -153,7 +145,7 @@ class ClosingBalance:
         if incoherent_links:
             self.add_blocking(
                 "PURCHASE_LINKS",
-                "One or more purchase lines point to accounting books of another permanence.",
+                _("One or more purchase lines point to accounting books of another permanence."),
             )
 
         without_quantity = Purchase.objects.filter(
@@ -163,7 +155,7 @@ class ClosingBalance:
         if without_quantity.exists():
             self.add_warning(
                 "ZERO_INVOICED_QUANTITY",
-                "One or more ordered lines have no invoiced quantity.",
+                _("One or more ordered lines have no invoiced quantity."),
                 "quantity",
             )
 
@@ -174,7 +166,7 @@ class ClosingBalance:
         if added_late.exists():
             self.add_warning(
                 "LATE_PRODUCT",
-                "Products added during closure with no originally ordered quantity.",
+                _("Products added during closure with no originally ordered quantity."),
                 "quantity",
             )
 
@@ -184,14 +176,14 @@ class ClosingBalance:
             ).exists():
                 self.add_blocking(
                     "CUSTOMER_BOOKS",
-                    "No customer accounting books exist for this permanence.",
+                    _("No customer accounting books exist for this permanence."),
                 )
             if not ProducerInvoice.objects.filter(
                 permanence_id=self.permanence.id
             ).exists():
                 self.add_warning(
                     "PRODUCER_BOOKS",
-                    "No producer accounting books exist for this permanence.",
+                    _("No producer accounting books exist for this permanence."),
                 )
 
         if AccountingPolicy.manage_bank_account():
@@ -202,7 +194,7 @@ class ClosingBalance:
             if latest is not None and latest.operation_date is None:
                 self.add_blocking(
                     "BANK_ANCHOR",
-                    "The latest bank anchor has no operation date.",
+                    _("The latest bank anchor has no operation date."),
                 )
 
         if (
@@ -212,13 +204,10 @@ class ClosingBalance:
             # Permanence.invoice() cannot invoice without this anchor
             self.add_blocking(
                 "BANK_ANCHOR_MISSING",
-                "No latest bank total exists: the permanence cannot be invoiced.",
+                _("No latest bank total exists: the permanence cannot be invoiced."),
             )
 
-        if (
-            getattr(settings, "REPANIER_SETTINGS_MANAGE_ACCOUNTING", True)
-            and AccountingPolicy.manage_accounting()
-        ):
+        if AccountingPolicy.manage_accounting():
             customer_total = Purchase.objects.filter(
                 permanence_id=self.permanence.id
             ).aggregate(total=Sum("selling_price"))["total"] or DECIMAL_ZERO
@@ -230,7 +219,7 @@ class ClosingBalance:
             ):
                 self.add_blocking(
                     "AUDIT_C",
-                    "Customer purchase totals differ from customer accounting books.",
+                    _("Customer purchase totals differ from customer accounting books."),
                 )
 
             producer_total = Purchase.objects.filter(
@@ -244,9 +233,9 @@ class ClosingBalance:
             ):
                 self.add_blocking(
                     "AUDIT_D",
-                    "Producer purchase totals differ from producer accounting books.",
+                    _("Producer purchase totals differ from producer accounting books."),
                 )
-        elif not getattr(settings, "REPANIER_SETTINGS_MANAGE_ACCOUNTING", True):
+        else:
             customer_total = Purchase.objects.filter(
                 permanence_id=self.permanence.id
             ).aggregate(total=Sum("selling_price"))["total"] or DECIMAL_ZERO
@@ -258,7 +247,7 @@ class ClosingBalance:
             ):
                 self.add_warning(
                     "AUDIT_C",
-                    "Customer purchase totals differ from the pending customer books.",
+                    _("Customer purchase totals differ from the pending customer books."),
                 )
 
         return self
@@ -275,10 +264,6 @@ def create_accounting_adjustment(*, permanence, customer, offer_item, quantity):
             "Accounting adjustment is not available in this accounting mode."
         )
     permanence = Permanence.objects.select_for_update().get(pk=permanence.pk)
-    if permanence.is_demo:
-        raise ValidationError(
-            "Demo permanences cannot create accounting adjustments."
-        )
     if permanence.status != SaleStatus.SEND:
         raise ValidationError("Only a permanence awaiting invoicing can be adjusted.")
     if (
@@ -358,8 +343,8 @@ def create_accounting_adjustment(*, permanence, customer, offer_item, quantity):
 @transaction.atomic
 def create_catalogue_adjustment(*, permanence, customer, product, quantity):
     permanence = Permanence.objects.select_for_update().get(pk=permanence.pk)
-    if permanence.is_demo or permanence.status != SaleStatus.SEND:
-        raise ValidationError("Only a real permanence awaiting invoicing can be adjusted.")
+    if permanence.status != SaleStatus.SEND:
+        raise ValidationError("Only a permanence awaiting invoicing can be adjusted.")
     product = Product.objects.select_for_update().get(pk=product.pk)
     if (
         not product.is_active

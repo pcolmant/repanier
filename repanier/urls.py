@@ -46,48 +46,22 @@ from repanier.views.task_history_class import TaskHistoryView
 from repanier.views.test_mail_config_ajax import test_mail_config_ajax
 from repanier.views.unsubscribe_view import unsubscribe_view
 from repanier.views.who_is_who_view import who_is_who_view
-from repanier.views.accounting_exports_view import accounting_exports
+from repanier.views.accounting_exports_view import (
+    AccountingExportAutocompleteCustomer,
+    AccountingExportAutocompleteGroup,
+    AccountingExportAutocompleteOffer,
+    AccountingExportAutocompletePermanence,
+    AccountingExportAutocompleteProducer,
+    accounting_exports,
+)
 from repanier.views.preparation_view import (
     preparation_page,
     preparation_snapshot,
     preparation_sync,
 )
-from repanier.views.preparation_demo_view import (
-    demo_create,
-    demo_reset,
-    demo_status,
-    demo_replay,
-    demo_export,
-)
-
 app_name = "repanier"
 # https://consideratecode.com/2018/05/02/django-2-0-url-to-path-cheatsheet/
 urlpatterns = [
-    path(
-        "demo/mobile-preparation/create/",
-        demo_create,
-        name="demo_mobile_preparation_create",
-    ),
-    path(
-        "demo/mobile-preparation/<int:permanence_id>/reset/",
-        demo_reset,
-        name="demo_mobile_preparation_reset",
-    ),
-    path(
-        "demo/mobile-preparation/<int:permanence_id>/status/",
-        demo_status,
-        name="demo_mobile_preparation_status",
-    ),
-    path(
-        "demo/mobile-preparation/<int:permanence_id>/replay/",
-        demo_replay,
-        name="demo_mobile_preparation_replay",
-    ),
-    path(
-        "demo/mobile-preparation/<int:permanence_id>/export/",
-        demo_export,
-        name="demo_mobile_preparation_export",
-    ),
     path(
         "permanence/<str:token>/prep/",
         preparation_page,
@@ -107,6 +81,31 @@ urlpatterns = [
         "admin/accounting-exports/",
         accounting_exports,
         name="accounting_exports",
+    ),
+    path(
+        "admin/accounting-exports/autocomplete/permanence/",
+        AccountingExportAutocompletePermanence.as_view(),
+        name="accounting_export_autocomplete_permanence",
+    ),
+    path(
+        "admin/accounting-exports/autocomplete/offer/",
+        AccountingExportAutocompleteOffer.as_view(),
+        name="accounting_export_autocomplete_offer",
+    ),
+    path(
+        "admin/accounting-exports/autocomplete/producer/",
+        AccountingExportAutocompleteProducer.as_view(),
+        name="accounting_export_autocomplete_producer",
+    ),
+    path(
+        "admin/accounting-exports/autocomplete/group/",
+        AccountingExportAutocompleteGroup.as_view(),
+        name="accounting_export_autocomplete_group",
+    ),
+    path(
+        "admin/accounting-exports/autocomplete/customer/",
+        AccountingExportAutocompleteCustomer.as_view(),
+        name="accounting_export_autocomplete_customer",
     ),
     path("go_repanier/", login_view, name="login_form"),
     path("leave_repanier/", logout_view, name="logout"),

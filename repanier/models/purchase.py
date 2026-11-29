@@ -291,30 +291,25 @@ class Purchase(models.Model):
     def save(self, *args, **kwargs):
         # logger.info("purchase save : {}".format(self.pk))
         if not self.pk:
-            if getattr(self.permanence, "is_demo", False):
-                self.customer_invoice = None
-                self.producer_invoice = None
-                self.customer_producer_invoice = None
-            else:
-                # This code only happens if the objects is not in the database yet.
-                # Otherwise it would have pk
-                self.customer_invoice = CustomerInvoice.get_or_create_invoice(
+            # This code only happens if the objects is not in the database yet.
+            # Otherwise it would have pk
+            self.customer_invoice = CustomerInvoice.get_or_create_invoice(
+                permanence_id=self.permanence_id,
+                customer_id=self.customer_id,
+                status=self.status,
+            )
+            self.producer_invoice = ProducerInvoice.get_or_create_invoice(
+                permanence_id=self.permanence_id,
+                producer_id=self.producer_id,
+                status=self.status,
+            )
+            self.customer_producer_invoice = (
+                CustomerProducerInvoice.get_or_create_invoice(
                     permanence_id=self.permanence_id,
                     customer_id=self.customer_id,
-                    status=self.status,
-                )
-                self.producer_invoice = ProducerInvoice.get_or_create_invoice(
-                    permanence_id=self.permanence_id,
                     producer_id=self.producer_id,
-                    status=self.status,
                 )
-                self.customer_producer_invoice = (
-                    CustomerProducerInvoice.get_or_create_invoice(
-                        permanence_id=self.permanence_id,
-                        customer_id=self.customer_id,
-                        producer_id=self.producer_id,
-                    )
-                )
+            )
         super().save(*args, **kwargs)
 
     def __str__(self):

@@ -188,10 +188,10 @@ class Configuration(models.Model):
         ),
     )
     use_invoice_by_basket = models.BooleanField(
-        _("Enable producers invoicing by prepared basket"),
+        _("Enable producers preparation by basket"),
         default=True,
         help_text=_(
-            "Displays the 'invoice by basket' option on producer records."
+            "Displays the 'preparation by basket' option on producer records."
         ),
     )
     use_deposits = models.BooleanField(
@@ -202,48 +202,48 @@ class Configuration(models.Model):
         ),
     )
     use_mobile_preparation = models.BooleanField(
-        _("Enable mobile preparation and demonstration mode"),
+        _("Enable mobile preparation"),
         default=False,
         help_text=_(
-            "Enables the signed GSM preparation page and isolated demo permanence."
+            "Enables the signed GSM preparation page."
         ),
     )
 
     def clean(self):
         super().clean()
+
+        errors = {}
         if self.accounting_mode == AccountingMode.SIMPLE_ORDERS:
             if self.use_invoice_by_basket:
-                raise ValidationError({
-                    "use_invoice_by_basket": _(
-                        "Invoice by basket cannot be enabled in simple orders mode."
-                    )
-                })
-        if self.use_mobile_preparation and self.accounting_mode == AccountingMode.SIMPLE_ORDERS:
-            raise ValidationError({
-                "use_mobile_preparation": _(
+                errors["use_invoice_by_basket"] = _(
+                    "Preparation by basket cannot be enabled in simple orders mode."
+                )
+            if self.use_mobile_preparation:
+                errors["use_mobile_preparation"] = _(
                     "Mobile preparation cannot be used for closure in simple orders mode."
                 )
-            })
+        if errors:
+            raise ValidationError(errors)
         try:
-            _ = Template(self.offer_customer_mail_v2)
+            Template(self.offer_customer_mail_v2)
         except Exception as error_str:
             raise ValidationError(
-                mark_safe("{} : {}".format(self.offer_customer_mail_V2, error_str))
+                mark_safe("{} : {}".format(self.offer_customer_mail_v2, error_str))
             )
         try:
-            _ = Template(self.order_customer_mail_v2)
+            Template(self.order_customer_mail_v2)
         except Exception as error_str:
             raise ValidationError(
                 mark_safe("{} : {}".format(self.order_customer_mail_v2, error_str))
             )
         try:
-            _ = Template(self.order_staff_mail_v2)
+            Template(self.order_staff_mail_v2)
         except Exception as error_str:
             raise ValidationError(
                 mark_safe("{} : {}".format(self.order_staff_mail_v2, error_str))
             )
         try:
-            _ = Template(self.order_producer_mail_v2)
+            Template(self.order_producer_mail_v2)
         except Exception as error_str:
             raise ValidationError(
                 mark_safe("{} : {}".format(self.order_producer_mail_v2, error_str))

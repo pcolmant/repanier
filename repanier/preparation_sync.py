@@ -227,15 +227,6 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
         }
 
     if operation == "express_request":
-        if permanence.is_demo:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "demo_not_allowed"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
         quantity = parse_preparation_quantity(
             event_payload.get("quantity")
         )
@@ -328,15 +319,6 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
         }
 
     if operation == "deposit_receipt":
-        if permanence.is_demo:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "demo_not_allowed"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
         from repanier.accounting_policy import AccountingPolicy
         if not AccountingPolicy.use_deposits():
             event.status = PreparationSyncEvent.STATUS_REJECTED
@@ -444,15 +426,6 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
                 "reason": event.conflict_reason,
                 "uuid": str(event.uuid),
             }
-        if permanence.is_demo:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "demo_links_real_accounting"
-            event.save(update_fields=["purchase", "status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
         event.purchase = purchase
         event.status = PreparationSyncEvent.STATUS_APPLIED
         event.save(update_fields=["purchase", "status"])
@@ -481,15 +454,6 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
     event.purchase = purchase
 
     if operation == "substitute":
-        if permanence.is_demo:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "demo_not_allowed"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
         target_offer_item_id = event_payload.get("target_offer_item_id")
         source_purchase = purchase
         from repanier.models.offeritem import OfferItem
@@ -583,20 +547,6 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
             "source_purchase_id": source_purchase.id,
             "target_purchase_id": target_purchase.id,
         }
-
-    if permanence.is_demo:
-        if (
-            purchase.customer_invoice_id
-            and purchase.customer_invoice.permanence_id != permanence.id
-        ):
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "demo_links_real_accounting"
-            event.save(update_fields=["purchase", "status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
 
     latest_applied = (
         PreparationSyncEvent.objects.filter(

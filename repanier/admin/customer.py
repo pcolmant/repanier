@@ -191,6 +191,9 @@ class CustomerResource(resources.ModelResource):
     zero_waste = fields.Field(
         attribute="zero_waste", widget=DecimalBooleanWidget(), readonly=True
     )
+    is_assistance_enabled = fields.Field(
+        attribute="is_assistance_enabled", widget=DecimalBooleanWidget(), readonly=False
+    )
 
     def before_save_instance(self, instance, row, **kwargs):
         """
@@ -273,6 +276,7 @@ class CustomerResource(resources.ModelResource):
             "purchase",
             "group",
             "zero_waste",
+            "is_assistance_enabled",
         )
         export_order = fields
         import_id_fields = ("id",)
@@ -337,6 +341,7 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
     )
     list_filter = (
         "may_order",
+        "is_assistance_enabled",
         "subscribe_to_email",
         "valid_email",
         "is_active",
@@ -420,6 +425,7 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
                 "language",
                 "may_order",
                 "zero_waste",
+                "is_assistance_enabled",
                 "phone1",
                 "phone2",
                 "membership_fee_valid_until",
@@ -507,24 +513,7 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
         return qs
 
     def get_actions(self, request):
-        actions = super().get_actions(request)
-        this_year = timezone.now().year
-        actions.update(
-            OrderedDict(
-                create__customer_action(y)
-                for y in [this_year, this_year - 1, this_year - 2, this_year - 3]
-            )
-        )
-        if "delete_selected" in actions:
-            del actions["delete_selected"]
-        if not actions:
-            try:
-                self.list_display.remove("action_checkbox")
-            except ValueError:
-                pass
-            except AttributeError:
-                pass
-        return actions
+        return OrderedDict()
 
     def save_model(self, request, customer, form, change):
         customer.user = form.user

@@ -18,7 +18,7 @@ def compute_benchmarks():
         return members, []
 
     sales = Purchase.objects.filter(
-        permanence__is_demo=False,
+
         permanence__status__in=[
             SaleStatus.SEND, SaleStatus.WAIT_FOR_INVOICED,
             SaleStatus.INVOICED, SaleStatus.ARCHIVED,

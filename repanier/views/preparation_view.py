@@ -24,8 +24,6 @@ def _resolve(token):
     permanence = resolve_preparation_token(token)
     if permanence is None:
         raise Http404
-    if permanence.is_demo:
-        pass
     return permanence
 
 
@@ -41,14 +39,12 @@ def preparation_page(request, token):
                 "token": token,
                 "snapshot_url": "/permanence/{}/snapshot/".format(token),
                 "sync_url": "/permanence/{}/sync/".format(token),
-                "is_demo": permanence.is_demo,
                 "uncertain_arrival": _uncertain_arrival(permanence),
             },
         )
     return JsonResponse(
         {
             "permanence_id": permanence.id,
-            "is_demo": permanence.is_demo,
             "uncertain_arrival": _uncertain_arrival(permanence),
             "server_timestamp": timezone.now().isoformat(),
         }
@@ -64,12 +60,10 @@ def preparation_snapshot(request, token):
     from repanier.models.preparation import DepositContainerType
 
     customer_queryset = Customer.objects.filter(
-        is_active=True, is_anonymized=False,
+        is_active=True,
+        is_anonymized=False,
+        may_order=True,
     )
-    if permanence.is_demo:
-        customer_queryset = customer_queryset.filter(purchase__permanence=permanence).distinct()
-    else:
-        customer_queryset = customer_queryset.filter(may_order=True)
     customers = [
         {
             "id": customer.id,
@@ -87,10 +81,6 @@ def preparation_snapshot(request, token):
         ).select_related("product").order_by("long_name_v2")
     ]
     container_queryset = DepositContainerType.objects.filter(is_active=True)
-    if permanence.is_demo:
-        container_queryset = container_queryset.filter(code="DEMO-CONTAINER")
-    else:
-        container_queryset = container_queryset.exclude(code="DEMO-CONTAINER")
     deposit_types = [
         {
             "id": container.id,
@@ -116,8 +106,6 @@ def preparation_snapshot(request, token):
         )
     )
     for purchase in queryset.iterator(chunk_size=500):
-        if permanence.is_demo:
-            pass
         purchases.append(
             {
                 "purchase_id": purchase.id,
@@ -169,7 +157,6 @@ def preparation_snapshot(request, token):
     return JsonResponse(
         {
             "permanence_id": permanence.id,
-            "is_demo": permanence.is_demo,
             "uncertain_arrival": _uncertain_arrival(permanence),
             "server_timestamp": timezone.now().isoformat(),
             "purchases": purchases,

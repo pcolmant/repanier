@@ -4,204 +4,337 @@
 {% block extrahead %}
     {{ block.super }}
     {{ permanence_form.media }}
-    {% if adjustment_offers or adjustment_products %}<script defer src="{% static 'repanier/htmx/js/htmx.min.js' %}"></script>{% endif %}
+    <script>window.jQuery = window.$ = django.jQuery;</script>
+    {{ unforeseen_form.media }}
+    <script defer src="{% static 'repanier/htmx/js/htmx.min.js' %}"></script>
+    <script src="{% static 'repanier/js/admin/calculator-parser.js' %}"></script>
+    <style>
+    .caisse-bar { position: sticky; top: 0; z-index: 20; background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; }
+    .calendarbox, .clockbox { z-index: 9999 !important; }
+    .caisse-bar-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+    .caisse-metric { min-width: 140px; }
+    .caisse-metric .label { font-size: 12px; color: #666; display: block; }
+    .caisse-metric .value { font-size: 18px; font-weight: 600; }
+    .caisse-layout { display: flex; gap: 16px; align-items: flex-start; }
+    .caisse-left { flex: 0 0 33.333%; max-width: 33.333%; min-width: 320px; }
+    .caisse-right { flex: 1 1 66.666%; min-width: 320px; position: sticky; top: 100px; }
+    .caisse-producer { border: 1px solid #ddd; border-radius: 4px; margin-bottom: 8px; background: #fff; }
+    .caisse-producer.selected { border-color: #79aec8; box-shadow: 0 0 0 1px #79aec8; }
+    .caisse-producer-header { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+    .caisse-producer-name { font-weight: 600; min-width: 140px; }
+    .caisse-producer-amounts { color: #444; font-size: 13px; }
+    .caisse-producer-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .caisse-producer-edit { padding: 0 10px 10px 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 13px; }
+    .caisse-producer-edit-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+    .caisse-detail { border: 1px solid #ddd; border-radius: 4px; background: #fff; min-height: 120px; padding: 12px; }
+    .caisse-detail table { width: 100%; }
+    .caisse-detail-empty { color: #666; padding: 24px; text-align: center; }
+    #unforeseen-panel table, #unforeseen-panel .select2-container { width: 100% !important; }
+    #unforeseen-panel td input[type="text"], #unforeseen-panel td input[type="number"] { width: 100%; box-sizing: border-box; text-align: left; }
+    .caisse-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+    .caisse-badge-danger { background: #f8d7da; color: #842029; }
+    .caisse-badge-warning { background: #fff3cd; color: #664d03; }
+    .caisse-left #all-producers,
+    .caisse-left .producer_invoiced_form { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+    .caisse-left label.caisse-producer-name { cursor: pointer; }
+    @media (max-width: 1100px) {
+        .caisse-layout { flex-direction: column; }
+        .caisse-left, .caisse-right { flex: 1 1 auto; max-width: 100%; width: 100%; position: static; }
+    }
+    </style>
 {% endblock %}
 
 {% block breadcrumbs %}
     <div class="breadcrumbs">
         {% translate 'Manage' %}
-        &rsaquo; <a href="{% url 'admin:repanier_permanencedone_changelist' %}">{% translate 'Offers in payment' %}</a>
+        &rsaquo; <a href="{% url 'admin:repanier_permanencedone_changelist' %}">{% translate 'Offers history' %}</a>
         &rsaquo;
         {{ permanence }}
     </div>
 {% endblock %}
 
 {% block content %}
-    <div id="content-main">
-        <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form">{% csrf_token %}
-            <h1>{{ permanence }}</h1>
-            <p>{% translate "Please confirm your request for payments calculation" %}</p>
-            {% if closing_blocking %}
-            <div class="card border-danger mb-3">
-                <div class="card-header fw-semibold">{% translate "Closing checklist" %}</div>
-                <div class="card-body">
-                <div class="errornote">
-                    {% translate "Closing balance: blocking findings." %}
-                </div>
-                <ul class="errorlist">
-                    {% for finding in closing_blocking %}
-                        <li class="mb-2">
-                            <span class="badge text-bg-danger">{{ finding.category|default:"accounting" }}</span>
-                            <strong>{{ finding.code }}</strong>: {{ finding.message }}
-                        </li>
-                    {% endfor %}
-                </ul>
-                </div>
-            </div>
-            {% endif %}
-            {% if closing_warnings %}
-            <div class="card border-warning mb-3">
-                <div class="card-header fw-semibold">{% translate "Review before closing" %}</div>
-                <div class="card-body">
-                <div class="messagelist">
-                    {% for finding in closing_warnings %}
-                        <p>
-                            <span class="badge text-bg-warning">{{ finding.category|default:"accounting" }}</span>
-                            <strong>{% translate "Warning" %} {{ finding.code }}</strong>: {{ finding.message }}
-                        </p>
-                    {% endfor %}
-                </div>
-                </div>
-            </div>
-            {% endif %}
-            <div id="myDIV">
-                <div class="submit-row">
-                    <input type="submit" name="apply" value="{% translate "Yes, I'm sure and I have already encoded the customer's prepayments into the bank account" %}" class="default"
-                           onclick="document.getElementById('myDIV').style.display = 'none';document.getElementById('myDIVsubmitted').style.display = 'block';">
-                    <input type="submit" name="cancel" value="{% translate "No, cancel the action" %}">
-                </div>
-            </div>
-             <div id="myDIVsubmitted" style="display: none">
-                 {% translate "Please wait while payments are calculated" %}
-             </div>
-            {{ producer_invoiced_formset.management_form }}
-        <div class="form-row">
-            <div class="form-group">
-                {{ permanence_form.non_field_errors }}
-                <div class="fieldWrapper">
-                    {% if permanence_form.payment_date.errors %}
-                        <ul class="errorlist">
-                            {% for error in permanence_form.payment_date.errors %}
-                                <li>{{ error|escape }}</li>
+<div id="content-main">
+    <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form" onsubmit="var b=document.getElementById('myDIV');var s=document.getElementById('myDIVsubmitted');if(b&&s){b.style.display='none';s.style.display='block';}">{% csrf_token %}
+        {{ producer_invoiced_formset.management_form }}
+        <input type="hidden" name="{{ action_checkbox_name }}" value="{{ permanence.id|unlocalize }}"/>
+        <input type="hidden" name="action" value="{{ action }}"/>
+
+        <div class="caisse-bar">
+            <div class="caisse-bar-grid">
+                <div class="caisse-metric" style="flex:1 1 260px;">
+                    <span class="label">{% translate "Delivery" %}</span>
+                    <div class="value">
+                        <select id="caisse-permanence-select" style="font-size:16px; font-weight:600; max-width:100%;" onchange="if(this.value){window.location.href=this.value;}">
+                            {% for p in caisse_permanences %}
+                                <option value="{% url 'admin:permanence-invoice' p.id %}"{% if p.id == permanence.id %} selected{% endif %}>{{ p }}</option>
                             {% endfor %}
-                        </ul>
+                        </select>
+                    </div>
+                    <div style="font-size:12px;color:#666; display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+                        {% if closing_blocking %}
+                        <div style="background:#fff; border:1px solid #ddd; color:#333; border-radius:4px; padding:6px 8px;">
+                            <div><span class="caisse-badge caisse-badge-danger">{{ closing_blocking|length }} {% translate "blocking" %}</span></div>
+                            {% for finding in closing_blocking %}
+                            <div style="margin-top:4px;"><strong>{{ finding.code }}</strong>: {{ finding.message }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if closing_warnings %}
+                        <div style="background:#fff; border:1px solid #ddd; color:#333; border-radius:4px; padding:6px 8px;">
+                            <div><span class="caisse-badge caisse-badge-warning">{{ closing_warnings|length }} {% translate "warnings" %}</span></div>
+                            {% for finding in closing_warnings %}
+                            <div style="margin-top:4px;"><strong>{{ finding.code }}</strong>: {{ finding.message }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if is_invoice_manager %}
+                <div class="caisse-metric">
+                    <span class="label">{% translate "Payment date" %}</span>
+                    <div>{{ permanence_form.payment_date }}</div>
+                    <div style="font-size:11px;color:#666;">{{ min_payment_date }} – {{ max_payment_date }}</div>
+                    {{ permanence_form.non_field_errors }}
+                    {% if permanence_form.payment_date.errors %}
+                        <ul class="errorlist">{% for error in permanence_form.payment_date.errors %}<li>{{ error|escape }}</li>{% endfor %}</ul>
                     {% endif %}
-{#                    <label for="id_payment_date"#}
-{#                           class="repanier-label-info"></label>#}
+                </div>
+                {% endif %}
+                <div class="caisse-metric">
+                    <span class="label">{% translate "Amount due to the producer as calculated by Repanier" %}</span>
+                    <div class="value" id="caisse-total-calculated">{{ total_calculated }}</div>
+                </div>
+                <div class="caisse-metric">
+                    <span class="label">{% translate "Amount claimed by the producer" %}</span>
+                    <div class="value" id="caisse-total-to-be-invoiced">{{ total_to_be_invoiced }}</div>
                 </div>
             </div>
-            <h3>{% translate "Payment date" %}&nbsp;: {{ permanence_form.payment_date }}</h3>  ( {% translate "to be chosen between" %} {{ min_payment_date }} {% translate "and" %} {{ max_payment_date }} )
+            {% if is_invoice_manager %}
+            <div style="display:flex; justify-content:flex-end; margin-top:10px; gap:8px; align-items:center;">
+                <div id="myDIV">
+                    <input type="submit" name="apply" value="{% translate "I agree to invoice; member provisions are recorded in the bank account" %}" class="default"
+                           {% if closing_blocking %}disabled title="{% translate 'Closing balance: blocking findings.' %}"{% endif %}
+                           onclick="if(!this.form.reportValidity()){return false;}">
+                </div>
+                <div id="myDIVsubmitted" style="display:none;">{% translate "Please wait while payments are calculated" %}</div>
+            </div>
+            {% endif %}
         </div>
-        <div class="form-row">
-            <p>&nbsp;</p>
-            <h3>{% translate "Please indicate the producers you wish to pay" %}</h3>
-            <p>&nbsp;</p>
-            <ul class="repanier-flex-ul">
-                <li class="repanier-flex-ul-li">
+
+        {% if producer_invoiced_formset.non_form_errors %}
+        <div class="errornote">
+            <ul class="errorlist">{% for error in producer_invoiced_formset.non_form_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        {% if producer_invoiced_formset.errors %}
+        {% for f_err in producer_invoiced_formset.errors %}
+            {% if f_err %}
+            <div class="errornote"><ul class="errorlist">{% for field, errs in f_err.items %}<li>{{ field }}: {{ errs|join:", " }}</li>{% endfor %}</ul></div>
+            {% endif %}
+        {% endfor %}
+        {% endif %}
+        {% if zero_invoiced_purchases %}
+        <div class="card border-warning mb-3">
+            <div class="card-header fw-semibold">{% translate "Review before closing" %}</div>
+            <div class="card-body">
+                {% include "repanier/admin/closing_zero_invoiced_block.html" %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="caisse-layout">
+            <div class="caisse-left">
+                <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+                    {% if is_invoice_manager %}
                     <input id="all-producers" name="all-producers"
                            onClick="toggle_all('all-producers', 'producer_invoiced_form');"
                            autocomplete="off" type="checkbox" checked>
-                    <label for="all-producers">
-                        {% translate "Select all producers." %}
-                    </label>
-                </li>
-            </ul>
-        </div>
-        {% for f_form in producer_invoiced_formset %}
-            <div class="form-row">
-                <ul class="repanier-flex-ul">
-                    <li class="repanier-flex-ul-li repanier-ban">
+                    <label for="all-producers" style="font-weight:600;">{% translate "Select all producers." %}</label>
+                    {% endif %}
+                    <button type="button" class="button" style="min-height:36px;"
+                        onclick="var p=document.getElementById('unforeseen-panel');p.style.display=p.style.display==='none'?'block':'none';">{% translate "Unforeseen" %}</button>
+                    {% if is_invoice_manager %}
+                    <span style="color:#666;font-size:12px;">{% translate "Please indicate the producers you wish to pay" %}</span>
+                    {% endif %}
+                </div>
+                <div id="unforeseen-panel" style="display:none; margin-bottom:12px; border:1px solid #ddd; background:#fff; padding:12px;">
+                    {% include "repanier/admin/closing_unforeseen_partial.html" with success_message=None %}
+                </div>
+
+                {% for f_form in producer_invoiced_formset %}
+                <div class="caisse-producer{% if initial_producer_id and f_form.id.value|stringformat:'s' == initial_producer_id %} selected{% endif %}" data-producer-id="{{ f_form.id.value|unlocalize }}">
+                    <div class="caisse-producer-header">
                         {{ f_form.id.as_hidden }}
+                        {% if is_invoice_manager %}
                         <input id="id_form-{{ forloop.counter0 }}-selected"
                                name="form-{{ forloop.counter0 }}-selected"
                                class="producer_invoiced_form"
                                onClick="toggle('all-producers', 'id_form-{{ forloop.counter0 }}-selected' , 'producer_invoiced_form');"
                                autocomplete="off" type="checkbox" checked>
-                        <label for="id_form-{{ forloop.counter0 }}-selected">
-                            {{ f_form.short_profile_name.value }}
-                        </label>
-                    </li>
-                    <li class="repanier-flex-ul-li">
-                        {% translate ", calculated : " %}<{{ f_form.represent_this_buyinggroup.value }}>
-                        {{ f_form.calculated_invoiced_balance.value }}&nbsp;{% translate "incl. VAT" %}
-                    </li>
-                {% if not f_form.represent_this_buyinggroup.value %}
-                    <li class="repanier-flex-ul-li">
-                        , {% translate "booked" %} : &nbsp;
-                    </li>
-                    <li class="repanier-flex-ul-li">
-                        {{ f_form.to_be_invoiced_balance }}
-                    </li>
-                    <li class="repanier-flex-ul-li">
-                        &nbsp;{% if f_form.producer_price_are_wo_vat is True %}{% translate "excl. VAT" %}{% else %}
-                        {% translate "incl. VAT" %}{% endif %}
-                        , {% translate "accounting reference" %} : &nbsp;{{ f_form.invoice_reference }}
-                    </li>
-                {% endif %}
-                </ul>
+                        <label class="caisse-producer-name" for="id_form-{{ forloop.counter0 }}-selected">{{ f_form.short_profile_name.value }}</label>
+                        {% else %}
+                        <span class="caisse-producer-name">{{ f_form.short_profile_name.value }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="caisse-producer-edit">
+                        <div class="caisse-producer-edit-row">
+                            <span>{% translate "Amount due to the producer as calculated by Repanier" %}: <strong id="producer-calculated-{{ f_form.id.value|unlocalize }}">{{ f_form.calculated_invoiced_balance.value }}</strong></span>
+                        </div>
+                        {% if not f_form.represent_this_buyinggroup.value %}
+                        <div class="caisse-producer-edit-row">
+                            <span>{% translate "Amount claimed by the producer" %}:</span>
+                            {{ f_form.to_be_invoiced_balance }}
+                            <span>{% if f_form.producer_price_are_wo_vat.value %}{% translate "excl. VAT" %}{% else %}{% translate "incl. VAT" %}{% endif %}</span>
+                        </div>
+                        {% endif %}
+                        <div class="caisse-producer-edit-row">
+                            {% if not f_form.represent_this_buyinggroup.value %}
+                            <span>{% translate "Accounting reference" %}:</span>
+                            {{ f_form.invoice_reference }}
+                            {% endif %}
+                            {% if f_form.has_closing_products.value %}
+                            <button type="button"
+                               class="button"
+                               style="min-height:36px; box-sizing:border-box;{% if not f_form.represent_this_buyinggroup.value %} margin-left:auto;{% endif %}"
+                               data-products-url="{% url 'admin:permanence-closing-products' permanence.id %}?producer={{ f_form.id.value|unlocalize }}"
+                               data-producer-id="{{ f_form.id.value|unlocalize }}"
+                               onclick="loadProducerProducts(this)">{% translate "Products" %}</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
-        {% endfor %}
-        <input type="hidden" name="{{ action_checkbox_name }}" value="{{ permanence.id|unlocalize }}"/>
-        <input type="hidden" name="action" value="{{ action }}"/>
-        </form>
-        {% if adjustment_offers or adjustment_products %}
-        <section class="card border-info mb-3">
-            <h2>{% translate "Products for this delivery" %}</h2>
-            <a href="{% url 'admin:permanence-closing-products' permanence.id %}"
-               hx-get="{% url 'admin:permanence-closing-products' permanence.id %}"
-               hx-target="#closing-products" hx-swap="innerHTML">
-                {% translate "Open the product adjustment panel" %}
-            </a>
-            <div id="closing-products" aria-live="polite"></div>
-        </section>
-        <div class="card border-info mb-3" id="accounting-adjustment-section">
-            <div class="card-header fw-semibold">
-                {% translate "Accounting adjustment" %}
-            </div>
-            <div class="card-body">
-                <p>{% translate "Choose either a delivery product or a catalogue product, and assign it to a member. This changes this delivery, not the catalogue." %}</p>
-                <form method="post"
-                      action="{% url 'admin:permanence-closing-balance-adjustment' permanence.id %}"
-                      class="row g-2 align-items-end">
-                    {% csrf_token %}
-                    <input type="hidden" name="accounting_adjustment" value="1">
-                    <div class="col-md-4">
-                        <label class="form-label" for="adjustment-customer">
-                            {% translate "Member" %}
-                        </label>
-                        <select class="form-select" id="adjustment-customer" name="customer_id" required>
-                            {% for customer in adjustment_customers %}
-                                <option value="{{ customer.id }}">{{ customer.short_basket_name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label" for="adjustment-offer">
-                            {% translate "Offer" %}
-                        </label>
-                        <select class="form-select" id="adjustment-offer" name="offer_item_id">
-                            <option value="">{% translate "Choose a delivery product" %}</option>
-                            {% for offer in adjustment_offers %}
-                                <option value="{{ offer.id }}">{{ offer.get_long_name_with_customer_price }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label" for="adjustment-product">
-                            {% translate "Or catalogue product not in this delivery" %}
-                        </label>
-                        <select class="form-select" id="adjustment-product" name="product_id">
-                            <option value="">{% translate "Choose a catalogue product" %}</option>
-                            {% for product in adjustment_products %}
-                                <option value="{{ product.id }}">{{ product.producer }} — {{ product.long_name_v2 }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label" for="adjustment-quantity">
-                            {% translate "Quantity" %}
-                        </label>
-                        <input class="form-control" id="adjustment-quantity" name="quantity"
-                               type="number" min="0.0001" step="0.0001" value="1" required>
-                    </div>
-                    <div class="col-md-1">
-                        <button class="btn btn-primary w-100" type="submit" style="min-height:44px">
-                            {% translate "Add" %}
-                        </button>
-                    </div>
-                </form>
+
+            <div class="caisse-right">
+                <div class="caisse-detail" id="closing-products-detail">
+                    <div class="caisse-detail-empty">{% translate "Select a producer to display products." %}</div>
+                </div>
             </div>
         </div>
-        {% endif %}
-    </div>
+    </form>
+</div>
+<script>
+document.body.addEventListener('htmx:configRequest', function(evt) {
+    var token = document.querySelector('#repanier_confirm_action_form [name=csrfmiddlewaretoken]');
+    if (token) { evt.detail.headers['X-CSRFToken'] = token.value; }
+});
+document.body.addEventListener('unforeseenSaved', function(evt) {
+    var pid = evt.detail && (evt.detail.producerId || evt.detail.value && evt.detail.value.producerId);
+    if (!pid) return;
+    var selected = document.querySelector('.caisse-producer.selected button[data-products-url]');
+    if (selected && String(selected.getAttribute('data-producer-id')) === String(pid)) {
+        loadProducerProducts(selected);
+    }
+});
+var pendingAdjustOfferId = null;
+function openAdjustOffer(producerId, offerItemId) {
+    pendingAdjustOfferId = String(offerItemId);
+    loadProducerProducts(String(producerId));
+}
+document.body.addEventListener('htmx:afterSwap', function(evt) {
+    var target = evt.detail && evt.detail.target;
+    if (!target) return;
+    if (target.id === 'unforeseen-container') {
+        var jq = (window.django && window.django.jQuery) || window.jQuery;
+        if (jq) {
+            jq(target).find('select.select2-hidden-accessible').each(function() {
+                if (jq(this).data('select2')) { jq(this).select2('destroy'); }
+            });
+            jq(target).find('.select2-container').remove();
+        }
+        return;
+    }
+    if (target.id === 'zero-invoiced-block') {
+        var selected = document.querySelector('.caisse-producer.selected button[data-products-url]');
+        if (selected) { loadProducerProducts(selected); }
+        return;
+    }
+    if (!pendingAdjustOfferId) return;
+    if (target.id !== 'closing-products-detail') return;
+    var buttons = target.querySelectorAll('button[hx-get*="closing-adjust-offer/"]');
+    for (var i = 0; i < buttons.length; i++) {
+        var href = buttons[i].getAttribute('hx-get') || '';
+        if (href.indexOf('/closing-adjust-offer/' + pendingAdjustOfferId + '/') !== -1 || href.endsWith('/' + pendingAdjustOfferId + '/')) {
+            pendingAdjustOfferId = null;
+            buttons[i].click();
+            return;
+        }
+    }
+    pendingAdjustOfferId = null;
+});
+function dedupeUnforeseenSelect2() {
+    var container = document.getElementById('unforeseen-container');
+    if (!container) return;
+    var jq = (window.django && window.django.jQuery) || window.jQuery;
+    if (!jq) return;
+    jq(container).find('select[data-autocomplete-light-function]').each(function() {
+        var $s = jq(this);
+        var containers = $s.nextAll('.select2-container');
+        if (containers.length > 1) { containers.slice(1).remove(); containers = $s.nextAll('.select2-container'); }
+        if (containers.length === 1 && !$s.hasClass('select2-hidden-accessible')) {
+            $s.addClass('select2-hidden-accessible');
+        }
+    });
+}
+document.body.addEventListener('htmx:afterSettle', function(evt) {
+    var target = evt.detail && evt.detail.target;
+    if (!target) return;
+    if (target.id === 'unforeseen-container' || (target.querySelector && target.querySelector('#unforeseen-container'))) {
+        setTimeout(dedupeUnforeseenSelect2, 0);
+        setTimeout(dedupeUnforeseenSelect2, 50);
+        setTimeout(dedupeUnforeseenSelect2, 250);
+    }
+});
+function toggleAdjustRow(rowId, cellId, url) {
+    var row = document.getElementById(rowId);
+    if (!row) return;
+    var isHidden = row.style.display === 'none' || getComputedStyle(row).display === 'none';
+    if (isHidden) {
+        document.querySelectorAll('tr[id^="adjust-offer-"], tr[id^="adjust-basket-"]').forEach(function(other) {
+            if (other.id === rowId) return;
+            other.style.display = 'none';
+            var c = other.querySelector('td');
+            if (c) { c.innerHTML = ''; }
+        });
+        row.style.display = 'table-row';
+        htmx.ajax('GET', url, {target: '#' + cellId, swap: 'innerHTML'});
+    } else {
+        row.style.display = 'none';
+        var cell = document.getElementById(cellId);
+        if (cell) { cell.innerHTML = ''; }
+    }
+}
+function loadProducerProducts(btnOrId) {
+    var btn, producerId, url;
+    if (typeof btnOrId === 'string' || typeof btnOrId === 'number') {
+        producerId = String(btnOrId);
+        btn = document.querySelector('[data-producer-id="' + producerId + '"][data-products-url]');
+        if (!btn) return;
+        url = btn.getAttribute('data-products-url');
+    } else {
+        btn = btnOrId;
+        producerId = btn.getAttribute('data-producer-id');
+        url = btn.getAttribute('data-products-url');
+    }
+    document.querySelectorAll('.caisse-producer').forEach(function(el) {
+        el.classList.toggle('selected', el.getAttribute('data-producer-id') === producerId);
+    });
+    var target = document.getElementById('closing-products-detail');
+    if (!target || !url) return;
+    target.innerHTML = '<div class="caisse-detail-empty">...</div>';
+    if (window.htmx) {
+        htmx.ajax('GET', url, {target: target, swap: 'innerHTML'});
+    } else {
+        fetch(url, {headers: {'HX-Request': 'true'}})
+            .then(function(r){ return r.text(); })
+            .then(function(html){ target.innerHTML = html; });
+    }
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var initial = '{{ initial_producer_id|default:""|unlocalize }}';
+    if (initial) { loadProducerProducts(initial); }
+});
+</script>
 {% endblock %}

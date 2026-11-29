@@ -32,6 +32,7 @@ def export_invoice(
     producer=None,
     wb=None,
     sheet_name=EMPTY_STRING,
+    filters=None,
 ):
     """
     Exporte le détail des achats préparés pour facturation (filtrable par permanence, année, client ou producteur).
@@ -41,9 +42,25 @@ def export_invoice(
 
     hide_producer_prices = producer is None
     hide_customer_prices = customer is None
+    if filters is not None:
+        from repanier.models.customer import Customer
+        from repanier.models.permanence import Permanence
+        from repanier.models.producer import Producer
+
+        if year is None:
+            year = getattr(filters, "year", None)
+        if permanence is None and getattr(filters, "permanence_id", None):
+            permanence = Permanence.objects.filter(pk=filters.permanence_id).first()
+        if customer is None and len(getattr(filters, "customer_ids", [])) == 1:
+            customer = Customer.objects.filter(pk=filters.customer_ids[0]).first()
+        if producer is None and len(getattr(filters, "producer_ids", [])) == 1:
+            producer = Producer.objects.filter(pk=filters.producer_ids[0]).first()
+        hide_producer_prices = producer is None
+        hide_customer_prices = customer is None
+
     purchase_set = Purchase.objects.get_invoices(
         permanence=permanence, year=year, customer=customer, producer=producer
-    ).filter(permanence__is_demo=False).select_related(
+    ).select_related(
         'permanence',
         'producer',
         'customer',
@@ -51,6 +68,17 @@ def export_invoice(
         'offer_item',
         'offer_item__department_for_customer',
     )
+    if filters is not None:
+        if getattr(filters, "status", None):
+            purchase_set = purchase_set.filter(status=filters.status)
+        if getattr(filters, "group_id", None):
+            purchase_set = purchase_set.filter(customer__group_id=filters.group_id)
+        if getattr(filters, "offer_id", None):
+            purchase_set = purchase_set.filter(offer_item_id=filters.offer_id)
+        if getattr(filters, "producer_ids", None) and producer is None:
+            purchase_set = purchase_set.filter(producer_id__in=filters.producer_ids)
+        if getattr(filters, "customer_ids", None) and customer is None:
+            purchase_set = purchase_set.filter(customer_invoice__customer_charged_id__in=filters.customer_ids)
     if purchase_set.exists():
         wb, ws = new_landscape_a4_sheet(wb, sheet_name, permanence or year)
         row = []
