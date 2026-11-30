@@ -18,7 +18,7 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from repanier.const import BankMovement, SaleStatus, Vat
+from repanier.const import BankAccountBusinessReason, BankMovement, SaleStatus, Vat
 from repanier.models.bankaccount import BankAccount
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
@@ -232,6 +232,37 @@ class IndividualInvoicingTest(InvoicingFixtureMixin, TestCase):
         payment = BankAccount.objects.get(operation_comment="Payment")
         self.assertEqual(payment.customer_invoice_id, invoice.id)
         self.assertEqual(payment.permanence_id, self.permanence.id)
+
+    def test_customer_payment_on_a_zero_total_invoice_is_integrated(self):
+        # Regression: invoicing used to 500 when a payment recorded before
+        # invoicing was attached to a customer invoice with a zero total.
+        # The explicit-movement validation targets manual entry, not the
+        # automatic attachment done by Permanence.invoice().
+        user = User.objects.create_user(
+            username="empty@example.com", email="empty@example.com", password="x"
+        )
+        empty_customer = Customer.objects.create(
+            user=user, short_basket_name="Empty", may_order=True
+        )
+        CustomerInvoice.get_or_create_invoice(
+            permanence_id=self.permanence.id,
+            customer_id=empty_customer.id,
+            status=SaleStatus.OPENED,
+        )
+        BankAccount.objects.create(
+            customer_id=empty_customer.id,
+            operation_date=datetime.date.today(),
+            operation_status=BankAccountBusinessReason.CUSTOMER_PAYMENT,
+            operation_comment="Payment zero",
+            bank_amount_in=D("10.00"),
+        )
+        self.invoice()
+
+        payment = BankAccount.objects.get(operation_comment="Payment zero")
+        self.assertEqual(payment.permanence_id, self.permanence.id)
+        self.assertIsNotNone(payment.customer_invoice_id)
+        empty_customer.refresh_from_db()
+        self.assertEqual(empty_customer.balance.amount, D("10.00"))
 
 
 class GroupInvoicingTest(InvoicingFixtureMixin, TestCase):
