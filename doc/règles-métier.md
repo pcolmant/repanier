@@ -281,6 +281,77 @@ Si une permanence a une date de clôture automatique, le cron la ferme
 et transmet les commandes à partir de l’heure de clôture configurée pour
 le site. Laisser la date vide pour clôturer la permanence manuellement.
 
+### Ajustements avant facturation
+
+Pour une permanence réelle en `SEND`, le panneau de clôture donne accès
+aux fiches des produits de la livraison. Une modification de prix y concerne
+la livraison ; la case explicite de mise à jour du catalogue rend également
+le prix durable. Les achats concernés et les totaux de leurs factures sont
+recalculés. La fiche catalogue séparée modifie le produit pour l'avenir.
+
+On peut attribuer à un membre un article de la livraison qui n'avait pas été
+commandé ou un article actif du catalogue absent de la livraison, si son
+fournisseur participe à la permanence. Les paniers et articles spéciaux
+(consignes et cotisations) ne sont pas ajoutés par cette dernière voie.
+L'achat est relié aux trois factures et conserve une quantité commandée nulle ;
+les erreurs annulent la transaction. Aucun paiement ni mouvement bancaire
+n'est créé par cet ajustement.
+
+### Validation tacite des remises aux groupes
+
+`python manage.py auto_validate_group_deliveries --dry-run` affiche les
+candidats et les dossiers en attente ; sans `--dry-run`, seuls les états
+de préparation éligibles sont validés. `--days` fixe le délai, à deux
+jours par défaut, après la date de permanence **et** la remise enregistrée.
+La permanence doit être ouverte à la préparation, en statut `SEND`, et
+ne pas être une démonstration. Un conflit, un rejet ou tout événement
+non appliqué bloque la permanence.
+
+Une ligne doit avoir une remise et une réception enregistrées, sans
+anomalie de colis ni substitution, et ses quantités commandée,
+préparée, reçue et facturée doivent concorder. Les quantités relevées
+dans les événements de préparation et de réception doivent aussi être
+lisibles et conformes. Une ambiguïté ou un écart d'une ligne bloque
+toutes les lignes en remise de ce point de livraison ; le dossier reste en attente pour
+revue humaine ; aucune écriture bancaire ni modification de solde n'est
+créée. Cette règle conservatrice n'impute pas les écarts collectifs.
+
+Les exemples d'exploitation des commandes et timers, ainsi que l'utilitaire
+de proposition d'alias en lecture seule, sont décrits dans
+`doc/exploitation-batch.md`.
+
+Sur une ligne groupée standard, le bouton OK enregistre pour chaque achat
+une préparation si nécessaire, puis une réception et une remise au groupe,
+dans cet ordre. Après synchronisation, l'état est « remis au groupe »,
+et non « validé » : la validation tacite intervient ultérieurement.
+Une remise en conflit reste bloquée pour examen par le responsable.
+
+Un arrivage incertain lié à une distribution est signalé au panier et
+en préparation ; il ne rend pas les créneaux indisponibles et ne valide
+pas à lui seul les lignes de préparation.
+La distribution est actuellement liée à une seule `Offer` : le signal
+ne détaille pas les arrivages par producteur ni par article lorsque la
+permanence comprend plusieurs offres fournisseur. Les offres non liées
+ne sont pas prises en compte ; cette granularité nécessite une évolution
+du modèle avant de pouvoir être exploitée.
+
+### Créneaux de retrait et limites hors ligne
+
+Sur le panier d'une commande ouverte, le membre peut enregistrer un
+créneau de la distribution liée à sa permanence. Un créneau unique est
+attribué automatiquement lors de l'initialisation ; avec plusieurs
+créneaux, aucun choix n'est imposé. Changer de créneau annule une
+confirmation déjà envoyée : le membre doit confirmer à nouveau. Le
+même créneau ne l'annule pas. Les commandes fermées ou facturées ne
+permettent plus de modifier le créneau. Aucun créneau n'est requis
+pour les permanences qui n'en possèdent pas.
+
+La validation tacite ne voit que les événements reçus par le serveur :
+un écart encore en attente sur un GSM hors ligne ne peut pas bloquer
+la commande. Synchroniser les appareils et traiter les conflits avant
+de l'exécuter ; le délai ne garantit pas que tous les GSM ont été
+reconnectés.
+
 ### La langue des mails aux membres
 
 Le site est multilingue (les langues vivent dans l'ini,
@@ -290,7 +361,7 @@ français quel que soit son profil. La confirmation de commande —
 planifiée, confirmée à la main ou annulée — est construite et envoyée
 dans **la langue du membre** (`Customer.language`) : sujet, corps et
 pièce jointe (`in_customer_language`, `export_order_2_1_customer`).
-La langue se règle sur l'écran consommateur de l'admin, à côté de
+La langue se règle sur l'écran membre de l'admin, à côté de
 l'abonnement aux mails — la coordination peut la voir et la corriger
 — **et sur l'écran « Mes données » du membre, qui la choisit
 lui-même**. Sur cet écran, l'**adresse email de connexion s'affiche
@@ -333,8 +404,8 @@ Test : `test_invoicing.py` (PartialDeliveryPointClosureTest).
 
 ### La règle de 3
 
-Répartir un produit livré entre les consommateurs **au pro rata** pour
-que le total facturé aux consommateurs corresponde au centime au
+Répartir un produit livré entre les membres **au pro rata** pour
+que le total facturé aux membres corresponde au centime au
 montant facturé par le producteur. Exemple : 10 kg commandés, le
 producteur livre 10,5 kg mais en facture 10 — chacun reçoit (et paie)
 sa part, le **dernier achat absorbe le résidu d'arrondi**.
@@ -401,13 +472,13 @@ raccourcit jamais une date prolongée ensuite par une autre permanence
 calculée par cette permanence).
 Tests : `test_membership_fee_cancel.py`.
 
-### Les comptes du site (consommateur / producteur)
+### Les comptes du site (membre / producteur)
 
-Le site Repanier lui-même possède un compte consommateur et un compte
+Le site Repanier lui-même possède un compte membre et un compte
 producteur (auto-créés par `Customer.get_or_create_group` /
 `Producer.get_or_create_group`, flag `represent_this_buyinggroup`) :
 
-- le **compte consommateur** prend en charge casses, invendus et
+- le **compte membre** prend en charge casses, invendus et
   ajustements pour la bonne entente du groupe ;
 - le **compte producteur** vend les cotisations et tout produit mis
   gratuitement à disposition et revendu.
@@ -434,7 +505,7 @@ producteur (auto-créés par `Customer.get_or_create_group` /
   livres inertes à total nul** : coquilles de la scission, groupes de
   points de livraison sans aucune facturation et leurs membres qui
   n'ont rien commandé, et les livres des comptes du site eux-mêmes —
-  le livre consommateur du site tant qu'aucun profit, taxe ou
+  le livre membre du site tant qu'aucun profit, taxe ou
   ajustement n'y a rattaché de mouvement, le livre producteur du site
   tant qu'il ne porte ni les deltas du groupe ni les produits vendus
   par le site. Un livre portant un achat ou un paiement ne peut
@@ -474,7 +545,7 @@ tard, jusqu'au paiement du dernier (`Permanence.invoice`,
   paie ce qu'il a reçu, le producteur est payé pour le livré réel ;
 - un producteur peut **réclamer moins que le calculé** à n'importe
   quel tour (y compris à l'enfant) : la différence devient un PROFIT
-  du compte consommateur du site, attaché à la facture site de la
+  du compte membre du site, attaché à la facture site de la
   permanence du tour ;
 - la scission **copie** les factures clients plutôt qu'elle ne les
   déplace, puis la facturation du parent **supprime les coquilles
@@ -512,7 +583,7 @@ tard, jusqu'au paiement du dernier (`Permanence.invoice`,
 - six classes d'invariants : les soldes clients (solde initial +
   banque attachée − livres facturés), les soldes producteurs (idem,
   moins les corrections PROFIT, qui doivent aussi correspondre à ce
-  que la facturation a réellement booké sur le compte consommateur
+  que la facturation a réellement booké sur le compte membre
   du site), les totaux des livres recalculés depuis les achats
   (transport et arrondi belge compris), les totaux des sessions
   (facturé aux clients == booké aux producteurs), les tampons de
@@ -530,6 +601,21 @@ tard, jusqu'au paiement du dernier (`Permanence.invoice`,
   Tests : `test_audit_accounting.py` (le journal sain reste muet,
   une rayure par classe est attrapée, et chaque audit prouve son
   caractère lecture seule par un instantané avant/après).
+
+### Écran Exports
+
+- L’écran Exports (`repanier/views/accounting_exports_view.py`) regroupe les rapports par sections. La visibilité de certains rapports dépend du mode comptable (`AccountingPolicy.accounting_mode()`).
+- La section **« Facturation / Comptabilité »** (comptes membres, comptes producteurs, rapport comptable par permanence) n’est affichée qu’en mode `INTERNAL_BANK`.
+- En mode `SIMPLE_ORDERS`, les rapports **« Liste des achats (permanence) »** et **« Trace de préparation »** sont masqués.
+
+### Caisse
+
+- La Caisse (`admin:permanence-caisse` / `permanence-invoice`) est disponible en mode `INTERNAL_BANK` pour les gestionnaires de facturation, les gestionnaires de commande et les superutilisateurs. Elle ne présente que des permanences au statut `SEND`.
+- Pour un gestionnaire de facturation (ou superutilisateur), la caisse ouvre la première permanence `SEND` à facturer ; pour un gestionnaire de commande seul, la plus récente. Le sélecteur ne liste que les permanences `SEND`.
+- Un gestionnaire de commande peut consulter la caisse et modifier les données de clôture d’une permanence `SEND`, mais ne peut pas confirmer la facturation : date de paiement, cases de sélection des producteurs, « Tous les producteurs » et bouton de confirmation sont masqués ; le POST `apply` est réservé au gestionnaire de facturation/superutilisateur.
+- Les ajustements se font inline (HTMX) sans quitter l’écran : quantités/prix/règle de 3 par produit, ajustement par panier, imprévus, et résolution des lignes à quantité facturée nulle (« Livré » / « Non livré »). Après sauvegarde, les totaux caisse et producteur sont recalculés et rafraîchis (OOB).
+- L’ajustement produit permet de modifier le nom de la livraison (`OfferItem.long_name_v2`, uniquement cette livraison), le prix unitaire producteur et la consigne unitaire (consigne hors TVA). Le prix est saisi HT ou TTC selon `producer.producer_price_are_wo_vat` ; `price_list_multiplier` n’est ni affiché ni modifiable en caisse.
+- Après facturation réussie, l’écran de confirmation des paiements propose « Retour à la caisse » ; si aucune permanence `SEND` ne reste, la caisse affiche « Aucune permanence à traiter » et redirige vers l’historique.
 
 ---
 

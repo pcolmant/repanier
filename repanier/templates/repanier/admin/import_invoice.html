@@ -4,7 +4,7 @@
 {% block breadcrumbs %}
     <div class="breadcrumbs">
         {% translate 'Manage' %}
-        &rsaquo; <a href="{% url 'admin:repanier_permanencedone_changelist' %}">{% translate 'Offers in payment' %}</a>
+        &rsaquo; <a href="{% url 'admin:repanier_permanencedone_changelist' %}">{% translate 'Offers history' %}</a>
         &rsaquo;
         {{ sub_title }}
     </div>
@@ -45,6 +45,7 @@
             </div>
 
             <input type="hidden" name="action" value="{{ action }}"/>
+            <input type="hidden" name="next" value="{{ next }}"/>
         </form>
     </div>
 {% endblock %}

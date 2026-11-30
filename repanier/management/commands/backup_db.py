@@ -36,6 +36,18 @@ class Command(BaseCommand):
             default=10,
             help="Max attachment size in MB before splitting email parts (default: 10).",
         )
+        parser.add_argument(
+            "--rclone-remote",
+            type=str,
+            default=None,
+            help="Target rclone remote and base path (e.g. gdrive:repanier-db-backups). If set, uploads dump and migrations to Google Drive.",
+        )
+        parser.add_argument(
+            "--rclone-config",
+            type=str,
+            default=None,
+            help="Optional path to rclone.conf (useful under cron/systemd).",
+        )
 
     def handle(self, *args, **options):
         db_name = settings.DJANGO_SETTINGS_DATABASE_NAME
@@ -99,6 +111,48 @@ class Command(BaseCommand):
                 if res_mig.returncode != 0:
                     self.stderr.write(f"Migration backup failed: {res_mig.stderr}")
                     return
+
+            # 2b. Envoi vers Google Drive via rclone
+            rclone_remote = options["rclone_remote"]
+            rclone_config = options["rclone_config"]
+            drive_retention_days = options["retention_days"]
+
+            if rclone_remote:
+                drive_target = f"{rclone_remote.rstrip('/')}/{db_name}"
+                rclone_base_cmd = ["rclone"]
+                if rclone_config:
+                    rclone_base_cmd.extend(["--config", rclone_config])
+
+                files_to_upload = [str(db_backup_path)]
+                if mig_backup_path.exists():
+                    files_to_upload.append(str(mig_backup_path))
+
+                for src_file in files_to_upload:
+                    copy_cmd = [
+                        *rclone_base_cmd,
+                        "copy",
+                        src_file,
+                        drive_target,
+                        "--transfers", "4",
+                        "--checkers", "8",
+                    ]
+                    res_rc = subprocess.run(copy_cmd, capture_output=True, text=True)
+                    if res_rc.returncode != 0:
+                        self.stderr.write(f"rclone upload failed for {src_file}: {res_rc.stderr}")
+                        return
+
+                self.stdout.write(f"Uploaded backup to {drive_target}")
+
+                if drive_retention_days > 0:
+                    cleanup_cmd = [
+                        *rclone_base_cmd,
+                        "delete",
+                        drive_target,
+                        "--min-age", f"{drive_retention_days}d",
+                    ]
+                    res_del = subprocess.run(cleanup_cmd, capture_output=True, text=True)
+                    if res_del.returncode != 0:
+                        self.stderr.write(f"rclone cleanup warning: {res_del.stderr}")
 
             # 3. Rotation locale si --backup-dir est défini
             if backup_dir_opt and retention_days > 0:

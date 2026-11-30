@@ -1,0 +1,363 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% static 'admin/js/vendor/jquery/jquery.js' %}"></script>
+    <script src="{% static 'admin/js/jquery.init.js' %}"></script>
+    <script>window.jQuery = window.$ = django.jQuery;</script>
+    {{ form.media }}
+    <style>
+        .ae-layout { display: grid; gap: 1rem; }
+        .ae-panel { background: var(--body-bg, #fff); border: 1px solid var(--hairline-color, #ddd); border-radius: 4px; padding: 1rem; }
+        .ae-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem 1rem; }
+        .ae-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .ae-grid-period { grid-template-columns: minmax(0, 0.2fr) minmax(0, 0.45fr) minmax(0, 1fr) minmax(0, 0.35fr); }
+        .ae-grid-statuses { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 4fr); }
+        .ae-field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+        .ae-field input, .ae-field select { width: 100%; max-width: 100%; }
+        .ae-field-full { grid-column: 1 / -1; }
+        .ae-help { color: var(--body-quiet-color, #666); font-size: .85em; margin-top: .25rem; }
+        .ae-errors { color: var(--error-fg, #ba2121); font-size: .85em; margin-top: .25rem; }
+        .ae-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+        .ae-actions .button { padding: 10px 15px; font-size: 0.875rem; line-height: 1.2; }
+        .ae-chips { display: flex; gap: .5rem; flex-wrap: wrap; margin: .5rem 0 0; padding: 0; list-style: none; }
+        .ae-chip { background: var(--darkened-bg, #f5f5f5); border: 1px solid var(--hairline-color, #ddd); border-radius: 999px; padding: .2rem .6rem; font-size: .85em; }
+        .ae-section { margin-top: 1.5rem; }
+        .ae-section h2 { margin: 0 0 .75rem 0; font-size: 1.1rem; }
+        .ae-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .ae-card h3 { margin-top: 0; margin-bottom: .25rem; }
+        .ae-meta { font-size: .9em; color: var(--body-quiet-color, #666); margin: .25rem 0; }
+        .ae-muted { color: var(--body-quiet-color, #666); }
+        .ae-preview { margin-top: .75rem; overflow-x: auto; }
+        .ae-preview table { width: 100%; border-collapse: collapse; }
+        .ae-preview th, .ae-preview td { border-bottom: 1px solid var(--hairline-color, #ddd); padding: .35rem; text-align: left; vertical-align: top; font-size: .9em; }
+        .ae-count { font-weight: 600; }
+        .ae-unavailable { opacity: .7; }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="ae-layout">
+    <div>
+        <h1>{% translate "Exports" %}</h1>
+        <p class="ae-muted">{% translate "Select a scope, preview the results, then download the corresponding XLSX export." %}</p>
+    </div>
+
+    <form method="get" id="accounting-export-form" class="ae-panel">
+        <h2>{% translate "Filters" %}</h2>
+
+        {% if form.non_field_errors %}
+            <div class="ae-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <h3>{% translate "Period and permanence" %}</h3>
+        <div class="ae-grid ae-grid-period">
+            <div class="ae-field">
+                <label for="{{ form.year.id_for_label }}">{{ form.year.label }}</label>
+                {{ form.year }}
+                {% for error in form.year.errors %}<div class="ae-errors">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="ae-field">
+                <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+                {{ form.status }}
+                {% for error in form.status.errors %}<div class="ae-errors">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="ae-field">
+                <label for="{{ form.permanence.id_for_label }}">{{ form.permanence.label }}</label>
+                {{ form.permanence }}
+                {% for error in form.permanence.errors %}<div class="ae-errors">{{ error }}</div>{% endfor %}
+            </div>
+            <div></div>
+        </div>
+
+        <h3>{% translate "Actors and offer" %}</h3>
+        <div class="ae-grid ae-grid-3">
+            <div class="ae-field">
+                <label for="{{ form.producer.id_for_label }}">{{ form.producer.label }}</label>
+                {{ form.producer }}
+                {% for error in form.producer.errors %}<div class="ae-errors">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="ae-field">
+                <label for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
+                {{ form.customer }}
+                {% for error in form.customer.errors %}<div class="ae-errors">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="ae-field">
+                <label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
+                {{ form.group }}
+                {% for error in form.group.errors %}<div class="ae-errors">{{ error }}</div>{% endfor %}
+            </div>
+        </div>
+        <div class="ae-grid" style="margin-top:.75rem;">
+            <div class="ae-field ae-field-full">
+                <label for="{{ form.offer.id_for_label }}">{{ form.offer.label }}</label>
+                {{ form.offer }}
+                {% if form.offer.help_text %}<div class="ae-help">{{ form.offer.help_text }}</div>{% endif %}
+                {% for error in form.offer.errors %}<div class="ae-errors">{{ error }}</div>{% endfor %}
+            </div>
+        </div>
+
+
+
+        <div class="ae-actions">
+            <button type="submit" class="button default" style="display:none">{% translate "Apply filters" %}</button>
+            <button type="button" class="button" onclick="window.location.href='{% url 'repanier:accounting_exports' %}'">{% translate "Reset filters" %}</button>
+        </div>
+
+        {% if active_filters %}
+            <ul class="ae-chips" aria-label="{% translate 'Active filters' %}">
+                {% for f in active_filters %}
+                    <li class="ae-chip"><strong>{{ f.label }}:</strong> {{ f.value }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </form>
+
+    {% for section in export_sections %}
+    <section class="ae-section">
+        <h2>{{ section.title }}</h2>
+        <div class="ae-cards">
+            {% for card in section.cards %}
+                <div class="ae-panel {% if not card.available %}ae-unavailable{% endif %}">
+                    <h3>{{ card.title }}</h3>
+                    <p class="ae-muted">{{ card.description }}</p>
+                    <p class="ae-meta"><strong>{% translate "Filters applied" %}:</strong> {{ card.filters|join:", " }}</p>
+                    <p class="ae-meta"><strong>{% translate "Filters not applied" %}:</strong> {{ card.ignored|join:", " }}</p>
+
+                    {% if not card.available %}
+                        <p class="ae-muted">{% translate "Unavailable with the current filters or selection." %}</p>
+                    {% else %}
+                        <p class="ae-meta"><span class="ae-count">{{ card.count }}</span> {% translate "result(s)" %}{% if card.preview and card.preview_type != "none" %} — {% translate "preview of first 5" %}{% endif %}</p>
+                        <div class="ae-actions">
+                            {% if card.count > 0 %}
+                            <button type="submit" name="download" value="{{ card.key }}" form="accounting-export-form" class="button" {% if not valid_form %}disabled{% endif %}>
+                                {% translate "Download" %}
+                            </button>
+                            {% endif %}
+                            {% if card.preview_type != "none" and card.count > 0 %}
+                            <button type="button" class="button ae-preview-toggle" data-target="preview-{{ card.key }}" {% if not valid_form %}disabled{% endif %}>
+                                {% translate "Preview" %}
+                            </button>
+                            {% endif %}
+                            {% if card.import_url %}
+                            <a href="{{ card.import_url }}" class="button">{{ card.import_label }}</a>
+                            {% endif %}
+                        </div>
+
+                        {% if card.preview_type != "none" %}
+                        <div class="ae-preview" id="preview-{{ card.key }}" style="display:none;">
+                            {% if not valid_form and has_query %}
+                                <p class="ae-errors">{% translate "Fix filter errors before previewing or exporting." %}</p>
+                            {% elif card.count == 0 %}
+                                <p class="ae-muted">{% translate "No results for this scope." %}</p>
+                            {% else %}
+                                {% if card.preview_type == "producer" %}
+                                    <table>
+                                        <thead><tr><th>{% translate "Permanence" %}</th><th>{% translate "Producer" %}</th><th>{% translate "Status" %}</th><th>{% translate "Total" %}</th></tr></thead>
+                                        <tbody>
+                                        {% for invoice in card.preview %}
+                                            <tr>
+                                                <td>{{ invoice.permanence }}</td>
+                                                <td>{{ invoice.producer }}</td>
+                                                <td>{{ invoice.get_status_display }}</td>
+                                                <td>{{ invoice.get_total_price_with_tax }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% elif card.preview_type == "member" %}
+                                    <table>
+                                        <thead><tr><th>{% translate "Member" %}</th><th>{% translate "Group" %}</th><th>{% translate "Balance" %}</th></tr></thead>
+                                        <tbody>
+                                        {% for customer in card.preview %}
+                                            <tr>
+                                                <td>{{ customer.short_basket_name }}</td>
+                                                <td>{{ customer.group.short_basket_name|default:"" }}</td>
+                                                <td>{{ customer.balance }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% elif card.preview_type == "producer_single" %}
+                                    <table>
+                                        <thead><tr><th>{% translate "Producer" %}</th><th>{% translate "Balance" %}</th></tr></thead>
+                                        <tbody>
+                                        {% for producer in card.preview %}
+                                            <tr>
+                                                <td>{{ producer.short_profile_name }}</td>
+                                                <td>{{ producer.get_admin_balance }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% elif card.preview_type == "trace" %}
+                                    <p class="ae-meta">{% translate "Events" %}: {{ card.trace_count }} — {% translate "Deposit receipts" %}: {{ card.receipt_count }}</p>
+                                    <table>
+                                        <thead><tr><th>{% translate "Permanence" %}</th><th>{% translate "Operation" %}</th><th>{% translate "Status" %}</th><th>{% translate "Validated at" %}</th></tr></thead>
+                                        <tbody>
+                                        {% for event in card.preview %}
+                                            <tr>
+                                                <td>{{ event.permanence }}</td>
+                                                <td>{{ event.operation }}</td>
+                                                <td>{{ event.accounting_status|default:event.status }}</td>
+                                                <td>{{ event.validated_at|default:"" }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% elif card.preview_type == "purchase" %}
+                                    <table>
+                                        <thead><tr><th>{% translate "Permanence" %}</th><th>{% translate "Producer" %}</th><th>{% translate "Member" %}</th><th>{% translate "Offer" %}</th><th>{% translate "Invoiced" %}</th></tr></thead>
+                                        <tbody>
+                                        {% for purchase in card.preview %}
+                                            <tr>
+                                                <td>{{ purchase.permanence }}</td>
+                                                <td>{{ purchase.producer }}</td>
+                                                <td>{{ purchase.customer.short_basket_name }}</td>
+                                                <td>{{ purchase.offer_item.long_name_v2 }}</td>
+                                                <td>{{ purchase.quantity_invoiced }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% elif card.preview_type == "tariff" %}
+                                    <table>
+                                        <thead><tr><th>{% translate "Reference" %}</th><th>{% translate "Department" %}</th><th>{% translate "Producer" %}</th><th>{% translate "Product" %}</th></tr></thead>
+                                        <tbody>
+                                        {% for product in card.preview %}
+                                            <tr>
+                                                <td>{{ product.reference|default:"" }}</td>
+                                                <td>{{ product.department_for_customer.short_name_v2|default:"" }}</td>
+                                                <td>{{ product.producer.short_profile_name }}</td>
+                                                <td>{{ product.get_long_name_with_customer_price }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+<script>
+(function () {
+    document.querySelectorAll('.ae-preview-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var target = document.getElementById(btn.dataset.target);
+            if (!target) return;
+            var hidden = target.style.display === 'none';
+            target.style.display = hidden ? '' : 'none';
+        });
+    });
+    var form = document.getElementById('accounting-export-form');
+    var downloadInProgress = false;
+
+    function getCookie(name) {
+        var match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()\[\]\\\/\+^])/g, '\\$1') + '=([^;]*)'));
+        return match ? decodeURIComponent(match[1]) : null;
+    }
+    function clearCookie(name) {
+        document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax';
+    }
+    function setDownloadButtonsDisabled(disabled) {
+        if (!form) return;
+        form.querySelectorAll('button[name="download"]').forEach(function (b) {
+            if (disabled) {
+                if (b.disabled) b.dataset.wasDisabled = '1';
+                b.disabled = true;
+            } else {
+                if (b.dataset.wasDisabled !== '1') b.disabled = false;
+                delete b.dataset.wasDisabled;
+            }
+        });
+    }
+    function startDownloadWait(token) {
+        downloadInProgress = true;
+        setDownloadButtonsDisabled(true);
+        var tries = 0;
+        var timer = setInterval(function () {
+            tries++;
+            if (getCookie('repanier_export_download') || tries > 120) {
+                clearInterval(timer);
+                clearCookie('repanier_export_download');
+                setDownloadButtonsDisabled(false);
+                downloadInProgress = false;
+                var tokenInput = form.querySelector('input[name="download_token"]');
+                if (tokenInput) tokenInput.remove();
+            }
+        }, 500);
+    }
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            var submitter = e.submitter;
+            if (submitter && submitter.name === 'download') {
+                if (downloadInProgress) {
+                    e.preventDefault();
+                    return;
+                }
+                var token = Date.now().toString(36) + Math.random().toString(36).slice(2);
+                var tokenInput = form.querySelector('input[name="download_token"]');
+                if (!tokenInput) {
+                    tokenInput = document.createElement('input');
+                    tokenInput.type = 'hidden';
+                    tokenInput.name = 'download_token';
+                    form.appendChild(tokenInput);
+                }
+                tokenInput.value = token;
+                // Let the submit proceed; disable others after current tick so submitter value is included.
+                setTimeout(function () { startDownloadWait(token); }, 0);
+            }
+        });
+
+        var resetting = false;
+        function resetOtherFilters() {
+            var $ = window.django && django.jQuery ? django.jQuery : null;
+            form.querySelectorAll('select, input').forEach(function (el) {
+                if (el.name === 'status' || el.name === 'year' || el.name === 'download' || el.name === 'download_token') return;
+                if (el.type === 'hidden') return;
+                if (el.tagName === 'SELECT') {
+                    if (el.multiple) {
+                        for (var i = 0; i < el.options.length; i++) el.options[i].selected = false;
+                        if ($) $(el).val(null).trigger('change.select2');
+                    } else {
+                        el.value = '';
+                        if ($ && $(el).data('select2')) $(el).val('').trigger('change.select2');
+                    }
+                } else {
+                    el.value = '';
+                }
+            });
+        }
+        function handleFilterChange(el) {
+            if (downloadInProgress || resetting) return;
+            if (el && el.name === 'status' && el.value) {
+                resetting = true;
+                resetOtherFilters();
+                resetting = false;
+            }
+            form.submit();
+        }
+
+        form.querySelectorAll('select, input').forEach(function (el) {
+            el.addEventListener('change', function () {
+                handleFilterChange(el);
+            });
+        });
+        // DAL/Select2 widgets may trigger jQuery change events.
+        if (window.django && django.jQuery) {
+            django.jQuery(form).find('select').on('select2:select select2:unselect select2:clear', function (e) {
+                handleFilterChange(e.target);
+            });
+        }
+    }
+})();
+</script>
+{% endblock %}

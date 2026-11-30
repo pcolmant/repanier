@@ -4,7 +4,7 @@ from urllib.parse import quote
 from django.contrib import admin
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.checks import messages
-from django.http import HttpResponseRedirect, HttpResponse
+from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.template import Context as TemplateContext, Template
 from django.urls import reverse_lazy, reverse, path
@@ -14,6 +14,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
 import repanier.apps
+from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.admin_filter import AdminFilterPermanenceInPreparationStatus
 from repanier.admin.background import start_background_task
 from repanier.admin.forms import (
@@ -45,8 +46,7 @@ from repanier.models.staff import Staff
 from repanier.task import task_order
 from repanier.task.task_order import open_order, close_order
 from repanier.tools import get_recurrence_dates, get_repanier_template_name, get_repanier_static_name
-from repanier.xlsx.xlsx_offer import export_offer
-from repanier.xlsx.xlsx_order import generate_customer_xlsx, generate_producer_xlsx
+
 
 logger = logging.getLogger(__name__)
 
@@ -55,8 +55,8 @@ class PermanenceInPreparationAdmin(SaleAdmin):
     list_display = (
         "get_permanence_admin_display",
         "get_row_actions",
-        "get_producers_with_download",
-        "get_customers_with_download",
+        "get_producers_without_download",
+        "get_customers_without_download",
         "get_board",
         "get_html_status_display",
     )
@@ -129,31 +129,6 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 name="producer-autocomplete",
             ),
             path(
-                "<int:permanence_id>/export-offer/",
-                self.admin_site.admin_view(self.export_offer),
-                name="permanence-export-offer",
-            ),
-            path(
-                "<int:permanence_id>/export-customer-opened-order/",
-                self.admin_site.admin_view(self.export_customer_opened_order),
-                name="permanence-export-customer-opened-order",
-            ),
-            path(
-                "<int:permanence_id>/export-customer-closed-order/",
-                self.admin_site.admin_view(self.export_customer_closed_order),
-                name="permanence-export-customer-closed-order",
-            ),
-            path(
-                "<int:permanence_id>/export-producer-opened-order/",
-                self.admin_site.admin_view(self.export_producer_opened_order),
-                name="permanence-export-producer-opened-order",
-            ),
-            path(
-                "<int:permanence_id>/export-producer-closed-order/",
-                self.admin_site.admin_view(self.export_producer_closed_order),
-                name="permanence-export-producer-closed-order",
-            ),
-            path(
                 "<int:permanence_id>/open-order/",
                 self.admin_site.admin_view(self.open_order),
                 name="permanence-open-order",
@@ -180,122 +155,6 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             ),
         ]
         return custom_urls + urls
-
-    @check_permanence(SaleStatus.PLANNED)
-    def export_offer(self, request, permanence_id, permanence=None):
-        wb = export_offer(permanence=permanence, wb=None)
-        if wb is not None:
-            response = HttpResponse(
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            )
-            response[
-                "Content-Disposition"
-            ] = "attachment; filename={0}-{1}.xlsx".format(
-                _("Preview report"), permanence
-            )
-            wb.save(response)
-            return response
-        else:
-            return HttpResponseRedirect(self.get_redirect_to_change_list_url())
-
-    export_offer.short_description = _("1 --- Check the offer")
-
-    @check_cancel_in_post
-    @check_permanence(SaleStatus.OPENED)
-    def export_customer_opened_order(self, request, permanence_id, permanence=None):
-        return self.export_customer_order(
-            request, permanence, action="export_customer_opened_order"
-        )
-
-    @check_cancel_in_post
-    @check_permanence(SaleStatus.SEND)
-    def export_customer_closed_order(self, request, permanence_id, permanence=None):
-        return self.export_customer_order(
-            request, permanence, action="export_customer_closed_order"
-        )
-
-    def export_customer_order(self, request, permanence, action):
-        if not permanence.with_delivery_point:
-            # Perform the action directly. Do not ask to select any delivery point.
-            response = None
-            wb = generate_customer_xlsx(permanence=permanence)[0]
-            if wb is not None:
-                response = HttpResponse(
-                    content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                )
-                response[
-                    "Content-Disposition"
-                ] = "attachment; filename={0}-{1}.xlsx".format(
-                    _("Customers"), permanence
-                )
-                wb.save(response)
-            return response
-        if "apply" in request.POST:
-            if ACTION_CHECKBOX_NAME in request.POST:
-                deliveries_to_be_exported = request.POST.getlist("deliveries", [])
-                if len(deliveries_to_be_exported) == 0:
-                    user_message = _("You must select at least one delivery point.")
-                    user_message_level = messages.WARNING
-                    self.message_user(request, user_message, user_message_level)
-                    return HttpResponseRedirect(self.get_redirect_to_change_list_url())
-                    # Also display order without delivery point -> The customer has not selected it yet
-                    # deliveries_to_be_exported.append(None)
-            else:
-                deliveries_to_be_exported = ()
-            response = HttpResponse(
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            )
-            response[
-                "Content-Disposition"
-            ] = "attachment; filename={0}-{1}.xlsx".format(_("Customers"), permanence)
-            wb = generate_customer_xlsx(
-                permanence=permanence, deliveries_id=deliveries_to_be_exported
-            )[0]
-            if wb is not None:
-                wb.save(response)
-            return response
-        template_name = get_repanier_template_name(
-            "admin/confirm_export_customer_order.html"
-        )
-        return render(
-            request,
-            template_name,
-            {
-                **self.admin_site.each_context(request),
-                "action_checkbox_name": ACTION_CHECKBOX_NAME,
-                "action": "export_customer_order",
-                "permanence": permanence,
-                "deliveries": DeliveryBoard.objects.filter(permanence_id=permanence.id),
-            },
-        )
-
-    @check_permanence(SaleStatus.OPENED)
-    def export_producer_opened_order(self, request, permanence_id, permanence=None):
-        return self.export_producer_order(request, permanence)
-
-    @check_permanence(SaleStatus.SEND)
-    def export_producer_closed_order(self, request, permanence_id, permanence=None):
-        return self.export_producer_order(request, permanence)
-
-    def export_producer_order(self, request, permanence):
-        # The export producer order use the offer item qty ordered
-        # So that, this export is for all deliveries points
-        # Perform the action directly. Do not ask to select any delivery point.
-        response = HttpResponse(
-            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        )
-        response["Content-Disposition"] = "attachment; filename={0}-{1}.xlsx".format(
-            _("Producers"), permanence
-        )
-        wb = None
-        producer_set = Producer.objects.filter(permanence=permanence).order_by(
-            "short_profile_name"
-        )
-        for producer in producer_set:
-            wb = generate_producer_xlsx(permanence, producer=producer, wb=wb)
-        if wb is not None:
-            wb.save(response)
-        return response
 
     @check_cancel_in_post
     @check_permanence(SaleStatus.PLANNED)
@@ -760,7 +619,7 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             )
             cancel_delivery_url += ("&" if "?" in cancel_delivery_url else "?")
             cancel_delivery_url += "back=" + quote(back_url, safe="")
-            if not settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+            if not AccountingPolicy.manage_accounting():
                 # Without accounting management, a closed permanence
                 # has nothing left to book: the archive button of the
                 # payment screen comes here too, right of the cancel

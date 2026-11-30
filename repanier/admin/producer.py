@@ -3,6 +3,7 @@ from collections import OrderedDict
 from django import forms
 from django.conf import settings
 from django.contrib import admin
+from django.db.models import Count, Q
 from django.forms import Textarea, TextInput, EmailInput
 from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse_lazy
@@ -16,6 +17,7 @@ from repanier.const import DECIMAL_ONE, DECIMAL_ZERO, EMPTY_STRING
 from repanier.middleware import get_query_filters
 from repanier.models.producer import Producer
 from repanier.tools import web_services_activated
+from repanier.accounting_policy import AccountingPolicy
 from repanier.xlsx.widget import (
     IdWidget,
     TwoDecimalsWidget,
@@ -197,7 +199,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
     list_per_page = 20
     list_max_show_all = 20
     list_filter = ("invoice_by_basket",)
-    actions = ["export_product_prices"]
+    actions = None
 
     def has_delete_permission(self, request, producer=None):
         user = request.user
@@ -264,7 +266,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
 
     def get_list_display(self, request):
         list_display = ["__str__", "get_products"]
-        if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+        if AccountingPolicy.is_internal_bank():
             list_display += ["get_balance"]
         list_display += ["phone1", "email"]
         return list_display
@@ -287,7 +289,6 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
                 "picture",
                 "memo",
                 "producer_price_are_wo_vat",
-                "invoice_by_basket",
                 "sort_products_by_reference",
                 "checking_stock",
                 "minimum_order_value",
@@ -302,12 +303,16 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
                 "city",
                 "memo",
                 "producer_price_are_wo_vat",
-                "invoice_by_basket",
                 "sort_products_by_reference",
                 "checking_stock",
                 "minimum_order_value",
                 "price_list_multiplier",
             ]
+        if AccountingPolicy.use_invoice_by_basket():
+            if producer is not None:
+                fields_basic.insert(fields_basic.index("sort_products_by_reference"), "invoice_by_basket")
+            else:
+                fields_basic.insert(fields_basic.index("sort_products_by_reference"), "invoice_by_basket")
         if producer is not None and producer.represent_this_buyinggroup:
             fields_advanced = ["represent_this_buyinggroup"]
         else:
@@ -351,27 +356,15 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         qs = qs.filter(is_active=True)
+        qs = qs.annotate(
+            active_product_count=Count(
+                "product", filter=Q(product__is_active=True)
+            )
+        )
         return qs
 
     def get_actions(self, request):
-        actions = super().get_actions(request)
-        this_year = timezone.now().year
-        actions.update(
-            OrderedDict(
-                create__producer_action(y)
-                for y in [this_year, this_year - 1, this_year - 2, this_year - 3]
-            )
-        )
-        if "delete_selected" in actions:
-            del actions["delete_selected"]
-        if not actions:
-            try:
-                self.list_display.remove("action_checkbox")
-            except ValueError:
-                pass
-            except AttributeError:
-                pass
-        return actions
+        return OrderedDict()
 
     def save_model(self, request, producer, form, change):
         producer.web_services_activated, _, _ = web_services_activated(

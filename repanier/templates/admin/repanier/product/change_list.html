@@ -4,6 +4,13 @@
 {% block object-tools-items %}
     {% include "admin/import_export/change_list_import_item.html" %}
     {% include "admin/import_export/change_list_export_item.html" %}
+    {% if selected_producer and add_product_for_producer_url %}
+        <li>
+            <a href="{{ add_product_for_producer_url }}" class="addlink">
+                {% blocktranslate with producer=selected_producer.short_profile_name %}Add product for {{ producer }}{% endblocktranslate %}
+            </a>
+        </li>
+    {% endif %}
     {{ block.super }}
 {% endblock %}
 
@@ -11,7 +18,56 @@
     <div class="breadcrumbs">
         {% translate 'Manage' %}
         &rsaquo; <a href="{% url 'admin:repanier_producer_changelist' %}">{% translate 'Producers' %}</a>
-        &rsaquo; {{ cl.opts.verbose_name_plural|capfirst }}
+        {% if selected_producer %}
+            &rsaquo; <a href="{% url 'admin:repanier_product_changelist' %}?producer={{ selected_producer.pk }}">{{ cl.opts.verbose_name_plural|capfirst }}</a>
+            &rsaquo; {{ selected_producer.short_profile_name }}
+        {% else %}
+            &rsaquo; {{ cl.opts.verbose_name_plural|capfirst }}
+        {% endif %}
     </div>
+{% endblock %}
+
+{% block search %}
+    {{ block.super }}
+    {% if selected_producer %}
+    <div class="module" style="margin: 10px 0; padding: 10px 12px; background: var(--darkened-bg, #f8f8f8); border: 1px solid var(--hairline-color, #ddd); border-radius: 4px;">
+        <strong>{% translate "Producer" %}:</strong> {{ selected_producer.short_profile_name }}
+        {% if selected_producer.producer_price_are_wo_vat %}
+            <span style="margin-left:12px; color: var(--body-quiet-color, #666);">{% translate "Prices excl. VAT" %}</span>
+        {% else %}
+            <span style="margin-left:12px; color: var(--body-quiet-color, #666);">{% translate "Prices incl. VAT" %}</span>
+        {% endif %}
+        {% if selected_producer.price_list_multiplier and selected_producer.price_list_multiplier != 1 %}
+            <span style="margin-left:12px; color: var(--body-quiet-color, #666);">{% translate "Price multiplier" %}: {{ selected_producer.price_list_multiplier }}</span>
+        {% endif %}
+        <span style="margin-left:12px;">
+            <a href="{% url 'admin:repanier_producer_change' selected_producer.pk %}">{% translate "Edit producer" %}</a>
+        </span>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  #result_list input.changed-editable, #result_list select.changed-editable { background: #fff3cd !important; }
+  #result_list tr.changed-row > td, #result_list tr.changed-row > th { background: #fffbe6; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('#result_list tbody tr input, #result_list tbody tr select').forEach(function (el) {
+    if (el.type === 'hidden' || el.type === 'checkbox') return;
+    el.dataset.initialValue = el.value;
+    var mark = function () {
+      var changed = el.value !== el.dataset.initialValue;
+      el.classList.toggle('changed-editable', changed);
+      var row = el.closest('tr');
+      if (row) row.classList.toggle('changed-row', !!row.querySelector('.changed-editable'));
+    };
+    el.addEventListener('change', mark);
+    el.addEventListener('input', mark);
+  });
+});
+</script>
 {% endblock %}
 

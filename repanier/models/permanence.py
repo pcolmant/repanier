@@ -19,6 +19,7 @@ from djangocms_text_ckeditor.fields import HTMLField
 from menus.menu_pool import menu_pool
 
 from repanier import apps
+from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
     BankMovement, DECIMAL_ZERO, EMPTY_STRING, OrderUnit, REPANIER_MONEY_ZERO,
     RoundUpTo, SaleStatus
@@ -89,6 +90,10 @@ class Permanence(models.Model):
         default=SaleStatus.PLANNED,
     )
     permanence_date = models.DateField(_("Date"), db_index=True)
+    preparation_enabled = models.BooleanField(
+        _("Enable GSM preparation"),
+        default=False,
+    )
     payment_date = models.DateField(
         _("Payment date"), blank=True, null=True, db_index=True
     )
@@ -144,28 +149,14 @@ class Permanence(models.Model):
     gauge = models.IntegerField(default=0, editable=False)
 
     @cached_property
-    def get_producers_with_download(self):
-        return self.get_producers(with_download=True)
-
-    get_producers_with_download.short_description = _("Offers from")
-
-    @cached_property
     def get_producers_without_download(self):
-        return self.get_producers(with_download=False)
+        return self.get_producers()
 
     get_producers_without_download.short_description = _("Offers from")
 
-    def get_producers(self, with_download):
+    def get_producers(self):
+        button_download = EMPTY_STRING
         if self.status == SaleStatus.PLANNED:
-            download_url = add_filter(
-                reverse("admin:permanence-export-offer", args=[self.id])
-            )
-            button_download = format_html(
-                '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas '
-                'fa-download"></i></a>',
-                download_url,
-                _("Export"),
-            )
             producers = []
             producers_html = []
             if len(self.producers.all()) > 0:
@@ -181,16 +172,6 @@ class Permanence(models.Model):
                     )
         elif self.status == SaleStatus.OPENED:
             changelist_url = reverse("admin:repanier_product_changelist")
-            download_url = add_filter(
-                reverse("admin:permanence-export-producer-opened-order", args=[self.id])
-            )
-            button_download = format_html(
-                '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas '
-                'fa-download"></i></a>',
-                download_url,
-                _("Export"),
-            )
-
             producers = []
             producers_html = []
             for p in self.producers.all():
@@ -205,20 +186,6 @@ class Permanence(models.Model):
                 )
 
         elif self.status in [SaleStatus.SEND, SaleStatus.INVOICED, SaleStatus.ARCHIVED]:
-            if self.status == SaleStatus.SEND:
-                download_url = add_filter(
-                    reverse(
-                        "admin:permanence-export-producer-closed-order", args=[self.id]
-                    )
-                )
-                button_download = format_html(
-                    '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas '
-                    'fa-download"></i></a>',
-                    download_url,
-                    _("Export"),
-                )
-            else:
-                button_download = EMPTY_STRING
             send_offeritem_changelist_url = "{}?is_filled_exact=1&".format(
                 reverse("admin:repanier_offeritemsend_changelist")
             )
@@ -311,7 +278,7 @@ class Permanence(models.Model):
             ]
             producers_html = producers
         len_producer = len(producers)
-        if len_producer == 0 or not with_download:
+        if len_producer == 0:
             button_download = EMPTY_STRING
         return render_to_string(
             "repanier/permanence_producers_block.html",
@@ -323,39 +290,16 @@ class Permanence(models.Model):
         )
 
     @cached_property
-    def get_customers_with_download(self):
-        return self.get_customers(with_download=True)
-
-    get_customers_with_download.short_description = _("Orders from")
-
-    @cached_property
     def get_customers_without_download(self):
-        return self.get_customers(with_download=False)
+        return self.get_customers()
 
     get_customers_without_download.short_description = _("Orders from")
 
-    def get_customers(self, with_download):
+    def get_customers(self):
         button_add = EMPTY_STRING
-        if self.status in [SaleStatus.OPENED, SaleStatus.SEND]:
+        button_download = EMPTY_STRING
+        if self.status == SaleStatus.OPENED:
             changelist_url = reverse("admin:repanier_purchase_changelist")
-            if self.status == SaleStatus.OPENED:
-                download_url = add_filter(
-                    reverse(
-                        "admin:permanence-export-customer-opened-order", args=[self.id]
-                    )
-                )
-            else:
-                download_url = add_filter(
-                    reverse(
-                        "admin:permanence-export-customer-closed-order", args=[self.id]
-                    )
-                )
-            button_download = format_html(
-                '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas '
-                'fa-download"></i></a> ',
-                download_url,
-                _("Export"),
-            )
             add_url = "{}?permanence={}".format(
                 reverse("admin:repanier_purchase_add"), self.id
             )
@@ -489,7 +433,7 @@ class Permanence(models.Model):
             ]
             customers_html = customers
         len_customers = len(customers)
-        if len_customers == 0 or not with_download:
+        if len_customers == 0:
             button_download = EMPTY_STRING
         return render_to_string(
             "repanier/permanence_customers_block.html",
@@ -1150,7 +1094,7 @@ class Permanence(models.Model):
 
         new_status = (
             SaleStatus.INVOICED
-            if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING
+            if AccountingPolicy.manage_accounting()
             else SaleStatus.ARCHIVED
         )
         self.set_status(
@@ -1259,16 +1203,7 @@ class Permanence(models.Model):
             bank_account.save()
         # Delete also all payments recorded to producers, bank profit, bank tax
         # Delete also all compensation recorded to producers
-        BankAccount.objects.filter(
-            permanence_id=self.id,
-            operation_status__in=[
-                BankMovement.CALCULATED_INVOICE,
-                BankMovement.PROFIT,
-                BankMovement.TAX,
-                BankMovement.MEMBERSHIP_FEE,
-                BankMovement.COMPENSATION,  # BANK_COMPENSATION may occurs in previous release of Repanier
-            ],
-        ).delete()
+        BankAccount.invoice_cancel_movements(self.id).delete()
         Permanence.objects.filter(id=self.id).update(
             canceled_invoice_sort_order=F("invoice_sort_order"), invoice_sort_order=None
         )

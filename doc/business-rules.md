@@ -505,6 +505,21 @@ paid (`Permanence.invoice`, `create_child`). Locked rules
   one scratch per class is caught, and each audit is proven read
   only by a before/after snapshot).
 
+### Exports screen
+
+- The Exports screen (`repanier/views/accounting_exports_view.py`) groups reports by section. The visibility of some reports depends on the accounting mode (`AccountingPolicy.accounting_mode()`).
+- The **"Invoicing / Accounting"** section (member accounts, producer accounts, accounting report by permanence) is shown only in `INTERNAL_BANK` mode.
+- In `SIMPLE_ORDERS` mode, the **"Purchase list (permanence)"** and **"Preparation trace"** reports are hidden.
+
+### Cash desk
+
+- The Cash desk (`admin:permanence-caisse` / `permanence-invoice`) is available in `INTERNAL_BANK` mode for invoice managers, order managers, and superusers. It only lists permanences with status `SEND`.
+- For an invoice manager (or superuser), it opens the first `SEND` permanence to invoice; for an order-manager-only user, the most recent one. The selector lists only `SEND` permanences.
+- An order manager can access the cash desk and edit closing data for a `SEND` permanence, but cannot confirm invoicing: payment date, producer selection checkboxes/"All producers", and the confirmation button are hidden; the `apply` POST is restricted to invoice managers/superusers.
+- Adjustments are done inline (HTMX) without leaving the screen: by-product quantity/price/rule of 3, by-basket adjustment, unforeseen purchases, and resolution of zero-invoiced ordered lines ("Delivered" / "Not delivered"). After save, cash desk and producer totals are recalculated and refreshed (OOB).
+- The product adjustment can edit the delivery name (`OfferItem.long_name_v2`, this delivery only), producer unit price, and unit deposit (deposit is VAT-exempt). Price is entered excl./incl. VAT according to `producer.producer_price_are_wo_vat`; `price_list_multiplier` is neither shown nor editable in the cash desk.
+- After successful invoicing, the payment confirmation screen offers "Back to cash desk"; if no `SEND` permanence remains, the cash desk shows "No permanence to process." and redirects to the history list.
+
 ---
 
 *Maintained in parallel with the `repanier/tests/` suite: every

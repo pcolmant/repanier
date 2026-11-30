@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 from django.db import models
 from decimal import Decimal
+from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
     DECIMAL_ONE, DECIMAL_ZERO, EMPTY_STRING, ONE_YEAR, OrderUnit, REPANIER_MONEY_ZERO,
     SaleStatus
@@ -156,6 +157,13 @@ class Customer(models.Model):
     # or in the admin at customer level.
     may_order = models.BooleanField(_("May order"), default=True)
     zero_waste = models.BooleanField(_("Zero waste"), default=False)
+    is_assistance_enabled = models.BooleanField(
+        _("Assistance mode"),
+        default=False,
+        help_text=_(
+            "When enabled, Repanier shows additional guidance to help this user operate safely."
+        ),
+    )
     valid_email = models.BooleanField(_("Valid email"), null=True, default=None)
     subscribe_to_email = models.BooleanField(
         _("Agree to receive mails from this site"), default=True
@@ -263,7 +271,7 @@ class Customer(models.Model):
     get_admin_balance.short_description = _("Balance")
 
     def get_customer_balance(self):
-        if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+        if AccountingPolicy.manage_accounting():
             return (
                 self.balance + self.get_bank_not_invoiced() - self.get_order_not_invoiced()
             )
@@ -296,7 +304,7 @@ class Customer(models.Model):
         return "{}{}".format(self.user.email, postfix)
 
     def get_order_not_invoiced(self):
-        if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+        if AccountingPolicy.manage_accounting():
             result_set = CustomerInvoice.objects.filter(
                 customer_id=self.id,
                 status__lte=SaleStatus.SEND,
@@ -344,7 +352,7 @@ class Customer(models.Model):
         return order_not_invoiced
 
     def get_bank_not_invoiced(self):
-        if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+        if AccountingPolicy.manage_accounting():
             result_set = BankAccount.objects.filter(
                 customer_id=self.id, customer_invoice__isnull=True
             ).aggregate(

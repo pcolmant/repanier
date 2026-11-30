@@ -21,6 +21,7 @@ from cms.toolbar_pool import toolbar_pool
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from repanier.models.poll import is_new_poll_enabled
+from repanier.accounting_policy import AccountingPolicy
 
 from django.conf import settings
 
@@ -107,10 +108,11 @@ class RepanierToolbar(BasicToolbar):
         )
         office_menu.add_sideframe_item(_("Departments"), url=url)
 
-        url = "{}?is_active__exact=1".format(
-            reverse("admin:repanier_lut_deliverypoint_changelist")
-        )
-        office_menu.add_sideframe_item(_("Delivery points"), url=url)
+        if AccountingPolicy.use_groups():
+            url = "{}?is_active__exact=1".format(
+                reverse("admin:repanier_lut_deliverypoint_changelist")
+            )
+            office_menu.add_sideframe_item(_("Delivery points"), url=url)
 
         url = reverse("admin:repanier_emaillog_changelist")
         office_menu.add_sideframe_item(_("Emails logs"), url=url)
@@ -132,7 +134,7 @@ class RepanierToolbar(BasicToolbar):
         )
         position += 1
 
-        if apps.REPANIER_SETTINGS_USE_GROUPS:
+        if AccountingPolicy.use_groups():
             url = "{}?is_active__exact=1".format(
                 reverse("admin:repanier_group_changelist")
             )
@@ -157,32 +159,53 @@ class RepanierToolbar(BasicToolbar):
         )
         position += 1
 
-        accounting_mode = apps.REPANIER_SETTINGS_ACCOUNTING_MODE or AccountingMode.INTERNAL_BANK
-        manage_accounting = (
-                settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING
-                and accounting_mode != AccountingMode.SIMPLE_ORDERS
-        )
-        if manage_accounting:
-            url = reverse("admin:repanier_permanencedone_changelist")
+        accounting_mode = AccountingPolicy.accounting_mode()
+        manage_accounting = AccountingPolicy.manage_accounting()
+        if manage_accounting and AccountingPolicy.manage_bank_account():
+            url = reverse("admin:repanier_bankaccount_changelist")
             repanier_menu.add_sideframe_item(
-                _("Offers in payment"), url=url, position=position
-            )
-            position += 1
-            if accounting_mode == AccountingMode.INTERNAL_BANK:
-                url = reverse("admin:repanier_bankaccount_changelist")
-                repanier_menu.add_sideframe_item(
-                    _("Bank account transactions"), url=url, position=position
-                )
-                position += 1
-        else:
-            url = reverse("admin:repanier_permanencedone_changelist")
-            repanier_menu.add_sideframe_item(
-                _("Offers in archiving"), url=url, position=position
+                _("Bank account transactions"), url=url, position=position
             )
             position += 1
 
+        if AccountingPolicy.manage_bank_account() and (
+            getattr(self.request.user, "is_invoice_manager", False)
+            or getattr(self.request.user, "is_order_manager", False)
+            or self.request.user.is_superuser
+        ):
+            repanier_menu.add_sideframe_item(
+                _("Cash desk"),
+                url=reverse("admin:permanence-caisse"),
+                position=position,
+            )
+            position += 1
+
+        repanier_menu.add_sideframe_item(
+            _("Offers history"),
+            url=reverse("admin:repanier_permanencedone_changelist"),
+            position=position,
+        )
+        position += 1
+
+        repanier_menu.add_sideframe_item(
+            _("Exports"),
+            url=reverse("repanier:accounting_exports"),
+            position=position,
+        )
+        position += 1
+
         repanier_menu.add_break("custom-break", position=position)
         position += 1
+
+        # cms users settings
+        repanier_menu.add_sideframe_item(_("User settings"), url=admin_reverse("cms_usersettings_change"), position=position)
+        position += 1
+        # Users
+        self.add_users_button(repanier_menu)
+        # Logout
+        self.add_logout_button(repanier_menu)
+        # Help menu
+        self.add_help_menu()
 
         # Pages, copy from
         can_change_page = self.has_page_change_permission()
@@ -210,13 +233,6 @@ class RepanierToolbar(BasicToolbar):
 
             url = reverse('admin:filer-directory_listing-root') # filer page admin
             page_menu.add_sideframe_item(_('Files'), url=url, position=1)
-
-        # Users
-        self.add_users_button(repanier_menu)
-        # Logout
-        self.add_logout_button(repanier_menu)
-        # Help menu
-        self.add_help_menu()
 
 
     def add_help_menu(self):

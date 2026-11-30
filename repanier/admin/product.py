@@ -1,4 +1,6 @@
 # -*- coding: utf-8
+import json
+import uuid
 from os import sep as os_sep
 
 from django import forms
@@ -17,8 +19,10 @@ from import_export.widgets import ForeignKeyWidget, ManyToManyWidget
 from repanier.admin.admin_filter import (
     AdminFilterProducer,
     AdminFilterDepartment,
+    AdminFilterOrderUnit,
 )
 from repanier.admin.tools import check_cancel_in_post, check_product
+from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
     LUT_ALL_VAT,
     LUT_ALL_VAT_REVERSE,
@@ -52,6 +56,7 @@ from repanier.xlsx.widget import (
 
 class ProductResource(resources.ModelResource):
     id = fields.Field(attribute="id", widget=IdWidget(), readonly=True)
+    technical_uuid = fields.Field(attribute="technical_uuid")
     producer = fields.Field(
         attribute="producer",
         widget=ForeignKeyWidget(Producer, field="short_profile_name"),
@@ -100,10 +105,27 @@ class ProductResource(resources.ModelResource):
         attribute="is_active", widget=DecimalBooleanWidget(), readonly=True
     )
 
+    def before_import_row(self, row, **kwargs):
+        if not row.get("technical_uuid"):
+            product_id = row.get("id")
+            technical_uuid = None
+            if product_id:
+                try:
+                    technical_uuid = (
+                        Product.objects.filter(pk=int(product_id))
+                        .values_list("technical_uuid", flat=True)
+                        .first()
+                    )
+                except Exception:
+                    technical_uuid = None
+            row["technical_uuid"] = str(technical_uuid or uuid.uuid4())
+
     def before_save_instance(self, instance, row, **kwargs):
         """
         Override to add additional logic.
         """
+        if not instance.technical_uuid:
+            instance.technical_uuid = uuid.uuid4()
         if instance.wrapped is None:
             instance.wrapped = False
         if instance.producer_unit_price is None:
@@ -157,21 +179,22 @@ class ProductResource(resources.ModelResource):
             if instance.customer_increment_order_quantity <= DECIMAL_ZERO:
                 raise ValueError(_("The increment must be greater than zero."))
 
-        qs = Product.objects.filter(
-            reference=instance.reference, producer=instance.producer
-        )
-        if instance.id is not None:
-            qs = qs.exclude(id=instance.id)
-        if qs.exists():
-            raise ValueError(
-                _("The reference %(reference)s is already used by %(product)s")
-                % {"reference": instance.reference, "product": qs.first()}
-            )
+        reference = instance.reference or EMPTY_STRING
+        if reference:
+            qs = Product.objects.filter(reference=reference, producer=instance.producer)
+            if instance.id is not None:
+                qs = qs.exclude(id=instance.id)
+            if qs.exists():
+                raise ValueError(
+                    _("The reference %(reference)s is already used by %(product)s")
+                    % {"reference": reference, "product": qs.first()}
+                )
 
     class Meta:
         model = Product
         fields = (
             "id",
+            "technical_uuid",
             "reference",
             "producer",
             "department",
@@ -192,7 +215,7 @@ class ProductResource(resources.ModelResource):
             "description",
         )
         export_order = fields
-        import_id_fields = ("reference",)
+        import_id_fields = ("technical_uuid",)
         skip_unchanged = True
         report_skipped = False
         use_transactions = False
@@ -201,6 +224,11 @@ class ProductResource(resources.ModelResource):
 class ProductDataForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if not AccountingPolicy.use_deposits():
+            self.fields.pop("unit_deposit", None)
+
+    class Media:
+        js = ("repanier/js/admin/product_producer_help.js",)
 
     def clean(self):
         if any(self.errors):
@@ -311,6 +339,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
     list_display = (
         "producer",
         "department_for_customer",
+        "get_reference_display",
         "get_long_name_with_customer_price",
         "get_row_actions",
         "producer_unit_price",
@@ -327,15 +356,75 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
     list_max_show_all = 16
     filter_horizontal = ("production_mode",)
     ordering = ("department_for_customer", "long_name_v2")
-    search_fields = ("long_name_v2",)
-    list_filter = (
-        AdminFilterProducer,
-        AdminFilterDepartment,
-        "is_into_offer",
-        "wrapped",
-        "is_active",
-    )
+    search_fields = ("long_name_v2", "reference")
+    def get_list_filter(self, request):
+        filters = [
+            AdminFilterProducer,
+            AdminFilterDepartment,
+            "is_into_offer",
+            "wrapped",
+            AdminFilterOrderUnit,
+            "is_active",
+        ]
+        if AccountingPolicy.is_internal_bank():
+            filters.append("vat_level")
+        return filters
     autocomplete_fields = ["department_for_customer", "production_mode"]
+
+    def get_fieldsets(self, request, product=None):
+        use_deposits = AccountingPolicy.use_deposits()
+        is_internal_bank = AccountingPolicy.is_internal_bank()
+
+        price_fields = (
+            ("producer_unit_price", "order_average_weight")
+            if not use_deposits
+            else ("producer_unit_price", "unit_deposit", "order_average_weight")
+        )
+        quantity_fields = (
+            "customer_minimum_order_quantity",
+            "customer_increment_order_quantity",
+        )
+
+        price_and_unit_fields = [
+            "order_unit",
+            price_fields,
+            quantity_fields,
+            "stock",
+            "wrapped",
+        ]
+        if is_internal_bank:
+            price_and_unit_fields.append("vat_level")
+
+        return (
+            (
+                None,
+                {
+                    "fields": [
+                        "producer",
+                        "department_for_customer",
+                        "long_name_v2",
+                        "reference",
+                        "is_active",
+                    ]
+                },
+            ),
+            (
+                _("Price and unit"),
+                {"fields": price_and_unit_fields},
+            ),
+            (
+                _("Offer and presentation"),
+                {
+                    "fields": [
+                        "is_into_offer",
+                        "placement",
+                        "picture2",
+                        "offer_description_v2",
+                        "production_mode",
+                    ]
+                },
+            ),
+        )
 
     def has_module_permission(self, request):
         return False
@@ -391,29 +480,6 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
 
     duplicate_product.short_description = _("Duplicate")
 
-    def get_fields(self, request, product=None):
-        return [
-            "producer",
-            "department_for_customer",
-            "long_name_v2",
-            "picture2",
-            "order_unit",
-            ("producer_unit_price", "unit_deposit", "order_average_weight"),
-            (
-                "customer_minimum_order_quantity",
-                "customer_increment_order_quantity",
-            ),
-            "stock",
-            "wrapped",
-            "is_into_offer",
-            "placement",
-            "offer_description_v2",
-            "production_mode",
-            "reference",
-            "vat_level",
-            "is_active",
-        ]
-
     def get_form(self, request, product=None, **kwargs):
 
         query_params = get_request_params()
@@ -430,18 +496,40 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
         producer_field = form.base_fields["producer"]
 
         picture_field = form.base_fields["picture2"]
-        vat_level_field = form.base_fields["vat_level"]
+        vat_level_field = form.base_fields.get("vat_level")
         department_field = form.base_fields["department_for_customer"]
 
         # department_field is not required in the product model
         department_field.required = True
         # TODO : Make it dependent of the producer country
-        vat_level_field.widget.choices = LUT_VAT
+        if vat_level_field is not None:
+            vat_level_field.widget.choices = LUT_VAT
         producer_field.widget.can_add_related = False
         producer_field.widget.can_delete_related = False
         producer_field.widget.attrs["readonly"] = True
 
         production_mode_field = form.base_fields.get("production_mode")
+
+        order_unit_field = form.base_fields.get("order_unit")
+        if order_unit_field is not None:
+            order_unit_field.help_text = _(
+                "Defines how quantity, weight/volume and deposit fields are interpreted."
+            )
+
+        producer_unit_price_field = form.base_fields.get("producer_unit_price")
+        if producer_unit_price_field is not None:
+            if producer is not None and producer.producer_price_are_wo_vat:
+                producer_unit_price_field.help_text = _(
+                    "Producer price excluding VAT, as configured for this producer."
+                )
+            else:
+                producer_unit_price_field.help_text = _(
+                    "Producer price including VAT, as configured for this producer."
+                )
+
+        unit_deposit_field = form.base_fields.get("unit_deposit")
+        if unit_deposit_field is not None:
+            unit_deposit_field.help_text = ""
 
         if producer is not None:
             # One folder by producer for clarity
@@ -460,15 +548,10 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
                 producer_field.empty_label = None
                 producer_field.queryset = producer_queryset
             else:
-                producer_field.choices = [
-                    (
-                        "-1",
-                        _(
-                            "Please select a producer in the filter of the previous screen..."
-                        ),
-                    )
-                ]
-                producer_field.disabled = True
+                producer_field.queryset = Producer.objects.filter(is_active=True).order_by(
+                    "short_profile_name"
+                )
+                producer_field.empty_label = _("Select a producer...")
             is_active_value = query_params.get("is_active__exact", False)
             is_active_field = form.base_fields["is_active"]
             if is_active_value == "0":
@@ -481,7 +564,34 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
                 is_into_offer_field.initial = False
             else:
                 is_into_offer_field.initial = True
+
+        producer_qs = form.base_fields["producer"].queryset
+        producer_vat_map = {
+            str(p.id): bool(p.producer_price_are_wo_vat) for p in producer_qs
+        }
+        producer_field.widget.attrs["data-producer-price-wo-vat"] = json.dumps(
+            producer_vat_map
+        )
+        producer_field.widget.attrs["data-help-wo-vat"] = str(
+            _("Producer price excluding VAT, as configured for this producer.")
+        )
+        producer_field.widget.attrs["data-help-with-vat"] = str(
+            _("Producer price including VAT, as configured for this producer.")
+        )
         return form
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        producer_id = request.GET.get("producer")
+        selected_producer = None
+        if producer_id:
+            selected_producer = Producer.objects.filter(pk=producer_id, is_active=True).first()
+        extra_context["selected_producer"] = selected_producer
+        if selected_producer is not None:
+            extra_context["add_product_for_producer_url"] = (
+                f"{reverse('admin:repanier_product_add')}?producer={selected_producer.pk}"
+            )
+        return super().changelist_view(request, extra_context=extra_context)
 
     def get_urls(self):
         urls = super().get_urls()

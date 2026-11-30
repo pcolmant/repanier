@@ -189,6 +189,8 @@ def get_base_unit(order_unit, qty=0):
 
 
 def payment_message(customer, permanence, customer_invoice):
+    from repanier.accounting_policy import AccountingPolicy
+
     total_price_with_tax = customer_invoice.get_total_price_with_tax()
     customer_order_amount = _("The amount of your order is {amount}.").format(amount=total_price_with_tax)
     bank_account_number = apps.REPANIER_SETTINGS_BANK_ACCOUNT
@@ -199,7 +201,7 @@ def payment_message(customer, permanence, customer_invoice):
     # balance = const.DECIMAL_ZERO
 
     # if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER or customer_invoice.is_order_confirm_send:
-    if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+    if AccountingPolicy.manage_accounting():
         balance = customer.get_admin_balance()
         if balance.amount != const.DECIMAL_ZERO:
             if balance.amount < const.DECIMAL_ZERO:
@@ -525,6 +527,7 @@ def reorder_offer_items(permanence_id):
 
 
 def update_offer_item(product=None, producer_id=None):
+    from repanier.accounting_policy import AccountingPolicy
     from repanier.models.permanence import Permanence
     from repanier.models.offeritem import OfferItem
 
@@ -553,7 +556,7 @@ def update_offer_item(product=None, producer_id=None):
             permanence.clean_offer_item(offer_item_qs=offer_item_qs)
             permanence.calculate_order_amount()
 
-    if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+    if AccountingPolicy.manage_accounting():
         for permanence in Permanence.objects.filter(
             status=const.SaleStatus.SEND,
             producers=producer_id,
@@ -597,6 +600,8 @@ def web_services_activated(reference_site=None):
 
 
 def get_html_basket_message(customer, permanence, status, customer_invoice):
+    from repanier.accounting_policy import AccountingPolicy
+
     invoice_msg = const.EMPTY_STRING
     payment_msg = const.EMPTY_STRING
     (
@@ -604,7 +609,7 @@ def get_html_basket_message(customer, permanence, status, customer_invoice):
         customer_payment_needed,
         customer_order_amount,
     ) = payment_message(customer, permanence, customer_invoice)
-    if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING and customer_last_balance:
+    if AccountingPolicy.manage_accounting() and customer_last_balance:
         invoice_msg = "<br>{}".format(
             customer_last_balance
         )
@@ -645,6 +650,11 @@ def rule_of_3_reload_purchase(
     customer, offer_item, purchase_form, purchase_form_instance
 ):
     from repanier.models.purchase import Purchase
+    from repanier.models.invoice import (
+        CustomerInvoice,
+        ProducerInvoice,
+        CustomerProducerInvoice,
+    )
 
     purchase_form.repanier_is_valid = True
     # Reload purchase, because it has maybe be deleted
@@ -653,11 +663,29 @@ def rule_of_3_reload_purchase(
     ).first()
     if purchase is None:
         # Doesn't exists ? Create one
+        customer_invoice = CustomerInvoice.get_or_create_invoice(
+            permanence_id=offer_item.permanence_id,
+            customer_id=customer.id,
+            status=const.SaleStatus.SEND,
+        )
+        producer_invoice = ProducerInvoice.get_or_create_invoice(
+            permanence_id=offer_item.permanence_id,
+            producer_id=offer_item.producer_id,
+            status=const.SaleStatus.SEND,
+        )
+        customer_producer_invoice = CustomerProducerInvoice.get_or_create_invoice(
+            permanence_id=offer_item.permanence_id,
+            customer_id=customer.id,
+            producer_id=offer_item.producer_id,
+        )
         purchase = Purchase.objects.create(
             permanence=offer_item.permanence,
             offer_item=offer_item,
             producer=offer_item.producer,
             customer=customer,
+            customer_invoice=customer_invoice,
+            producer_invoice=producer_invoice,
+            customer_producer_invoice=customer_producer_invoice,
             quantity_ordered=const.DECIMAL_ZERO,
             quantity_invoiced=const.DECIMAL_ZERO,
             comment=purchase_form_instance.comment,

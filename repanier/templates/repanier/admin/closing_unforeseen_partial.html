@@ -1,0 +1,19 @@
+{% load i18n l10n %}
+<div id="unforeseen-container">
+  {% if success_message %}
+    <div style="margin-bottom:8px; padding:8px; background:#d4edda; border:1px solid #c3e6cb; color:#155724;">{{ success_message }}</div>
+  {% endif %}
+  <div style="margin-top:8px;">
+    <table class="table table-sm" style="margin-bottom:8px;">
+      {{ unforeseen_form.as_table }}
+    </table>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button type="button" class="button default"
+              hx-post="{% url 'admin:permanence-closing-unforeseen' permanence.id %}"
+              hx-target="#unforeseen-container"
+              hx-swap="outerHTML"
+              hx-include="#unforeseen-container input, #unforeseen-container select, #unforeseen-container textarea">{% translate "Save" %}</button>
+      <button type="button" class="button" onclick="document.getElementById('unforeseen-panel').style.display='none';">{% translate "Cancel" %}</button>
+    </div>
+  </div>
+</div>

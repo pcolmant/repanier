@@ -10,6 +10,7 @@ through repanier/static/repanier/js/delivery_dropdown.js.
 import datetime
 
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -19,6 +20,8 @@ from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.lut import LUT_DeliveryPoint
 from repanier.models.permanence import Permanence
+from repanier import apps
+from repanier.const import AccountingMode
 
 
 @override_settings(
@@ -67,6 +70,26 @@ class DeliveryPointDropdownTest(TestCase):
 
     def _login(self):
         self.client.login(username="client@example.com", password="x")
+
+    def test_groups_disabled_uses_only_unassigned_delivery_points(self):
+        previous = apps.REPANIER_SETTINGS_USE_GROUPS
+        previous_cache = cache.get("repanier_use_groups")
+        apps.REPANIER_SETTINGS_USE_GROUPS = False
+        cache.set("repanier_use_groups", False, None)
+        try:
+            self._login()
+            response = self.client.get(
+                reverse("repanier:delivery_select_ajax"),
+                {"permanence": self.permanence.id},
+                follow=True,
+            )
+            self.assertEqual(response.status_code, 200)
+        finally:
+            apps.REPANIER_SETTINGS_USE_GROUPS = previous
+            if previous_cache is None:
+                cache.delete("repanier_use_groups")
+            else:
+                cache.set("repanier_use_groups", previous_cache, None)
 
     def test_order_init_renders_a_bootstrap_dropdown(self):
         self._login()

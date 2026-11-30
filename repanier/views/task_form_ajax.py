@@ -2,14 +2,51 @@ import datetime
 
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
-from django.http import HttpResponse
+from django.http import JsonResponse
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
-from repanier.const import SaleStatus
+from repanier.const import EMPTY_STRING, SaleStatus
 from repanier.models import Customer
 from repanier.models.permanenceboard import PermanenceBoard
 from repanier.tools import sint
+
+
+def _render_task_select(customer, permanence_board):
+    editable = False
+    own = False
+    render_task = False
+    my_name = EMPTY_STRING
+    other_name = EMPTY_STRING
+    if permanence_board.customer is not None:
+        own = True
+        render_task = True
+        if (
+            permanence_board.customer_id == customer.id
+            and permanence_board.permanence.status <= SaleStatus.CLOSED
+        ):
+            editable = True
+            my_name = customer.long_basket_name
+        else:
+            other_name = permanence_board.customer.long_basket_name
+    elif permanence_board.permanence_role.customers_may_register:
+        render_task = True
+        if permanence_board.permanence.status <= SaleStatus.CLOSED:
+            editable = True
+            my_name = customer.long_basket_name
+    if not render_task:
+        return EMPTY_STRING
+    return render_to_string(
+        "repanier/select_task.html",
+        {
+            "task_id": permanence_board.id,
+            "editable": editable,
+            "own": own,
+            "my_name": my_name,
+            "other_name": other_name,
+        },
+    )
 
 
 @login_required()
@@ -56,4 +93,19 @@ def task_form_ajax(request):
             row_counter = 0
         if row_counter > 0:
             result = "ok"
-    return HttpResponse(result)
+
+    if p_permanence_board_id > 0:
+        permanence_board = (
+            PermanenceBoard.objects.filter(id=p_permanence_board_id)
+            .select_related("customer", "permanence_role", "permanence")
+            .first()
+        )
+        if permanence_board is not None:
+            html = _render_task_select(customer, permanence_board)
+            return JsonResponse(
+                {
+                    "status": result,
+                    f"#task-select-{permanence_board.id}": html,
+                }
+            )
+    return JsonResponse({"status": result})

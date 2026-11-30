@@ -45,7 +45,7 @@
                                             <div class="col-12 col-md-5">
                                                 {% repanier_display_task task_id=permanenceboard.id %}
                                             </div>
-                                            <div class="col-12 col-md-5 mt-2 mt-md-0">
+                                            <div class="col-12 col-md-5 mt-2 mt-md-0" id="task-select-{{ permanenceboard.id|unlocalize }}">
                                                 {% if user.is_authenticated %}
                                                     {% repanier_select_task task_id=permanenceboard.id %}
                                                 {% endif %}
@@ -96,10 +96,13 @@
                     var lien = '{% url "repanier:task_form_ajax" %}?value=' + taskElement.value + "&task=" + task_id;
 
                     fetch(lien, { cache: 'no-store' })
-                        .then(response => response.json())
+                        .then(response => {
+                            if (!response.ok) { throw new Error('HTTP ' + response.status); }
+                            return response.json();
+                        })
                         .then(result => {
                             for (var key in result) {
-                                if (result.hasOwnProperty(key)) {
+                                if (result.hasOwnProperty(key) && key !== 'status') {
                                     document.querySelectorAll(key).forEach(el => {
                                         el.innerHTML = result[key];
                                     });

@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:15+0100\n"
-"PO-Revision-Date: 2026-11-08 22:06+0100\n"
+"PO-Revision-Date: 2026-11-27 20:05+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language: fr\n"
@@ -20,8 +20,7 @@ msgstr ""
 
 #: static/repanier/js/admin/confirm_exit.js:12
 msgid "New information not saved. Do you wish to leave the page?"
-msgstr ""
-"Les modifications ne sont pas sauvegardées. Voulez-vous quitter la page ?"
+msgstr "Les modifications ne sont pas sauvegardées. Voulez-vous quitter la page ?"
 
 #: static/repanier/js/admin/confirm_purchase.js:5
 msgid "✓🔐"

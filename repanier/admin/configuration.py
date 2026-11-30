@@ -147,6 +147,7 @@ class ConfigurationAdmin(admin.ModelAdmin):
                         "use_groups",
                         "use_invoice_by_basket",
                         "use_deposits",
+                        "use_mobile_preparation",
                     ),
                 },
             ),

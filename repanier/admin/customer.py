@@ -1,5 +1,6 @@
 import uuid
 from collections import OrderedDict
+from urllib.parse import quote
 from decimal import Decimal
 from os import sep as os_sep
 
@@ -11,14 +12,22 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 from django.forms import Textarea, TextInput
 from django.http import HttpResponse
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
+from repanier.accounting_policy import AccountingPolicy
 from import_export import resources, fields
 from import_export.admin import ImportExportMixin
 from import_export.formats.base_formats import CSV, XLSX
 from import_export.widgets import CharWidget, ForeignKeyWidget
 
-from repanier.const import EMPTY_STRING, DECIMAL_ONE, RoundUpTo
+from repanier.const import (
+    BankAccountBusinessReason,
+    DECIMAL_ONE,
+    EMPTY_STRING,
+    RoundUpTo,
+)
 from repanier.models.customer import Customer
 from repanier.models.lut import LUT_DeliveryPoint
 from repanier.xlsx.widget import (
@@ -190,6 +199,9 @@ class CustomerResource(resources.ModelResource):
     zero_waste = fields.Field(
         attribute="zero_waste", widget=DecimalBooleanWidget(), readonly=True
     )
+    is_assistance_enabled = fields.Field(
+        attribute="is_assistance_enabled", widget=DecimalBooleanWidget(), readonly=False
+    )
 
     def before_save_instance(self, instance, row, **kwargs):
         """
@@ -272,6 +284,7 @@ class CustomerResource(resources.ModelResource):
             "purchase",
             "group",
             "zero_waste",
+            "is_assistance_enabled",
         )
         export_order = fields
         import_id_fields = ("id",)
@@ -334,12 +347,11 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
         "long_basket_name",
         "user__email",
     )
-    list_filter = (
-        "may_order",
-        "subscribe_to_email",
-        "valid_email",
-        "is_active",
-    )
+    def get_list_filter(self, request):
+        filters = ["may_order", "is_active"]
+        if AccountingPolicy.use_groups() and Customer.objects.filter(is_group=True).exists():
+            filters.append("group")
+        return filters
     list_per_page = 16
     list_max_show_all = 16
     autocomplete_fields = ["group"]
@@ -356,14 +368,44 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
     def has_change_permission(self, request, customer=None):
         return self.has_delete_permission(request)
 
-    def get_email(self, customer):
-        if customer.user is not None:
-            return customer.user.email
-        else:
-            return EMPTY_STRING
+    def get_member(self, customer):
+        return str(customer)
 
-    get_email.short_description = _("Email")
+    get_member.short_description = _("Member")
+    get_member.admin_order_field = "short_basket_name"
+
+    def get_email(self, customer):
+        if customer.user is None or not customer.user.email:
+            return EMPTY_STRING
+        email = customer.user.email
+        email_log_url = "{}?q={}".format(
+            reverse("admin:repanier_emaillog_changelist"),
+            quote(email),
+        )
+        return format_html(
+            '<a href="{}" class="repanier-a-info">{}</a>',
+            email_log_url,
+            email,
+        )
+
+    get_email.short_description = _("E-mails")
     get_email.admin_order_field = "user__email"
+
+    def get_email_log_link(self, customer):
+        if customer is None or customer.user is None or not customer.user.email:
+            return EMPTY_STRING
+        email = customer.user.email
+        email_log_url = "{}?q={}".format(
+            reverse("admin:repanier_emaillog_changelist"),
+            quote(email),
+        )
+        return format_html(
+            '<a href="{}" class="repanier-a-info" target="_blank">{}</a>',
+            email_log_url,
+            _("View emails"),
+        )
+
+    get_email_log_link.short_description = EMPTY_STRING
 
     def get_last_login(self, customer):
         if customer.user is not None and customer.user.last_login is not None:
@@ -374,103 +416,181 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
     get_last_login.short_description = _("Last sign in")
     get_last_login.admin_order_field = "user__last_login"
 
+    def get_customer_cockpit(self, customer):
+        links = []
+        if AccountingPolicy.is_internal_bank():
+            movements_url = "{}?customer__id__exact={}".format(
+                reverse("admin:repanier_bankaccount_changelist"),
+                customer.id,
+            )
+            links.append(
+                format_html(
+                    '<a href="{}" class="repanier-a-info">{}</a>',
+                    movements_url,
+                    _("Movements"),
+                )
+            )
+            request = getattr(self, "_current_request", None)
+            if request is not None and request.user.is_invoice_manager:
+                add_movement_url = "{}?customer={}&business_reason={}".format(
+                    reverse("admin:repanier_bankaccount_add"),
+                    customer.id,
+                    BankAccountBusinessReason.CUSTOMER_PAYMENT,
+                )
+                links.append(
+                    format_html(
+                        '<a href="{}" class="repanier-a-info">{}</a>',
+                        add_movement_url,
+                        _("Add movement"),
+                    )
+                )
+        if not links:
+            return EMPTY_STRING
+        return format_html("&nbsp;&nbsp;".join(["{}"] * len(links)), *links)
+
+    get_customer_cockpit.short_description = _("Actions")
+
+    def get_balance(self, customer):
+        balance_html = customer.get_balance()
+        request = getattr(self, "_current_request", None)
+        if (
+            request is not None
+            and request.user.is_invoice_manager
+            and AccountingPolicy.is_internal_bank()
+        ):
+            add_movement_url = "{}?customer={}&business_reason={}".format(
+                reverse("admin:repanier_bankaccount_add"),
+                customer.id,
+                BankAccountBusinessReason.CUSTOMER_PAYMENT,
+            )
+            return format_html(
+                '<span style="white-space:nowrap">{}&nbsp;&nbsp;<a href="{}" class="repanier-a-info">{}</a></span>',
+                balance_html,
+                add_movement_url,
+                _("Add movement"),
+            )
+        return balance_html
+
+    get_balance.short_description = _("Balance")
+    get_balance.admin_order_field = "balance"
+
     def get_list_display(self, request):
-        if settings.REPANIER_SETTINGS_MANAGE_ACCOUNTING:
+        self._current_request = request
+        if AccountingPolicy.is_internal_bank():
             return (
-                "__str__",
+                "get_member",
                 "get_balance",
                 "may_order",
                 "long_basket_name",
                 "phone1",
                 "get_email",
                 "get_last_login",
-                "valid_email",
             )
-        else:
-            return (
-                "__str__",
-                "may_order",
-                "long_basket_name",
-                "phone1",
-                "get_email",
-                "get_last_login",
-                "valid_email",
-            )
+        return (
+            "get_member",
+            "may_order",
+            "long_basket_name",
+            "phone1",
+            "get_email",
+            "get_last_login",
+        )
 
     def get_fieldsets(self, request, customer=None):
-        fields_advanced = None
+        self._current_request = request
+        is_internal_bank = AccountingPolicy.is_internal_bank()
+
         if customer is not None and customer.represent_this_buyinggroup:
-            fields_basic = [
+            identification_fields = [
                 "short_basket_name",
                 "long_basket_name",
                 "represent_this_buyinggroup",
                 "email",
+                "valid_email",
+                "get_email_log_link",
                 "phone1",
                 "phone2",
-                "get_admin_balance",
-                "get_admin_date_balance",
             ]
-        else:
-            fields_basic = [
-                "short_basket_name",
-                "long_basket_name",
-                "email",
-                "subscribe_to_email",
-                "language",
-                "may_order",
-                "zero_waste",
-                "phone1",
-                "phone2",
-                "membership_fee_valid_until",
-                "price_list_multiplier",
+            fieldsets = [
+                (_("Identification and contact"), {"fields": identification_fields})
             ]
-            if Customer.objects.filter(is_group=True).exists():
-                fields_basic += ["group"]
-            if customer is not None:
-                fields_basic += [
+            if is_internal_bank:
+                accounting_fields = [
+                    "get_customer_cockpit",
                     "get_admin_balance",
                     "get_admin_date_balance",
                 ]
-            fields_basic += [
-                "address",
-                "city",
-                "picture",
-                "memo",
-                "bank_account1",
-                "bank_account2",
-            ]
-            if customer is not None:
-                fields_advanced = [
-                    "get_last_login",
-                    "get_admin_date_joined",
-                    "get_last_membership_fee",
-                    "get_last_membership_fee_date",
-                    "get_participation_counter",
-                    "get_purchase_counter",
-                ]
+                fieldsets.append((_("Accounting"), {"fields": accounting_fields}))
+            return tuple(fieldsets)
 
-        if fields_advanced is None:
-            fieldsets = ((None, {"fields": fields_basic}),)
-        else:
-            fieldsets = (
-                (None, {"fields": fields_basic}),
-                (
-                    _("Advanced options"),
-                    {"classes": ("collapse",), "fields": fields_advanced},
-                ),
-            )
-        return fieldsets
+        identification_fields = ["short_basket_name", "long_basket_name", "email"]
+        if customer is not None:
+            identification_fields += ["valid_email", "get_email_log_link"]
+        identification_fields += [
+            "phone1",
+            "phone2",
+            "language",
+            "address",
+            "city",
+            "picture",
+            "memo",
+        ]
+
+        access_fields = [
+            "may_order",
+            "is_assistance_enabled",
+            "zero_waste",
+            "subscribe_to_email",
+        ]
+        if AccountingPolicy.use_groups() and Customer.objects.filter(is_group=True).exists():
+            access_fields.append("group")
+        access_fields += ["membership_fee_valid_until", "price_list_multiplier"]
+
+        fieldsets = [
+            (_("Identification and contact"), {"fields": identification_fields}),
+            (_("Access and preferences"), {"fields": access_fields}),
+        ]
+
+        if is_internal_bank:
+            accounting_fields = []
+            if customer is not None:
+                accounting_fields += [
+                    "get_customer_cockpit",
+                    "get_admin_balance",
+                    "get_admin_date_balance",
+                ]
+            accounting_fields += ["bank_account1", "bank_account2"]
+            fieldsets.append((_("Accounting"), {"fields": accounting_fields}))
+
+        if customer is not None:
+            activity_fields = [
+                "get_last_login",
+                "get_admin_date_joined",
+                "get_last_membership_fee",
+                "get_last_membership_fee_date",
+                "get_purchase_counter",
+            ]
+            if is_internal_bank:
+                activity_fields.insert(4, "get_participation_counter")
+            fieldsets.append((_("Activity"), {"fields": activity_fields}))
+
+        return tuple(fieldsets)
 
     def get_readonly_fields(self, request, customer=None):
         if customer is not None:
-            readonly_fields = [
-                "valid_email",
-                "get_admin_date_balance",
-                "get_admin_balance",
+            readonly_fields = ["valid_email", "get_email_log_link", "get_customer_cockpit"]
+            if AccountingPolicy.is_internal_bank():
+                readonly_fields += [
+                    "get_admin_date_balance",
+                    "get_admin_balance",
+                ]
+            readonly_fields += [
                 "get_last_login",
                 "get_admin_date_joined",
                 "get_purchase_counter",
-                "get_participation_counter",
+            ]
+            if AccountingPolicy.is_internal_bank():
+                readonly_fields.append("get_participation_counter")
+            readonly_fields += [
                 "get_last_membership_fee",
                 "get_last_membership_fee_date",
             ]
@@ -506,24 +626,7 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
         return qs
 
     def get_actions(self, request):
-        actions = super().get_actions(request)
-        this_year = timezone.now().year
-        actions.update(
-            OrderedDict(
-                create__customer_action(y)
-                for y in [this_year, this_year - 1, this_year - 2, this_year - 3]
-            )
-        )
-        if "delete_selected" in actions:
-            del actions["delete_selected"]
-        if not actions:
-            try:
-                self.list_display.remove("action_checkbox")
-            except ValueError:
-                pass
-            except AttributeError:
-                pass
-        return actions
+        return OrderedDict()
 
     def save_model(self, request, customer, form, change):
         customer.user = form.user

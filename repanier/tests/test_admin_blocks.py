@@ -30,38 +30,29 @@ class ProducersBlockTest(TestCase):
         cls.producer_b = Producer.objects.create(short_profile_name="Ferme B")
         cls.permanence.producers.add(cls.producer_a, cls.producer_b)
 
-    def test_planned_shows_links_with_or_without_the_export_button(self):
-        without_download = self.permanence.get_producers(with_download=False)
+    def test_planned_shows_producer_links_without_export_button(self):
+        html = self.permanence.get_producers()
         self.assertIn(
-            'id="id_show_producers_{}"'.format(self.permanence.id), without_download
+            'id="id_show_producers_{}"'.format(self.permanence.id), html
         )
         # The producer names are rendered with non breaking spaces
-        self.assertIn("Ferme&nbsp;A", without_download)
-        self.assertIn("Ferme&nbsp;B", without_download)
+        self.assertIn("Ferme&nbsp;A", html)
+        self.assertIn("Ferme&nbsp;B", html)
         # Each producer links to the product changelist filtered for him
         self.assertIn(
             "{}?producer={}".format(
                 reverse("admin:repanier_product_changelist"),
                 self.producer_b.id,
             ),
-            without_download,
+            html,
         )
-        self.assertNotIn("fas fa-download", without_download)
-
-        with_download = self.permanence.get_producers(with_download=True)
-        self.assertIn(
-            reverse(
-                "admin:permanence-export-offer", args=[self.permanence.id]
-            ),
-            with_download,
-        )
-        self.assertIn("fas fa-download", with_download)
+        self.assertNotIn("fas fa-download", html)
 
     def test_no_producer_shows_no_offer(self):
         empty = Permanence.objects.create(
             permanence_date=datetime.date.today(), status=SaleStatus.PLANNED
         )
-        html = empty.get_producers(with_download=True)
+        html = empty.get_producers()
         self.assertIn(str(gettext("No offer")), html)
         self.assertNotIn("repanier-button-row", html)
 
@@ -85,7 +76,7 @@ class CustomersBlockTest(TestCase):
         )
 
     def test_opened_shows_the_eye_toggles_and_the_links(self):
-        html = self.permanence.get_customers(with_download=True)
+        html = self.permanence.get_customers()
         # The counter starts hidden behind the eye toggle
         self.assertIn(
             'id="id_hide_customers_{}"'.format(self.permanence.id), html
@@ -105,27 +96,17 @@ class CustomersBlockTest(TestCase):
             ),
             html,
         )
-        # Opened permanences allow adding or exporting purchases
+        # Opened permanences allow adding purchases
         self.assertIn(reverse("admin:repanier_purchase_add"), html)
-        self.assertIn(
-            reverse(
-                "admin:permanence-export-customer-opened-order",
-                args=[self.permanence.id],
-            ),
-            html,
-        )
+        self.assertNotIn("fas fa-download", html)
         # And the customers list itself
         self.assertIn("ClientTest", html)
-
-    def test_without_download_the_export_button_is_removed(self):
-        html = self.permanence.get_customers(with_download=False)
-        self.assertNotIn("fas fa-download", html)
 
     def test_no_customer_shows_no_purchase(self):
         empty = Permanence.objects.create(
             permanence_date=datetime.date.today(), status=SaleStatus.PLANNED
         )
-        html = empty.get_customers(with_download=True)
+        html = empty.get_customers()
         self.assertIn(str(gettext("No purchase")), html)
         self.assertNotIn("repanier-button-row", html)
 

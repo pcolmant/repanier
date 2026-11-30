@@ -1,20 +1,29 @@
 from dal import autocomplete
 from django import forms
 from django.contrib import admin
+from django.core.exceptions import ValidationError
 from django.urls import path
+from django.http import JsonResponse
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from import_export import resources, fields
 from import_export.admin import ImportExportMixin
 from import_export.formats.base_formats import CSV, XLSX, XLS
 from repanier.admin.admin_filter import AdminFilterBankAccountStatus
 from repanier.const import (
-    BankMovement, DECIMAL_ZERO, EMPTY_STRING, REPANIER_MONEY_ZERO, SaleStatus
+    BankAccountBusinessReason,
+    BankMovement,
+    DECIMAL_ZERO,
+    EMPTY_STRING,
+    REPANIER_MONEY_ZERO,
+    SaleStatus,
 )
 from repanier.fields.RepanierMoneyField import FormRepanierMoneyField
 from repanier.models.bankaccount import BankAccount
 from repanier.models.customer import Customer
 from repanier.models.invoice import ProducerInvoice, CustomerInvoice
 from repanier.models.producer import Producer
+from repanier.accounting_policy import AccountingPolicy
 from repanier.xlsx.widget import (
     IdWidget,
     TwoMoneysWidget,
@@ -28,7 +37,8 @@ class BankAccountResource(resources.ModelResource):
     id = fields.Field(attribute="id", widget=IdWidget(), readonly=True)
     permanence = fields.Field(attribute="permanence", readonly=True)
     operation_date = fields.Field(attribute="operation_date", widget=DateWidgetExcel())
-    operation_status = fields.Field(attribute="operation_status", readonly=True)
+    operation_status = fields.Field(attribute="operation_status")
+    business_reason = fields.Field(attribute="business_reason")
     producer_name = fields.Field(
         attribute="producer",
         widget=ProducerNameWidget(Producer, field="short_profile_name"),
@@ -52,17 +62,37 @@ class BankAccountResource(resources.ModelResource):
         readonly=True,
     )
 
+    def __init__(self, *args, allow_unusual_amount_direction=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.allow_unusual_amount_direction = allow_unusual_amount_direction
+
     def before_save_instance(self, instance, row, **kwargs):
         """
         Override to add additional logic.
         """
         if instance.id is None:
+            allow_unusual = kwargs.pop(
+                "allow_unusual_amount_direction",
+                getattr(self, "allow_unusual_amount_direction", False),
+            )
             if instance.bank_amount_out is None:
                 instance.bank_amount_out = DECIMAL_ZERO
             if instance.bank_amount_in is None:
                 instance.bank_amount_in = DECIMAL_ZERO
+            explicit_statuses = (
+                BankAccountBusinessReason.CUSTOMER_PAYMENT,
+                BankAccountBusinessReason.CUSTOMER_REFUND,
+                BankAccountBusinessReason.PRODUCER_WAIVER,
+                BankAccountBusinessReason.GROUP_EXPENSE,
+                BankAccountBusinessReason.GROUP_INCOME,
+                BankAccountBusinessReason.PRODUCER_PAYMENT,
+            )
+            is_explicit = (
+                instance.operation_status in explicit_statuses
+                or (instance.business_reason or EMPTY_STRING) in explicit_statuses
+            )
             if instance.producer is None and instance.customer is None:
-                if instance.bank_amount_out != DECIMAL_ZERO:
+                if not is_explicit and instance.bank_amount_out != DECIMAL_ZERO:
                     only_one_target = ProducerInvoice.objects.filter(
                         status=SaleStatus.SEND,
                         total_price_with_tax=instance.bank_amount_out,
@@ -76,7 +106,7 @@ class BankAccountResource(resources.ModelResource):
                             .first()
                             .producer
                         )
-                elif instance.bank_amount_in != DECIMAL_ZERO:
+                elif not is_explicit and instance.bank_amount_in != DECIMAL_ZERO:
                     only_one_target = CustomerInvoice.objects.filter(
                         status=SaleStatus.SEND,
                         total_price_with_tax=instance.bank_amount_in,
@@ -90,8 +120,29 @@ class BankAccountResource(resources.ModelResource):
                             .first()
                             .customer
                         )
-                if instance.producer is None and instance.customer is None:
-                    raise ValueError(_("No producer nor customer found."))
+            unusual_direction = BankAccount.validate_explicit_movement(
+                operation_status=instance.operation_status,
+                business_reason=getattr(instance, "business_reason", EMPTY_STRING),
+                producer=instance.producer,
+                customer=instance.customer,
+                bank_amount_in=instance.bank_amount_in,
+                bank_amount_out=instance.bank_amount_out,
+                customer_invoice=instance.customer_invoice,
+                producer_invoice=instance.producer_invoice,
+                allow_unusual_direction=allow_unusual,
+            )
+            if unusual_direction:
+                comment = (instance.operation_comment or EMPTY_STRING).strip()
+                if not comment:
+                    raise ValueError(
+                        _(
+                            "An operation with an unusual amount direction requires a comment."
+                        )
+                    )
+                marker = BankAccount.UNUSUAL_DIRECTION_CONFIRMED_MARKER
+                if marker not in comment:
+                    trace = f"{marker}: {comment}"
+                    instance.operation_comment = trace[:100]
             if instance.producer is not None and instance.customer is not None:
                 raise ValueError(_("Only a customer or a producer may be entered."))
             if instance.producer is not None:
@@ -138,6 +189,7 @@ class BankAccountResource(resources.ModelResource):
             "permanence",
             "operation_date",
             "operation_status",
+            "business_reason",
             "producer_name",
             "customer_name",
             "bank_amount_in",
@@ -214,6 +266,15 @@ class ProducerAutocomplete(autocomplete.Select2QuerySetView):
 
 
 class BankAccountDataForm(forms.ModelForm):
+    confirm_unusual_direction = forms.BooleanField(
+        label=_("Confirm unusual amount direction"),
+        required=False,
+        help_text=_(
+            "Required only for an unusual cash-in direction on a producer waiver "
+            "or producer claimed amount."
+        ),
+    )
+
     customer = forms.ModelChoiceField(
         label=_("Customer"),
         queryset=Customer.objects.filter(is_active=True),
@@ -263,27 +324,88 @@ class BankAccountDataForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         bank_account = self.instance
+        allowed_reasons = [
+            BankAccountBusinessReason.CUSTOMER_PAYMENT,
+            BankAccountBusinessReason.CUSTOMER_REFUND,
+            BankAccountBusinessReason.PRODUCER_WAIVER,
+            BankAccountBusinessReason.GROUP_EXPENSE,
+            BankAccountBusinessReason.GROUP_INCOME,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
+        ]
+        reason_choices = [("", "---------")] + [
+            choice for choice in BankAccountBusinessReason.choices if choice[0] in allowed_reasons
+        ]
+        if (
+            bank_account.id is not None
+            and bank_account.business_reason
+            and bank_account.business_reason not in allowed_reasons
+        ):
+            reason_choices = [
+                choice
+                for choice in BankAccountBusinessReason.choices
+                if choice[0] == bank_account.business_reason
+            ] + reason_choices
+        if "business_reason" in self.fields:
+            self.fields["business_reason"].label = _("Justification")
+            self.fields["business_reason"].choices = reason_choices
+            self.fields["business_reason"].required = False
+            if bank_account.id is None and not self.initial.get("business_reason"):
+                if self.initial.get("customer"):
+                    self.fields["business_reason"].initial = (
+                        BankAccountBusinessReason.CUSTOMER_PAYMENT
+                    )
+                elif self.initial.get("producer"):
+                    self.fields["business_reason"].initial = (
+                        BankAccountBusinessReason.PRODUCER_PAYMENT
+                    )
+        # Keep operation_status as accounting role; default manual entries to NOT_LATEST_TOTAL.
+        if "operation_status" in self.fields:
+            if bank_account.id is None and not self.initial.get("operation_status"):
+                self.fields["operation_status"].initial = BankMovement.NOT_LATEST_TOTAL
+        if "operation_date" in self.fields:
+            self.fields["operation_date"].help_text = _(
+                "Must be on or after the latest bank total date."
+            )
         if bank_account.id is not None:
-            self.fields["bank_amount_in"].initial = bank_account.bank_amount_in
-            self.fields["bank_amount_out"].initial = bank_account.bank_amount_out
-            self.fields["customer"].widget.attrs["readonly"] = True
-            self.fields["customer"].disabled = True
-            self.fields["producer"].widget.attrs["readonly"] = True
-            self.fields["producer"].disabled = True
+            if "bank_amount_in" in self.fields:
+                self.fields["bank_amount_in"].initial = bank_account.bank_amount_in
+            if "bank_amount_out" in self.fields:
+                self.fields["bank_amount_out"].initial = bank_account.bank_amount_out
 
             if (
                 bank_account.customer_invoice is not None
                 or bank_account.producer_invoice is not None
-            ) or (bank_account.customer is None and bank_account.producer is None):
-                self.fields["operation_date"].widget.attrs["readonly"] = True
-                self.fields["operation_date"].disabled = True
-                self.fields["bank_amount_in"].widget.attrs["readonly"] = True
-                self.fields["bank_amount_in"].disabled = True
-                self.fields["bank_amount_out"].widget.attrs["readonly"] = True
-                self.fields["bank_amount_out"].disabled = True
-                if bank_account.customer is None and bank_account.producer is None:
+            ):
+                for field_name in (
+                    "operation_date",
+                    "operation_comment",
+                    "bank_amount_in",
+                    "bank_amount_out",
+                    "confirm_unusual_direction",
+                    "customer",
+                    "producer",
+                ):
+                    if field_name in self.fields:
+                        self.fields[field_name].disabled = True
+                        self.fields[field_name].widget.attrs["readonly"] = True
+                if "business_reason" in self.fields:
+                    self.fields["business_reason"].disabled = True
+            elif bank_account.customer is None and bank_account.producer is None:
+                for field_name in (
+                    "operation_date",
+                    "bank_amount_in",
+                    "bank_amount_out",
+                    "customer",
+                    "producer",
+                ):
+                    if field_name in self.fields:
+                        self.fields[field_name].disabled = True
+                        self.fields[field_name].widget.attrs["readonly"] = True
+                if "operation_comment" in self.fields:
                     self.fields["operation_comment"].widget.attrs["readonly"] = True
                     self.fields["operation_comment"].disabled = True
+                if "business_reason" in self.fields:
+                    self.fields["business_reason"].disabled = True
 
     def clean(self):
         if any(self.errors):
@@ -291,11 +413,115 @@ class BankAccountDataForm(forms.ModelForm):
             return
         customer = self.cleaned_data.get("customer")
         producer = self.cleaned_data.get("producer")
+        operation_status = (
+            self.cleaned_data.get("operation_status")
+            or self.instance.operation_status
+            or BankMovement.NOT_LATEST_TOTAL
+        )
+        business_reason = self.cleaned_data.get("business_reason") or EMPTY_STRING
+        bank_amount_in = self.cleaned_data.get("bank_amount_in") or DECIMAL_ZERO
+        bank_amount_out = self.cleaned_data.get("bank_amount_out") or DECIMAL_ZERO
+        confirmed = self.cleaned_data.get("confirm_unusual_direction", False)
+        reason = business_reason
+        if reason in (None, EMPTY_STRING) and operation_status in (
+            BankAccountBusinessReason.CUSTOMER_PAYMENT,
+            BankAccountBusinessReason.CUSTOMER_REFUND,
+            BankAccountBusinessReason.PRODUCER_WAIVER,
+            BankAccountBusinessReason.GROUP_EXPENSE,
+            BankAccountBusinessReason.GROUP_INCOME,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
+        ):
+            reason = operation_status
+            self.cleaned_data["business_reason"] = reason
+            self.cleaned_data["operation_status"] = BankMovement.NOT_LATEST_TOTAL
+            operation_status = BankMovement.NOT_LATEST_TOTAL
+        if reason in (
+            BankAccountBusinessReason.CUSTOMER_PAYMENT,
+            BankAccountBusinessReason.CUSTOMER_REFUND,
+        ):
+            producer = None
+            self.cleaned_data["producer"] = None
+        elif reason in (
+            BankAccountBusinessReason.PRODUCER_WAIVER,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
+        ):
+            customer = None
+            self.cleaned_data["customer"] = None
+        elif reason in (
+            BankAccountBusinessReason.GROUP_EXPENSE,
+            BankAccountBusinessReason.GROUP_INCOME,
+        ):
+            customer = None
+            producer = None
+            self.cleaned_data["customer"] = None
+            self.cleaned_data["producer"] = None
+        hidden_amount_field = None
+        if reason in (BankAccountBusinessReason.CUSTOMER_PAYMENT, BankAccountBusinessReason.GROUP_INCOME):
+            hidden_amount_field = "bank_amount_out"
+        elif reason in (BankAccountBusinessReason.CUSTOMER_REFUND, BankAccountBusinessReason.GROUP_EXPENSE):
+            hidden_amount_field = "bank_amount_in"
+        elif reason in (
+            BankAccountBusinessReason.PRODUCER_WAIVER,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
+        ):
+            hidden_amount_field = "bank_amount_out" if confirmed else "bank_amount_in"
+        if hidden_amount_field == "bank_amount_in" and bank_amount_in != DECIMAL_ZERO:
+            self.add_error("bank_amount_in", _("This field must be zero for the selected direction."))
+        if hidden_amount_field == "bank_amount_out" and bank_amount_out != DECIMAL_ZERO:
+            self.add_error("bank_amount_out", _("This field must be zero for the selected direction."))
+        try:
+            unusual_direction = BankAccount.validate_explicit_movement(
+                operation_status=operation_status,
+                business_reason=reason,
+                producer=producer,
+                customer=customer,
+                bank_amount_in=bank_amount_in,
+                bank_amount_out=bank_amount_out,
+                customer_invoice=self.instance.customer_invoice,
+                producer_invoice=self.instance.producer_invoice,
+                allow_unusual_direction=confirmed,
+            )
+            if unusual_direction and not confirmed:
+                raise forms.ValidationError(
+                    _("Confirm the unusual amount direction before saving.")
+                )
+            if unusual_direction:
+                comment = (self.cleaned_data.get("operation_comment") or "").strip()
+                if not comment:
+                    raise forms.ValidationError(
+                        _(
+                            "A comment is required for an unusual amount direction."
+                        )
+                    )
+                trace = BankAccount.UNUSUAL_DIRECTION_CONFIRMED_MARKER
+                if trace not in comment:
+                    self.cleaned_data["operation_comment"] = (
+                        f"{trace}: {comment}"[:100]
+                    )
+        except ValidationError as error:
+            raise forms.ValidationError(error.messages)
         initial_id = self.instance.id
         initial_customer = self.instance.customer
         initial_producer = self.instance.producer
         if customer is None and producer is None:
-            if initial_id is not None:
+            if reason in (
+                BankAccountBusinessReason.GROUP_EXPENSE,
+                BankAccountBusinessReason.GROUP_INCOME,
+            ):
+                pass
+            elif reason in (
+                BankAccountBusinessReason.CUSTOMER_PAYMENT,
+                BankAccountBusinessReason.CUSTOMER_REFUND,
+            ):
+                self.add_error(
+                    "customer",
+                    _("A customer movement must be assigned to a customer."),
+                )
+                self.add_error(
+                    "producer",
+                    _("A customer movement must not be assigned to a producer."),
+                )
+            elif initial_id is not None:
                 if initial_customer is None and initial_producer is None:
                     raise forms.ValidationError(_("You may not update a balance."))
                 else:
@@ -348,24 +574,106 @@ class BankAccountDataForm(forms.ModelForm):
     class Meta:
         model = BankAccount
         fields = "__all__"
+        exclude = ("operation_status",)
+
+class AdminFilterBankAccountCustomer(admin.RelatedOnlyFieldListFilter):
+    def field_choices(self, field, request, model_admin):
+        pk_qs = (
+            model_admin.get_queryset(request)
+            .distinct()
+            .values_list(f"{self.field_path}__pk", flat=True)
+        )
+        ordering = self.field_admin_ordering(field, request, model_admin)
+        return field.get_choices(
+            include_blank=False,
+            limit_choices_to={"pk__in": pk_qs, "is_active": True},
+            ordering=ordering,
+        )
+
+
+class AdminFilterBankAccountProducer(admin.RelatedOnlyFieldListFilter):
+    def field_choices(self, field, request, model_admin):
+        pk_qs = (
+            model_admin.get_queryset(request)
+            .distinct()
+            .values_list(f"{self.field_path}__pk", flat=True)
+        )
+        ordering = self.field_admin_ordering(field, request, model_admin)
+        return field.get_choices(
+            include_blank=False,
+            limit_choices_to={"pk__in": pk_qs, "is_active": True},
+            ordering=ordering,
+        )
+
 
 @admin.register(BankAccount)
 class BankAccountAdmin(ImportExportMixin, admin.ModelAdmin):
     form = BankAccountDataForm
     resource_class = BankAccountResource
-    fields = (
-        "operation_date",
-        ("producer", "customer"),
-        "operation_comment",
-        "bank_amount_in",
-        "bank_amount_out",
-        ("customer_invoice", "producer_invoice"),
-        "is_updated_on",
-    )
+
+    class Media:
+        js = ("repanier/js/admin/bankaccount_justification.js",)
+    @admin.display(description=_("Business reason"))
+    def business_reason_display(self, obj):
+        if not obj or not obj.business_reason:
+            return "-"
+        return format_html(
+            '<span data-business-reason="{}">{}</span>',
+            obj.business_reason,
+            obj.get_business_reason_display(),
+        )
+
+    def get_fieldsets(self, request, obj=None):
+        is_invoice_linked = obj is not None and (
+            obj.customer_invoice_id is not None or obj.producer_invoice_id is not None
+        )
+        business_reason_field = (
+            "business_reason_display" if is_invoice_linked else "business_reason"
+        )
+        amount_in_field = "get_bank_amount_in" if is_invoice_linked else "bank_amount_in"
+        amount_out_field = "get_bank_amount_out" if is_invoice_linked else "bank_amount_out"
+        fieldsets = [
+            (
+                _("Movement"),
+                {
+                    "fields": [
+                        "operation_date",
+                        business_reason_field,
+                        "operation_comment",
+                    ]
+                },
+            ),
+            (
+                _("Counterparty"),
+                {"fields": ["producer", "customer"]},
+            ),
+            (
+                _("Amounts"),
+                {
+                    "fields": [
+                        amount_in_field,
+                        amount_out_field,
+                        "confirm_unusual_direction",
+                    ]
+                },
+            ),
+        ]
+        if is_invoice_linked:
+            accounting_fields = []
+            if obj.customer_invoice_id is not None:
+                accounting_fields.append("customer_invoice")
+            if obj.producer_invoice_id is not None:
+                accounting_fields.append("producer_invoice")
+            accounting_fields.append("is_updated_on")
+            fieldsets.append(
+                (_("Accounting link"), {"fields": accounting_fields})
+            )
+        return fieldsets
     list_per_page = 16
     list_max_show_all = 16
     list_display = [
         "operation_date",
+        "get_justification",
         "get_producer",
         "get_customer",
         "get_bank_amount_in",
@@ -373,7 +681,11 @@ class BankAccountAdmin(ImportExportMixin, admin.ModelAdmin):
         "operation_comment",
     ]
     date_hierarchy = "operation_date"
-    list_filter = (AdminFilterBankAccountStatus,)
+    list_filter = (
+        AdminFilterBankAccountStatus,
+        ("customer", AdminFilterBankAccountCustomer),
+        ("producer", AdminFilterBankAccountProducer),
+    )
     ordering = ("-operation_date", "-id")
     search_fields = (
         "producer__short_profile_name",
@@ -386,6 +698,8 @@ class BankAccountAdmin(ImportExportMixin, admin.ModelAdmin):
         return False
 
     def has_add_permission(self, request):
+        if not AccountingPolicy.manage_bank_account():
+            return False
         user = request.user
         if user.is_invoice_manager:
             return True
@@ -407,11 +721,88 @@ class BankAccountAdmin(ImportExportMixin, admin.ModelAdmin):
                 ProducerAutocomplete.as_view(),
                 name="repanier_bankaccount_form_producer",
             ),
+            path(
+                "recent-movements/",
+                self.admin_site.admin_view(self.recent_movements_view),
+                name="repanier_bankaccount_recent_movements",
+            ),
         ]
         return my_urls + urls
 
+    def recent_movements_view(self, request):
+        if not self.has_add_permission(request):
+            return JsonResponse({"error": "permission_denied"}, status=403)
+        customer_id = request.GET.get("customer")
+        producer_id = request.GET.get("producer")
+        qs = BankAccount.objects.select_related("customer", "producer")
+        if customer_id:
+            qs = qs.filter(customer_id=customer_id)
+        elif producer_id:
+            qs = qs.filter(producer_id=producer_id)
+        else:
+            return JsonResponse({"movements": []})
+        movements = []
+        for movement in qs.order_by("-operation_date", "-id")[:5]:
+            if movement.business_reason:
+                justification = movement.get_business_reason_display()
+            else:
+                justification = movement.get_operation_status_display()
+            movements.append(
+                {
+                    "date": movement.operation_date.strftime("%d/%m/%Y")
+                    if movement.operation_date
+                    else "",
+                    "justification": str(justification),
+                    "amount_in": str(movement.bank_amount_in)
+                    if movement.bank_amount_in.amount != DECIMAL_ZERO
+                    else "",
+                    "amount_out": str(movement.bank_amount_out)
+                    if movement.bank_amount_out.amount != DECIMAL_ZERO
+                    else "",
+                    "comment": movement.operation_comment or "",
+                }
+            )
+        return JsonResponse(
+            {
+                "movements": movements,
+                "labels": {
+                    "title": str(_("Last 5 bank movements")),
+                    "date": str(_("Date")),
+                    "justification": str(_("Justification")),
+                    "amount_in": str(_("Cash in")),
+                    "amount_out": str(_("Cash out")),
+                    "comment": str(_("Comment")),
+                },
+            }
+        )
+
+    def get_justification(self, obj):
+        if obj.business_reason:
+            return obj.get_business_reason_display()
+        return obj.get_operation_status_display()
+
+    get_justification.short_description = _("Justification")
+    get_justification.admin_order_field = "business_reason"
+
     def get_readonly_fields(self, request, obj=None):
         readonly_fields = ["is_updated_on", "customer_invoice", "producer_invoice"]
+        if obj is not None and (
+            obj.customer_invoice_id is not None or obj.producer_invoice_id is not None
+        ):
+            readonly_fields = list(
+                dict.fromkeys(
+                    readonly_fields
+                    + [
+                        "operation_date",
+                        "business_reason_display",
+                        "operation_comment",
+                        "producer",
+                        "customer",
+                        "get_bank_amount_in",
+                        "get_bank_amount_out",
+                    ]
+                )
+            )
         return readonly_fields
 
     def get_actions(self, request):
@@ -426,6 +817,24 @@ class BankAccountAdmin(ImportExportMixin, admin.ModelAdmin):
             except AttributeError:
                 pass
         return actions
+
+    def render_change_form(
+        self, request, context, add=False, change=False, form_url="", obj=None
+    ):
+        if obj is not None and (
+            obj.customer_invoice_id is not None or obj.producer_invoice_id is not None
+        ):
+            context.update(
+                {
+                    "show_save": False,
+                    "show_save_and_continue": False,
+                    "show_save_and_add": False,
+                    "show_save_as_new": False,
+                    "show_delete_link": False,
+                    "has_add_permission": False,
+                }
+            )
+        return super().render_change_form(request, context, add, change, form_url, obj)
 
     def get_import_formats(self):
         """

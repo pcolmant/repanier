@@ -1,0 +1,63 @@
+{% load i18n l10n %}
+{% if producer %}
+<h4>{{ producer.short_profile_name }}</h4>
+{% endif %}
+{% if invoice_by_basket %}
+<p class="ae-muted">{% translate "Invoiced by basket: members and amount invoiced." %}</p>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>{% translate "Member" %}</th>
+            <th>{% translate "Amount" %}</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for row in basket_rows %}
+        <tr id="basket-row-{{ row.customer.id|unlocalize }}">
+            <td>{{ row.customer.short_basket_name }}</td>
+            <td id="basket-total-{{ row.customer.id|unlocalize }}">{{ row.total|floatformat:2 }}</td>
+            <td>
+                <button type="button" class="button"
+                    onclick="toggleAdjustRow('adjust-basket-{{ row.customer.id|unlocalize }}','adjust-basket-cell-{{ row.customer.id|unlocalize }}','{% url 'admin:permanence-closing-adjust-basket' permanence.id producer.id row.customer.id %}')">{% translate "Adjust" %}</button>
+            </td>
+        </tr>
+        <tr id="adjust-basket-{{ row.customer.id|unlocalize }}" style="display:none;">
+            <td colspan="3" id="adjust-basket-cell-{{ row.customer.id|unlocalize }}"></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="3">{% translate "No purchases for this producer in this delivery." %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="ae-muted">{% translate "Products and total amount invoiced to the producer." %}</p>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>{% translate "Department" %}</th>
+            <th>{% translate "Product" %}</th>
+            <th>{% translate "Amount" %}</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for row in product_rows %}
+        <tr id="product-row-{{ row.offer.pk|unlocalize }}">
+            <td>{% if row.offer.department_for_customer %}{{ row.offer.department_for_customer.short_name_v2 }}{% endif %}</td>
+            <td>{% if not producer %}{{ row.offer.producer }} — {% endif %}{{ row.offer.long_name_v2 }}</td>
+            <td id="product-total-{{ row.offer.pk|unlocalize }}">{{ row.total|floatformat:2 }}</td>
+            <td>
+                <button type="button" class="button"
+                    onclick="toggleAdjustRow('adjust-offer-{{ row.offer.pk|unlocalize }}','adjust-offer-cell-{{ row.offer.pk|unlocalize }}','{% url 'admin:permanence-closing-adjust-offer' permanence.id row.offer.pk %}')">{% translate "Adjust" %}</button>
+            </td>
+        </tr>
+        <tr id="adjust-offer-{{ row.offer.pk|unlocalize }}" style="display:none;">
+            <td colspan="4" id="adjust-offer-cell-{{ row.offer.pk|unlocalize }}"></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4">{% translate "No products in this delivery." %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}

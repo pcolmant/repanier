@@ -12,9 +12,11 @@ from decimal import Decimal
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase, override_settings
+from django.test import TestCase
+from django.utils import timezone
 
-from repanier.const import BankMovement, SaleStatus
+from repanier import apps
+from repanier.const import AccountingMode, BankMovement, SaleStatus
 from repanier.management.commands.audit_accounting import (
     audit_bank,
     audit_customer_accounts,
@@ -98,9 +100,21 @@ class AuditCleanJournalTest(AuditAccountingTestCaseMixin, TestCase):
         self.assertEqual(self.run_audit(audit_bank), [])
 
     def test_the_command_succeeds_on_a_clean_journal(self):
+        from repanier.models.distribution import DistributionEvent, PickupSlot
+
+        distribution = DistributionEvent.objects.create(
+            permanence=self.permanence, distribution_date=self.permanence.permanence_date,
+        )
+        PickupSlot.objects.create(
+            distribution_event=distribution, location="Audit",
+            starts_at=timezone.now(), ends_at=timezone.now(),
+        )
+        self.assertTrue(PurchaseWoReceiver.objects.filter(permanence=self.permanence).exists())
+        self.assertTrue(distribution.pickup_slots.exists())
         stdout = io.StringIO()
         call_command("audit_accounting", stdout=stdout)
         self.assertIn("replays square", stdout.getvalue())
+        self.assertEqual(stdout.getvalue().count("0 finding(s)"), 6)
 
 
 class AuditScratchedJournalTest(AuditAccountingTestCaseMixin, TestCase):
@@ -500,8 +514,12 @@ class AuditMarginTest(AuditAccountingTestCaseMixin, TestCase):
         # The federated order sites: Repanier manages no money there -
         # the A, B, E and F identities would fire on every account.
         stdout = io.StringIO()
-        with override_settings(REPANIER_SETTINGS_MANAGE_ACCOUNTING=False):
+        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        try:
             call_command("audit_accounting", stdout=stdout)
+        finally:
+            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
         output = stdout.getvalue()
         self.assertIn("C. Book totals", output)
         self.assertIn("D. Round totals", output)
