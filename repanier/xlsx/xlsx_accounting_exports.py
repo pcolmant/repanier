@@ -395,19 +395,6 @@ def _report_write_guide(ws, start_row, lines):
     return row + 1
 
 
-def _member_report_write_guide(ws, start_row):
-    return _report_write_guide(
-        ws,
-        start_row,
-        [
-            _("How to read this document"),
-            _("Sheet \"Accounted history\": only accounted invoices, their purchase details, and bank movements attached to them. Use this sheet to verify that your account is correct."),
-            _("Sheet \"In progress (not accounted)\": orders in progress or not yet invoiced, and bank movements not yet attached to an invoice. These amounts may change."),
-            _("The current balance shown above reflects the member's current accounting situation."),
-        ],
-    )
-
-
 def _report_amount(value):
     if value is None:
         return ""
@@ -440,47 +427,52 @@ def _report_write_detail_rows(ws, row, detail_rows):
     return row
 
 
-def export_member_accounts(filters=None):
-    filters = filters or AccountingExportFilters()
-    if not AccountingPolicy.manage_member_balances():
-        return None
+def _movement_reference(movement):
+    if movement.operation_status == BankMovement.NOT_LATEST_TOTAL:
+        return ""
+    return str(movement.get_operation_status_display())
 
-    customers_qs = filters.member_accounts()
-    if filters.customer_ids:
-        customers_qs = customers_qs.filter(pk__in=filters.customer_ids)
-    if customers_qs.count() != 1:
-        return None
-    customer = customers_qs.select_related("user", "group").first()
 
-    wb, ws = new_landscape_a4_sheet(
-        None,
-        _("Accounted history"),
-        _("Member report"),
-        header=None,
-        add_print_title=False,
-    )
+def _report_write_title(ws, title, end_column=13):
+    cell = ws.cell(row=1, column=1, value=title)
+    cell.font = Font(bold=True, size=14)
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=end_column)
+    return 3
 
-    row = 1
-    title_cell = ws.cell(row=row, column=1, value=_("Member report"))
-    title_cell.font = Font(bold=True, size=14)
-    ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=13)
-    row += 2
 
-    row = _report_write_info(ws, row, _("Member"), customer.short_basket_name)
-    row = _report_write_info(ws, row, _("Email"), customer.user.email if customer.user else "")
+def _report_write_info_block(ws, row, subject_label, name, email):
+    row = _report_write_info(ws, row, subject_label, name)
+    row = _report_write_info(ws, row, _("Email"), email)
     row = _report_write_info(ws, row, _("Report date"), timezone.localdate().strftime("%d/%m/%Y"))
-    current_balance = customer.get_admin_balance() if hasattr(customer, "get_admin_balance") else customer.balance
-    row = _report_write_info(ws, row, _("Current balance"), _report_amount(current_balance), bold=True)
-    row += 1
-    row = _member_report_write_guide(ws, row)
+    return row
 
-    header = [
+
+def _account_report_write_guide(ws, start_row, kind):
+    if kind == "member":
+        lines = [
+            _("How to read this document"),
+            _("Sheet \"Accounted history\": only accounted invoices, their purchase details, and bank movements attached to them. Use this sheet to verify that your account is correct."),
+            _("Sheet \"In progress (not accounted)\": orders in progress or not yet invoiced, and bank movements not yet attached to an invoice. These amounts may change."),
+            _("The current balance shown above reflects the member's current accounting situation."),
+        ]
+    else:
+        lines = [
+            _("How to read this document"),
+            _("Sheet \"Accounted history\": only accounted producer invoices, their sale details, and bank movements attached to them. Use this sheet to verify that the account is correct."),
+            _("Sheet \"In progress (not accounted)\": orders in progress or not yet invoiced, and bank movements not yet attached to an invoice. These amounts may change."),
+            _("The current balance shown above reflects the producer's current accounting situation."),
+        ]
+    return _report_write_guide(ws, start_row, lines)
+
+
+def _account_report_header(counterparty_label):
+    return [
         (_("Date"), 12),
         (_("Type"), 16),
         (_("Level"), 14),
         (_("Permanence"), 24),
         (_("Reference / description"), 38),
-        (_("Producer"), 20),
+        (counterparty_label, 20),
         (_("Qty"), 10),
         (_("Unit price"), 12),
         (_("Debit"), 12),
@@ -489,181 +481,20 @@ def export_member_accounts(filters=None):
         (_("Reason"), 20),
         (_("Comment"), 30),
     ]
-    row = _report_write_table_header(ws, row, header)
 
-    accounted_invoices = (
-        CustomerInvoice.objects.filter(
-            customer_id=customer.id,
-            status__in=[SaleStatus.INVOICED, SaleStatus.ARCHIVED],
-        )
-        .select_related("permanence")
-        .prefetch_related("bankaccount_set")
-        .order_by("-permanence__permanence_date", "-invoice_sort_order", "-id")
-    )
 
-    for invoice in accounted_invoices:
-        permanence_label = str(invoice.permanence) if invoice.permanence_id else ""
-        invoice_date = invoice.date_balance or (
-            invoice.permanence.permanence_date if invoice.permanence_id else ""
-        )
-        invoice_total = invoice.get_total_price_with_tax()
-        ws.cell(row=row, column=1, value=invoice_date)
-        ws.cell(row=row, column=2, value=_("Invoice"))
-        ws.cell(row=row, column=3, value=_("Invoice"))
-        ws.cell(row=row, column=4, value=permanence_label)
-        ws.cell(row=row, column=5, value=_("Invoice %(number)s") % {"number": invoice.id})
-        ws.cell(row=row, column=6, value="")
-        ws.cell(row=row, column=7, value="")
-        ws.cell(row=row, column=8, value="")
-        ws.cell(row=row, column=9, value=_report_amount(invoice_total))
-        ws.cell(row=row, column=10, value="")
-        ws.cell(row=row, column=11, value=str(invoice.get_status_display()))
-        ws.cell(row=row, column=12, value="")
-        ws.cell(row=row, column=13, value=getattr(invoice, "invoice_reference", "") or "")
-        for col in range(1, 14):
-            ws.cell(row=row, column=col).font = Font(bold=True)
-        row += 1
-
-        purchases = (
-            Purchase.objects.filter(customer_invoice_id=invoice.id)
-            .select_related("producer", "offer_item")
-            .order_by("producer__short_profile_name", "offer_item__long_name_v2", "id")
-        )
-        for purchase in purchases:
-            unit_price = purchase.get_customer_unit_price()
-            line_total = purchase.selling_price
-            ws.cell(row=row, column=1, value=invoice_date)
-            ws.cell(row=row, column=2, value=_("Purchase"))
-            ws.cell(row=row, column=3, value=_("Detail"))
-            ws.cell(row=row, column=4, value=permanence_label)
-            ws.cell(row=row, column=5, value=str(purchase.offer_item) if purchase.offer_item_id else "")
-            ws.cell(row=row, column=6, value=purchase.producer.short_profile_name if purchase.producer_id else "")
-            ws.cell(row=row, column=7, value=_report_amount(purchase.quantity_invoiced))
-            ws.cell(row=row, column=8, value=_report_amount(unit_price))
-            ws.cell(row=row, column=9, value=_report_amount(line_total))
-            ws.cell(row=row, column=10, value="")
-            ws.cell(row=row, column=11, value=str(_("Accounted")))
-            ws.cell(row=row, column=12, value="")
-            ws.cell(row=row, column=13, value=purchase.comment or "")
-            row += 1
-
-        for movement in invoice.bankaccount_set.all().order_by("-operation_date", "-id"):
-            ws.cell(row=row, column=1, value=movement.operation_date)
-            ws.cell(row=row, column=2, value=_("Bank movement"))
-            ws.cell(row=row, column=3, value=_("Movement"))
-            ws.cell(row=row, column=4, value=permanence_label)
-            ws.cell(row=row, column=5, value=str(movement.get_operation_status_display()))
-            ws.cell(row=row, column=6, value=movement.producer.short_profile_name if movement.producer_id else "")
-            ws.cell(row=row, column=7, value="")
-            ws.cell(row=row, column=8, value="")
-            ws.cell(row=row, column=9, value=_report_amount(movement.bank_amount_out))
-            ws.cell(row=row, column=10, value=_report_amount(movement.bank_amount_in))
-            ws.cell(row=row, column=11, value=str(_("Accounted")))
-            ws.cell(row=row, column=12, value=str(movement.get_business_reason_display()) if movement.business_reason else "")
-            ws.cell(row=row, column=13, value=movement.operation_comment or "")
-            row += 1
-
-    wb, ws2 = new_landscape_a4_sheet(
-        wb,
-        _("In progress (not accounted)"),
-        _("Member report"),
-        header=None,
-        add_print_title=False,
-    )
-    row = 1
-    title2 = ws2.cell(row=row, column=1, value=_("In progress (not accounted)"))
-    title2.font = Font(bold=True, size=14)
-    ws2.merge_cells(start_row=row, start_column=1, end_row=row, end_column=13)
-    row += 2
+def _in_progress_sheet_info(ws2):
     info2 = ws2.cell(
-        row=row,
+        row=3,
         column=1,
         value=_("This sheet contains only items that are not yet accounted: orders in progress/not yet invoiced and bank movements not attached to an invoice. These amounts may change."),
     )
     info2.alignment = Alignment(wrap_text=True, vertical="top")
-    ws2.merge_cells(start_row=row, start_column=1, end_row=row, end_column=13)
-    row += 2
+    ws2.merge_cells(start_row=3, start_column=1, end_row=3, end_column=13)
+    return 5
 
-    row = _report_write_table_header(ws2, row, header)
 
-    not_linked_movements = BankAccount.objects.filter(
-        customer_id=customer.id,
-        customer_invoice__isnull=True,
-    ).select_related("permanence", "producer").order_by("operation_date", "id")
-    for movement in not_linked_movements:
-        permanence_label = str(movement.permanence) if movement.permanence_id else ""
-        ws2.cell(row=row, column=1, value=movement.operation_date)
-        ws2.cell(row=row, column=2, value=_("Bank movement"))
-        ws2.cell(row=row, column=3, value=_("Movement"))
-        ws2.cell(row=row, column=4, value=permanence_label)
-        ws2.cell(row=row, column=5, value=str(movement.get_operation_status_display()))
-        ws2.cell(row=row, column=6, value=movement.producer.short_profile_name if movement.producer_id else "")
-        ws2.cell(row=row, column=7, value="")
-        ws2.cell(row=row, column=8, value="")
-        ws2.cell(row=row, column=9, value=_report_amount(movement.bank_amount_out))
-        ws2.cell(row=row, column=10, value=_report_amount(movement.bank_amount_in))
-        ws2.cell(row=row, column=11, value=str(_("Not accounted")))
-        ws2.cell(row=row, column=12, value=str(movement.get_business_reason_display()) if movement.business_reason else "")
-        ws2.cell(row=row, column=13, value=movement.operation_comment or "")
-        row += 1
-
-    in_progress_purchases = (
-        Purchase.objects.filter(
-            customer_id=customer.id,
-            permanence__status__lte=SaleStatus.SEND,
-        )
-        .select_related("permanence", "producer", "offer_item")
-        .order_by("permanence__permanence_date", "producer__short_profile_name", "offer_item__long_name_v2", "id")
-    )
-    for purchase in in_progress_purchases:
-        permanence_label = str(purchase.permanence) if purchase.permanence_id else ""
-        p_date = purchase.permanence.permanence_date if purchase.permanence_id else ""
-        unit_price = purchase.get_customer_unit_price()
-        line_total = purchase.selling_price
-        status_label = str(purchase.permanence.get_status_display()) if purchase.permanence_id else str(_("Not accounted"))
-        ws2.cell(row=row, column=1, value=p_date)
-        ws2.cell(row=row, column=2, value=_("Purchase"))
-        ws2.cell(row=row, column=3, value=_("Detail"))
-        ws2.cell(row=row, column=4, value=permanence_label)
-        ws2.cell(row=row, column=5, value=str(purchase.offer_item) if purchase.offer_item_id else "")
-        ws2.cell(row=row, column=6, value=purchase.producer.short_profile_name if purchase.producer_id else "")
-        ws2.cell(row=row, column=7, value=_report_amount(purchase.quantity_ordered))
-        ws2.cell(row=row, column=8, value=_report_amount(unit_price))
-        ws2.cell(row=row, column=9, value=_report_amount(line_total))
-        ws2.cell(row=row, column=10, value="")
-        ws2.cell(row=row, column=11, value=status_label)
-        ws2.cell(row=row, column=12, value="")
-        ws2.cell(row=row, column=13, value=purchase.comment or "")
-        row += 1
-
-    # Sheet 3: account verification / invoicing chain
-    wb, ws3 = new_landscape_a4_sheet(
-        wb,
-        _("Account verification"),
-        _("Member report"),
-        header=None,
-        add_print_title=False,
-    )
-    row = 1
-    title3 = ws3.cell(row=row, column=1, value=_("Account verification"))
-    title3.font = Font(bold=True, size=14)
-    ws3.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-    row += 2
-
-    row = _report_write_info(ws3, row, _("Member"), customer.short_basket_name)
-    row = _report_write_info(ws3, row, _("Email"), customer.user.email if customer.user else "")
-    row = _report_write_info(ws3, row, _("Report date"), timezone.localdate().strftime("%d/%m/%Y"))
-    row += 1
-
-    bank_not_invoiced = customer.get_bank_not_invoiced()
-    order_not_invoiced = customer.get_order_not_invoiced()
-    accounted_balance = customer.balance
-    current_balance = customer.get_admin_balance() if hasattr(customer, "get_admin_balance") else customer.balance
-    calculated_balance = accounted_balance + bank_not_invoiced - order_not_invoiced
-    difference = (getattr(calculated_balance, "amount", calculated_balance) or 0) - (
-        getattr(current_balance, "amount", current_balance) or 0
-    )
-
+def _recon_header_row(ws3, row):
     recon_header = [
         (_("Component"), 40),
         (_("Amount"), 15),
@@ -673,9 +504,29 @@ def export_member_accounts(filters=None):
         cell = ws3.cell(row=row, column=col, value=item[0])
         cell.font = Font(bold=True)
         ws3.column_dimensions[cell.column_letter].width = item[1]
-    row += 1
+    return row + 1
 
-    recon_rows = [
+
+def _write_recon_rows(ws3, row, recon_rows):
+    for label, amount, explanation in recon_rows:
+        safe_label = label
+        if isinstance(label, str) and label[:1] in "=+-":
+            safe_label = "\u200b" + label
+        c1 = ws3.cell(row=row, column=1, value=safe_label)
+        c1.font = Font(bold=True)
+        ws3.cell(row=row, column=2, value=amount)
+        ws3.cell(row=row, column=3, value=explanation)
+        row += 1
+    return row + 1
+
+
+def _member_recon(subject):
+    bank_not_invoiced = subject.get_bank_not_invoiced()
+    order_not_invoiced = subject.get_order_not_invoiced()
+    accounted_balance = subject.balance
+    current_balance = subject.get_admin_balance() if hasattr(subject, "get_admin_balance") else subject.balance
+    calculated_balance = accounted_balance + bank_not_invoiced - order_not_invoiced
+    rows = [
         (
             _("Accounted balance (customer balance)"),
             _report_amount(accounted_balance),
@@ -701,465 +552,17 @@ def export_member_accounts(filters=None):
             _report_amount(current_balance),
             _("Balance returned by Repanier (get_admin_balance). This value is authoritative."),
         ),
-        (
-            _("Difference"),
-            difference if difference != 0 else "",
-            _("Should be 0.00. If not, check the lines below and contact the group administrator."),
-        ),
     ]
-    for label, amount, explanation in recon_rows:
-        safe_label = label
-        if isinstance(label, str) and label[:1] in "=+-":
-            safe_label = "\u200b" + label
-        c1 = ws3.cell(row=row, column=1, value=safe_label)
-        c1.font = Font(bold=True)
-        ws3.cell(row=row, column=2, value=amount)
-        ws3.cell(row=row, column=3, value=explanation)
-        row += 1
-    row += 1
-
-    note = ws3.cell(
-        row=row,
-        column=1,
-        value=_("Transparency note: all member bank movements are listed below. Movements linked to an accounted invoice are already reflected in the accounted balance; they are shown for traceability but must not be added again."),
-    )
-    note.alignment = Alignment(wrap_text=True, vertical="top")
-    ws3.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-    row += 2
-
-    detail_header = [
-        (_("Date"), 12),
-        (_("Type"), 18),
-        (_("Reference / description"), 38),
-        (_("Permanence"), 24),
-        (_("Invoice link"), 16),
-        (_("Debit"), 12),
-        (_("Credit"), 12),
-        (_("Status"), 20),
-        (_("Reason"), 20),
-        (_("Comment"), 30),
-        (_("Balance impact"), 18),
-    ]
-    row = _report_write_table_header(ws3, row, detail_header)
-
-    detail_rows = []
-
-    def _movement_reference(movement):
-        if movement.operation_status == BankMovement.NOT_LATEST_TOTAL:
-            return ""
-        return str(movement.get_operation_status_display())
-
-    # Bank movements not attached to an invoice (compose bank_not_invoiced)
-    not_linked = BankAccount.objects.filter(
-        customer_id=customer.id,
-        customer_invoice__isnull=True,
-    ).select_related("permanence", "producer", "customer_invoice").order_by("operation_date", "id")
-    for movement in not_linked:
-        permanence_label = str(movement.permanence) if movement.permanence_id else ""
-        impact = (getattr(movement.bank_amount_in, "amount", movement.bank_amount_in) or 0) - (
-            getattr(movement.bank_amount_out, "amount", movement.bank_amount_out) or 0
-        )
-        detail_rows.append(
-            (
-                movement.operation_date or datetime.date.min,
-                movement.id,
-                [
-                    movement.operation_date,
-                    _("Bank movement (not invoiced)"),
-                    _movement_reference(movement),
-                    permanence_label,
-                    "",
-                    _report_amount(movement.bank_amount_out),
-                    _report_amount(movement.bank_amount_in),
-                    str(_("Not accounted")),
-                    str(movement.get_business_reason_display()) if movement.business_reason else "",
-                    movement.operation_comment or "",
-                    impact if impact != 0 else "",
-                ],
-            )
-        )
-
-    # Orders not invoiced (compose order_not_invoiced)
-    not_invoiced_orders = CustomerInvoice.objects.filter(
-        customer_id=customer.id,
-        status__lte=SaleStatus.SEND,
-        customer_charged_id=customer.id,
-    ).select_related("permanence").order_by("permanence__permanence_date", "id")
-    for inv in not_invoiced_orders:
-        permanence_label = str(inv.permanence) if inv.permanence_id else ""
-        inv_date = inv.date_balance or (inv.permanence.permanence_date if inv.permanence_id else "")
-        try:
-            base = inv.total_price_with_tax.amount
-        except Exception:
-            base = 0
-        try:
-            dp = inv.delta_price_with_tax.amount
-        except Exception:
-            dp = 0
-        try:
-            dt = inv.delta_transport.amount
-        except Exception:
-            dt = 0
-        order_total = base + dp + dt
-        sort_date = inv_date if isinstance(inv_date, datetime.date) else datetime.date.min
-        detail_rows.append(
-            (
-                sort_date,
-                inv.id,
-                [
-                    inv_date,
-                    _("Order not invoiced"),
-                    _("Invoice %(number)s") % {"number": inv.id},
-                    permanence_label,
-                    "",
-                    order_total if order_total != 0 else "",
-                    "",
-                    str(inv.get_status_display()),
-                    "",
-                    "",
-                    (-order_total) if order_total != 0 else "",
-                ],
-            )
-        )
-
-    # Bank movements attached to accounted invoices (transparency only)
-    linked_movements = BankAccount.objects.filter(
-        customer_id=customer.id,
-        customer_invoice__isnull=False,
-        customer_invoice__status__in=[SaleStatus.INVOICED, SaleStatus.ARCHIVED],
-    ).select_related("permanence", "producer", "customer_invoice").order_by("operation_date", "id")
-    for movement in linked_movements:
-        permanence_label = str(movement.permanence) if movement.permanence_id else ""
-        inv_label = _("Invoice %(number)s") % {"number": movement.customer_invoice_id}
-        detail_rows.append(
-            (
-                movement.operation_date or datetime.date.min,
-                movement.id,
-                [
-                    movement.operation_date,
-                    _("Bank movement (linked to accounted invoice)"),
-                    _movement_reference(movement),
-                    permanence_label,
-                    inv_label,
-                    _report_amount(movement.bank_amount_out),
-                    _report_amount(movement.bank_amount_in),
-                    str(_("Accounted")),
-                    str(movement.get_business_reason_display()) if movement.business_reason else "",
-                    movement.operation_comment or "",
-                    _("Included in accounted balance"),
-                ],
-            )
-        )
-
-    # Accounted invoices (included in accounted balance, for verification chain)
-    accounted_invoices = CustomerInvoice.objects.filter(
-        customer_id=customer.id,
-        status__in=[SaleStatus.INVOICED, SaleStatus.ARCHIVED],
-    ).select_related("permanence").order_by("permanence__permanence_date", "id")
-    for inv in accounted_invoices:
-        permanence_label = str(inv.permanence) if inv.permanence_id else ""
-        inv_date = inv.date_balance or (inv.permanence.permanence_date if inv.permanence_id else "")
-        sort_date = inv_date if isinstance(inv_date, datetime.date) else datetime.date.min
-        total = inv.get_total_price_with_tax()
-        total_amount = getattr(total, "amount", total) or 0
-        detail_rows.append(
-            (
-                sort_date,
-                inv.id,
-                [
-                    inv_date,
-                    _("Accounted invoice"),
-                    _("Invoice %(number)s") % {"number": inv.id},
-                    permanence_label,
-                    _("Invoice %(number)s") % {"number": inv.id},
-                    total_amount if total_amount != 0 else "",
-                    "",
-                    str(inv.get_status_display()),
-                    "",
-                    "",
-                    _("Included in accounted balance"),
-                ],
-            )
-        )
-
-    init_amount = getattr(customer.initial_balance, "amount", customer.initial_balance) or 0
-    init_debit = abs(init_amount) if init_amount < 0 else ""
-    init_credit = init_amount if init_amount >= 0 else ""
-    detail_rows.append(
-        (
-            datetime.date.min,
-            -1,
-            [
-                customer.date_balance or "",
-                _("Initial balance"),
-                _("Member initial balance recorded in Repanier."),
-                "",
-                "",
-                init_debit,
-                init_credit,
-                "",
-                "",
-                "",
-                "",
-            ],
-        )
-    )
-
-    row = _report_write_detail_rows(ws3, row, detail_rows)
-
-    wb._sheets = [ws3, ws, ws2]
-    return wb
+    return current_balance, calculated_balance, rows
 
 
-def _producer_report_write_guide(ws, start_row):
-    return _report_write_guide(
-        ws,
-        start_row,
-        [
-            _("How to read this document"),
-            _("Sheet \"Accounted history\": only accounted producer invoices, their sale details, and bank movements attached to them. Use this sheet to verify that the account is correct."),
-            _("Sheet \"In progress (not accounted)\": orders in progress or not yet invoiced, and bank movements not yet attached to an invoice. These amounts may change."),
-            _("The current balance shown above reflects the producer's current accounting situation."),
-        ],
-    )
-
-
-def export_producer_accounts(filters=None):
-    filters = filters or AccountingExportFilters()
-    if not AccountingPolicy.manage_accounting():
-        return None
-
-    producers_qs = Producer.objects.filter(is_active=True)
-    if filters.producer_ids:
-        producers_qs = producers_qs.filter(pk__in=filters.producer_ids)
-    if producers_qs.count() != 1:
-        return None
-    producer = producers_qs.first()
-
-    wb, ws = new_landscape_a4_sheet(
-        None,
-        _("Accounted history"),
-        _("Producer report"),
-        header=None,
-        add_print_title=False,
-    )
-
-    row = 1
-    title_cell = ws.cell(row=row, column=1, value=_("Producer report"))
-    title_cell.font = Font(bold=True, size=14)
-    ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=13)
-    row += 2
-
-    row = _report_write_info(ws, row, _("Producer"), producer.short_profile_name)
-    row = _report_write_info(ws, row, _("Email"), producer.email or "")
-    row = _report_write_info(ws, row, _("Report date"), timezone.localdate().strftime("%d/%m/%Y"))
-    current_balance = producer.get_admin_balance() if hasattr(producer, "get_admin_balance") else producer.balance
-    row = _report_write_info(ws, row, _("Current balance"), _report_amount(current_balance), bold=True)
-    row += 1
-    row = _producer_report_write_guide(ws, row)
-
-    header = [
-        (_("Date"), 12),
-        (_("Type"), 16),
-        (_("Level"), 14),
-        (_("Permanence"), 24),
-        (_("Reference / description"), 38),
-        (_("Customer"), 20),
-        (_("Qty"), 10),
-        (_("Unit price"), 12),
-        (_("Debit"), 12),
-        (_("Credit"), 12),
-        (_("Status"), 14),
-        (_("Reason"), 20),
-        (_("Comment"), 30),
-    ]
-    row = _report_write_table_header(ws, row, header)
-
-    accounted_invoices = (
-        ProducerInvoice.objects.filter(
-            producer_id=producer.id,
-            status__in=[SaleStatus.INVOICED, SaleStatus.ARCHIVED],
-        )
-        .select_related("permanence")
-        .prefetch_related("bankaccount_set")
-        .order_by("-permanence__permanence_date", "-invoice_sort_order", "-id")
-    )
-
-    for invoice in accounted_invoices:
-        permanence_label = str(invoice.permanence) if invoice.permanence_id else ""
-        invoice_date = invoice.date_balance or (
-            invoice.permanence.permanence_date if invoice.permanence_id else ""
-        )
-        invoice_total = invoice.get_total_price_with_tax()
-        ws.cell(row=row, column=1, value=invoice_date)
-        ws.cell(row=row, column=2, value=_("Invoice"))
-        ws.cell(row=row, column=3, value=_("Invoice"))
-        ws.cell(row=row, column=4, value=permanence_label)
-        ws.cell(row=row, column=5, value=_("Invoice %(number)s") % {"number": invoice.id})
-        ws.cell(row=row, column=6, value="")
-        ws.cell(row=row, column=7, value="")
-        ws.cell(row=row, column=8, value="")
-        ws.cell(row=row, column=9, value="")
-        ws.cell(row=row, column=10, value=_report_amount(invoice_total))
-        ws.cell(row=row, column=11, value=str(invoice.get_status_display()))
-        ws.cell(row=row, column=12, value="")
-        ws.cell(row=row, column=13, value=getattr(invoice, "invoice_reference", "") or "")
-        for col in range(1, 14):
-            ws.cell(row=row, column=col).font = Font(bold=True)
-        row += 1
-
-        purchases = (
-            Purchase.objects.filter(producer_invoice_id=invoice.id)
-            .select_related("customer", "offer_item")
-            .order_by("customer__short_basket_name", "offer_item__long_name_v2", "id")
-        )
-        for purchase in purchases:
-            unit_price = purchase.get_producer_unit_price()
-            line_total = purchase.purchase_price
-            ws.cell(row=row, column=1, value=invoice_date)
-            ws.cell(row=row, column=2, value=_("Sale"))
-            ws.cell(row=row, column=3, value=_("Detail"))
-            ws.cell(row=row, column=4, value=permanence_label)
-            ws.cell(row=row, column=5, value=str(purchase.offer_item) if purchase.offer_item_id else "")
-            ws.cell(row=row, column=6, value=purchase.customer.short_basket_name if purchase.customer_id else "")
-            ws.cell(row=row, column=7, value=_report_amount(purchase.quantity_invoiced))
-            ws.cell(row=row, column=8, value=_report_amount(unit_price))
-            ws.cell(row=row, column=9, value="")
-            ws.cell(row=row, column=10, value=_report_amount(line_total))
-            ws.cell(row=row, column=11, value=str(_("Accounted")))
-            ws.cell(row=row, column=12, value="")
-            ws.cell(row=row, column=13, value=purchase.comment or "")
-            row += 1
-
-        for movement in invoice.bankaccount_set.all().order_by("-operation_date", "-id"):
-            ws.cell(row=row, column=1, value=movement.operation_date)
-            ws.cell(row=row, column=2, value=_("Bank movement"))
-            ws.cell(row=row, column=3, value=_("Movement"))
-            ws.cell(row=row, column=4, value=permanence_label)
-            ws.cell(row=row, column=5, value=str(movement.get_operation_status_display()))
-            ws.cell(row=row, column=6, value=movement.customer.short_basket_name if movement.customer_id else "")
-            ws.cell(row=row, column=7, value="")
-            ws.cell(row=row, column=8, value="")
-            ws.cell(row=row, column=9, value=_report_amount(movement.bank_amount_out))
-            ws.cell(row=row, column=10, value=_report_amount(movement.bank_amount_in))
-            ws.cell(row=row, column=11, value=str(_("Accounted")))
-            ws.cell(row=row, column=12, value=str(movement.get_business_reason_display()) if movement.business_reason else "")
-            ws.cell(row=row, column=13, value=movement.operation_comment or "")
-            row += 1
-
-    wb, ws2 = new_landscape_a4_sheet(
-        wb,
-        _("In progress (not accounted)"),
-        _("Producer report"),
-        header=None,
-        add_print_title=False,
-    )
-    row = 1
-    title2 = ws2.cell(row=row, column=1, value=_("In progress (not accounted)"))
-    title2.font = Font(bold=True, size=14)
-    ws2.merge_cells(start_row=row, start_column=1, end_row=row, end_column=13)
-    row += 2
-    info2 = ws2.cell(
-        row=row,
-        column=1,
-        value=_("This sheet contains only items that are not yet accounted: orders in progress/not yet invoiced and bank movements not attached to an invoice. These amounts may change."),
-    )
-    info2.alignment = Alignment(wrap_text=True, vertical="top")
-    ws2.merge_cells(start_row=row, start_column=1, end_row=row, end_column=13)
-    row += 2
-
-    row = _report_write_table_header(ws2, row, header)
-
-    not_linked_movements = BankAccount.objects.filter(
-        producer_id=producer.id,
-        producer_invoice__isnull=True,
-    ).select_related("permanence", "customer").order_by("operation_date", "id")
-    for movement in not_linked_movements:
-        permanence_label = str(movement.permanence) if movement.permanence_id else ""
-        ws2.cell(row=row, column=1, value=movement.operation_date)
-        ws2.cell(row=row, column=2, value=_("Bank movement"))
-        ws2.cell(row=row, column=3, value=_("Movement"))
-        ws2.cell(row=row, column=4, value=permanence_label)
-        ws2.cell(row=row, column=5, value=str(movement.get_operation_status_display()))
-        ws2.cell(row=row, column=6, value=movement.customer.short_basket_name if movement.customer_id else "")
-        ws2.cell(row=row, column=7, value="")
-        ws2.cell(row=row, column=8, value="")
-        ws2.cell(row=row, column=9, value=_report_amount(movement.bank_amount_out))
-        ws2.cell(row=row, column=10, value=_report_amount(movement.bank_amount_in))
-        ws2.cell(row=row, column=11, value=str(_("Not accounted")))
-        ws2.cell(row=row, column=12, value=str(movement.get_business_reason_display()) if movement.business_reason else "")
-        ws2.cell(row=row, column=13, value=movement.operation_comment or "")
-        row += 1
-
-    in_progress_purchases = (
-        Purchase.objects.filter(
-            producer_id=producer.id,
-            permanence__status__lte=SaleStatus.SEND,
-        )
-        .select_related("permanence", "customer", "offer_item")
-        .order_by("permanence__permanence_date", "customer__short_basket_name", "offer_item__long_name_v2", "id")
-    )
-    for purchase in in_progress_purchases:
-        permanence_label = str(purchase.permanence) if purchase.permanence_id else ""
-        p_date = purchase.permanence.permanence_date if purchase.permanence_id else ""
-        unit_price = purchase.get_producer_unit_price()
-        line_total = purchase.purchase_price
-        status_label = str(purchase.permanence.get_status_display()) if purchase.permanence_id else str(_("Not accounted"))
-        ws2.cell(row=row, column=1, value=p_date)
-        ws2.cell(row=row, column=2, value=_("Sale"))
-        ws2.cell(row=row, column=3, value=_("Detail"))
-        ws2.cell(row=row, column=4, value=permanence_label)
-        ws2.cell(row=row, column=5, value=str(purchase.offer_item) if purchase.offer_item_id else "")
-        ws2.cell(row=row, column=6, value=purchase.customer.short_basket_name if purchase.customer_id else "")
-        ws2.cell(row=row, column=7, value=_report_amount(purchase.quantity_ordered))
-        ws2.cell(row=row, column=8, value=_report_amount(unit_price))
-        ws2.cell(row=row, column=9, value="")
-        ws2.cell(row=row, column=10, value=_report_amount(line_total))
-        ws2.cell(row=row, column=11, value=status_label)
-        ws2.cell(row=row, column=12, value="")
-        ws2.cell(row=row, column=13, value=purchase.comment or "")
-        row += 1
-
-    # Sheet 3: account verification / invoicing chain
-    wb, ws3 = new_landscape_a4_sheet(
-        wb,
-        _("Account verification"),
-        _("Producer report"),
-        header=None,
-        add_print_title=False,
-    )
-    row = 1
-    title3 = ws3.cell(row=row, column=1, value=_("Account verification"))
-    title3.font = Font(bold=True, size=14)
-    ws3.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-    row += 2
-
-    row = _report_write_info(ws3, row, _("Producer"), producer.short_profile_name)
-    row = _report_write_info(ws3, row, _("Email"), producer.email or "")
-    row = _report_write_info(ws3, row, _("Report date"), timezone.localdate().strftime("%d/%m/%Y"))
-    row += 1
-
-    bank_not_invoiced = producer.get_bank_not_invoiced()
-    order_not_invoiced = producer.get_order_not_invoiced()
-    accounted_balance = producer.balance
-    current_balance = producer.get_admin_balance() if hasattr(producer, "get_admin_balance") else producer.balance
+def _producer_recon(subject):
+    bank_not_invoiced = subject.get_bank_not_invoiced()
+    order_not_invoiced = subject.get_order_not_invoiced()
+    accounted_balance = subject.balance
+    current_balance = subject.get_admin_balance() if hasattr(subject, "get_admin_balance") else subject.balance
     calculated_balance = accounted_balance - bank_not_invoiced + order_not_invoiced
-    difference = (getattr(calculated_balance, "amount", calculated_balance) or 0) - (
-        getattr(current_balance, "amount", current_balance) or 0
-    )
-
-    recon_header = [
-        (_("Component"), 40),
-        (_("Amount"), 15),
-        (_("Explanation"), 70),
-    ]
-    for col, item in enumerate(recon_header, start=1):
-        cell = ws3.cell(row=row, column=col, value=item[0])
-        cell.font = Font(bold=True)
-        ws3.column_dimensions[cell.column_letter].width = item[1]
-    row += 1
-
-    recon_rows = [
+    rows = [
         (
             _("Accounted balance (producer balance)"),
             _report_amount(accounted_balance),
@@ -1185,28 +588,299 @@ def export_producer_accounts(filters=None):
             _report_amount(current_balance),
             _("Balance returned by Repanier (get_admin_balance). This value is authoritative."),
         ),
+    ]
+    return current_balance, calculated_balance, rows
+
+
+def _safe_amount(value):
+    try:
+        return value.amount
+    except Exception:
+        return 0
+
+
+_ACCOUNT_REPORT_CONFIG = {
+    "member": {
+        "policy_ok": AccountingPolicy.manage_member_balances,
+        "subject_qs": lambda filters: filters.member_accounts(),
+        "id_filter_key": "customer_ids",
+        "report_title": lambda: _("Member report"),
+        "subject_label": lambda: _("Member"),
+        "name": lambda s: s.short_basket_name,
+        "email": lambda s: s.user.email if s.user else "",
+        "counterparty_header": lambda: _("Producer"),
+        "invoice_model": CustomerInvoice,
+        "invoice_fk": "customer_id",
+        "purchase_invoice_fk": "customer_invoice_id",
+        "purchase_subject_fk": "customer_id",
+        "purchase_counterparty": "producer",
+        "purchase_counterparty_name": lambda p: p.producer.short_profile_name if p.producer_id else "",
+        "purchase_order_by": ("producer__short_profile_name", "offer_item__long_name_v2"),
+        "unit_price": lambda p: p.get_customer_unit_price(),
+        "line_total": lambda p: p.selling_price,
+        "purchase_type": lambda: _("Purchase"),
+        "total_col": 9,
+        "movement_fk": "customer_id",
+        "movement_invoice_fk": "customer_invoice",
+        "movement_counterparty": "producer",
+        "movement_counterparty_name": lambda m: m.producer.short_profile_name if m.producer_id else "",
+        "not_invoiced_orders": lambda subject: CustomerInvoice.objects.filter(
+            customer_id=subject.id,
+            status__lte=SaleStatus.SEND,
+            customer_charged_id=subject.id,
+        ),
+        "order_total": lambda inv: (_safe_amount(inv.total_price_with_tax)
+                                    + _safe_amount(inv.delta_price_with_tax)
+                                    + _safe_amount(inv.delta_transport)),
+        "order_debit": True,
+        "impact_sign": 1,  # impact = bank_amount_in - bank_amount_out
+        "linked_inv_id": lambda m: m.customer_invoice_id,
+        "initial_balance_text": lambda: _("Member initial balance recorded in Repanier."),
+        "recon": _member_recon,
+    },
+    "producer": {
+        "policy_ok": AccountingPolicy.manage_accounting,
+        "subject_qs": lambda filters: Producer.objects.filter(is_active=True),
+        "id_filter_key": "producer_ids",
+        "report_title": lambda: _("Producer report"),
+        "subject_label": lambda: _("Producer"),
+        "name": lambda s: s.short_profile_name,
+        "email": lambda s: s.email or "",
+        "counterparty_header": lambda: _("Customer"),
+        "invoice_model": ProducerInvoice,
+        "invoice_fk": "producer_id",
+        "purchase_invoice_fk": "producer_invoice_id",
+        "purchase_subject_fk": "producer_id",
+        "purchase_counterparty": "customer",
+        "purchase_counterparty_name": lambda p: p.customer.short_basket_name if p.customer_id else "",
+        "purchase_order_by": ("customer__short_basket_name", "offer_item__long_name_v2"),
+        "unit_price": lambda p: p.get_producer_unit_price(),
+        "line_total": lambda p: p.purchase_price,
+        "purchase_type": lambda: _("Sale"),
+        "total_col": 10,
+        "movement_fk": "producer_id",
+        "movement_invoice_fk": "producer_invoice",
+        "movement_counterparty": "customer",
+        "movement_counterparty_name": lambda m: m.customer.short_basket_name if m.customer_id else "",
+        "not_invoiced_orders": lambda subject: ProducerInvoice.objects.filter(
+            producer_id=subject.id,
+            status__gte=SaleStatus.OPENED,
+            status__lte=SaleStatus.SEND,
+        ),
+        "order_total": lambda inv: (_safe_amount(inv.get_total_price_with_tax())
+                                     + _safe_amount(inv.delta_price_with_tax)
+                                     + _safe_amount(inv.delta_transport)),
+        "order_debit": False,
+        "impact_sign": -1,  # impact = bank_amount_out - bank_amount_in
+        "linked_inv_id": lambda m: m.customer_invoice_id if m.customer_invoice_id else m.producer_invoice_id,
+        "initial_balance_text": lambda: _("Producer initial balance recorded in Repanier."),
+        "recon": _producer_recon,
+    },
+}
+
+
+def _export_account_report(kind, filters=None):
+    cfg = _ACCOUNT_REPORT_CONFIG[kind]
+    filters = filters or AccountingExportFilters()
+    if not cfg["policy_ok"]():
+        return None
+
+    subjects_qs = cfg["subject_qs"](filters)
+    ids = getattr(filters, cfg["id_filter_key"])
+    if ids:
+        subjects_qs = subjects_qs.filter(pk__in=ids)
+    if subjects_qs.count() != 1:
+        return None
+    subject = subjects_qs.select_related(*(("user", "group") if kind == "member" else ())).first()
+
+    invoice_fk = cfg["invoice_fk"]
+    movement_fk = cfg["movement_fk"]
+    movement_invoice_fk = cfg["movement_invoice_fk"]
+    purchase_invoice_fk = cfg["purchase_invoice_fk"]
+    purchase_subject_fk = cfg["purchase_subject_fk"]
+    total_col = cfg["total_col"]
+    other_col = 19 - total_col  # 10 when total_col == 9, and conversely
+
+    wb, ws = new_landscape_a4_sheet(
+        None,
+        _("Accounted history"),
+        cfg["report_title"](),
+        header=None,
+        add_print_title=False,
+    )
+    row = _report_write_title(ws, cfg["report_title"]())
+    row = _report_write_info_block(ws, row, cfg["subject_label"](), cfg["name"](subject), cfg["email"](subject))
+    current_balance = subject.get_admin_balance() if hasattr(subject, "get_admin_balance") else subject.balance
+    row = _report_write_info(ws, row, _("Current balance"), _report_amount(current_balance), bold=True)
+    row += 1
+    row = _account_report_write_guide(ws, row, kind)
+
+    header = _account_report_header(cfg["counterparty_header"]())
+    row = _report_write_table_header(ws, row, header)
+
+    accounted_invoices = (
+        cfg["invoice_model"].objects.filter(
+            **{invoice_fk: subject.id},
+            status__in=[SaleStatus.INVOICED, SaleStatus.ARCHIVED],
+        )
+        .select_related("permanence")
+        .prefetch_related("bankaccount_set")
+        .order_by("-permanence__permanence_date", "-invoice_sort_order", "-id")
+    )
+
+    for invoice in accounted_invoices:
+        permanence_label = str(invoice.permanence) if invoice.permanence_id else ""
+        invoice_date = invoice.date_balance or (
+            invoice.permanence.permanence_date if invoice.permanence_id else ""
+        )
+        invoice_total = invoice.get_total_price_with_tax()
+        ws.cell(row=row, column=1, value=invoice_date)
+        ws.cell(row=row, column=2, value=_("Invoice"))
+        ws.cell(row=row, column=3, value=_("Invoice"))
+        ws.cell(row=row, column=4, value=permanence_label)
+        ws.cell(row=row, column=5, value=_("Invoice %(number)s") % {"number": invoice.id})
+        ws.cell(row=row, column=6, value="")
+        ws.cell(row=row, column=7, value="")
+        ws.cell(row=row, column=8, value="")
+        ws.cell(row=row, column=total_col, value=_report_amount(invoice_total))
+        ws.cell(row=row, column=other_col, value="")
+        ws.cell(row=row, column=11, value=str(invoice.get_status_display()))
+        ws.cell(row=row, column=12, value="")
+        ws.cell(row=row, column=13, value=getattr(invoice, "invoice_reference", "") or "")
+        for col in range(1, 14):
+            ws.cell(row=row, column=col).font = Font(bold=True)
+        row += 1
+
+        purchases = (
+            Purchase.objects.filter(**{purchase_invoice_fk: invoice.id})
+            .select_related(cfg["purchase_counterparty"], "offer_item")
+            .order_by(*cfg["purchase_order_by"], "id")
+        )
+        for purchase in purchases:
+            unit_price = cfg["unit_price"](purchase)
+            line_total = cfg["line_total"](purchase)
+            ws.cell(row=row, column=1, value=invoice_date)
+            ws.cell(row=row, column=2, value=cfg["purchase_type"]())
+            ws.cell(row=row, column=3, value=_("Detail"))
+            ws.cell(row=row, column=4, value=permanence_label)
+            ws.cell(row=row, column=5, value=str(purchase.offer_item) if purchase.offer_item_id else "")
+            ws.cell(row=row, column=6, value=cfg["purchase_counterparty_name"](purchase))
+            ws.cell(row=row, column=7, value=_report_amount(purchase.quantity_invoiced))
+            ws.cell(row=row, column=8, value=_report_amount(unit_price))
+            ws.cell(row=row, column=total_col, value=_report_amount(line_total))
+            ws.cell(row=row, column=other_col, value="")
+            ws.cell(row=row, column=11, value=str(_("Accounted")))
+            ws.cell(row=row, column=12, value="")
+            ws.cell(row=row, column=13, value=purchase.comment or "")
+            row += 1
+
+        for movement in invoice.bankaccount_set.all().order_by("-operation_date", "-id"):
+            ws.cell(row=row, column=1, value=movement.operation_date)
+            ws.cell(row=row, column=2, value=_("Bank movement"))
+            ws.cell(row=row, column=3, value=_("Movement"))
+            ws.cell(row=row, column=4, value=permanence_label)
+            ws.cell(row=row, column=5, value=str(movement.get_operation_status_display()))
+            ws.cell(row=row, column=6, value=cfg["movement_counterparty_name"](movement))
+            ws.cell(row=row, column=7, value="")
+            ws.cell(row=row, column=8, value="")
+            ws.cell(row=row, column=9, value=_report_amount(movement.bank_amount_out))
+            ws.cell(row=row, column=10, value=_report_amount(movement.bank_amount_in))
+            ws.cell(row=row, column=11, value=str(_("Accounted")))
+            ws.cell(row=row, column=12, value=str(movement.get_business_reason_display()) if movement.business_reason else "")
+            ws.cell(row=row, column=13, value=movement.operation_comment or "")
+            row += 1
+
+    wb, ws2 = new_landscape_a4_sheet(
+        wb,
+        _("In progress (not accounted)"),
+        cfg["report_title"](),
+        header=None,
+        add_print_title=False,
+    )
+    row = _report_write_title(ws2, _("In progress (not accounted)"))
+    row = _in_progress_sheet_info(ws2)
+    row = _report_write_table_header(ws2, row, header)
+
+    not_linked_movements = BankAccount.objects.filter(
+        **{movement_fk: subject.id, movement_invoice_fk + "__isnull": True},
+    ).select_related("permanence", cfg["movement_counterparty"]).order_by("operation_date", "id")
+    for movement in not_linked_movements:
+        permanence_label = str(movement.permanence) if movement.permanence_id else ""
+        ws2.cell(row=row, column=1, value=movement.operation_date)
+        ws2.cell(row=row, column=2, value=_("Bank movement"))
+        ws2.cell(row=row, column=3, value=_("Movement"))
+        ws2.cell(row=row, column=4, value=permanence_label)
+        ws2.cell(row=row, column=5, value=str(movement.get_operation_status_display()))
+        ws2.cell(row=row, column=6, value=cfg["movement_counterparty_name"](movement))
+        ws2.cell(row=row, column=7, value="")
+        ws2.cell(row=row, column=8, value="")
+        ws2.cell(row=row, column=9, value=_report_amount(movement.bank_amount_out))
+        ws2.cell(row=row, column=10, value=_report_amount(movement.bank_amount_in))
+        ws2.cell(row=row, column=11, value=str(_("Not accounted")))
+        ws2.cell(row=row, column=12, value=str(movement.get_business_reason_display()) if movement.business_reason else "")
+        ws2.cell(row=row, column=13, value=movement.operation_comment or "")
+        row += 1
+
+    in_progress_purchases = (
+        Purchase.objects.filter(
+            **{purchase_subject_fk: subject.id},
+            permanence__status__lte=SaleStatus.SEND,
+        )
+        .select_related("permanence", cfg["purchase_counterparty"], "offer_item")
+        .order_by("permanence__permanence_date", *cfg["purchase_order_by"], "id")
+    )
+    for purchase in in_progress_purchases:
+        permanence_label = str(purchase.permanence) if purchase.permanence_id else ""
+        p_date = purchase.permanence.permanence_date if purchase.permanence_id else ""
+        unit_price = cfg["unit_price"](purchase)
+        line_total = cfg["line_total"](purchase)
+        status_label = str(purchase.permanence.get_status_display()) if purchase.permanence_id else str(_("Not accounted"))
+        ws2.cell(row=row, column=1, value=p_date)
+        ws2.cell(row=row, column=2, value=cfg["purchase_type"]())
+        ws2.cell(row=row, column=3, value=_("Detail"))
+        ws2.cell(row=row, column=4, value=permanence_label)
+        ws2.cell(row=row, column=5, value=str(purchase.offer_item) if purchase.offer_item_id else "")
+        ws2.cell(row=row, column=6, value=cfg["purchase_counterparty_name"](purchase))
+        ws2.cell(row=row, column=7, value=_report_amount(purchase.quantity_ordered))
+        ws2.cell(row=row, column=8, value=_report_amount(unit_price))
+        ws2.cell(row=row, column=total_col, value=_report_amount(line_total))
+        ws2.cell(row=row, column=other_col, value="")
+        ws2.cell(row=row, column=11, value=status_label)
+        ws2.cell(row=row, column=12, value="")
+        ws2.cell(row=row, column=13, value=purchase.comment or "")
+        row += 1
+
+    # Sheet 3: account verification / invoicing chain
+    wb, ws3 = new_landscape_a4_sheet(
+        wb,
+        _("Account verification"),
+        cfg["report_title"](),
+        header=None,
+        add_print_title=False,
+    )
+    row = _report_write_title(ws3, _("Account verification"), end_column=11)
+    row = _report_write_info_block(ws3, row, cfg["subject_label"](), cfg["name"](subject), cfg["email"](subject))
+    row += 1
+
+    current_balance, calculated_balance, recon_rows = cfg["recon"](subject)
+    difference = (getattr(calculated_balance, "amount", calculated_balance) or 0) - (
+        getattr(current_balance, "amount", current_balance) or 0
+    )
+    recon_rows = recon_rows + [
         (
             _("Difference"),
             difference if difference != 0 else "",
             _("Should be 0.00. If not, check the lines below and contact the group administrator."),
         ),
     ]
-    for label, amount, explanation in recon_rows:
-        safe_label = label
-        if isinstance(label, str) and label[:1] in "=+-":
-            safe_label = "\u200b" + label
-        c1 = ws3.cell(row=row, column=1, value=safe_label)
-        c1.font = Font(bold=True)
-        ws3.cell(row=row, column=2, value=amount)
-        ws3.cell(row=row, column=3, value=explanation)
-        row += 1
-    row += 1
+    row = _recon_header_row(ws3, row)
+    row = _write_recon_rows(ws3, row, recon_rows)
 
-    note = ws3.cell(
-        row=row,
-        column=1,
-        value=_("Transparency note: all producer bank movements are listed below. Movements linked to an accounted invoice are already reflected in the accounted balance; they are shown for traceability but must not be added again."),
-    )
+    if kind == "member":
+        note_text = _("Transparency note: all member bank movements are listed below. Movements linked to an accounted invoice are already reflected in the accounted balance; they are shown for traceability but must not be added again.")
+    else:
+        note_text = _("Transparency note: all producer bank movements are listed below. Movements linked to an accounted invoice are already reflected in the accounted balance; they are shown for traceability but must not be added again.")
+    note = ws3.cell(row=row, column=1, value=note_text)
     note.alignment = Alignment(wrap_text=True, vertical="top")
     ws3.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
     row += 2
@@ -1228,19 +902,14 @@ def export_producer_accounts(filters=None):
 
     detail_rows = []
 
-    def _producer_movement_reference(movement):
-        if movement.operation_status == BankMovement.NOT_LATEST_TOTAL:
-            return ""
-        return str(movement.get_operation_status_display())
-
     not_linked = BankAccount.objects.filter(
-        producer_id=producer.id,
-        producer_invoice__isnull=True,
-    ).select_related("permanence", "customer", "producer_invoice").order_by("operation_date", "id")
+        **{movement_fk: subject.id, movement_invoice_fk + "__isnull": True},
+    ).select_related("permanence", cfg["movement_counterparty"], movement_invoice_fk).order_by("operation_date", "id")
     for movement in not_linked:
         permanence_label = str(movement.permanence) if movement.permanence_id else ""
-        impact = (getattr(movement.bank_amount_out, "amount", movement.bank_amount_out) or 0) - (
-            getattr(movement.bank_amount_in, "amount", movement.bank_amount_in) or 0
+        impact = cfg["impact_sign"] * (
+            (getattr(movement.bank_amount_in, "amount", movement.bank_amount_in) or 0)
+            - (getattr(movement.bank_amount_out, "amount", movement.bank_amount_out) or 0)
         )
         detail_rows.append(
             (
@@ -1249,7 +918,7 @@ def export_producer_accounts(filters=None):
                 [
                     movement.operation_date,
                     _("Bank movement (not invoiced)"),
-                    _producer_movement_reference(movement),
+                    _movement_reference(movement),
                     permanence_label,
                     "",
                     _report_amount(movement.bank_amount_out),
@@ -1262,28 +931,19 @@ def export_producer_accounts(filters=None):
             )
         )
 
-    not_invoiced_orders = ProducerInvoice.objects.filter(
-        producer_id=producer.id,
-        status__gte=SaleStatus.OPENED,
-        status__lte=SaleStatus.SEND,
-    ).select_related("permanence").order_by("permanence__permanence_date", "id")
+    not_invoiced_orders = cfg["not_invoiced_orders"](subject).select_related("permanence").order_by("permanence__permanence_date", "id")
     for inv in not_invoiced_orders:
         permanence_label = str(inv.permanence) if inv.permanence_id else ""
         inv_date = inv.date_balance or (inv.permanence.permanence_date if inv.permanence_id else "")
         try:
-            base = inv.get_total_price_with_tax().amount
+            order_total = cfg["order_total"](inv)
         except Exception:
-            base = 0
-        try:
-            dp = inv.delta_price_with_tax.amount
-        except Exception:
-            dp = 0
-        try:
-            dt = inv.delta_transport.amount
-        except Exception:
-            dt = 0
-        order_total = base + dp + dt
+            order_total = 0
         sort_date = inv_date if isinstance(inv_date, datetime.date) else datetime.date.min
+        if cfg["order_debit"]:
+            debit, credit, impact = (order_total if order_total != 0 else ""), "", (-order_total if order_total != 0 else "")
+        else:
+            debit, credit, impact = "", (order_total if order_total != 0 else ""), (order_total if order_total != 0 else "")
         detail_rows.append(
             (
                 sort_date,
@@ -1294,24 +954,23 @@ def export_producer_accounts(filters=None):
                     _("Invoice %(number)s") % {"number": inv.id},
                     permanence_label,
                     "",
-                    "",
-                    order_total if order_total != 0 else "",
+                    debit,
+                    credit,
                     str(inv.get_status_display()),
                     "",
                     "",
-                    order_total if order_total != 0 else "",
+                    impact,
                 ],
             )
         )
 
     linked_movements = BankAccount.objects.filter(
-        producer_id=producer.id,
-        producer_invoice__isnull=False,
-        producer_invoice__status__in=[SaleStatus.INVOICED, SaleStatus.ARCHIVED],
-    ).select_related("permanence", "customer", "producer_invoice").order_by("operation_date", "id")
+        **{movement_fk: subject.id, movement_invoice_fk + "__isnull": False},
+        **{movement_invoice_fk + "__status__in": [SaleStatus.INVOICED, SaleStatus.ARCHIVED]},
+    ).select_related("permanence", cfg["movement_counterparty"], movement_invoice_fk).order_by("operation_date", "id")
     for movement in linked_movements:
         permanence_label = str(movement.permanence) if movement.permanence_id else ""
-        inv_label = _("Invoice %(number)s") % {"number": movement.customer_invoice_id if movement.customer_invoice_id else movement.producer_invoice_id}
+        inv_id = cfg["linked_inv_id"](movement)
         detail_rows.append(
             (
                 movement.operation_date or datetime.date.min,
@@ -1319,9 +978,9 @@ def export_producer_accounts(filters=None):
                 [
                     movement.operation_date,
                     _("Bank movement (linked to accounted invoice)"),
-                    _producer_movement_reference(movement),
+                    _movement_reference(movement),
                     permanence_label,
-                    _("Invoice %(number)s") % {"number": movement.producer_invoice_id},
+                    _("Invoice %(number)s") % {"number": inv_id},
                     _report_amount(movement.bank_amount_out),
                     _report_amount(movement.bank_amount_in),
                     str(_("Accounted")),
@@ -1332,8 +991,8 @@ def export_producer_accounts(filters=None):
             )
         )
 
-    accounted_invoices_3 = ProducerInvoice.objects.filter(
-        producer_id=producer.id,
+    accounted_invoices_3 = cfg["invoice_model"].objects.filter(
+        **{invoice_fk: subject.id},
         status__in=[SaleStatus.INVOICED, SaleStatus.ARCHIVED],
     ).select_related("permanence").order_by("permanence__permanence_date", "id")
     for inv in accounted_invoices_3:
@@ -1342,6 +1001,10 @@ def export_producer_accounts(filters=None):
         sort_date = inv_date if isinstance(inv_date, datetime.date) else datetime.date.min
         total = inv.get_total_price_with_tax()
         total_amount = getattr(total, "amount", total) or 0
+        if cfg["order_debit"]:
+            debit, credit = (total_amount if total_amount != 0 else ""), ""
+        else:
+            debit, credit = "", (total_amount if total_amount != 0 else "")
         detail_rows.append(
             (
                 sort_date,
@@ -1352,8 +1015,8 @@ def export_producer_accounts(filters=None):
                     _("Invoice %(number)s") % {"number": inv.id},
                     permanence_label,
                     _("Invoice %(number)s") % {"number": inv.id},
-                    "",
-                    total_amount if total_amount != 0 else "",
+                    debit,
+                    credit,
                     str(inv.get_status_display()),
                     "",
                     "",
@@ -1362,7 +1025,7 @@ def export_producer_accounts(filters=None):
             )
         )
 
-    init_amount = getattr(producer.initial_balance, "amount", producer.initial_balance) or 0
+    init_amount = getattr(subject.initial_balance, "amount", subject.initial_balance) or 0
     init_debit = abs(init_amount) if init_amount < 0 else ""
     init_credit = init_amount if init_amount >= 0 else ""
     detail_rows.append(
@@ -1370,9 +1033,9 @@ def export_producer_accounts(filters=None):
             datetime.date.min,
             -1,
             [
-                producer.date_balance or "",
+                subject.date_balance or "",
                 _("Initial balance"),
-                _("Producer initial balance recorded in Repanier."),
+                cfg["initial_balance_text"](),
                 "",
                 "",
                 init_debit,
@@ -1391,6 +1054,12 @@ def export_producer_accounts(filters=None):
     return wb
 
 
+def export_member_accounts(filters=None):
+    return _export_account_report("member", filters)
+
+
+def export_producer_accounts(filters=None):
+    return _export_account_report("producer", filters)
 def export_producer_accounts_response(filters=None):
     wb = export_producer_accounts(filters)
     if wb is None:
