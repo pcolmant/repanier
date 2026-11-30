@@ -52,6 +52,16 @@ class ClosingBalance:
         return not self.blocking
 
     def check(self):
+        self._check_status()
+        self._check_preparation()
+        self._check_purchase_links()
+        self._check_quantities()
+        self._check_books()
+        self._check_bank_anchor()
+        self._check_totals()
+        return self
+
+    def _check_status(self):
         if self.permanence.status != SaleStatus.SEND:
             self.add_blocking(
                 "STATUS",
@@ -59,55 +69,58 @@ class ClosingBalance:
                 "status",
             )
 
-        if getattr(self.permanence, "preparation_enabled", False):
-            unvalidated = Purchase.objects.filter(
-                permanence=self.permanence,
-            ).exclude(preparation_status=PreparationStatus.VALIDATED)
-            if unvalidated.exists():
-                self.add_blocking(
-                    "PREPARATION_VALIDATION",
-                    _("All mobile-preparation purchases must be validated before accounting closure."),
-                    "preparation",
-                )
-
-            quantity_gaps = Purchase.objects.filter(
-                permanence=self.permanence,
-            ).filter(
-                ~Q(quantity_prepared=F("quantity_ordered"))
-                | ~Q(quantity_received=F("quantity_ordered"))
+    def _check_preparation(self):
+        if not getattr(self.permanence, "preparation_enabled", False):
+            return
+        unvalidated = Purchase.objects.filter(
+            permanence=self.permanence,
+        ).exclude(preparation_status=PreparationStatus.VALIDATED)
+        if unvalidated.exists():
+            self.add_blocking(
+                "PREPARATION_VALIDATION",
+                _("All mobile-preparation purchases must be validated before accounting closure."),
+                "preparation",
             )
-            if quantity_gaps.exists():
-                self.add_warning(
-                    "PREPARATION_QUANTITY_GAP",
-                    _("Prepared or received quantities differ from the recorded order."),
-                    "quantity",
-                )
 
-            unsettled = PreparationSyncEvent.objects.filter(
-                permanence=self.permanence,
-            ).exclude(
-                status__in=[
-                    PreparationSyncEvent.STATUS_APPLIED,
-                    PreparationSyncEvent.STATUS_REJECTED,
-                ]
+        quantity_gaps = Purchase.objects.filter(
+            permanence=self.permanence,
+        ).filter(
+            ~Q(quantity_prepared=F("quantity_ordered"))
+            | ~Q(quantity_received=F("quantity_ordered"))
+        )
+        if quantity_gaps.exists():
+            self.add_warning(
+                "PREPARATION_QUANTITY_GAP",
+                _("Prepared or received quantities differ from the recorded order."),
+                "quantity",
             )
-            if unsettled.exists():
-                self.add_blocking(
-                    "PREPARATION_SYNC_PENDING",
-                    _("Preparation synchronization events are pending or conflicting."),
-                    "synchronization",
-                )
 
-            if PreparationSyncEvent.objects.filter(
-                permanence=self.permanence,
-                status=PreparationSyncEvent.STATUS_CONFLICT,
-            ).exists():
-                self.add_blocking(
-                    "PREPARATION_SYNC_CONFLICT",
-                    _("Preparation synchronization conflicts must be resolved."),
-                    "synchronization",
-                )
+        unsettled = PreparationSyncEvent.objects.filter(
+            permanence=self.permanence,
+        ).exclude(
+            status__in=[
+                PreparationSyncEvent.STATUS_APPLIED,
+                PreparationSyncEvent.STATUS_REJECTED,
+            ]
+        )
+        if unsettled.exists():
+            self.add_blocking(
+                "PREPARATION_SYNC_PENDING",
+                _("Preparation synchronization events are pending or conflicting."),
+                "synchronization",
+            )
 
+        if PreparationSyncEvent.objects.filter(
+            permanence=self.permanence,
+            status=PreparationSyncEvent.STATUS_CONFLICT,
+        ).exists():
+            self.add_blocking(
+                "PREPARATION_SYNC_CONFLICT",
+                _("Preparation synchronization conflicts must be resolved."),
+                "synchronization",
+            )
+
+    def _check_purchase_links(self):
         incomplete_purchases = Purchase.objects.filter(
             permanence_id=self.permanence.id,
         ).exclude(
@@ -124,7 +137,6 @@ class ClosingBalance:
                 _("One or more purchase lines are missing required links."),
             )
 
-        incoherent_links = False
         for purchase in Purchase.objects.filter(
             permanence_id=self.permanence.id
         ).select_related(
@@ -140,14 +152,13 @@ class ClosingBalance:
                 or purchase.producer_invoice.permanence_id != self.permanence.id
                 or purchase.customer_producer_invoice.permanence_id != self.permanence.id
             ):
-                incoherent_links = True
+                self.add_blocking(
+                    "PURCHASE_LINKS",
+                    _("One or more purchase lines point to accounting books of another permanence."),
+                )
                 break
-        if incoherent_links:
-            self.add_blocking(
-                "PURCHASE_LINKS",
-                _("One or more purchase lines point to accounting books of another permanence."),
-            )
 
+    def _check_quantities(self):
         without_quantity = Purchase.objects.filter(
             permanence_id=self.permanence.id,
             quantity_invoiced=DECIMAL_ZERO,
@@ -170,22 +181,25 @@ class ClosingBalance:
                 "quantity",
             )
 
-        if AccountingPolicy.manage_accounting():
-            if not CustomerInvoice.objects.filter(
-                permanence_id=self.permanence.id
-            ).exists():
-                self.add_blocking(
-                    "CUSTOMER_BOOKS",
-                    _("No customer accounting books exist for this permanence."),
-                )
-            if not ProducerInvoice.objects.filter(
-                permanence_id=self.permanence.id
-            ).exists():
-                self.add_warning(
-                    "PRODUCER_BOOKS",
-                    _("No producer accounting books exist for this permanence."),
-                )
+    def _check_books(self):
+        if not AccountingPolicy.manage_accounting():
+            return
+        if not CustomerInvoice.objects.filter(
+            permanence_id=self.permanence.id
+        ).exists():
+            self.add_blocking(
+                "CUSTOMER_BOOKS",
+                _("No customer accounting books exist for this permanence."),
+            )
+        if not ProducerInvoice.objects.filter(
+            permanence_id=self.permanence.id
+        ).exists():
+            self.add_warning(
+                "PRODUCER_BOOKS",
+                _("No producer accounting books exist for this permanence."),
+            )
 
+    def _check_bank_anchor(self):
         if AccountingPolicy.manage_bank_account():
             latest = BankAccount.objects.filter(
                 operation_status=BankMovement.LATEST_TOTAL,
@@ -207,58 +221,51 @@ class ClosingBalance:
                 _("No latest bank total exists: the permanence cannot be invoiced."),
             )
 
+    @staticmethod
+    def _amount(value):
+        return getattr(value, "amount", value)
+
+    def _check_totals(self):
+        customer_total = Purchase.objects.filter(
+            permanence_id=self.permanence.id
+        ).aggregate(total=Sum("selling_price"))["total"] or DECIMAL_ZERO
+        customer_books = CustomerInvoice.objects.filter(
+            permanence_id=self.permanence.id
+        ).aggregate(total=Sum("total_price_with_tax"))["total"] or DECIMAL_ZERO
+        customer_matches = self._amount(customer_total) == self._amount(customer_books)
+
         if AccountingPolicy.manage_accounting():
-            customer_total = Purchase.objects.filter(
-                permanence_id=self.permanence.id
-            ).aggregate(total=Sum("selling_price"))["total"] or DECIMAL_ZERO
-            customer_books = CustomerInvoice.objects.filter(
-                permanence_id=self.permanence.id
-            ).aggregate(total=Sum("total_price_with_tax"))["total"] or DECIMAL_ZERO
-            if getattr(customer_total, "amount", customer_total) != getattr(
-                customer_books, "amount", customer_books
-            ):
+            if not customer_matches:
                 self.add_blocking(
                     "AUDIT_C",
                     _("Customer purchase totals differ from customer accounting books."),
                 )
-
             producer_total = Purchase.objects.filter(
                 permanence_id=self.permanence.id
             ).aggregate(total=Sum("purchase_price"))["total"] or DECIMAL_ZERO
             producer_books = ProducerInvoice.objects.filter(
                 permanence_id=self.permanence.id
             ).aggregate(total=Sum("total_price_with_tax"))["total"] or DECIMAL_ZERO
-            if getattr(producer_total, "amount", producer_total) != getattr(
-                producer_books, "amount", producer_books
-            ):
+            if self._amount(producer_total) != self._amount(producer_books):
                 self.add_blocking(
                     "AUDIT_D",
                     _("Producer purchase totals differ from producer accounting books."),
                 )
         else:
-            customer_total = Purchase.objects.filter(
-                permanence_id=self.permanence.id
-            ).aggregate(total=Sum("selling_price"))["total"] or DECIMAL_ZERO
-            customer_books = CustomerInvoice.objects.filter(
-                permanence_id=self.permanence.id
-            ).aggregate(total=Sum("total_price_with_tax"))["total"] or DECIMAL_ZERO
-            if getattr(customer_total, "amount", customer_total) != getattr(
-                customer_books, "amount", customer_books
-            ):
+            if not customer_matches:
                 self.add_warning(
                     "AUDIT_C",
                     _("Customer purchase totals differ from the pending customer books."),
                 )
 
-        return self
+
 
 
 def check_closing_balance(permanence):
     return ClosingBalance(permanence).check()
 
 
-@transaction.atomic
-def create_accounting_adjustment(*, permanence, customer, offer_item, quantity):
+def _validate_adjustment_inputs(*, permanence, customer, offer_item, quantity):
     if not AccountingPolicy.manage_permanence_accounting():
         raise ValidationError(
             "Accounting adjustment is not available in this accounting mode."
@@ -284,7 +291,10 @@ def create_accounting_adjustment(*, permanence, customer, offer_item, quantity):
         raise ValidationError(
             "The offer item must belong to this permanence."
         )
+    return permanence, quantity
 
+
+def _get_or_create_adjustment_invoices(*, permanence, customer, offer_item):
     customer_invoice = CustomerInvoice.get_or_create_invoice(
         permanence_id=permanence.id,
         customer_id=customer.id,
@@ -299,6 +309,17 @@ def create_accounting_adjustment(*, permanence, customer, offer_item, quantity):
         permanence_id=permanence.id,
         customer_id=customer.id,
         producer_id=offer_item.producer_id,
+    )
+    return customer_invoice, producer_invoice, customer_producer_invoice
+
+
+@transaction.atomic
+def create_accounting_adjustment(*, permanence, customer, offer_item, quantity):
+    permanence, quantity = _validate_adjustment_inputs(
+        permanence=permanence, customer=customer, offer_item=offer_item, quantity=quantity
+    )
+    customer_invoice, producer_invoice, customer_producer_invoice = _get_or_create_adjustment_invoices(
+        permanence=permanence, customer=customer, offer_item=offer_item
     )
     purchase = Purchase.objects.select_for_update().filter(
         permanence=permanence,
