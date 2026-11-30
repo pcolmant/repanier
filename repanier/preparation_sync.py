@@ -104,40 +104,67 @@ def resolve_preparation_token(token, max_age=DEFAULT_TOKEN_MAX_AGE):
     return access.permanence
 
 
-@transaction.atomic
-def apply_preparation_sync(permanence, event_payload, validated_by=None):
-    permanence = (
-        Permanence.objects.select_for_update()
-        .filter(pk=permanence.pk)
-        .first()
-        or permanence
-    )
-    try:
-        event_uuid = uuid.UUID(str(event_payload["uuid"]))
-    except (KeyError, TypeError, ValueError, AttributeError):
-        return {
-            "status": PreparationSyncEvent.STATUS_REJECTED,
-            "reason": "invalid_uuid",
-        }
+SYNC_OPERATIONS = {
+    "prepare",
+    "receive",
+    "hand_to_group",
+    "validate",
+    "substitute",
+    "express_request",
+    "deposit_receipt",
+    "parcel_disposition",
+}
 
-    existing = PreparationSyncEvent.objects.select_for_update().filter(
+
+def _result(event, **extra):
+    return {"status": event.status, "uuid": str(event.uuid), **extra}
+
+
+def _reject(event, reason, include_purchase=False):
+    event.status = PreparationSyncEvent.STATUS_REJECTED
+    event.conflict_reason = reason
+    update_fields = ["purchase", "status", "conflict_reason"] if include_purchase else ["status", "conflict_reason"]
+    event.save(update_fields=update_fields)
+    return _result(event, reason=event.conflict_reason)
+
+
+def _conflict(event, reason, include_purchase=False):
+    event.status = PreparationSyncEvent.STATUS_CONFLICT
+    event.conflict_reason = reason
+    update_fields = ["purchase", "status", "conflict_reason"] if include_purchase else ["status", "conflict_reason"]
+    event.save(update_fields=update_fields)
+    return _result(event, reason=event.conflict_reason)
+
+
+def _idempotent(existing):
+    return {
+        "status": existing.status,
+        "reason": existing.conflict_reason,
+        "uuid": str(existing.uuid),
+        "idempotent": True,
+    }
+
+
+def _find_existing(permanence, event_uuid):
+    return PreparationSyncEvent.objects.select_for_update().filter(
         permanence=permanence,
         uuid=event_uuid,
     ).first()
-    if existing is not None:
-        return {
-            "status": existing.status,
-            "reason": existing.conflict_reason,
-            "uuid": str(existing.uuid),
-            "idempotent": True,
-        }
 
-    operation = str(event_payload.get("operation", "")).strip()
-    purchase_id = event_payload.get("purchase_id")
+
+def _parse_event_uuid(event_payload):
+    try:
+        return uuid.UUID(str(event_payload["uuid"]))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+
+
+def _parse_client_timestamp(event_payload, permanence, event_uuid, operation):
+    """Return the parsed timestamp, or an already-returned rejection dict."""
     try:
         client_timestamp = event_payload["client_timestamp"]
     except KeyError:
-        client_timestamp = timezone.now()
+        return timezone.now()
     if isinstance(client_timestamp, str):
         parsed_timestamp = parse_datetime(client_timestamp)
         if parsed_timestamp is None:
@@ -153,401 +180,234 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
             try:
                 event.save()
             except IntegrityError:
-                existing = PreparationSyncEvent.objects.select_for_update().filter(
-                    permanence=permanence,
-                    uuid=event_uuid,
-                ).first()
+                existing = _find_existing(permanence, event_uuid)
                 if existing is not None:
-                    return {
-                        "status": existing.status,
-                        "reason": existing.conflict_reason,
-                        "uuid": str(existing.uuid),
-                        "idempotent": True,
-                    }
+                    return _idempotent(existing)
                 raise
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
-        client_timestamp = parsed_timestamp
+            return _result(event, reason=event.conflict_reason)
+        return parsed_timestamp
+    return client_timestamp
 
+
+def _create_event(permanence, event_uuid, client_timestamp, operation, event_payload):
+    """Create the CREATED event; on IntegrityError return the idempotent result."""
     try:
-        event = PreparationSyncEvent.objects.create(
+        return PreparationSyncEvent.objects.create(
             permanence=permanence,
             uuid=event_uuid,
             client_timestamp=client_timestamp,
             operation=operation,
             payload=event_payload,
             status=PreparationSyncEvent.STATUS_CREATED,
-        )
+        ), None
     except IntegrityError:
-        existing = PreparationSyncEvent.objects.select_for_update().filter(
-            permanence=permanence,
-            uuid=event_uuid,
-        ).first()
+        existing = _find_existing(permanence, event_uuid)
         if existing is not None:
-            return {
-                "status": existing.status,
-                "reason": existing.conflict_reason,
-                "uuid": str(existing.uuid),
-                "idempotent": True,
-            }
+            return None, _idempotent(existing)
         raise
 
-    if operation not in {
-        "prepare",
-        "receive",
-        "hand_to_group",
-        "validate",
-        "substitute",
-        "express_request",
-        "deposit_receipt",
-        "parcel_disposition",
-    }:
-        event.status = PreparationSyncEvent.STATUS_REJECTED
-        event.conflict_reason = "unknown_operation"
-        event.save(update_fields=["status", "conflict_reason"])
-        return {
-            "status": event.status,
-            "reason": event.conflict_reason,
-            "uuid": str(event.uuid),
-        }
 
-    if permanence.status != SaleStatus.SEND:
-        # Offline queues may sync late: once the permanence left the closing
-        # state, nothing may be created or changed in the accounting books.
-        event.status = PreparationSyncEvent.STATUS_REJECTED
-        event.conflict_reason = "permanence_closed"
-        event.save(update_fields=["status", "conflict_reason"])
-        return {
-            "status": event.status,
-            "reason": event.conflict_reason,
-            "uuid": str(event.uuid),
-        }
+def _apply_express_request(permanence, event, event_payload):
+    from repanier.models.offeritem import OfferItem
+    from repanier.models.customer import Customer
+    from repanier.models.invoice import (
+        CustomerInvoice,
+        ProducerInvoice,
+        CustomerProducerInvoice,
+    )
 
-    if operation == "express_request":
-        quantity = parse_preparation_quantity(
-            event_payload.get("quantity")
-        )
-        if quantity is None:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "invalid_quantity"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
-        from repanier.models.offeritem import OfferItem
-        from repanier.models.customer import Customer
-        from repanier.models.invoice import (
-            CustomerInvoice,
-            ProducerInvoice,
-            CustomerProducerInvoice,
-        )
-        offer_item = OfferItem.objects.select_for_update().filter(
-            id=event_payload.get("offer_item_id"),
-            permanence_id=permanence.id,
-        ).first()
-        customer = Customer.objects.filter(
-            id=event_payload.get("customer_id")
-        ).first()
-        if offer_item is None or customer is None:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "express_target_not_found"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
+    quantity = parse_preparation_quantity(event_payload.get("quantity"))
+    if quantity is None:
+        return _reject(event, "invalid_quantity")
+    offer_item = OfferItem.objects.select_for_update().filter(
+        id=event_payload.get("offer_item_id"),
+        permanence_id=permanence.id,
+    ).first()
+    customer = Customer.objects.filter(id=event_payload.get("customer_id")).first()
+    if offer_item is None or customer is None:
+        return _reject(event, "express_target_not_found")
 
-        existing = Purchase.objects.filter(
-            permanence=permanence,
-            offer_item=offer_item,
-            customer=customer,
-            is_box_content=False,
-        ).first()
-        if existing is not None:
-            event.status = PreparationSyncEvent.STATUS_CONFLICT
-            event.conflict_reason = "express_purchase_already_exists"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
+    existing = Purchase.objects.filter(
+        permanence=permanence,
+        offer_item=offer_item,
+        customer=customer,
+        is_box_content=False,
+    ).first()
+    if existing is not None:
+        return _conflict(event, "express_purchase_already_exists")
 
-        customer_invoice = CustomerInvoice.get_or_create_invoice(
-            permanence_id=permanence.id,
-            customer_id=customer.id,
-            status=permanence.status,
-        )
-        producer_invoice = ProducerInvoice.get_or_create_invoice(
-            permanence_id=permanence.id,
-            producer_id=offer_item.producer_id,
-            status=permanence.status,
-        )
-        customer_producer_invoice = CustomerProducerInvoice.get_or_create_invoice(
-            permanence_id=permanence.id,
-            customer_id=customer.id,
-            producer_id=offer_item.producer_id,
-        )
-        purchase = Purchase.objects.create(
-            permanence=permanence,
-            offer_item=offer_item,
-            producer=offer_item.producer,
-            customer=customer,
-            customer_invoice=customer_invoice,
-            producer_invoice=producer_invoice,
-            customer_producer_invoice=customer_producer_invoice,
-            status=permanence.status,
-            quantity_ordered=Decimal("0"),
-            quantity_prepared=quantity,
-            quantity_received=quantity,
-            preparation_status=PreparationStatus.PREPARED,
-            origin=PreparationOrigin.EXPRESS_REQUEST,
-        )
-        event.purchase = purchase
-        event.status = PreparationSyncEvent.STATUS_APPLIED
-        event.save(update_fields=["purchase", "status"])
-        return {
-            "status": event.status,
-            "uuid": str(event.uuid),
-            "purchase_id": purchase.id,
-        }
+    customer_invoice = CustomerInvoice.get_or_create_invoice(
+        permanence_id=permanence.id,
+        customer_id=customer.id,
+        status=permanence.status,
+    )
+    producer_invoice = ProducerInvoice.get_or_create_invoice(
+        permanence_id=permanence.id,
+        producer_id=offer_item.producer_id,
+        status=permanence.status,
+    )
+    customer_producer_invoice = CustomerProducerInvoice.get_or_create_invoice(
+        permanence_id=permanence.id,
+        customer_id=customer.id,
+        producer_id=offer_item.producer_id,
+    )
+    purchase = Purchase.objects.create(
+        permanence=permanence,
+        offer_item=offer_item,
+        producer=offer_item.producer,
+        customer=customer,
+        customer_invoice=customer_invoice,
+        producer_invoice=producer_invoice,
+        customer_producer_invoice=customer_producer_invoice,
+        status=permanence.status,
+        quantity_ordered=Decimal("0"),
+        quantity_prepared=quantity,
+        quantity_received=quantity,
+        preparation_status=PreparationStatus.PREPARED,
+        origin=PreparationOrigin.EXPRESS_REQUEST,
+    )
+    event.purchase = purchase
+    event.status = PreparationSyncEvent.STATUS_APPLIED
+    event.save(update_fields=["purchase", "status"])
+    return _result(event, purchase_id=purchase.id)
 
-    if operation == "deposit_receipt":
-        from repanier.accounting_policy import AccountingPolicy
-        if not AccountingPolicy.use_deposits():
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "deposits_disabled"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
-        from repanier.models.preparation import DepositContainerType, DepositReceipt
-        from repanier.models.customer import Customer
-        if not event_payload.get("container_type_id"):
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "missing_container_type"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
 
-        container_type = DepositContainerType.objects.select_for_update().filter(
-            id=event_payload["container_type_id"],
-            is_active=True,
-        ).first()
-        if container_type is None:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "unknown_container_type"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
+def _apply_deposit_receipt(permanence, event, event_payload, event_uuid, client_timestamp):
+    from repanier.accounting_policy import AccountingPolicy
+    if not AccountingPolicy.use_deposits():
+        return _reject(event, "deposits_disabled")
+    from repanier.models.preparation import DepositContainerType, DepositReceipt
+    from repanier.models.customer import Customer
+    if not event_payload.get("container_type_id"):
+        return _reject(event, "missing_container_type")
 
-        customer = None
-        customer_id = event_payload.get("customer_id")
-        if customer_id:
-            customer = Customer.objects.filter(id=customer_id).first()
+    container_type = DepositContainerType.objects.select_for_update().filter(
+        id=event_payload["container_type_id"],
+        is_active=True,
+    ).first()
+    if container_type is None:
+        return _reject(event, "unknown_container_type")
 
-        try:
-            returned = int(event_payload.get("returned_count", 0))
-            missing = int(event_payload.get("missing_count", 0))
-        except (TypeError, ValueError, OverflowError):
-            returned = missing = -1
-        if returned < 0 or missing < 0:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "invalid_deposit_count"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
+    customer = None
+    customer_id = event_payload.get("customer_id")
+    if customer_id:
+        customer = Customer.objects.filter(id=customer_id).first()
 
-        net = returned - missing
-        credit = (
-            container_type.unit_credit.amount * Decimal(net)
-        ).quantize(Decimal("0.01"))
+    try:
+        returned = int(event_payload.get("returned_count", 0))
+        missing = int(event_payload.get("missing_count", 0))
+    except (TypeError, ValueError, OverflowError):
+        returned = missing = -1
+    if returned < 0 or missing < 0:
+        return _reject(event, "invalid_deposit_count")
 
-        receipt = DepositReceipt.objects.create(
-            uuid=event_uuid,
-            permanence=permanence,
-            customer=customer,
-            container_type=container_type,
-            returned_count=returned,
-            missing_count=missing,
-            credit_amount=credit,
-            status=PreparationSyncEvent.STATUS_APPLIED,
-            client_timestamp=client_timestamp,
-        )
-        event.status = PreparationSyncEvent.STATUS_APPLIED
-        event.save(update_fields=["status"])
-        return {
-            "status": event.status,
-            "uuid": str(event.uuid),
-            "receipt_id": receipt.id,
-            "credit_amount": str(receipt.credit_amount.amount),
-        }
+    net = returned - missing
+    credit = (container_type.unit_credit.amount * Decimal(net)).quantize(Decimal("0.01"))
 
-    if operation == "parcel_disposition":
-        purchase_id = event_payload.get("purchase_id")
-        disposition = event_payload.get("disposition")
-        if disposition not in {PARCEL_NOT_IN_BL, PARCEL_LOST_IN_TRANSIT}:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "invalid_parcel_disposition"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
-        purchase = (
-            Purchase.objects.select_for_update()
-            .filter(id=purchase_id, permanence_id=permanence.id)
-            .first()
-        )
-        if purchase is None:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "purchase_not_in_permanence"
-            event.save(update_fields=["status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
-        event.purchase = purchase
-        event.status = PreparationSyncEvent.STATUS_APPLIED
-        event.save(update_fields=["purchase", "status"])
-        return {
-            "status": event.status,
-            "uuid": str(event.uuid),
-            "purchase_id": purchase.id,
-            "disposition": disposition,
-        }
+    receipt = DepositReceipt.objects.create(
+        uuid=event_uuid,
+        permanence=permanence,
+        customer=customer,
+        container_type=container_type,
+        returned_count=returned,
+        missing_count=missing,
+        credit_amount=credit,
+        status=PreparationSyncEvent.STATUS_APPLIED,
+        client_timestamp=client_timestamp,
+    )
+    event.status = PreparationSyncEvent.STATUS_APPLIED
+    event.save(update_fields=["status"])
+    return _result(event, receipt_id=receipt.id, credit_amount=str(receipt.credit_amount.amount))
 
+
+def _apply_parcel_disposition(permanence, event, event_payload):
+    disposition = event_payload.get("disposition")
+    if disposition not in {PARCEL_NOT_IN_BL, PARCEL_LOST_IN_TRANSIT}:
+        return _reject(event, "invalid_parcel_disposition")
     purchase = (
         Purchase.objects.select_for_update()
-        .filter(id=purchase_id, permanence_id=permanence.id)
+        .filter(id=event_payload.get("purchase_id"), permanence_id=permanence.id)
         .first()
     )
     if purchase is None:
-        event.status = PreparationSyncEvent.STATUS_REJECTED
-        event.conflict_reason = "purchase_not_in_permanence"
-        event.save(update_fields=["status", "conflict_reason"])
-        return {
-            "status": event.status,
-            "reason": event.conflict_reason,
-            "uuid": str(event.uuid),
-        }
-
+        return _reject(event, "purchase_not_in_permanence")
     event.purchase = purchase
+    event.status = PreparationSyncEvent.STATUS_APPLIED
+    event.save(update_fields=["purchase", "status"])
+    return _result(event, purchase_id=purchase.id, disposition=disposition)
 
-    if operation == "substitute":
-        target_offer_item_id = event_payload.get("target_offer_item_id")
-        source_purchase = purchase
-        from repanier.models.offeritem import OfferItem
-        target_offer_item = OfferItem.objects.select_for_update().filter(
-            id=target_offer_item_id,
-            permanence_id=permanence.id,
-        ).first()
-        if source_purchase is None or target_offer_item is None:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "substitution_target_not_found"
-            event.save(update_fields=["purchase", "status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
 
-        target_purchase = Purchase.objects.select_for_update().filter(
+def _apply_substitute(permanence, event, purchase, event_payload):
+    from repanier.models.offeritem import OfferItem
+
+    target_offer_item = OfferItem.objects.select_for_update().filter(
+        id=event_payload.get("target_offer_item_id"),
+        permanence_id=permanence.id,
+    ).first()
+    if target_offer_item is None:
+        return _reject(event, "substitution_target_not_found", include_purchase=True)
+
+    target_purchase = Purchase.objects.select_for_update().filter(
+        permanence=permanence,
+        customer=purchase.customer,
+        offer_item=target_offer_item,
+        is_box_content=False,
+    ).first()
+
+    quantity = parse_preparation_quantity(event_payload.get("quantity"))
+    if quantity is None:
+        return _reject(event, "invalid_quantity", include_purchase=True)
+
+    purchase.quantity_prepared = Decimal("0")
+    purchase.quantity_received = Decimal("0")
+    purchase.preparation_status = PreparationStatus.VALIDATED
+    purchase.save(
+        update_fields=[
+            "quantity_prepared",
+            "quantity_received",
+            "preparation_status",
+        ]
+    )
+
+    if target_purchase is None:
+        target_purchase = Purchase.objects.create(
             permanence=permanence,
-            customer=source_purchase.customer,
             offer_item=target_offer_item,
-            is_box_content=False,
-        ).first()
-
-        quantity = parse_preparation_quantity(
-            event_payload.get("quantity")
+            producer=target_offer_item.producer,
+            customer=purchase.customer,
+            customer_invoice=purchase.customer_invoice,
+            producer_invoice=purchase.producer_invoice,
+            customer_producer_invoice=purchase.customer_producer_invoice,
+            status=permanence.status,
+            quantity_ordered=purchase.quantity_ordered,
+            quantity_prepared=quantity,
+            quantity_received=quantity,
+            preparation_status=PreparationStatus.PREPARED,
+            origin=PreparationOrigin.SUBSTITUTION,
+            substitution_source=purchase,
         )
-        if quantity is None:
-            event.status = PreparationSyncEvent.STATUS_REJECTED
-            event.conflict_reason = "invalid_quantity"
-            event.save(update_fields=["purchase", "status", "conflict_reason"])
-            return {
-                "status": event.status,
-                "reason": event.conflict_reason,
-                "uuid": str(event.uuid),
-            }
-
-        source_purchase.quantity_prepared = Decimal("0")
-        source_purchase.quantity_received = Decimal("0")
-        source_purchase.preparation_status = PreparationStatus.VALIDATED
-        source_purchase.save(
+    else:
+        target_purchase.quantity_prepared = target_purchase.quantity_prepared + quantity
+        target_purchase.quantity_received = target_purchase.quantity_received + quantity
+        target_purchase.preparation_status = PreparationStatus.PREPARED
+        target_purchase.origin = PreparationOrigin.SUBSTITUTION
+        target_purchase.substitution_source = purchase
+        target_purchase.save(
             update_fields=[
                 "quantity_prepared",
                 "quantity_received",
                 "preparation_status",
+                "origin",
+                "substitution_source",
             ]
         )
 
-        if target_purchase is None:
-            target_purchase = Purchase.objects.create(
-                permanence=permanence,
-                offer_item=target_offer_item,
-                producer=target_offer_item.producer,
-                customer=source_purchase.customer,
-                customer_invoice=source_purchase.customer_invoice,
-                producer_invoice=source_purchase.producer_invoice,
-                customer_producer_invoice=source_purchase.customer_producer_invoice,
-                status=permanence.status,
-                quantity_ordered=source_purchase.quantity_ordered,
-                quantity_prepared=quantity,
-                quantity_received=quantity,
-                preparation_status=PreparationStatus.PREPARED,
-                origin=PreparationOrigin.SUBSTITUTION,
-                substitution_source=source_purchase,
-            )
-        else:
-            target_purchase.quantity_prepared = (
-                target_purchase.quantity_prepared + quantity
-            )
-            target_purchase.quantity_received = (
-                target_purchase.quantity_received + quantity
-            )
-            target_purchase.preparation_status = PreparationStatus.PREPARED
-            target_purchase.origin = PreparationOrigin.SUBSTITUTION
-            target_purchase.substitution_source = source_purchase
-            target_purchase.save(
-                update_fields=[
-                    "quantity_prepared",
-                    "quantity_received",
-                    "preparation_status",
-                    "origin",
-                    "substitution_source",
-                ]
-            )
+    event.status = PreparationSyncEvent.STATUS_APPLIED
+    event.save(update_fields=["purchase", "status"])
+    return _result(event, source_purchase_id=purchase.id, target_purchase_id=target_purchase.id)
 
-        event.status = PreparationSyncEvent.STATUS_APPLIED
-        event.save(update_fields=["purchase", "status"])
-        return {
-            "status": event.status,
-            "uuid": str(event.uuid),
-            "source_purchase_id": source_purchase.id,
-            "target_purchase_id": target_purchase.id,
-        }
 
+def _apply_purchase_operation(permanence, event, purchase, event_payload, client_timestamp, operation, validated_by):
     latest_applied = (
         PreparationSyncEvent.objects.filter(
             permanence=permanence,
@@ -559,34 +419,20 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
     )
     if latest_applied is not None:
         try:
-            if timestamps_in_older_order(
-                client_timestamp,
-                latest_applied.client_timestamp,
-            ):
-                event.status = PreparationSyncEvent.STATUS_CONFLICT
-                event.conflict_reason = "obsolete_event"
-                event.save(update_fields=["purchase", "status", "conflict_reason"])
-                return {
-                    "status": event.status,
-                    "reason": event.conflict_reason,
-                    "uuid": str(event.uuid),
-                }
+            if timestamps_in_older_order(client_timestamp, latest_applied.client_timestamp):
+                return _conflict(event, "obsolete_event", include_purchase=True)
         except TypeError:
             pass
 
     try:
         if operation == "prepare":
-            quantity = parse_preparation_quantity(
-                event_payload.get("quantity")
-            )
+            quantity = parse_preparation_quantity(event_payload.get("quantity"))
             if quantity is None:
                 raise ValueError
             purchase.quantity_prepared = quantity
             purchase.preparation_status = PreparationStatus.PREPARED
         elif operation == "receive":
-            quantity = parse_preparation_quantity(
-                event_payload.get("quantity")
-            )
+            quantity = parse_preparation_quantity(event_payload.get("quantity"))
             if quantity is None:
                 raise ValueError
             purchase.quantity_received = quantity
@@ -601,14 +447,7 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
                 raise ValueError
             purchase.quantity_received = quantity
     except (KeyError, ValueError, decimal.InvalidOperation):
-        event.status = PreparationSyncEvent.STATUS_REJECTED
-        event.conflict_reason = "invalid_quantity"
-        event.save(update_fields=["status", "conflict_reason"])
-        return {
-            "status": event.status,
-            "reason": event.conflict_reason,
-            "uuid": str(event.uuid),
-        }
+        return _reject(event, "invalid_quantity")
 
     purchase.save(
         update_fields=[
@@ -624,8 +463,69 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
         event.validated_at = timezone.now()
         update_fields.extend(["validated_by", "validated_at"])
     event.save(update_fields=update_fields)
-    return {
-        "status": event.status,
-        "uuid": str(event.uuid),
-        "purchase_id": purchase.id,
-    }
+    return _result(event, purchase_id=purchase.id)
+
+
+@transaction.atomic
+def apply_preparation_sync(permanence, event_payload, validated_by=None):
+    permanence = (
+        Permanence.objects.select_for_update()
+        .filter(pk=permanence.pk)
+        .first()
+        or permanence
+    )
+    event_uuid = _parse_event_uuid(event_payload)
+    if event_uuid is None:
+        return {
+            "status": PreparationSyncEvent.STATUS_REJECTED,
+            "reason": "invalid_uuid",
+        }
+
+    existing = _find_existing(permanence, event_uuid)
+    if existing is not None:
+        return _idempotent(existing)
+
+    operation = str(event_payload.get("operation", "")).strip()
+    purchase_id = event_payload.get("purchase_id")
+    client_timestamp = _parse_client_timestamp(event_payload, permanence, event_uuid, operation)
+    if isinstance(client_timestamp, dict):
+        # invalid timestamp: the rejection result was already returned
+        return client_timestamp
+
+    event, idempotent = _create_event(permanence, event_uuid, client_timestamp, operation, event_payload)
+    if event is None:
+        return idempotent
+
+    if operation not in SYNC_OPERATIONS:
+        return _reject(event, "unknown_operation")
+
+    if permanence.status != SaleStatus.SEND:
+        # Offline queues may sync late: once the permanence left the closing
+        # state, nothing may be created or changed in the accounting books.
+        return _reject(event, "permanence_closed")
+
+    if operation == "express_request":
+        return _apply_express_request(permanence, event, event_payload)
+
+    if operation == "deposit_receipt":
+        return _apply_deposit_receipt(permanence, event, event_payload, event_uuid, client_timestamp)
+
+    if operation == "parcel_disposition":
+        return _apply_parcel_disposition(permanence, event, event_payload)
+
+    purchase = (
+        Purchase.objects.select_for_update()
+        .filter(id=purchase_id, permanence_id=permanence.id)
+        .first()
+    )
+    if purchase is None:
+        return _reject(event, "purchase_not_in_permanence")
+
+    event.purchase = purchase
+
+    if operation == "substitute":
+        return _apply_substitute(permanence, event, purchase, event_payload)
+
+    return _apply_purchase_operation(
+        permanence, event, purchase, event_payload, client_timestamp, operation, validated_by
+    )
