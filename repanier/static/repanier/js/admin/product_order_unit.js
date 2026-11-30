@@ -33,16 +33,16 @@
     el.dataset.repanierOuVisible = visible ? "1" : "0";
   }
 
-  function setLabel(fieldName, html) {
-    if (!html) return;
+  function setLabel(fieldName, text) {
+    if (!text) return;
     var boxes = document.querySelectorAll(".fieldBox.field-" + fieldName + " label");
     if (boxes.length) {
-      boxes.forEach(function (label) { label.innerHTML = html; });
+      boxes.forEach(function (label) { label.textContent = text; });
       return;
     }
     var rows = document.querySelectorAll(".form-row.field-" + fieldName + " label");
     if (rows.length) {
-      rows.forEach(function (label) { label.innerHTML = html; });
+      rows.forEach(function (label) { label.textContent = text; });
     }
   }
 
