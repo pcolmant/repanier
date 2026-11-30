@@ -68,11 +68,7 @@ def export_product_prices(producer_qs, wb=None, producer_prices=True):
     current_row = 2
 
     while current_product is not None:
-        reference = (
-            current_product.reference
-            if len(current_product.reference) < 36
-            else EMPTY_STRING
-        )
+        reference = current_product.get_reference_display()
 
         department = (
             current_product.department_for_customer.short_name_v2

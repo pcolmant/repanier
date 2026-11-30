@@ -112,13 +112,16 @@ class AccountingExportsTest(TestCase):
         self.assertIn(str(_("Producer closures")), workbook.sheetnames)
 
     def test_member_account_export_is_xlsx(self):
-        wb = export_member_accounts()
+        filters = AccountingExportFilters({"customer": str(self.member.pk)})
+        wb = export_member_accounts(filters)
         self.assertIsNotNone(wb)
         buffer = BytesIO()
         wb.save(buffer)
         buffer.seek(0)
         workbook = load_workbook(buffer, data_only=True)
-        self.assertIn(str(_("Member accounts")), workbook.sheetnames)
+        self.assertIn(str(_("Account verification")), workbook.sheetnames)
+        self.assertIn(str(_("Accounted history")), workbook.sheetnames)
+        self.assertIn(str(_("In progress (not accounted)")), workbook.sheetnames)
 
     def test_producer_closure_http_response(self):
         response = export_closing_producer_response(
@@ -133,10 +136,13 @@ class AccountingExportsTest(TestCase):
         self.assertIn(str(_("Producer closures")), workbook.sheetnames)
 
     def test_member_account_http_response(self):
-        response = export_member_accounts_response()
+        filters = AccountingExportFilters({"customer": str(self.member.pk)})
+        response = export_member_accounts_response(filters)
         self.assertIsNotNone(response)
         workbook = load_workbook(BytesIO(response.content), data_only=True)
-        self.assertIn(str(_("Member accounts")), workbook.sheetnames)
+        self.assertIn(str(_("Account verification")), workbook.sheetnames)
+        self.assertIn(str(_("Accounted history")), workbook.sheetnames)
+        self.assertIn(str(_("In progress (not accounted)")), workbook.sheetnames)
 
     def test_simple_orders_disables_exports(self):
         previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
@@ -159,7 +165,8 @@ class AccountingExportsTest(TestCase):
         apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.PRODUCER_SELLER
         cache.set("repanier_accounting_mode", AccountingMode.PRODUCER_SELLER, None)
         try:
-            wb = export_member_accounts()
+            filters = AccountingExportFilters({"customer": str(self.member.pk)})
+            wb = export_member_accounts(filters)
             if wb is not None:
                 self.assertNotIn("Member movements", wb.sheetnames)
         finally:
@@ -224,11 +231,7 @@ class AccountingExportsTest(TestCase):
         self.assertEqual(invoices.count(), 1)
 
     def test_operation_status_filter(self):
-        from repanier.const import BankMovement
-
-        filters = AccountingExportFilters(
-            {"operation_status": BankMovement.PAYMENT_RECEIVED}
-        )
+        filters = AccountingExportFilters({"operation_status": "450"})
         movements = filters.bank_movements()
         self.assertEqual(movements.count(), 0)
 

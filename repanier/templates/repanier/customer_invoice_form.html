@@ -84,7 +84,7 @@
                             {% endwith %}
 
                         {% else %}
-                            {% with balance=customer.get_customer_balance %}
+                            {% with balance=object.balance %}
                                 {% if balance is not None %}
                                     <span class="btn btn-{% if balance < 0 %}primary{% else %}success{% endif %}">
                                         {% translate "My balance at" %} {{ object.date_balance | date:"DATE_FORMAT" }}

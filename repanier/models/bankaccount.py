@@ -1,12 +1,18 @@
 from django.core.validators import MinValueValidator
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from django.conf import settings
 from django.db import models
-from repanier.const import BankMovement, DECIMAL_ZERO, EMPTY_STRING
+from repanier.const import (
+    BankAccountBusinessReason,
+    BankMovement,
+    DECIMAL_ZERO,
+    EMPTY_STRING,
+)
 from repanier.fields.RepanierMoneyField import ModelRepanierMoneyField
 
 
@@ -43,6 +49,14 @@ class BankAccount(models.Model):
         choices=BankMovement.choices,
         default=BankMovement.NOT_LATEST_TOTAL,
         verbose_name=_("Account balance status"),
+        db_index=True,
+    )
+    business_reason = models.CharField(
+        max_length=3,
+        choices=BankAccountBusinessReason.choices,
+        blank=True,
+        default=EMPTY_STRING,
+        verbose_name=_("Business reason"),
         db_index=True,
     )
     bank_amount_in = ModelRepanierMoneyField(
@@ -99,7 +113,8 @@ class BankAccount(models.Model):
     def validate_explicit_movement(
         cls,
         *,
-        operation_status,
+        operation_status=EMPTY_STRING,
+        business_reason=EMPTY_STRING,
         producer=None,
         customer=None,
         bank_amount_in=DECIMAL_ZERO,
@@ -109,14 +124,18 @@ class BankAccount(models.Model):
         allow_unusual_direction=False,
     ):
         """Validate accounting movements used by manual entry and imports."""
-        explicit_statuses = {
-            BankMovement.PAYMENT_RECEIVED,
-            BankMovement.PRODUCER_WAIVER,
-            BankMovement.PRODUCER_CLAIMED_AMOUNT,
-            BankMovement.GROUP_EXPENSE,
-            BankMovement.PRODUCER_DRAW,
+        explicit_reasons = {
+            BankAccountBusinessReason.CUSTOMER_PAYMENT,
+            BankAccountBusinessReason.CUSTOMER_REFUND,
+            BankAccountBusinessReason.PRODUCER_WAIVER,
+            BankAccountBusinessReason.GROUP_EXPENSE,
+            BankAccountBusinessReason.GROUP_INCOME,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
         }
-        if operation_status not in explicit_statuses:
+        reason = business_reason or EMPTY_STRING
+        if reason not in explicit_reasons and operation_status in explicit_reasons:
+            reason = operation_status
+        if reason not in explicit_reasons:
             return False
 
         amount_in = getattr(bank_amount_in, "amount", bank_amount_in)
@@ -133,18 +152,18 @@ class BankAccount(models.Model):
 
         unusual_direction = False
 
-        if operation_status == BankMovement.PAYMENT_RECEIVED:
+        if reason == BankAccountBusinessReason.CUSTOMER_PAYMENT:
             if customer is None or producer is not None:
                 raise ValidationError(
-                    _("A payment received must be assigned to a customer.")
+                    _("A customer payment must be assigned to a customer.")
                 )
             if amount_in <= DECIMAL_ZERO or amount_out != DECIMAL_ZERO:
                 raise ValidationError(
-                    _("A payment received requires a positive cash-in amount.")
+                    _("A customer payment requires a positive cash-in amount.")
                 )
             if producer_invoice is not None:
                 raise ValidationError(
-                    _("A payment received cannot use a producer invoice.")
+                    _("A customer payment cannot use a producer invoice.")
                 )
             if customer_invoice is not None:
                 invoice_total = getattr(
@@ -153,36 +172,35 @@ class BankAccount(models.Model):
                 invoice_total = getattr(invoice_total, "amount", invoice_total)
                 if invoice_total == DECIMAL_ZERO:
                     raise ValidationError(
-                        _("A payment received must not use a zero-total invoice.")
+                        _("A customer payment must not use a zero-total invoice.")
                     )
 
-        elif operation_status == BankMovement.PRODUCER_DRAW:
-            if producer is None or customer is not None:
+        elif reason == BankAccountBusinessReason.CUSTOMER_REFUND:
+            if customer is None or producer is not None:
                 raise ValidationError(
-                    _("A producer draw must be assigned to a producer.")
+                    _("A customer refund must be assigned to a customer.")
                 )
             if amount_out <= DECIMAL_ZERO or amount_in != DECIMAL_ZERO:
                 raise ValidationError(
-                    _("A producer draw requires cash-out only.")
+                    _("A customer refund requires cash-out only.")
                 )
+            if producer_invoice is not None:
+                raise ValidationError(
+                    _("A customer refund cannot use a producer invoice.")
+                )
+            if customer_invoice is not None:
+                invoice_total = getattr(
+                    customer_invoice, "get_total_price_with_tax", lambda: DECIMAL_ZERO
+                )()
+                invoice_total = getattr(invoice_total, "amount", invoice_total)
+                if invoice_total == DECIMAL_ZERO:
+                    raise ValidationError(
+                        _("A customer refund must not use a zero-total invoice.")
+                    )
 
-        elif operation_status == BankMovement.GROUP_EXPENSE:
-            if customer is not None or producer is not None:
-                raise ValidationError(
-                    _("A group expense must not be assigned to a customer or producer.")
-                )
-            if amount_out <= DECIMAL_ZERO or amount_in != DECIMAL_ZERO:
-                raise ValidationError(
-                    _("A group expense requires cash-out only.")
-                )
-            if customer_invoice is not None or producer_invoice is not None:
-                raise ValidationError(
-                    _("A group expense must not use a business invoice.")
-                )
-
-        elif operation_status in (
-            BankMovement.PRODUCER_WAIVER,
-            BankMovement.PRODUCER_CLAIMED_AMOUNT,
+        elif reason in (
+            BankAccountBusinessReason.PRODUCER_WAIVER,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
         ):
             if producer is None or customer is not None:
                 raise ValidationError(
@@ -201,6 +219,36 @@ class BankAccount(models.Model):
                     _("This unusual amount direction requires confirmation.")
                 )
 
+        elif reason == BankAccountBusinessReason.GROUP_EXPENSE:
+            if customer is not None or producer is not None:
+                raise ValidationError(
+                    _("A group expense must not be assigned to a customer or producer.")
+                )
+            if amount_out <= DECIMAL_ZERO or amount_in != DECIMAL_ZERO:
+                raise ValidationError(
+                    _("A group expense requires cash-out only.")
+                )
+            if customer_invoice is not None or producer_invoice is not None:
+                raise ValidationError(
+                    _("A group expense must not use a business invoice.")
+                )
+
+        elif reason == BankAccountBusinessReason.GROUP_INCOME:
+            if customer is not None or producer is not None:
+                raise ValidationError(
+                    _("A group income must not be assigned to a customer or producer.")
+                )
+            if amount_in <= DECIMAL_ZERO or amount_out != DECIMAL_ZERO:
+                raise ValidationError(
+                    _("A group income requires cash-in only.")
+                )
+            if customer_invoice is not None or producer_invoice is not None:
+                raise ValidationError(
+                    _("A group income must not use a business invoice.")
+                )
+
+
+
         return unusual_direction
 
     def clean(self):
@@ -210,6 +258,7 @@ class BankAccount(models.Model):
         )
         self.validate_explicit_movement(
             operation_status=self.operation_status,
+            business_reason=self.business_reason,
             producer=self.producer,
             customer=self.customer,
             bank_amount_in=self.bank_amount_in,
@@ -224,6 +273,7 @@ class BankAccount(models.Model):
             allow_unusual_amount_direction = True
         self.validate_explicit_movement(
             operation_status=self.operation_status,
+            business_reason=self.business_reason,
             producer=self.producer,
             customer=self.customer,
             bank_amount_in=self.bank_amount_in,
@@ -243,16 +293,13 @@ class BankAccount(models.Model):
                 operation_date=timezone.now().date(),
                 operation_comment=_("Account opening"),
             )
-            # Create this also prevent the deletion of the customer representing the buying group
+            # Keep sentinel rows without customer/producer to avoid fake customer movements.
             BankAccount.objects.create(
                 operation_date=timezone.now().date(),
-                customer=customer_buyinggroup,
                 operation_comment=_("Initial balance"),
             )
-            # Create this also prevent the deletion of the very first customer
             BankAccount.objects.create(
                 operation_date=timezone.now().date(),
-                customer=very_first_customer,
                 operation_comment=_("Initial balance"),
             )
 
@@ -261,7 +308,14 @@ class BankAccount(models.Model):
         # https://stackoverflow.com/questions/15855715/filter-on-datetime-closest-to-the-given-datetime
         # https://www.vinta.com.br/blog/2017/advanced-django-querying-sorting-events-date/
         # Get closest bank_account (sub-)total from target date
-        qs = cls.objects.filter(producer__isnull=True, customer__isnull=True)
+        qs = cls.objects.filter(
+            producer__isnull=True,
+            customer__isnull=True,
+            operation_status__in=[
+                BankMovement.LATEST_TOTAL,
+                BankMovement.NOT_LATEST_TOTAL,
+            ],
+        )
         closest_greater_qs = qs.filter(operation_date__gt=target).order_by(
             "operation_date"
         )
@@ -330,7 +384,11 @@ class BankAccount(models.Model):
 
     def get_producer(self):
         if self.producer is not None:
-            return self.producer.short_profile_name
+            return format_html(
+                '<a href="{}">{}</a>',
+                reverse("admin:repanier_producer_change", args=[self.producer_id]),
+                self.producer.short_profile_name,
+            )
         else:
             if self.customer is None:
                 # This is a total, show it
@@ -349,7 +407,11 @@ class BankAccount(models.Model):
 
     def get_customer(self):
         if self.customer is not None:
-            return self.customer.short_basket_name
+            return format_html(
+                '<a href="{}">{}</a>',
+                reverse("admin:repanier_customer_change", args=[self.customer_id]),
+                self.customer.short_basket_name,
+            )
         else:
             if self.producer is None:
                 # This is a total, show it

@@ -113,6 +113,18 @@ class OrderUnit(models.TextChoices):
     MEMBERSHIP_FEE = "400", _("Membership fee")
 
 
+class OrderUnitShort(models.TextChoices):
+    PC = "100", _("Piece")
+    PC_PRICE_KG = "105", _("Piece, fixed weight")
+    PC_PRICE_LT = "110", _("Piece, fixed volume")
+    PC_PRICE_PC = "115", _("Pack / lot")
+    KG = "120", _("Per kg")
+    PC_KG = "140", _("Piece per kg")
+    LT = "150", _("Per litre")
+    DEPOSIT = "300", _("Deposit")
+    MEMBERSHIP_FEE = "400", _("Membership fee")
+
+
 ##################### REPANIER VAT/RATE
 
 
@@ -197,18 +209,85 @@ else:
 
 class BankMovement(models.TextChoices):
     NOT_LATEST_TOTAL = "100", _("This is not the latest total")
-    MEMBERSHIP_FEE = "150", "N/A 150"
-    COMPENSATION = "200", "N/A 200"
-    PROFIT = "210", "N/A 210"
-    TAX = "220", "N/A 220"
-    CALCULATED_INVOICE = "250", "N/A 250"
-    NEXT_LATEST_TOTAL = "300", _("This is the next latest bank total.")
+    MEMBERSHIP_FEE = "150", _("Membership fee")
+    COMPENSATION = "200", _("Compensation")
+    PROFIT = "210", _("Profit")
+    TAX = "220", _("Tax")
+    CALCULATED_INVOICE = "250", _("Calculated invoice")
     LATEST_TOTAL = "400", _("This is the latest bank total.")
-    PAYMENT_RECEIVED = "450", _("Payment received")
+
+
+class BankMovementShort(models.TextChoices):
+    NOT_LATEST_TOTAL = "100", _("Not latest total")
+    MEMBERSHIP_FEE = "150", _("Membership fee")
+    COMPENSATION = "200", _("Compensation")
+    PROFIT = "210", _("Profit")
+    TAX = "220", _("Tax")
+    CALCULATED_INVOICE = "250", _("Calculated invoice")
+    LATEST_TOTAL = "400", _("Latest total")
+
+
+class BankMovementDetailed(models.TextChoices):
+    NOT_LATEST_TOTAL = "100", _(
+        "Regular bank movement or former total no longer marked as the latest total."
+    )
+    MEMBERSHIP_FEE = "150", _(
+        "Accounting movement related to a membership fee. Included in invoice cancellation movements."
+    )
+    COMPENSATION = "200", _(
+        "Accounting compensation movement. Included in invoice cancellation movements."
+    )
+    PROFIT = "210", _(
+        "Generated accounting profit movement. Displayed in italics and included in losses/profits filters and invoice cancellation movements."
+    )
+    TAX = "220", _(
+        "Generated tax movement. Displayed in italics and included in losses/profits filters and invoice cancellation movements."
+    )
+    CALCULATED_INVOICE = "250", _(
+        "Calculated invoice movement generated during invoicing/closing. Included in invoice cancellation movements."
+    )
+    LATEST_TOTAL = "400", _(
+        "Latest bank total anchor. Used as the reference total; new movement dates must be on or after this total date."
+    )
+
+
+class BankAccountBusinessReason(models.TextChoices):
+    CUSTOMER_PAYMENT = "450", _("Customer payment")
+    CUSTOMER_REFUND = "455", _("Customer refund")
     PRODUCER_WAIVER = "460", _("Producer waiver")
-    PRODUCER_CLAIMED_AMOUNT = "470", _("Producer claimed amount")
+    PRODUCER_PAYMENT = "465", _("Producer payment")
     GROUP_EXPENSE = "480", _("Group expense")
-    PRODUCER_DRAW = "490", _("Producer draw")
+    GROUP_INCOME = "485", _("Group income")
+
+
+class BankAccountBusinessReasonShort(models.TextChoices):
+    CUSTOMER_PAYMENT = "450", _("Customer payment")
+    CUSTOMER_REFUND = "455", _("Customer refund")
+    PRODUCER_WAIVER = "460", _("Producer waiver")
+    PRODUCER_PAYMENT = "465", _("Producer payment")
+    GROUP_EXPENSE = "480", _("Group expense")
+    GROUP_INCOME = "485", _("Group income")
+
+
+class BankAccountBusinessReasonDetailed(models.TextChoices):
+    CUSTOMER_PAYMENT = "450", _(
+        "Manual movement: payment received from a customer. Requires a customer and cash-in only."
+    )
+    CUSTOMER_REFUND = "455", _(
+        "Manual movement: refund or payment returned to a customer. Requires a customer and cash-out only."
+    )
+    PRODUCER_WAIVER = "460", _(
+        "Manual movement: producer waiver. Requires a producer; cash-out is normal, cash-in is unusual and must be confirmed."
+    )
+    PRODUCER_PAYMENT = "465", _(
+        "Manual movement: payment or regularization to/from a producer. Requires a producer; cash-out is normal, cash-in is unusual and must be confirmed."
+    )
+    GROUP_EXPENSE = "480", _(
+        "Manual movement: group expense. No customer/producer, cash-out only, no business invoice."
+    )
+    GROUP_INCOME = "485", _(
+        "Manual movement: group income. No customer/producer, cash-in only, no business invoice."
+    )
 
 
 class PermanenceName(models.TextChoices):

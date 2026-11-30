@@ -179,6 +179,18 @@
                                         {% endfor %}
                                         </tbody>
                                     </table>
+                                {% elif card.preview_type == "producer_single" %}
+                                    <table>
+                                        <thead><tr><th>{% translate "Producer" %}</th><th>{% translate "Balance" %}</th></tr></thead>
+                                        <tbody>
+                                        {% for producer in card.preview %}
+                                            <tr>
+                                                <td>{{ producer.short_profile_name }}</td>
+                                                <td>{{ producer.get_admin_balance }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
                                 {% elif card.preview_type == "trace" %}
                                     <p class="ae-meta">{% translate "Events" %}: {{ card.trace_count }} — {% translate "Deposit receipts" %}: {{ card.receipt_count }}</p>
                                     <table>

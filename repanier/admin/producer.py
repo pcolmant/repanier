@@ -3,6 +3,7 @@ from collections import OrderedDict
 from django import forms
 from django.conf import settings
 from django.contrib import admin
+from django.db.models import Count, Q
 from django.forms import Textarea, TextInput, EmailInput
 from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse_lazy
@@ -265,7 +266,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
 
     def get_list_display(self, request):
         list_display = ["__str__", "get_products"]
-        if AccountingPolicy.manage_member_balances():
+        if AccountingPolicy.is_internal_bank():
             list_display += ["get_balance"]
         list_display += ["phone1", "email"]
         return list_display
@@ -355,6 +356,11 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         qs = qs.filter(is_active=True)
+        qs = qs.annotate(
+            active_product_count=Count(
+                "product", filter=Q(product__is_active=True)
+            )
+        )
         return qs
 
     def get_actions(self, request):

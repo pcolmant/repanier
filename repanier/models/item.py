@@ -42,6 +42,24 @@ class Item(models.Model):
         _("Reference"), max_length=36, blank=True, default=EMPTY_STRING
     )
 
+    @property
+    def reference_is_uuid(self):
+        if not self.reference:
+            return False
+        try:
+            import uuid
+
+            uuid.UUID(str(self.reference))
+            return True
+        except Exception:
+            return False
+
+    def get_reference_display(self):
+        return EMPTY_STRING if self.reference_is_uuid else self.reference
+
+    get_reference_display.short_description = _("Reference")
+    get_reference_display.admin_order_field = "reference"
+
     order_unit = models.CharField(
         max_length=3,
         choices=OrderUnit.choices,

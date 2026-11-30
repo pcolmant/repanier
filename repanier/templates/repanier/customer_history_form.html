@@ -78,7 +78,7 @@
             {% endif %}
             {% for invoiced in invoiced_array %}
                 {% with balance=invoiced.customer_invoice.balance %}
-                    {% if balance != 0 %}
+                    {% if invoiced.show_balance %}
                         <div class="row">
                             <div class="col-12">
                                 <a href="{% url 'repanier:customer_invoice_view' invoiced.customer_invoice.id object.id %}"

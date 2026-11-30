@@ -1,3 +1,5 @@
+import uuid
+
 from django.core.validators import MinValueValidator
 
 from django.db import transaction
@@ -8,6 +10,7 @@ from djangocms_text_ckeditor.fields import HTMLField
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 from repanier.const import (
     DECIMAL_ONE, DECIMAL_ZERO, EMPTY_STRING, LIMIT_ORDER_QTY_ITEM, OrderUnit, RoundUpTo
 )
@@ -15,6 +18,9 @@ from repanier.models.item import Item
 
 
 class Product(Item):
+    technical_uuid = models.UUIDField(
+        default=uuid.uuid4, null=True, blank=True, editable=False, db_index=True
+    )
     long_name_v2 = models.CharField(
         _("Long name"), max_length=100, default=EMPTY_STRING
     )
@@ -150,4 +156,10 @@ class Product(Item):
     class Meta:
         verbose_name = _("Product")
         verbose_name_plural = _("Products")
-        unique_together = (("producer", "reference"),)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["producer", "reference"],
+                condition=~Q(reference="") & Q(reference__isnull=False),
+                name="uniq_product_reference_per_producer_when_set",
+            )
+        ]

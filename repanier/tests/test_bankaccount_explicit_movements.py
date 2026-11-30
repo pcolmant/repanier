@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 
 from repanier.admin.bankaccount import BankAccountDataForm, BankAccountResource
-from repanier.const import BankMovement, SaleStatus
+from repanier.const import BankAccountBusinessReason, BankMovement, SaleStatus
 from repanier.models.bankaccount import BankAccount
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
@@ -44,7 +44,7 @@ class ExplicitBankMovementTest(TestCase):
 
     def test_producer_draw_accepts_out_only(self):
         BankAccount.validate_explicit_movement(
-            operation_status=BankMovement.PRODUCER_DRAW,
+            operation_status=BankAccountBusinessReason.PRODUCER_PAYMENT,
             producer=self.producer,
             bank_amount_out=D("10.00"),
         )
@@ -52,13 +52,13 @@ class ExplicitBankMovementTest(TestCase):
     def test_negative_and_simultaneous_amounts_are_rejected(self):
         with self.assertRaises(ValidationError):
             BankAccount.validate_explicit_movement(
-                operation_status=BankMovement.PAYMENT_RECEIVED,
+                operation_status=BankAccountBusinessReason.CUSTOMER_PAYMENT,
                 customer=self.customer,
                 bank_amount_in=D("-10.00"),
             )
         with self.assertRaises(ValidationError):
             BankAccount.validate_explicit_movement(
-                operation_status=BankMovement.GROUP_EXPENSE,
+                operation_status=BankAccountBusinessReason.GROUP_EXPENSE,
                 bank_amount_in=D("10.00"),
                 bank_amount_out=D("10.00"),
             )
@@ -71,7 +71,7 @@ class ExplicitBankMovementTest(TestCase):
             with self.subTest(bank_amount_in=bank_amount_in):
                 with self.assertRaises(ValidationError):
                     BankAccount.validate_explicit_movement(
-                        operation_status=BankMovement.PRODUCER_DRAW,
+                        operation_status=BankAccountBusinessReason.PRODUCER_PAYMENT,
                         producer=self.producer,
                         bank_amount_in=bank_amount_in,
                         bank_amount_out=bank_amount_out,
@@ -80,7 +80,7 @@ class ExplicitBankMovementTest(TestCase):
     def test_producer_draw_requires_a_producer(self):
         with self.assertRaises(ValidationError):
             BankAccount.validate_explicit_movement(
-                operation_status=BankMovement.PRODUCER_DRAW,
+                operation_status=BankAccountBusinessReason.PRODUCER_PAYMENT,
                 bank_amount_out=D("10.00"),
             )
 
@@ -93,7 +93,7 @@ class ExplicitBankMovementTest(TestCase):
         )
         with self.assertRaises(ValidationError):
             BankAccount.validate_explicit_movement(
-                operation_status=BankMovement.PAYMENT_RECEIVED,
+                operation_status=BankAccountBusinessReason.CUSTOMER_PAYMENT,
                 customer=self.customer,
                 bank_amount_in=D("10.00"),
                 customer_invoice=invoice,
@@ -101,7 +101,7 @@ class ExplicitBankMovementTest(TestCase):
 
     def test_payment_received_accepts_customer_cash_in_without_invoice(self):
         BankAccount.validate_explicit_movement(
-            operation_status=BankMovement.PAYMENT_RECEIVED,
+            operation_status=BankAccountBusinessReason.CUSTOMER_PAYMENT,
             customer=self.customer,
             bank_amount_in=D("10.00"),
         )
@@ -109,19 +109,19 @@ class ExplicitBankMovementTest(TestCase):
     def test_group_expense_rejects_customers_and_producers(self):
         with self.assertRaises(ValidationError):
             BankAccount.validate_explicit_movement(
-                operation_status=BankMovement.GROUP_EXPENSE,
+                operation_status=BankAccountBusinessReason.GROUP_EXPENSE,
                 customer=self.customer,
                 bank_amount_out=D("10.00"),
             )
         BankAccount.validate_explicit_movement(
-            operation_status=BankMovement.GROUP_EXPENSE,
+            operation_status=BankAccountBusinessReason.GROUP_EXPENSE,
             bank_amount_out=D("10.00"),
         )
 
     def test_waiver_and_claimed_accept_normal_out_direction(self):
         for status in (
-            BankMovement.PRODUCER_WAIVER,
-            BankMovement.PRODUCER_CLAIMED_AMOUNT,
+            BankAccountBusinessReason.PRODUCER_WAIVER,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
         ):
             self.assertFalse(
                 BankAccount.validate_explicit_movement(
@@ -133,8 +133,8 @@ class ExplicitBankMovementTest(TestCase):
 
     def test_unusual_in_direction_requires_confirmation(self):
         for status in (
-            BankMovement.PRODUCER_WAIVER,
-            BankMovement.PRODUCER_CLAIMED_AMOUNT,
+            BankAccountBusinessReason.PRODUCER_WAIVER,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
         ):
             with self.assertRaises(ValidationError):
                 BankAccount.validate_explicit_movement(
@@ -153,7 +153,8 @@ class ExplicitBankMovementTest(TestCase):
     def test_admin_form_requires_confirmation_and_comment_for_unusual_direction(self):
         data = {
             "operation_date": datetime.date.today(),
-            "operation_status": BankMovement.PRODUCER_WAIVER,
+            "operation_status": BankMovement.NOT_LATEST_TOTAL,
+            "business_reason": BankAccountBusinessReason.PRODUCER_WAIVER,
             "operation_comment": "Reverse adjustment",
             "bank_amount_in": D("10.00"),
             "bank_amount_out": D("0"),
@@ -170,7 +171,8 @@ class ExplicitBankMovementTest(TestCase):
     def test_admin_form_rejects_unconfirmed_comment_only_direction(self):
         data = {
             "operation_date": datetime.date.today(),
-            "operation_status": BankMovement.PRODUCER_CLAIMED_AMOUNT,
+            "operation_status": BankMovement.NOT_LATEST_TOTAL,
+            "business_reason": BankAccountBusinessReason.PRODUCER_PAYMENT,
             "operation_comment": "",
             "bank_amount_in": D("10.00"),
             "bank_amount_out": D("0"),
@@ -184,7 +186,8 @@ class ExplicitBankMovementTest(TestCase):
     def test_import_rejects_unusual_direction_without_option(self):
         instance = BankAccount(
             operation_date=datetime.date.today(),
-            operation_status=BankMovement.PRODUCER_WAIVER,
+            operation_status=BankMovement.NOT_LATEST_TOTAL,
+            business_reason=BankAccountBusinessReason.PRODUCER_WAIVER,
             operation_comment="Reverse adjustment",
             producer=self.producer,
             bank_amount_in=D("10.00"),
@@ -197,7 +200,8 @@ class ExplicitBankMovementTest(TestCase):
     def test_explicit_import_does_not_infer_a_target_from_the_amount(self):
         instance = BankAccount(
             operation_date=datetime.date.today(),
-            operation_status=BankMovement.PRODUCER_DRAW,
+            operation_status=BankMovement.NOT_LATEST_TOTAL,
+            business_reason=BankAccountBusinessReason.PRODUCER_PAYMENT,
             operation_comment="Cash draw",
             bank_amount_in=D("0"),
             bank_amount_out=D("10.00"),
@@ -209,7 +213,8 @@ class ExplicitBankMovementTest(TestCase):
     def test_import_accepts_unusual_direction_with_option_and_comment(self):
         instance = BankAccount(
             operation_date=datetime.date.today(),
-            operation_status=BankMovement.PRODUCER_CLAIMED_AMOUNT,
+            operation_status=BankMovement.NOT_LATEST_TOTAL,
+            business_reason=BankAccountBusinessReason.PRODUCER_PAYMENT,
             operation_comment="Reverse adjustment",
             producer=self.producer,
             bank_amount_in=D("10.00"),
@@ -225,7 +230,8 @@ class ExplicitBankMovementTest(TestCase):
     def test_import_rejects_unusual_direction_without_comment(self):
         instance = BankAccount(
             operation_date=datetime.date.today(),
-            operation_status=BankMovement.PRODUCER_CLAIMED_AMOUNT,
+            operation_status=BankMovement.NOT_LATEST_TOTAL,
+            business_reason=BankAccountBusinessReason.PRODUCER_PAYMENT,
             operation_comment="",
             producer=self.producer,
             bank_amount_in=D("10.00"),
@@ -238,13 +244,13 @@ class ExplicitBankMovementTest(TestCase):
     def test_cancel_invoice_preserves_independent_and_other_permanence_movements(self):
         independent_payment = self.create_movement(
             permanence=None,
-            operation_status=BankMovement.PAYMENT_RECEIVED,
+            operation_status=BankAccountBusinessReason.CUSTOMER_PAYMENT,
             customer=self.customer,
             bank_amount_in=D("20.00"),
         )
         independent_expense = self.create_movement(
             permanence=None,
-            operation_status=BankMovement.GROUP_EXPENSE,
+            operation_status=BankAccountBusinessReason.GROUP_EXPENSE,
             bank_amount_out=D("5.00"),
         )
         other_permanence = Permanence.objects.create(
@@ -253,7 +259,7 @@ class ExplicitBankMovementTest(TestCase):
         )
         other_payment = self.create_movement(
             permanence=other_permanence,
-            operation_status=BankMovement.PAYMENT_RECEIVED,
+            operation_status=BankAccountBusinessReason.CUSTOMER_PAYMENT,
             customer=self.customer,
             bank_amount_in=D("30.00"),
         )

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 21:08+0100\n"
-"PO-Revision-Date: 2026-11-29 11:41+0100\n"
+"PO-Revision-Date: 2026-11-30 18:05+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
 "Language: nl\n"
@@ -15,8 +15,8 @@ msgstr ""
 "X-Generator: Poedit 3.10\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 
-#: admin/admin_filter.py:13 admin/permanence_in_preparation.py:289 admin/purchase.py:63 admin/rule_of_3_per_customer.py:114 admin/rule_of_3_per_product.py:83 cms_toolbar.py:152
-#: models/permanence.py:106 models/producer.py:461 templates/admin/repanier/product/change_list.html:13 xlsx/xlsx_order_customer.py:317
+#: admin/admin_filter.py:13 admin/permanence_in_preparation.py:289 admin/purchase.py:63 admin/rule_of_3_per_customer.py:114 admin/rule_of_3_per_product.py:83 cms_toolbar.py:152 models/permanence.py:106 models/producer.py:461
+#: templates/admin/repanier/product/change_list.html:13 xlsx/xlsx_order_customer.py:317
 msgid "Producers"
 msgstr "Producenten"
 
@@ -32,8 +32,8 @@ msgstr "Geboekt"
 msgid "Only recorded"
 msgstr "Alleen geregistreerd"
 
-#: admin/admin_filter.py:39 admin/admin_filter.py:73 admin/admin_filter.py:101 models/deliveryboard.py:32 models/invoice.py:36 models/permanence.py:87 models/permanence.py:1775
-#: models/preparation.py:202 xlsx/xlsx_accounting_exports.py:195 xlsx/xlsx_accounting_exports.py:284 xlsx/xlsx_accounting_exports.py:348
+#: admin/admin_filter.py:39 admin/admin_filter.py:73 admin/admin_filter.py:101 models/deliveryboard.py:32 models/invoice.py:36 models/permanence.py:87 models/permanence.py:1775 models/preparation.py:202 xlsx/xlsx_accounting_exports.py:195
+#: xlsx/xlsx_accounting_exports.py:284 xlsx/xlsx_accounting_exports.py:348
 msgid "Status"
 msgstr "Status"
 
@@ -41,14 +41,258 @@ msgstr "Status"
 msgid "Not booked"
 msgstr "Niet geboekt"
 
-#: admin/admin_filter.py:45 models/customer.py:120 models/customer.py:264 models/customer.py:274 models/customer.py:409 models/invoice.py:92 models/producer.py:126 models/producer.py:200
-#: models/producer.py:325 models/producer.py:355 xlsx/xlsx_accounting_exports.py:320
+#: admin/admin_filter.py:45 models/customer.py:120 models/customer.py:264 models/customer.py:274 models/customer.py:409 models/invoice.py:92 models/producer.py:126 models/producer.py:200 models/producer.py:325 models/producer.py:355
+#: xlsx/xlsx_accounting_exports.py:320
 msgid "Balance"
 msgstr "Saldo"
 
 #: admin/admin_filter.py:46
 msgid "Losses and profits"
 msgstr "Verliezen en winsten"
+
+#: const.py
+msgid "Compensation"
+msgstr "Compensatie"
+
+#: const.py
+msgid "Profit"
+msgstr "Winst"
+
+#: const.py
+msgid "Tax"
+msgstr "Belasting"
+
+#: const.py
+msgid "Calculated invoice"
+msgstr "Berekende factuur"
+
+msgid "Member report"
+msgstr "Ledenrapport"
+
+msgid "Accounted history"
+msgstr "Geboekte historiek"
+
+msgid "How to read this document"
+msgstr "Hoe dit document lezen"
+
+msgid "Sheet \"Accounted history\": only accounted invoices, their purchase details, and bank movements attached to them. Use this sheet to verify that your account is correct."
+msgstr "Tabblad \"Geboekte historiek\": alleen geboekte facturen, hun aankoopdetails en daaraan gekoppelde bankbewegingen. Gebruik dit tabblad om te controleren of uw rekening klopt."
+
+msgid "Sheet \"In progress (not accounted)\": orders in progress or not yet invoiced, and bank movements not yet attached to an invoice. These amounts may change."
+msgstr "Tabblad \"In behandeling (niet geboekt)\": lopende of nog niet gefactureerde bestellingen en bankbewegingen die nog niet aan een factuur gekoppeld zijn. Deze bedragen kunnen wijzigen."
+
+msgid "The current balance shown above reflects the member's current accounting situation."
+msgstr "Het hierboven weergegeven huidige saldo weerspiegelt de huidige boekhoudkundige situatie van het lid."
+
+msgid "In progress (not accounted)"
+msgstr "In behandeling (niet geboekt)"
+
+msgid "This sheet contains only items that are not yet accounted: orders in progress/not yet invoiced and bank movements not attached to an invoice. These amounts may change."
+msgstr "Dit tabblad bevat alleen nog niet geboekte elementen: lopende/nog niet gefactureerde bestellingen en bankbewegingen die niet aan een factuur gekoppeld zijn. Deze bedragen kunnen wijzigen."
+
+msgid "Invoice %(number)s"
+msgstr "Factuur %(number)s"
+
+msgid "Accounted"
+msgstr "Geboekt"
+
+msgid "Not accounted"
+msgstr "Niet geboekt"
+
+msgid "Detail"
+msgstr "Detail"
+
+msgid "Reference / description"
+msgstr "Referentie / omschrijving"
+
+msgid "Debit"
+msgstr "Debet"
+
+msgid "Report date"
+msgstr "Rapportdatum"
+
+msgid "Bank movement"
+msgstr "Bankbeweging"
+
+msgid "Account verification"
+msgstr "Rekeningcontrole"
+
+msgid "Component"
+msgstr "Component"
+
+msgid "Amount"
+msgstr "Bedrag"
+
+msgid "Explanation"
+msgstr "Uitleg"
+
+msgid "Accounted balance (customer balance)"
+msgstr "Geboekt saldo (ledensaldo)"
+
+msgid "Balance stored on the member account; includes accounted invoices and accounting operations."
+msgstr "Saldo opgeslagen op de ledenrekening; omvat geboekte facturen en boekhoudkundige verrichtingen."
+
+msgid "+ Bank movements not attached to an invoice"
+msgstr "+ Bankbewegingen niet gekoppeld aan een factuur"
+
+msgid "Sum of bank entries minus bank exits for movements not linked to a customer invoice."
+msgstr "Som van bankinkomsten min bankuitgaven voor bewegingen die niet aan een ledenfactuur gekoppeld zijn."
+
+msgid "- Orders not invoiced"
+msgstr "- Niet gefactureerde bestellingen"
+
+msgid "Orders in progress/not yet invoiced (status <= sent). They impact the current balance but are not yet accounted in invoices."
+msgstr "Bestellingen in behandeling/nog niet gefactureerd (status <= verzonden). Ze beïnvloeden het huidige saldo maar zijn nog niet in facturen geboekt."
+
+msgid "= Calculated balance for verification"
+msgstr "= Berekend saldo ter controle"
+
+msgid "Accounted balance + bank movements not attached to an invoice - orders not invoiced."
+msgstr "Geboekt saldo + bankbewegingen niet gekoppeld aan een factuur - niet gefactureerde bestellingen."
+
+msgid "Current Repanier balance (authoritative)"
+msgstr "Huidig Repanier-saldo (doorslaggevend)"
+
+msgid "Balance returned by Repanier (get_admin_balance). This value is authoritative."
+msgstr "Saldo teruggegeven door Repanier (get_admin_balance). Deze waarde is doorslaggevend."
+
+msgid "Difference"
+msgstr "Verschil"
+
+msgid "Should be 0.00. If not, check the lines below and contact the group administrator."
+msgstr "Moet 0,00 zijn. Zo niet, controleer de onderstaande regels en neem contact op met de groepsbeheerder."
+
+msgid "Transparency note: all member bank movements are listed below. Movements linked to an accounted invoice are already reflected in the accounted balance; they are shown for traceability but must not be added again."
+msgstr "Transparantienota: alle bankbewegingen van het lid staan hieronder. Bewegingen gekoppeld aan een geboekte factuur zijn al in het geboekte saldo verwerkt; ze worden getoond voor traceerbaarheid maar mogen niet opnieuw worden opgeteld."
+
+msgid "Invoice link"
+msgstr "Factuurkoppeling"
+
+msgid "Balance impact"
+msgstr "Saldo-impact"
+
+msgid "Bank movement (not invoiced)"
+msgstr "Bankbeweging (niet gefactureerd)"
+
+msgid "Order not invoiced"
+msgstr "Bestelling niet gefactureerd"
+
+msgid "Bank movement (linked to accounted invoice)"
+msgstr "Bankbeweging (gekoppeld aan geboekte factuur)"
+
+msgid "Accounted invoice"
+msgstr "Geboekte factuur"
+
+msgid "Included in accounted balance"
+msgstr "Opgenomen in geboekt saldo"
+
+msgid "Member initial balance recorded in Repanier."
+msgstr "Beginsaldo van het lid geregistreerd in Repanier."
+
+msgid "Producer report"
+msgstr "Producentenrapport"
+
+msgid "Sheet \"Accounted history\": only accounted producer invoices, their sale details, and bank movements attached to them. Use this sheet to verify that the account is correct."
+msgstr "Tabblad \"Geboekte historiek\": alleen geboekte producentenfacturen, hun verkoopdetails en daaraan gekoppelde bankbewegingen. Gebruik dit tabblad om te controleren of de rekening klopt."
+
+msgid "The current balance shown above reflects the producer's current accounting situation."
+msgstr "Het hierboven weergegeven huidige saldo weerspiegelt de huidige boekhoudkundige situatie van de producent."
+
+msgid "Accounted balance (producer balance)"
+msgstr "Geboekt saldo (producentensaldo)"
+
+msgid "Balance stored on the producer account; includes accounted invoices and accounting operations."
+msgstr "Saldo opgeslagen op de producentenrekening; omvat geboekte facturen en boekhoudkundige verrichtingen."
+
+msgid "- Bank movements not attached to an invoice"
+msgstr "- Bankbewegingen niet gekoppeld aan een factuur"
+
+msgid "Sum of bank exits minus bank entries for movements not linked to a producer invoice."
+msgstr "Som van bankuitgaven min bankinkomsten voor bewegingen die niet aan een producentenfactuur gekoppeld zijn."
+
+msgid "+ Orders not invoiced"
+msgstr "+ Niet gefactureerde bestellingen"
+
+msgid "Accounted balance - bank movements not attached to an invoice + orders not invoiced."
+msgstr "Geboekt saldo - bankbewegingen niet gekoppeld aan een factuur + niet gefactureerde bestellingen."
+
+msgid "Transparency note: all producer bank movements are listed below. Movements linked to an accounted invoice are already reflected in the accounted balance; they are shown for traceability but must not be added again."
+msgstr "Transparantienota: alle bankbewegingen van de producent staan hieronder. Bewegingen gekoppeld aan een geboekte factuur zijn al in het geboekte saldo verwerkt; ze worden getoond voor traceerbaarheid maar mogen niet opnieuw worden opgeteld."
+
+msgid "Producer initial balance recorded in Repanier."
+msgstr "Beginsaldo van de producent geregistreerd in Repanier."
+
+#: const.py
+msgid "Not latest total"
+msgstr "Niet het laatste totaal"
+
+#: const.py
+msgid "Next latest total"
+msgstr "Volgend laatste totaal"
+
+#: const.py
+msgid "Latest total"
+msgstr "Laatste totaal"
+
+#: const.py
+msgid "Producer claimed"
+msgstr "Vordering producent"
+
+#: const.py
+msgid "Regular bank movement or former total no longer marked as the latest total."
+msgstr "Gewone bankbeweging of vorig totaal dat niet langer als laatste totaal gemarkeerd is."
+
+#: const.py
+msgid "Accounting movement related to a membership fee. Included in invoice cancellation movements."
+msgstr "Boekhoudkundige beweging gekoppeld aan een lidmaatschapsbijdrage. Opgenomen in annulatiebewegingen van facturen."
+
+#: const.py
+msgid "Accounting compensation movement. Included in invoice cancellation movements."
+msgstr "Boekhoudkundige compensatiebeweging. Opgenomen in annulatiebewegingen van facturen."
+
+#: const.py
+msgid "Generated accounting profit movement. Displayed in italics and included in losses/profits filters and invoice cancellation movements."
+msgstr "Gegenereerde boekhoudkundige winstbeweging. Cursief weergegeven en opgenomen in verlies/winst-filters en annulatiebewegingen van facturen."
+
+#: const.py
+msgid "Generated tax movement. Displayed in italics and included in losses/profits filters and invoice cancellation movements."
+msgstr "Gegenereerde belastingbeweging. Cursief weergegeven en opgenomen in verlies/winst-filters en annulatiebewegingen van facturen."
+
+#: const.py
+msgid "Calculated invoice movement generated during invoicing/closing. Included in invoice cancellation movements."
+msgstr "Berekende factuurbeweging gegenereerd tijdens facturatie/afsluiting. Opgenomen in annulatiebewegingen van facturen."
+
+#: const.py
+msgid "Reserved/planned next bank total status; currently not used by application code."
+msgstr "Gereserveerde/geplande status voor het volgende banktotaal; momenteel niet gebruikt door de applicatiecode."
+
+#: const.py
+msgid "Latest bank total anchor. Used as the reference total; new movement dates must be on or after this total date."
+msgstr "Anker van het laatste banktotaal. Gebruikt als referentietotaal; datums van nieuwe bewegingen moeten op of na deze totaaldatum liggen."
+
+#: const.py
+msgid "Manual movement: payment received from a customer. Requires a customer and cash-in only."
+msgstr "Handmatige beweging: betaling ontvangen van een lid. Vereist een lid en alleen inkomend bedrag."
+
+#: const.py
+msgid "Manual movement: refund or payment returned to a customer. Requires a customer and cash-out only."
+msgstr "Handmatige beweging: terugbetaling of betaling teruggegeven aan een lid. Vereist een lid en alleen uitgaand bedrag."
+
+#: const.py
+msgid "Manual movement: producer waiver. Requires a producer; cash-out is normal, cash-in is unusual and must be confirmed."
+msgstr "Handmatige beweging: afstand producent. Vereist een producent; uitgaand bedrag is normaal, inkomend bedrag is ongebruikelijk en moet bevestigd worden."
+
+#: const.py
+msgid "Manual movement: payment or regularization to/from a producer. Requires a producer; cash-out is normal, cash-in is unusual and must be confirmed."
+msgstr "Handmatige beweging: betaling of regularisatie aan/van een producent. Vereist een producent; uitgaand bedrag is normaal, inkomend bedrag is ongebruikelijk en moet bevestigd worden."
+
+#: const.py
+msgid "Manual movement: group expense. No customer/producer, cash-out only, no business invoice."
+msgstr "Handmatige beweging: groepsuitgave. Geen lid/producent, alleen uitgaand bedrag, geen zakelijke factuur."
+
+#: const.py
+msgid "Manual movement: group income. No customer/producer, cash-in only, no business invoice."
+msgstr "Handmatige beweging: groepsinkomst. Geen lid/producent, alleen inkomend bedrag, geen zakelijke factuur."
 
 #: admin/bankaccount.py:128
 msgid "An operation with an unusual amount direction requires a comment."
@@ -70,23 +314,20 @@ msgstr "Ongewone bedragrichting bevestigen"
 msgid "Required only for an unusual cash-in direction on a producer waiver or producer claimed amount."
 msgstr "Alleen vereist voor een ongewone geld-in-richting bij een afstand door de producent of een door de producent geclaimd bedrag."
 
-#: admin/bankaccount.py:267 admin/purchase.py:277 admin/rule_of_3_per_product.py:130 models/bankaccount.py:32 models/bankaccount.py:371 models/customer.py:600 models/emaillog.py:29
-#: models/invoice.py:141 models/invoice.py:145 models/invoice.py:912 models/invoice.py:1013 models/permanence_reminder.py:17 models/permanenceboard.py:10 models/purchase.py:68
-#: templates/admin/repanier/customersend/change_form.html:7 templates/admin/repanier/offeritemsend/change_form.html:7 templates/admin/repanier/purchase/change_form.html:7
-#: templates/repanier/customer_invoice_form.html:210 templates/repanier/customer_invoice_form.html:294 xlsx/xlsx_accounting_exports.py:232 xlsx/xlsx_invoice_export.py:212
+#: admin/bankaccount.py:267 admin/purchase.py:277 admin/rule_of_3_per_product.py:130 models/bankaccount.py:32 models/bankaccount.py:371 models/customer.py:600 models/emaillog.py:29 models/invoice.py:141 models/invoice.py:145 models/invoice.py:912
+#: models/invoice.py:1013 models/permanence_reminder.py:17 models/permanenceboard.py:10 models/purchase.py:68 templates/admin/repanier/customersend/change_form.html:7 templates/admin/repanier/offeritemsend/change_form.html:7
+#: templates/admin/repanier/purchase/change_form.html:7 templates/repanier/customer_invoice_form.html:210 templates/repanier/customer_invoice_form.html:294 xlsx/xlsx_accounting_exports.py:232 xlsx/xlsx_invoice_export.py:212
 #: xlsx/xlsx_invoice_import.py:59 xlsx/xlsx_order_customer.py:488 xlsx/xlsx_purchase_export.py:51 xlsx/xlsx_purchase_import.py:83
 msgid "Customer"
 msgstr "Klant"
 
-#: admin/bankaccount.py:280 admin/forms.py:94 admin/purchase.py:306 models/bankaccount.py:25 models/bankaccount.py:347 models/invoice.py:787 models/invoice.py:915 models/item.py:24
-#: models/producer.py:431 models/producer.py:460 models/purchase.py:65 templates/repanier/customer_invoice_form.html:215 templates/repanier/customer_invoice_form.html:298
-#: xlsx/xlsx_accounting_exports.py:147 xlsx/xlsx_accounting_exports.py:283 xlsx/xlsx_invoice_export.py:82 xlsx/xlsx_offer.py:129 xlsx/xlsx_order_customer.py:485
-#: xlsx/xlsx_order_customer.py:941 xlsx/xlsx_product.py:62 xlsx/xlsx_purchase_export.py:49 xlsx/xlsx_purchase_import.py:77
+#: admin/bankaccount.py:280 admin/forms.py:94 admin/purchase.py:306 models/bankaccount.py:25 models/bankaccount.py:347 models/invoice.py:787 models/invoice.py:915 models/item.py:24 models/producer.py:431 models/producer.py:460
+#: models/purchase.py:65 templates/repanier/customer_invoice_form.html:215 templates/repanier/customer_invoice_form.html:298 xlsx/xlsx_accounting_exports.py:147 xlsx/xlsx_accounting_exports.py:283 xlsx/xlsx_invoice_export.py:82
+#: xlsx/xlsx_offer.py:129 xlsx/xlsx_order_customer.py:485 xlsx/xlsx_order_customer.py:941 xlsx/xlsx_product.py:62 xlsx/xlsx_purchase_export.py:49 xlsx/xlsx_purchase_import.py:77
 msgid "Producer"
 msgstr "Producent"
 
-#: admin/bankaccount.py:296 models/bankaccount.py:49 models/bankaccount.py:310 models/invoice.py:77 xlsx/xlsx_accounting_exports.py:346 xlsx/xlsx_invoice_bank.py:77
-#: xlsx/xlsx_invoice_bank.py:132
+#: admin/bankaccount.py:296 models/bankaccount.py:49 models/bankaccount.py:310 models/invoice.py:77 xlsx/xlsx_accounting_exports.py:346 xlsx/xlsx_invoice_bank.py:77 xlsx/xlsx_invoice_bank.py:132
 msgid "Cash in"
 msgstr "Geld in"
 
@@ -94,10 +335,12 @@ msgstr "Geld in"
 msgid "Payment on the account"
 msgstr "Betaling op de rekening"
 
-#: admin/bankaccount.py:304 models/bankaccount.py:57 models/bankaccount.py:328 models/invoice.py:84 xlsx/xlsx_accounting_exports.py:347 xlsx/xlsx_invoice_bank.py:78
-#: xlsx/xlsx_invoice_bank.py:133
+#: admin/bankaccount.py:304 models/bankaccount.py:57 models/bankaccount.py:328 models/invoice.py:84 xlsx/xlsx_accounting_exports.py:347 xlsx/xlsx_invoice_bank.py:78 xlsx/xlsx_invoice_bank.py:133
 msgid "Cash out"
 msgstr "Geld uit"
+
+msgid "Last 5 bank movements"
+msgstr "Laatste 5 bankbewegingen"
 
 #: admin/bankaccount.py:305 models/bankaccount.py:58 models/invoice.py:85
 msgid "Payment from the account"
@@ -112,12 +355,12 @@ msgid "A comment is required for an unusual amount direction."
 msgstr "Een opmerking is vereist voor een ongewone bedragrichting."
 
 #: admin/bankaccount.py:386 models/bankaccount.py:139
-msgid "A payment received must be assigned to a customer."
-msgstr "Een ontvangen betaling moet worden toegewezen aan een klant."
+msgid "A customer movement must be assigned to a customer."
+msgstr "Een klantbeweging moet worden toegewezen aan een klant."
 
 #: admin/bankaccount.py:390
-msgid "A payment received must not be assigned to a producer."
-msgstr "Een ontvangen betaling mag niet worden toegewezen aan een producent."
+msgid "A customer movement must not be assigned to a producer."
+msgstr "Een klantbeweging mag niet worden toegewezen aan een producent."
 
 #: admin/bankaccount.py:394
 msgid "You may not update a balance."
@@ -147,8 +390,8 @@ msgstr "Met de knop \"Home\" verbonden URL van de bestelsite"
 msgid "Name of the group"
 msgstr "Naam van de groep"
 
-#: admin/configuration.py:22 admin/customer.py:40 admin/customer.py:43 admin/customer.py:366 admin/group.py:26 admin/group.py:29 admin/group.py:269 models/producer.py:43
-#: templates/repanier/who_is_who.html:62 xlsx/xlsx_accounting_exports.py:321 xlsx/xlsx_order_customer.py:73 xlsx/xlsx_order_customer.py:144 xlsx/xlsx_poll.py:114
+#: admin/configuration.py:22 admin/customer.py:40 admin/customer.py:43 admin/customer.py:366 admin/group.py:26 admin/group.py:29 admin/group.py:269 models/producer.py:43 templates/repanier/who_is_who.html:62 xlsx/xlsx_accounting_exports.py:321
+#: xlsx/xlsx_order_customer.py:73 xlsx/xlsx_order_customer.py:144 xlsx/xlsx_poll.py:114
 msgid "Email"
 msgstr "E-mail"
 
@@ -256,9 +499,8 @@ msgstr "Te importeren bestand"
 msgid "Accounting reference"
 msgstr "Boekhoudreferentie"
 
-#: admin/forms.py:108 admin/permanence_in_preparation.py:369 admin/permanence_in_preparation.py:370 admin/permanence_in_preparation.py:491 admin/permanence_in_preparation.py:494
-#: admin/permanence_in_preparation.py:512 admin/permanence_in_preparation.py:513 models/customer.py:55 models/lut.py:34 models/lut.py:81 models/lut.py:161 models/lut.py:199
-#: models/producer.py:33
+#: admin/forms.py:108 admin/permanence_in_preparation.py:369 admin/permanence_in_preparation.py:370 admin/permanence_in_preparation.py:491 admin/permanence_in_preparation.py:494 admin/permanence_in_preparation.py:512
+#: admin/permanence_in_preparation.py:513 models/customer.py:55 models/lut.py:34 models/lut.py:81 models/lut.py:161 models/lut.py:199 models/producer.py:33
 msgid "Short name"
 msgstr "Korte naam"
 
@@ -278,8 +520,7 @@ msgstr "Leden"
 msgid "Inform the group of orders placed by its members"
 msgstr "De groep op de hoogte brengen van de bestellingen van zijn leden"
 
-#: admin/group.py:168 models/invoice.py:56 models/invoice.py:184 models/lut.py:111 templates/repanier/customer_invoice_form.html:169 templates/repanier/producer_invoice_form.html:51
-#: xlsx/xlsx_invoice_export.py:343 xlsx/xlsx_order_customer.py:1267
+#: admin/group.py:168 models/invoice.py:56 models/invoice.py:184 models/lut.py:111 templates/repanier/customer_invoice_form.html:169 templates/repanier/producer_invoice_form.html:51 xlsx/xlsx_invoice_export.py:343 xlsx/xlsx_order_customer.py:1267
 msgid "Shipping cost"
 msgstr "Verzendkosten"
 
@@ -315,9 +556,9 @@ msgstr "De verkopen importeren"
 msgid "Action performed."
 msgstr "Actie uitgevoerd."
 
-#: admin/permanence_done.py:257 admin/permanence_done.py:695 admin/permanence_done.py:764 cms_toolbar.py:166 models/permanence.py:1852
-#: templates/admin/repanier/permanencedone/change_list.html:15 templates/repanier/admin/confirm_bank_movement.html:7 templates/repanier/admin/confirm_invoice.html:13
-#: templates/repanier/admin/confirm_send_invoice.html:8 templates/repanier/admin/import_invoice.html:7 templates/repanier/admin/import_purchases.html:7
+#: admin/permanence_done.py:257 admin/permanence_done.py:695 admin/permanence_done.py:764 cms_toolbar.py:166 models/permanence.py:1852 templates/admin/repanier/permanencedone/change_list.html:15
+#: templates/repanier/admin/confirm_bank_movement.html:7 templates/repanier/admin/confirm_invoice.html:13 templates/repanier/admin/confirm_send_invoice.html:8 templates/repanier/admin/import_invoice.html:7
+#: templates/repanier/admin/import_purchases.html:7
 msgid "Offers in payment"
 msgstr "Aanbod in betaling"
 
@@ -435,8 +676,7 @@ msgstr "Aankooptotalen van klanten verschillen van de openstaande klantboeken."
 msgid "GSM preparation"
 msgstr "GSM-voorbereiding"
 
-#: admin/permanence_done.py:847 models/permanence.py:177 models/permanence.py:201 models/permanence.py:228 models/permanence.py:367 templates/admin/import_export/export.html:5
-#: templates/repanier/customer_invoice_form.html:31
+#: admin/permanence_done.py:847 models/permanence.py:177 models/permanence.py:201 models/permanence.py:228 models/permanence.py:367 templates/admin/import_export/export.html:5 templates/repanier/customer_invoice_form.html:31
 msgid "Export"
 msgstr "Exporteren"
 
@@ -477,6 +717,22 @@ msgstr "Verdeling bekijken"
 
 msgid "Distribute this total over invoiced quantities."
 msgstr "Verdeel dit totaal over de gefactureerde hoeveelheden."
+
+msgid "View products"
+msgstr "Producten bekijken"
+
+msgid "Add product"
+msgstr "Product toevoegen"
+
+#, python-format
+msgid "Add product for %(producer)s"
+msgstr "Product toevoegen voor %(producer)s"
+
+msgid "Select a producer..."
+msgstr "Selecteer een producent..."
+
+msgid "Edit producer"
+msgstr "Producent bewerken"
 
 msgid "Name (this delivery)"
 msgstr "Naam (deze levering)"
@@ -525,9 +781,8 @@ msgstr "U moet minstens één leveringspunt selecteren."
 msgid "The offers are being generated."
 msgstr "De bestellingen worden geopend."
 
-#: admin/permanence_in_preparation.py:367 admin/permanence_in_preparation.py:368 admin/permanence_in_preparation.py:510 admin/permanence_in_preparation.py:511
-#: admin/permanence_in_preparation.py:536 admin/permanence_in_preparation.py:537 models/customer.py:63 models/item.py:362 models/offeritem.py:21 models/producer.py:41 models/product.py:19
-#: models/staff.py:48 xlsx/xlsx_product.py:63
+#: admin/permanence_in_preparation.py:367 admin/permanence_in_preparation.py:368 admin/permanence_in_preparation.py:510 admin/permanence_in_preparation.py:511 admin/permanence_in_preparation.py:536 admin/permanence_in_preparation.py:537
+#: models/customer.py:63 models/item.py:362 models/offeritem.py:21 models/producer.py:41 models/product.py:19 models/staff.py:48 xlsx/xlsx_product.py:63
 msgid "Long name"
 msgstr "Volledige naam"
 
@@ -542,21 +797,16 @@ msgstr "Het saldo van uw rekening op %(date)s bedraagt %(balance)s."
 
 #: admin/permanence_in_preparation.py:479
 #, python-format
-msgid ""
-"This balance does not take into account payments made after the last accounting entry (for an amount of %(bank)s), nor does it take into account orders not yet accounted (for an amount "
-"of %(other_order)s)"
-msgstr ""
-"Dit saldo houdt geen rekening met de betalingen die na de laatste boeking werden uitgevoerd (voor een bedrag van %(bank)s), noch met de bestellingen die nog niet geboekt zijn (voor een "
-"bedrag van %(other_order)s)"
+msgid "This balance does not take into account payments made after the last accounting entry (for an amount of %(bank)s), nor does it take into account orders not yet accounted (for an amount of %(other_order)s)"
+msgstr "Dit saldo houdt geen rekening met de betalingen die na de laatste boeking werden uitgevoerd (voor een bedrag van %(bank)s), noch met de bestellingen die nog niet geboekt zijn (voor een bedrag van %(other_order)s)"
 
 #: admin/permanence_in_preparation.py:497
 #, python-format
 msgid "Please pay a prepayment of %(payment)s to the bank account %(name)s %(number)s with communication %(communication)s."
 msgstr "Stort a.u.b. een vooruitbetaling van %(payment)s op de bankrekening %(name)s %(number)s met mededeling %(communication)s."
 
-#: admin/permanence_in_preparation.py:523 admin/purchase.py:290 models/deliveryboard.py:18 models/invoice.py:773 models/lut.py:136 models/purchase.py:252
-#: templates/repanier/bootstrap5_delivery_dropdown.html:11 templates/repanier/customer_invoice_form.html:149 templates/repanier/customer_invoice_form.html:176
-#: xlsx/xlsx_order_customer.py:68
+#: admin/permanence_in_preparation.py:523 admin/purchase.py:290 models/deliveryboard.py:18 models/invoice.py:773 models/lut.py:136 models/purchase.py:252 templates/repanier/bootstrap5_delivery_dropdown.html:11
+#: templates/repanier/customer_invoice_form.html:149 templates/repanier/customer_invoice_form.html:176 xlsx/xlsx_order_customer.py:68
 msgid "Delivery point"
 msgstr "Leveringspunt"
 
@@ -564,9 +814,8 @@ msgstr "Leveringspunt"
 msgid "The permanence is back to \"Scheduled\"."
 msgstr "De uitdeling is terug naar de status \"Gepland\"."
 
-#: admin/permanence_in_preparation.py:620 admin/permanence_in_preparation.py:651 cms_toolbar.py:157 models/permanence.py:1845 templates/repanier/admin/confirm_cancel_permanence.html:8
-#: templates/repanier/admin/confirm_close_order.html:8 templates/repanier/admin/confirm_export_customer_order.html:8 templates/repanier/admin/confirm_generate_permanence.html:13
-#: templates/repanier/admin/confirm_open_order.html:8
+#: admin/permanence_in_preparation.py:620 admin/permanence_in_preparation.py:651 cms_toolbar.py:157 models/permanence.py:1845 templates/repanier/admin/confirm_cancel_permanence.html:8 templates/repanier/admin/confirm_close_order.html:8
+#: templates/repanier/admin/confirm_export_customer_order.html:8 templates/repanier/admin/confirm_generate_permanence.html:13 templates/repanier/admin/confirm_open_order.html:8
 msgid "Offers in preparation"
 msgstr "Aanbod in voorbereiding"
 
@@ -806,8 +1055,7 @@ msgstr "Voorbereide hoeveelheid"
 msgid "Qty"
 msgstr "Hvh"
 
-#: admin/purchase.py:439 models/item.py:28 models/lut.py:175 templates/repanier/customer_invoice_form.html:217 templates/repanier/customer_invoice_form.html:300
-#: xlsx/xlsx_invoice_export.py:96 xlsx/xlsx_offer.py:131 xlsx/xlsx_product.py:60
+#: admin/purchase.py:439 models/item.py:28 models/lut.py:175 templates/repanier/customer_invoice_form.html:217 templates/repanier/customer_invoice_form.html:300 xlsx/xlsx_invoice_export.py:96 xlsx/xlsx_offer.py:131 xlsx/xlsx_product.py:60
 msgid "Department"
 msgstr "Afdeling"
 
@@ -934,15 +1182,12 @@ msgstr "Pagina"
 msgid "Aliases"
 msgstr "Aliassen"
 
-#: cms_toolbar.py:84 templates/admin/base_site.html:33 templates/admin/change_form.html:19 templates/admin/change_list.html:30 templates/admin/import_export/base.html:12
-#: templates/admin/repanier/bankaccount/change_list.html:12 templates/admin/repanier/customersend/change_form.html:6 templates/admin/repanier/customersend/change_list.html:6
-#: templates/admin/repanier/offeritemsend/change_form.html:6 templates/admin/repanier/offeritemsend/change_list.html:6 templates/admin/repanier/permanencedone/change_list.html:14
-#: templates/admin/repanier/product/change_list.html:12 templates/admin/repanier/purchase/change_form.html:6 templates/admin/repanier/purchase/change_list.html:6
-#: templates/repanier/admin/confirm_action.html:6 templates/repanier/admin/confirm_bank_movement.html:6 templates/repanier/admin/confirm_cancel_permanence.html:6
-#: templates/repanier/admin/confirm_close_order.html:6 templates/repanier/admin/confirm_duplicate_product.html:6 templates/repanier/admin/confirm_export_customer_order.html:6
-#: templates/repanier/admin/confirm_generate_permanence.html:11 templates/repanier/admin/confirm_invoice.html:12 templates/repanier/admin/confirm_open_order.html:6
-#: templates/repanier/admin/confirm_send_invoice.html:6 templates/repanier/admin/import_invoice.html:6 templates/repanier/admin/import_purchases.html:6
-#: templates/repanier/admin/import_stock.html:6
+#: cms_toolbar.py:84 templates/admin/base_site.html:33 templates/admin/change_form.html:19 templates/admin/change_list.html:30 templates/admin/import_export/base.html:12 templates/admin/repanier/bankaccount/change_list.html:12
+#: templates/admin/repanier/customersend/change_form.html:6 templates/admin/repanier/customersend/change_list.html:6 templates/admin/repanier/offeritemsend/change_form.html:6 templates/admin/repanier/offeritemsend/change_list.html:6
+#: templates/admin/repanier/permanencedone/change_list.html:14 templates/admin/repanier/product/change_list.html:12 templates/admin/repanier/purchase/change_form.html:6 templates/admin/repanier/purchase/change_list.html:6
+#: templates/repanier/admin/confirm_action.html:6 templates/repanier/admin/confirm_bank_movement.html:6 templates/repanier/admin/confirm_cancel_permanence.html:6 templates/repanier/admin/confirm_close_order.html:6
+#: templates/repanier/admin/confirm_duplicate_product.html:6 templates/repanier/admin/confirm_export_customer_order.html:6 templates/repanier/admin/confirm_generate_permanence.html:11 templates/repanier/admin/confirm_invoice.html:12
+#: templates/repanier/admin/confirm_open_order.html:6 templates/repanier/admin/confirm_send_invoice.html:6 templates/repanier/admin/import_invoice.html:6 templates/repanier/admin/import_purchases.html:6 templates/repanier/admin/import_stock.html:6
 msgid "Manage"
 msgstr "Beheren"
 
@@ -1142,6 +1387,55 @@ msgstr "Statiegeld teruggebracht naar de uitdeling"
 msgid "Membership fee"
 msgstr "Lidgeld"
 
+#: const.py:116
+msgid "Piece"
+msgstr "Stuk"
+
+#: const.py:117
+msgid "Piece, fixed weight"
+msgstr "Stuk, vast gewicht"
+
+#: const.py:118
+msgid "Piece, fixed volume"
+msgstr "Stuk, vast volume"
+
+#: const.py:119
+msgid "Pack / lot"
+msgstr "Verpakking / lot"
+
+#: const.py:120
+msgid "Per kg"
+msgstr "Per kg"
+
+#: const.py:121
+msgid "Piece per kg"
+msgstr "Stuk per kg"
+
+#: const.py:122
+msgid "Per litre"
+msgstr "Per liter"
+
+msgid "Price and unit"
+msgstr "Prijs en eenheid"
+
+msgid "Offer and presentation"
+msgstr "Aanbod en presentatie"
+
+msgid "Defines how quantity, weight/volume and deposit fields are interpreted."
+msgstr "Bepaalt hoe de velden hoeveelheid, gewicht/volume en statiegeld worden geïnterpreteerd."
+
+msgid "Producer price excluding VAT, as configured for this producer."
+msgstr "Producentenprijs exclusief btw, zoals ingesteld voor deze producent."
+
+msgid "Producer price including VAT, as configured for this producer."
+msgstr "Producentenprijs inclusief btw, zoals ingesteld voor deze producent."
+
+msgid "Unit deposit amount."
+msgstr "Bedrag statiegeld per eenheid."
+
+msgid "In addition"
+msgstr "Bijkomend"
+
 #: const.py:199
 msgid "This is not the latest total"
 msgstr "Dit is niet het laatste saldo"
@@ -1155,27 +1449,30 @@ msgid "This is the latest bank total."
 msgstr "Dit is het laatste saldo."
 
 #: const.py:207
-msgid "Payment received"
-msgstr "Ontvangen betaling"
+msgid "Customer payment"
+msgstr "Betaling lid"
 
 #: const.py:208
-msgid "Producer waiver"
-msgstr "Afstand door producent"
+msgid "Customer refund"
+msgstr "Terugbetaling lid"
 
 #: const.py:209
-msgid "Producer claimed amount"
-msgstr "Door producent geclaimd bedrag"
+msgid "Producer waiver"
+msgstr "Afstand door producent"
 
 #: const.py:210
 msgid "Group expense"
 msgstr "Groepsuitgave"
 
 #: const.py:211
-msgid "Producer draw"
-msgstr "Opname door producent"
+msgid "Group income"
+msgstr "Groepsinkomst"
 
-#: const.py:215 models/emaillog.py:41 models/purchase.py:245 xlsx/xlsx_accounting_exports.py:144 xlsx/xlsx_accounting_exports.py:188 xlsx/xlsx_accounting_exports.py:230
-#: xlsx/xlsx_accounting_exports.py:281 xlsx/xlsx_invoice_export.py:75
+#: const.py:212
+msgid "Producer payment"
+msgstr "Betaling producent"
+
+#: const.py:215 models/emaillog.py:41 models/purchase.py:245 xlsx/xlsx_accounting_exports.py:144 xlsx/xlsx_accounting_exports.py:188 xlsx/xlsx_accounting_exports.py:230 xlsx/xlsx_accounting_exports.py:281 xlsx/xlsx_invoice_export.py:75
 msgid "Permanence"
 msgstr "Uitdeling"
 
@@ -1215,8 +1512,8 @@ msgstr "Bestelbevestiging"
 msgid "Invoice / balance"
 msgstr "Factuur / saldo"
 
-#: const.py:240 templates/repanier/registration/login.html:89 templates/repanier/registration/passport_login.html:52 templates/repanier/registration/password_reset_done.html:2
-#: templates/repanier/registration/password_reset_done.html:10 templates/repanier/registration/password_reset_form.html:2 templates/repanier/registration/password_reset_form.html:10
+#: const.py:240 templates/repanier/registration/login.html:89 templates/repanier/registration/passport_login.html:52 templates/repanier/registration/password_reset_done.html:2 templates/repanier/registration/password_reset_done.html:10
+#: templates/repanier/registration/password_reset_form.html:2 templates/repanier/registration/password_reset_form.html:10
 msgid "Password reset"
 msgstr "Nieuw wachtwoord"
 
@@ -1337,8 +1634,8 @@ msgstr "Herinner me vóór de bestelsluiting (als ik nog niet heb besteld)"
 msgid "⚠ Mail not sent to our producer {} because the minimum order value has not been reached."
 msgstr "⚠ Mail niet verstuurd naar onze producent {} omdat de minimale bestelwaarde niet werd bereikt."
 
-#: email/email_order.py:282 templates/repanier/customer_invoice_form.html:27 templates/repanier/order_confirmation_box.html:37 templatetags/repanier_tags.py:99
-#: templatetags/repanier_tags.py:131 tests/test_ajax_views.py:93 tests/test_user_menu.py:74
+#: email/email_order.py:282 templates/repanier/customer_invoice_form.html:27 templates/repanier/order_confirmation_box.html:37 templatetags/repanier_tags.py:99 templatetags/repanier_tags.py:131 tests/test_ajax_views.py:93
+#: tests/test_user_menu.py:74
 msgid "History"
 msgstr "Historiek"
 
@@ -1386,8 +1683,8 @@ msgstr "Commentaar"
 msgid "Account balance status"
 msgstr "Status van het rekeningsaldo"
 
-#: models/bankaccount.py:66 models/bankaccount.py:74 models/invoice.py:116 models/invoice.py:779 models/invoice.py:905 models/purchase.py:79 models/purchase.py:87
-#: templates/repanier/producer_invoice_form.html:21 templates/repanier/producer_invoice_form.html:23
+#: models/bankaccount.py:66 models/bankaccount.py:74 models/invoice.py:116 models/invoice.py:779 models/invoice.py:905 models/purchase.py:79 models/purchase.py:87 templates/repanier/producer_invoice_form.html:21
+#: templates/repanier/producer_invoice_form.html:23
 msgid "Accounting entry"
 msgstr "Boeking"
 
@@ -1404,36 +1701,60 @@ msgid "A bank movement cannot have cash in and cash out at the same time."
 msgstr "Een bankverrichting kan niet tegelijkertijd geld in en geld uit bevatten."
 
 #: models/bankaccount.py:143
-msgid "A payment received requires a positive cash-in amount."
-msgstr "Een ontvangen betaling vereist een positief geld-in-bedrag."
+msgid "A customer payment must be assigned to a customer."
+msgstr "Een klantbetaling moet worden toegewezen aan een klant."
 
 #: models/bankaccount.py:147
-msgid "A payment received cannot use a producer invoice."
-msgstr "Een ontvangen betaling kan geen producentenfactuur gebruiken."
+msgid "A customer payment requires a positive cash-in amount."
+msgstr "Een klantbetaling vereist een positief geld-in-bedrag."
 
 #: models/bankaccount.py:156
-msgid "A payment received must not use a zero-total invoice."
-msgstr "Een ontvangen betaling mag geen factuur met een nulbedrag gebruiken."
+msgid "A customer payment cannot use a producer invoice."
+msgstr "Een klantbetaling kan geen producentenfactuur gebruiken."
 
 #: models/bankaccount.py:162
-msgid "A producer draw must be assigned to a producer."
-msgstr "Een opname door de producent moet worden toegewezen aan een producent."
+msgid "A customer payment must not use a zero-total invoice."
+msgstr "Een klantbetaling mag geen factuur met een nulbedrag gebruiken."
 
 #: models/bankaccount.py:166
-msgid "A producer draw requires cash-out only."
-msgstr "Een opname door de producent vereist alleen geld uit."
+msgid "A customer refund must be assigned to a customer."
+msgstr "Een terugbetaling aan klant moet worden toegewezen aan een klant."
 
 #: models/bankaccount.py:172
+msgid "A customer refund requires cash-out only."
+msgstr "Een terugbetaling aan klant vereist alleen geld uit."
+
+#: models/bankaccount.py:176
+msgid "A customer refund cannot use a producer invoice."
+msgstr "Een terugbetaling aan klant kan geen producentenfactuur gebruiken."
+
+#: models/bankaccount.py:180
+msgid "A customer refund must not use a zero-total invoice."
+msgstr "Een terugbetaling aan klant mag geen factuur met een nulbedrag gebruiken."
+
+#: models/bankaccount.py:186
 msgid "A group expense must not be assigned to a customer or producer."
 msgstr "Een groepsuitgave mag niet worden toegewezen aan een klant of producent."
 
-#: models/bankaccount.py:176
+#: models/bankaccount.py:190
 msgid "A group expense requires cash-out only."
 msgstr "Een groepsuitgave vereist alleen geld uit."
 
-#: models/bankaccount.py:180
+#: models/bankaccount.py:194
 msgid "A group expense must not use a business invoice."
 msgstr "Een groepsuitgave mag geen zakelijke factuur gebruiken."
+
+#: models/bankaccount.py:200
+msgid "A group income must not be assigned to a customer or producer."
+msgstr "Een groepsinkomst mag niet worden toegewezen aan een klant of producent."
+
+#: models/bankaccount.py:204
+msgid "A group income requires cash-in only."
+msgstr "Een groepsinkomst vereist alleen geld in."
+
+#: models/bankaccount.py:208
+msgid "A group income must not use a business invoice."
+msgstr "Een groepsinkomst mag geen zakelijke factuur gebruiken."
 
 #: models/bankaccount.py:189
 msgid "This producer operation must be assigned to a producer."
@@ -1603,8 +1924,8 @@ msgstr "Statiegeld inschakelen"
 msgid "Displays deposit fields and columns on products, orders and exports."
 msgstr "Geeft statiegeldvelden en -kolommen weer op producten, bestellingen en exports."
 
-#: models/configuration.py:369 templates/admin/cms/page/tree/base_PCO.html:23 templates/admin/delete_confirmation.html:9 templates/admin/delete_selected_confirmation.html:9
-#: templates/repanier/registration/unsubscribe.html:14 templates/repanier/registration/unsubscribe.html:21
+#: models/configuration.py:369 templates/admin/cms/page/tree/base_PCO.html:23 templates/admin/delete_confirmation.html:9 templates/admin/delete_selected_confirmation.html:9 templates/repanier/registration/unsubscribe.html:14
+#: templates/repanier/registration/unsubscribe.html:21
 msgid "Home"
 msgstr "Home"
 
@@ -1864,8 +2185,8 @@ msgstr "Geen mails van {} meer ontvangen"
 msgid "nameless"
 msgstr "naamloos"
 
-#: models/deliveryboard.py:13 models/poll.py:105 models/purchase.py:184 xlsx/xlsx_accounting_exports.py:349 xlsx/xlsx_invoice_export.py:203 xlsx/xlsx_invoice_import.py:105
-#: xlsx/xlsx_poll.py:116 xlsx/xlsx_purchase_export.py:58 xlsx/xlsx_purchase_import.py:90
+#: models/deliveryboard.py:13 models/poll.py:105 models/purchase.py:184 xlsx/xlsx_accounting_exports.py:349 xlsx/xlsx_invoice_export.py:203 xlsx/xlsx_invoice_import.py:105 xlsx/xlsx_poll.py:116 xlsx/xlsx_purchase_export.py:58
+#: xlsx/xlsx_purchase_import.py:90
 msgid "Comment"
 msgstr "Commentaar"
 
@@ -1977,8 +2298,7 @@ msgstr "Toe te voegen bedrag incl. btw"
 msgid "Transport to add"
 msgstr "Toe te voegen vervoer"
 
-#: models/invoice.py:64 models/item.py:66 models/item.py:69 models/purchase.py:153 models/purchase.py:156 xlsx/xlsx_invoice_export.py:152 xlsx/xlsx_invoice_export.py:183
-#: xlsx/xlsx_product.py:64 xlsx/xlsx_purchase_export.py:56
+#: models/invoice.py:64 models/item.py:66 models/item.py:69 models/purchase.py:153 models/purchase.py:156 xlsx/xlsx_invoice_export.py:152 xlsx/xlsx_invoice_export.py:183 xlsx/xlsx_product.py:64 xlsx/xlsx_purchase_export.py:56
 msgid "VAT"
 msgstr "Btw"
 
@@ -1986,9 +2306,8 @@ msgstr "Btw"
 msgid "VAT to add"
 msgstr "Toe te voegen btw"
 
-#: models/invoice.py:70 models/item.py:72 models/purchase.py:159 models/purchase.py:240 templates/repanier/customer_invoice_form.html:162 xlsx/xlsx_invoice_export.py:122
-#: xlsx/xlsx_invoice_import.py:89 xlsx/xlsx_offer.py:159 xlsx/xlsx_order_customer.py:946 xlsx/xlsx_order_producer.py:42 xlsx/xlsx_order_producer.py:401 xlsx/xlsx_purchase_export.py:54
-#: xlsx/xlsx_stock.py:64
+#: models/invoice.py:70 models/item.py:72 models/purchase.py:159 models/purchase.py:240 templates/repanier/customer_invoice_form.html:162 xlsx/xlsx_invoice_export.py:122 xlsx/xlsx_invoice_import.py:89 xlsx/xlsx_offer.py:159
+#: xlsx/xlsx_order_customer.py:946 xlsx/xlsx_order_producer.py:42 xlsx/xlsx_order_producer.py:401 xlsx/xlsx_purchase_export.py:54 xlsx/xlsx_stock.py:64
 msgid "Deposit"
 msgstr "Statiegeld"
 
@@ -2015,8 +2334,8 @@ msgstr "Coefficient die op het producententarief wordt toegepast om het klantent
 #: models/invoice.py:192
 msgid "This is the minimum order amount to avoid shipping cost."
 msgstr ""
-"Minimum te bestellen om verzendkosten te vermijden (0 = de kosten zijn altijd van toepassing). Dit minimum heeft betrekking op het totaal van de groepsfactuur, alleen in het geval de "
-"groep een verantwoordelijke klant heeft. Anders heeft het betrekking op het totaal van elke individuele factuur."
+"Minimum te bestellen om verzendkosten te vermijden (0 = de kosten zijn altijd van toepassing). Dit minimum heeft betrekking op het totaal van de groepsfactuur, alleen in het geval de groep een verantwoordelijke klant heeft. Anders heeft het "
+"betrekking op het totaal van elke individuele factuur."
 
 #: models/invoice.py:204
 msgid "Membership fee valid until, before this permanence"
@@ -2068,8 +2387,8 @@ msgstr "Aan de klant gefactureerd per stuk of per kg, incl. btw"
 msgid "Line amount"
 msgstr "Totaal van de regel"
 
-#: models/item.py:42 templates/repanier/producer_invoice_form.html:115 xlsx/xlsx_accounting_exports.py:288 xlsx/xlsx_invoice_export.py:219 xlsx/xlsx_invoice_import.py:70
-#: xlsx/xlsx_order_producer.py:39 xlsx/xlsx_order_producer.py:398 xlsx/xlsx_product.py:59 xlsx/xlsx_stock.py:61
+#: models/item.py:42 templates/repanier/producer_invoice_form.html:115 xlsx/xlsx_accounting_exports.py:288 xlsx/xlsx_invoice_export.py:219 xlsx/xlsx_invoice_import.py:70 xlsx/xlsx_order_producer.py:39 xlsx/xlsx_order_producer.py:398
+#: xlsx/xlsx_product.py:59 xlsx/xlsx_stock.py:61
 msgid "Reference"
 msgstr "Referentie"
 
@@ -2081,8 +2400,7 @@ msgstr "Bestelwijze"
 msgid "Average weight / capacity"
 msgstr "Gemiddeld gewicht / inhoud"
 
-#: models/item.py:60 models/purchase.py:224 models/purchase.py:231 xlsx/xlsx_invoice_export.py:138 xlsx/xlsx_offer.py:145 xlsx/xlsx_purchase_export.py:53 xlsx/xlsx_purchase_import.py:120
-#: xlsx/xlsx_stock.py:63
+#: models/item.py:60 models/purchase.py:224 models/purchase.py:231 xlsx/xlsx_invoice_export.py:138 xlsx/xlsx_offer.py:145 xlsx/xlsx_purchase_export.py:53 xlsx/xlsx_purchase_import.py:120 xlsx/xlsx_stock.py:63
 msgid "Producer unit price"
 msgstr "Producententarief per eenheid"
 
@@ -2194,9 +2512,8 @@ msgstr "\"Flash\"-melding"
 msgid "Notifications"
 msgstr "\"Flash\"-melding"
 
-#: models/offeritem.py:33 models/product.py:151 templates/repanier/customer_invoice_form.html:221 templates/repanier/customer_invoice_form.html:304
-#: templates/repanier/producer_invoice_form.html:116 xlsx/xlsx_invoice_export.py:105 xlsx/xlsx_invoice_import.py:85 xlsx/xlsx_offer.py:139 xlsx/xlsx_order_customer.py:487
-#: xlsx/xlsx_order_customer.py:942 xlsx/xlsx_order_producer.py:40 xlsx/xlsx_order_producer.py:399 xlsx/xlsx_purchase_export.py:50 xlsx/xlsx_stock.py:62
+#: models/offeritem.py:33 models/product.py:151 templates/repanier/customer_invoice_form.html:221 templates/repanier/customer_invoice_form.html:304 templates/repanier/producer_invoice_form.html:116 xlsx/xlsx_invoice_export.py:105
+#: xlsx/xlsx_invoice_import.py:85 xlsx/xlsx_offer.py:139 xlsx/xlsx_order_customer.py:487 xlsx/xlsx_order_customer.py:942 xlsx/xlsx_order_producer.py:40 xlsx/xlsx_order_producer.py:399 xlsx/xlsx_purchase_export.py:50 xlsx/xlsx_stock.py:62
 msgid "Product"
 msgstr "Produkt"
 
@@ -2413,8 +2730,8 @@ msgstr "Keuzelabel"
 msgid "Choices"
 msgstr "Keuzes"
 
-#: models/poll.py:88 templates/repanier/admin/confirm_invoice.html:160 templates/repanier/preparation/preparation_page.html:132 templates/repanier/preparation/preparation_page.html:157
-#: xlsx/xlsx_accounting_exports.py:148 xlsx/xlsx_accounting_exports.py:317 xlsx/xlsx_accounting_exports.py:345 xlsx/xlsx_poll.py:113
+#: models/poll.py:88 templates/repanier/admin/confirm_invoice.html:160 templates/repanier/preparation/preparation_page.html:132 templates/repanier/preparation/preparation_page.html:157 xlsx/xlsx_accounting_exports.py:148
+#: xlsx/xlsx_accounting_exports.py:317 xlsx/xlsx_accounting_exports.py:345 xlsx/xlsx_poll.py:113
 msgid "Member"
 msgstr "Lid"
 
@@ -2582,8 +2899,7 @@ msgstr "GROEP"
 msgid "PRODUCER"
 msgstr "PRODUCENT"
 
-#: models/producer.py:456 templates/repanier/admin/confirm_invoice.html:126 xlsx/xlsx_order_producer.py:316 xlsx/xlsx_order_producer.py:356 xlsx/xlsx_order_producer.py:521
-#: xlsx/xlsx_order_producer.py:548
+#: models/producer.py:456 templates/repanier/admin/confirm_invoice.html:126 xlsx/xlsx_order_producer.py:316 xlsx/xlsx_order_producer.py:356 xlsx/xlsx_order_producer.py:521 xlsx/xlsx_order_producer.py:548
 msgid "excl. VAT"
 msgstr "zonder btw"
 
@@ -2659,9 +2975,8 @@ msgstr "De verkoopprijzen voor de klanten worden door de producent opgelegd"
 msgid "Purchase"
 msgstr "Aankoop"
 
-#: models/purchase.py:336 models/purchase.py:374 templates/admin/repanier/customersend/change_list.html:7 templates/admin/repanier/offeritemsend/change_list.html:7
-#: templates/admin/repanier/purchase/change_list.html:7 templates/repanier/customer_history_form.html:114 templates/repanier/producer_invoice_form.html:45
-#: views/download_customer_invoice.py:43
+#: models/purchase.py:336 models/purchase.py:374 templates/admin/repanier/customersend/change_list.html:7 templates/admin/repanier/offeritemsend/change_list.html:7 templates/admin/repanier/purchase/change_list.html:7
+#: templates/repanier/customer_history_form.html:114 templates/repanier/producer_invoice_form.html:45 views/download_customer_invoice.py:43
 msgid "Purchases"
 msgstr "Aankopen"
 
@@ -2863,9 +3178,8 @@ msgstr "Filter"
 msgid "List of pages"
 msgstr "Lijst van de pagina's"
 
-#: templates/admin/cms/page/tree/base_PCO.html:28 templates/admin/cms/page/tree/base_PCO.html:58 templates/admin/cms/page/tree/base_PCO.html:60
-#: templates/admin/cms/page/tree/base_PCO.html:89 templates/admin/search_form.html:7 templates/cms_order_page.html:90 templates/repanier/order_filter.html:26
-#: templates/repanier/who_is_who.html:13
+#: templates/admin/cms/page/tree/base_PCO.html:28 templates/admin/cms/page/tree/base_PCO.html:58 templates/admin/cms/page/tree/base_PCO.html:60 templates/admin/cms/page/tree/base_PCO.html:89 templates/admin/search_form.html:7
+#: templates/cms_order_page.html:90 templates/repanier/order_filter.html:26 templates/repanier/who_is_who.html:13
 msgid "Search"
 msgstr "Zoeken"
 
@@ -2935,8 +3249,8 @@ msgstr "Bent u zeker dat u deze pagina wilt §?"
 msgid "Reload"
 msgstr "Opnieuw laden"
 
-#: templates/admin/cms/page/tree/base_PCO.html:201 templates/admin/cms/page/tree/base_PCO.html:265 templates/repanier/bootstrap5_delivery_dropdown.html:36
-#: templates/repanier/bootstrap5_quantity_dropdown.html:32 templates/repanier/order_items_partial.html:77 templates/repanier/task_form.html:61
+#: templates/admin/cms/page/tree/base_PCO.html:201 templates/admin/cms/page/tree/base_PCO.html:265 templates/repanier/bootstrap5_delivery_dropdown.html:36 templates/repanier/bootstrap5_quantity_dropdown.html:32
+#: templates/repanier/order_items_partial.html:77 templates/repanier/task_form.html:61
 msgid "Loading..."
 msgstr "Laden..."
 
@@ -2990,10 +3304,9 @@ msgstr "%(object_name)s '%(escaped_object)s' verwijderen zou de verwijdering van
 msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "Bent u zeker dat u %(object_name)s '%(escaped_object)s' wilt verwijderen? Alle volgende gekoppelde items worden in cascade mee verwijderd:"
 
-#: templates/admin/delete_confirmation.html:41 templates/admin/delete_selected_confirmation.html:46 templates/repanier/admin/confirm_action.html:20
-#: templates/repanier/admin/confirm_cancel_permanence.html:28 templates/repanier/admin/confirm_close_order.html:20 templates/repanier/admin/confirm_duplicate_product.html:27
-#: templates/repanier/admin/confirm_export_customer_order.html:20 templates/repanier/admin/confirm_generate_permanence.html:34 templates/repanier/admin/confirm_open_order.html:21
-#: templates/repanier/admin/confirm_send_invoice.html:20
+#: templates/admin/delete_confirmation.html:41 templates/admin/delete_selected_confirmation.html:46 templates/repanier/admin/confirm_action.html:20 templates/repanier/admin/confirm_cancel_permanence.html:28
+#: templates/repanier/admin/confirm_close_order.html:20 templates/repanier/admin/confirm_duplicate_product.html:27 templates/repanier/admin/confirm_export_customer_order.html:20 templates/repanier/admin/confirm_generate_permanence.html:34
+#: templates/repanier/admin/confirm_open_order.html:21 templates/repanier/admin/confirm_send_invoice.html:20
 msgid "Yes, I'm sure"
 msgstr "Ja, ik bevestig deze actie"
 
@@ -3032,9 +3345,8 @@ msgstr "Alles tonen"
 msgid "Save"
 msgstr "Opslaan"
 
-#: templates/admin/repanier/customer_filter.html:9 templates/admin/repanier/department_filter.html:10 templates/admin/repanier/dropdown_filter.html:3
-#: templates/admin/repanier/placement_filter.html:9 templates/admin/repanier/producer_filter.html:9 templates/admin/repanier/production_mode_filter.html:9
-#: templates/admin/repanier/tax_level_filter.html:9
+#: templates/admin/repanier/customer_filter.html:9 templates/admin/repanier/department_filter.html:10 templates/admin/repanier/dropdown_filter.html:3 templates/admin/repanier/placement_filter.html:9 templates/admin/repanier/producer_filter.html:9
+#: templates/admin/repanier/production_mode_filter.html:9 templates/admin/repanier/tax_level_filter.html:9
 #, python-format
 msgid " By %(filter_title)s "
 msgstr " Op %(filter_title)s "
@@ -3075,9 +3387,8 @@ msgstr "Alle afdelingen"
 msgid "To order a bigger quantity, please contact your "
 msgstr "Om een grotere hoeveelheid te bestellen, contacteer uw "
 
-#: templates/cms_order_page.html:190 templates/repanier/communication_confirm_order.html:6 templates/repanier/communication_confirm_order.html:19
-#: templates/repanier/communication_permanence_board.html:6 templates/repanier/communication_permanence_board.html:25 templates/repanier/order_product_description.html:4
-#: templates/repanier/order_product_description.html:62 templates/repanier/preparation/preparation_page.html:79
+#: templates/cms_order_page.html:190 templates/repanier/communication_confirm_order.html:6 templates/repanier/communication_confirm_order.html:19 templates/repanier/communication_permanence_board.html:6
+#: templates/repanier/communication_permanence_board.html:25 templates/repanier/order_product_description.html:4 templates/repanier/order_product_description.html:62 templates/repanier/preparation/preparation_page.html:79
 msgid "Close"
 msgstr "Sluiten"
 
@@ -3149,10 +3460,9 @@ msgstr "Catalogusproduct bewerken"
 msgid "No products in this delivery."
 msgstr "Geen producten in deze levering."
 
-#: templates/repanier/admin/confirm_action.html:21 templates/repanier/admin/confirm_cancel_permanence.html:29 templates/repanier/admin/confirm_close_order.html:25
-#: templates/repanier/admin/confirm_duplicate_product.html:28 templates/repanier/admin/confirm_export_customer_order.html:21 templates/repanier/admin/confirm_generate_permanence.html:35
-#: templates/repanier/admin/confirm_invoice.html:61 templates/repanier/admin/confirm_open_order.html:28 templates/repanier/admin/confirm_send_invoice.html:21
-#: templates/repanier/admin/import_invoice.html:44 templates/repanier/admin/import_purchases.html:30 templates/repanier/admin/import_stock.html:25
+#: templates/repanier/admin/confirm_action.html:21 templates/repanier/admin/confirm_cancel_permanence.html:29 templates/repanier/admin/confirm_close_order.html:25 templates/repanier/admin/confirm_duplicate_product.html:28
+#: templates/repanier/admin/confirm_export_customer_order.html:21 templates/repanier/admin/confirm_generate_permanence.html:35 templates/repanier/admin/confirm_invoice.html:61 templates/repanier/admin/confirm_open_order.html:28
+#: templates/repanier/admin/confirm_send_invoice.html:21 templates/repanier/admin/import_invoice.html:44 templates/repanier/admin/import_purchases.html:30 templates/repanier/admin/import_stock.html:25
 msgid "No, cancel the action"
 msgstr "Nee, ik wil deze actie annuleren"
 
@@ -3182,8 +3492,7 @@ msgstr "De bestellingen worden geopend zonder mail te versturen, vervolgens gesl
 
 #: templates/repanier/admin/confirm_cancel_permanence.html:22
 msgid "The permanence will then be cancelled. Purchases and invoices are kept, and the cancellation can itself be reverted from the payment screen (restore the delivery)."
-msgstr ""
-"De uitdeling wordt daarna geannuleerd. De aankopen en facturen worden bewaard, en de annulering zelf kan ongedaan gemaakt worden vanaf het betalingsscherm (de levering herstellen)."
+msgstr "De uitdeling wordt daarna geannuleerd. De aankopen en facturen worden bewaard, en de annulering zelf kan ongedaan gemaakt worden vanaf het betalingsscherm (de levering herstellen)."
 
 #: templates/repanier/admin/confirm_cancel_permanence.html:23
 #, python-format
@@ -3284,8 +3593,7 @@ msgstr "Alle producenten."
 msgid ", calculated : "
 msgstr ", berekend : "
 
-#: templates/repanier/admin/confirm_invoice.html:116 templates/repanier/admin/confirm_invoice.html:127 xlsx/xlsx_order_producer.py:324 xlsx/xlsx_order_producer.py:362
-#: xlsx/xlsx_order_producer.py:527 xlsx/xlsx_order_producer.py:554
+#: templates/repanier/admin/confirm_invoice.html:116 templates/repanier/admin/confirm_invoice.html:127 xlsx/xlsx_order_producer.py:324 xlsx/xlsx_order_producer.py:362 xlsx/xlsx_order_producer.py:527 xlsx/xlsx_order_producer.py:554
 msgid "incl. VAT"
 msgstr "incl. btw"
 
@@ -3317,8 +3625,8 @@ msgstr "Of catalogusproduct dat niet in deze levering zit"
 msgid "Choose a catalogue product"
 msgstr "Een catalogusproduct kiezen"
 
-#: templates/repanier/admin/confirm_invoice.html:192 templates/repanier/preparation/preparation_page.html:111 templates/repanier/preparation/preparation_page.html:136
-#: xlsx/xlsx_invoice_export.py:112 xlsx/xlsx_invoice_import.py:103 xlsx/xlsx_order_customer.py:943 xlsx/xlsx_order_producer.py:37 xlsx/xlsx_order_producer.py:396
+#: templates/repanier/admin/confirm_invoice.html:192 templates/repanier/preparation/preparation_page.html:111 templates/repanier/preparation/preparation_page.html:136 xlsx/xlsx_invoice_export.py:112 xlsx/xlsx_invoice_import.py:103
+#: xlsx/xlsx_order_customer.py:943 xlsx/xlsx_order_producer.py:37 xlsx/xlsx_order_producer.py:396
 msgid "Quantity"
 msgstr "Hoeveelheid"
 
@@ -3461,8 +3769,7 @@ msgstr "Mijn saldo op"
 msgid "Prepayment"
 msgstr "Vooruitbetaling"
 
-#: templates/repanier/customer_history_form.html:151 templates/repanier/customer_invoice_form.html:115 templates/repanier/producer_invoice_form.html:73
-#: templates/repanier/producer_invoice_form.html:80
+#: templates/repanier/customer_history_form.html:151 templates/repanier/customer_invoice_form.html:115 templates/repanier/producer_invoice_form.html:73 templates/repanier/producer_invoice_form.html:80
 msgid "Refund"
 msgstr "Terugbetaling"
 
@@ -3486,13 +3793,11 @@ msgstr "Geboekte aankopen"
 msgid "Reduction granted"
 msgstr "Toegekende korting"
 
-#: templates/repanier/customer_invoice_form.html:227 templates/repanier/customer_invoice_form.html:310 templates/repanier/producer_invoice_form.html:118 xlsx/xlsx_order_customer.py:945
-#: xlsx/xlsx_order_producer.py:41 xlsx/xlsx_order_producer.py:400
+#: templates/repanier/customer_invoice_form.html:227 templates/repanier/customer_invoice_form.html:310 templates/repanier/producer_invoice_form.html:118 xlsx/xlsx_order_customer.py:945 xlsx/xlsx_order_producer.py:41 xlsx/xlsx_order_producer.py:400
 msgid "Unit price"
 msgstr "Eenheidsprijs"
 
-#: templates/repanier/customer_invoice_form.html:230 templates/repanier/customer_invoice_form.html:313 templates/repanier/producer_invoice_form.html:119 xlsx/xlsx_stock.py:251
-#: xlsx/xlsx_stock.py:275
+#: templates/repanier/customer_invoice_form.html:230 templates/repanier/customer_invoice_form.html:313 templates/repanier/producer_invoice_form.html:119 xlsx/xlsx_stock.py:251 xlsx/xlsx_stock.py:275
 msgid "Total price"
 msgstr "Totale prijs"
 
@@ -3766,8 +4071,8 @@ msgstr "Nieuw saldo"
 msgid "last sale"
 msgstr "laatste verkoop"
 
-#: templates/repanier/registration/login.html:11 templates/repanier/registration/login.html:87 templates/repanier/registration/passport_login.html:50
-#: templates/repanier/registration/passport_request.html:51 templates/repanier/registration/password_reset_complete.html:14 templates/repanier/user_menu.html:23 tests/test_user_menu.py:51
+#: templates/repanier/registration/login.html:11 templates/repanier/registration/login.html:87 templates/repanier/registration/passport_login.html:50 templates/repanier/registration/passport_request.html:51
+#: templates/repanier/registration/password_reset_complete.html:14 templates/repanier/user_menu.html:23 tests/test_user_menu.py:51
 msgid "Sign in"
 msgstr "Aanmelden"
 
@@ -3779,14 +4084,12 @@ msgstr "U bent nu aangemeld als klant."
 msgid "Do you want to become:"
 msgstr "Wilt u worden?:"
 
-#: templates/repanier/registration/login.html:34 templates/repanier/registration/login.html:43 templates/repanier/registration/passport_login.html:18
-#: templates/repanier/registration/passport_login.html:25 templates/repanier/registration/passport_request.html:18 templates/repanier/registration/passport_request.html:25
-#: templates/repanier/registration/password_reset_form.html:18 views/passport_door_view.py:87
+#: templates/repanier/registration/login.html:34 templates/repanier/registration/login.html:43 templates/repanier/registration/passport_login.html:18 templates/repanier/registration/passport_login.html:25
+#: templates/repanier/registration/passport_request.html:18 templates/repanier/registration/passport_request.html:25 templates/repanier/registration/password_reset_form.html:18 views/passport_door_view.py:87
 msgid "E-mail address"
 msgstr "E-mailadres"
 
-#: templates/repanier/registration/login.html:47 templates/repanier/registration/login.html:56 templates/repanier/registration/passport_login.html:29
-#: templates/repanier/registration/passport_login.html:36
+#: templates/repanier/registration/login.html:47 templates/repanier/registration/login.html:56 templates/repanier/registration/passport_login.html:29 templates/repanier/registration/passport_login.html:36
 msgid "Password"
 msgstr "Wachtwoord"
 
@@ -4066,20 +4369,20 @@ msgid "Processing this image takes too much time"
 msgstr "Het verwerken van deze afbeelding duurt te lang"
 
 #: templates/repanier/widgets/select_admin_order_unit.html:85
-msgid "Piece weight in kg"
-msgstr "Gewicht van een stuk (in kg)"
+msgid "Piece weight in kg (0.125 = 125 g, 0.5 = 500 g)"
+msgstr "Gewicht van een stuk in kg (0,125 = 125 g, 0,5 = 500 g)"
 
 #: templates/repanier/widgets/select_admin_order_unit.html:88
-msgid "Piece content in l"
-msgstr "Inhoud van een stuk (in l)"
+msgid "Piece content in l (0.25 = 25 cl, 0.75 = 75 cl)"
+msgstr "Inhoud van een stuk in l (0,25 = 25 cl, 0,75 = 75 cl)"
 
 #: templates/repanier/widgets/select_admin_order_unit.html:91
 msgid "Number of pieces in a pack"
 msgstr "Aantal stuks in een verpakking"
 
 #: templates/repanier/widgets/select_admin_order_unit.html:94
-msgid "Average weight in kg of a piece"
-msgstr "Gemiddeld gewicht (in kg) van een stuk"
+msgid "Average weight in kg of a piece (0.125 = 125 g, 0.5 = 500 g)"
+msgstr "Gemiddeld gewicht van een stuk in kg (0,125 = 125 g, 0,5 = 500 g)"
 
 #: templates/repanier/widgets/select_admin_order_unit.html:102
 msgid "Producer price for one piece"
@@ -4477,6 +4780,62 @@ msgstr "Boekhoudkundige export"
 msgid "Member movements"
 msgstr "Ledenverrichtingen"
 
+#: admin/customer.py
+msgid "Movements"
+msgstr "Bewegingen"
+
+#: admin/customer.py
+msgid "Add movement"
+msgstr "Beweging toevoegen"
+
+#: admin/customer.py
+msgid "Actions"
+msgstr "Acties"
+
+#: admin/customer.py
+msgid "E-mails"
+msgstr "E-mails"
+
+#: admin/bankaccount.py
+msgid "Justification"
+msgstr "Motivering"
+
+#: admin/bankaccount.py
+msgid "Movement"
+msgstr "Beweging"
+
+#: admin/bankaccount.py
+msgid "Counterparty"
+msgstr "Tegenpartij"
+
+#: admin/bankaccount.py
+msgid "Amounts"
+msgstr "Bedragen"
+
+#: admin/bankaccount.py
+msgid "Accounting link"
+msgstr "Boekhoudkundige koppeling"
+
+#: admin/bankaccount.py
+msgid "Must be on or after the latest bank total date."
+msgstr "Moet op of na de datum van het laatste banksaldo liggen."
+
+#: admin/customer.py
+msgid "View emails"
+msgstr "E-mails bekijken"
+
+#: admin/customer.py
+msgid "Identification and contact"
+msgstr "Identificatie en contact"
+
+#: admin/customer.py
+msgid "Access and preferences"
+msgstr "Toegang en voorkeuren"
+
+#: admin/customer.py
+msgid "Activity"
+msgstr "Activiteit"
+
 #: xlsx/xlsx_invoice_bank.py:30
 msgid "Dashboard"
 msgstr "Dashboard"
@@ -4493,13 +4852,11 @@ msgstr "Eindsaldo"
 msgid "Basket"
 msgstr "Mandje"
 
-#: xlsx/xlsx_invoice_export.py:120 xlsx/xlsx_invoice_import.py:72 xlsx/xlsx_order_customer.py:490 xlsx/xlsx_order_customer.py:944 xlsx/xlsx_order_producer.py:38
-#: xlsx/xlsx_order_producer.py:397
+#: xlsx/xlsx_invoice_export.py:120 xlsx/xlsx_invoice_import.py:72 xlsx/xlsx_order_customer.py:490 xlsx/xlsx_order_customer.py:944 xlsx/xlsx_order_producer.py:38 xlsx/xlsx_order_producer.py:397
 msgid "Unit"
 msgstr "Eenheid"
 
-#: xlsx/xlsx_invoice_export.py:131 xlsx/xlsx_invoice_export.py:132 xlsx/xlsx_invoice_export.py:133 xlsx/xlsx_invoice_export.py:162 xlsx/xlsx_invoice_export.py:163
-#: xlsx/xlsx_invoice_export.py:164 xlsx/xlsx_invoice_export.py:191
+#: xlsx/xlsx_invoice_export.py:131 xlsx/xlsx_invoice_export.py:132 xlsx/xlsx_invoice_export.py:133 xlsx/xlsx_invoice_export.py:162 xlsx/xlsx_invoice_export.py:163 xlsx/xlsx_invoice_export.py:164 xlsx/xlsx_invoice_export.py:191
 msgid "Empty"
 msgstr "Leeg"
 
@@ -4519,9 +4876,8 @@ msgstr "Ja"
 msgid "No"
 msgstr "Nee"
 
-#: xlsx/xlsx_invoice_export.py:282 xlsx/xlsx_order_customer.py:947 xlsx/xlsx_order_customer.py:1284 xlsx/xlsx_order_producer.py:43 xlsx/xlsx_order_producer.py:315
-#: xlsx/xlsx_order_producer.py:323 xlsx/xlsx_order_producer.py:355 xlsx/xlsx_order_producer.py:361 xlsx/xlsx_order_producer.py:402 xlsx/xlsx_order_producer.py:520
-#: xlsx/xlsx_order_producer.py:526 xlsx/xlsx_order_producer.py:547 xlsx/xlsx_order_producer.py:553
+#: xlsx/xlsx_invoice_export.py:282 xlsx/xlsx_order_customer.py:947 xlsx/xlsx_order_customer.py:1284 xlsx/xlsx_order_producer.py:43 xlsx/xlsx_order_producer.py:315 xlsx/xlsx_order_producer.py:323 xlsx/xlsx_order_producer.py:355
+#: xlsx/xlsx_order_producer.py:361 xlsx/xlsx_order_producer.py:402 xlsx/xlsx_order_producer.py:520 xlsx/xlsx_order_producer.py:526 xlsx/xlsx_order_producer.py:547 xlsx/xlsx_order_producer.py:553
 msgid "Total Price"
 msgstr "Totale prijs"
 
@@ -5054,9 +5410,6 @@ msgstr "Onvoorziene"
 #~ msgid "My cart"
 #~ msgstr "Mijn mandje"
 
-#~ msgid "Detail"
-#~ msgstr "Detail"
-
 #~ msgid "Pending provision"
 #~ msgstr "Vooruitbetaling in behandeling"
 
@@ -5070,14 +5423,12 @@ msgstr "Onvoorziene"
 #~ "Your unsubscription is registered. You can go right now on the\n"
 #~ "              <a href=\"/repanier/go_repanier/\" class=\"btn btn-info\">sign in page</a> or on the\n"
 #~ "              <a href=\"/\" class=\"btn btn-info\">home page</a>."
-#~ msgstr ""
-#~ "U ontvangt geen ongewenste mails van deze site meer. U kunt zich <a href=\"/repanier/go_repanier/\" class=\"btn btn-info\">aanmelden</a> of naar de <a href=\"/\" class=\"btn btn-"
-#~ "info\">startpagina</a> gaan."
+#~ msgstr "U ontvangt geen ongewenste mails van deze site meer. U kunt zich <a href=\"/repanier/go_repanier/\" class=\"btn btn-info\">aanmelden</a> of naar de <a href=\"/\" class=\"btn btn-info\">startpagina</a> gaan."
 
 #~ msgid ""
 #~ "Your unsubscription is registered. You can go right now on the\n"
 #~ "                <a href=\"/repanier/go_repanier/\" class=\"btn btn-success btn-sm text-white my-1\">sign in page</a> or on the\n"
 #~ "                <a href=\"/\" class=\"btn btn-success btn-sm text-white my-1\">home page</a>."
 #~ msgstr ""
-#~ "U ontvangt geen ongewenste mails van deze site meer. U kunt zich <a href=\"/repanier/go_repanier/\" class=\"btn btn-success btn-sm text-white my-1\">aanmelden</a> of naar de <a "
-#~ "href=\"/\" class=\"btn btn-success btn-sm text-white my-1\">startpagina</a> gaan."
+#~ "U ontvangt geen ongewenste mails van deze site meer. U kunt zich <a href=\"/repanier/go_repanier/\" class=\"btn btn-success btn-sm text-white my-1\">aanmelden</a> of naar de <a href=\"/\" class=\"btn btn-success btn-sm text-white "
+#~ "my-1\">startpagina</a> gaan."

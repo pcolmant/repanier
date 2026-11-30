@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from repanier.const import (
     DECIMAL_ZERO,
     BankMovement,
+    OrderUnitShort,
     SaleStatus,
 )
 
@@ -129,3 +130,16 @@ class AdminFilterPermanenceDoneStatus(SimpleListFilter):
                 )
         else:
             return queryset
+
+
+class AdminFilterOrderUnit(SimpleListFilter):
+    title = _("Order unit")
+    parameter_name = "order_unit"
+
+    def lookups(self, request, model_admin):
+        return OrderUnitShort.choices
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(order_unit=self.value())
+        return queryset

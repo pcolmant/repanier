@@ -10,6 +10,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse, reverse_lazy
 from django.utils.datastructures import MultiValueDict
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from repanier.accounting_policy import AccountingPolicy
@@ -25,6 +26,7 @@ from repanier.xlsx.xlsx_accounting_exports import (
     AccountingExportFilters,
     export_closing_producer_response,
     export_member_accounts_response,
+    export_producer_accounts_response,
     export_preparation_trace,
     _http_response,
 )
@@ -101,10 +103,17 @@ class AccountingExportAutocompleteProducer(autocomplete.Select2QuerySetView):
             getattr(user, "is_invoice_manager", False) or user.is_superuser
         ):
             return Producer.objects.none()
-        qs = Producer.objects.filter(is_active=True).order_by("short_profile_name")
+        qs = Producer.objects.filter(is_active=True).order_by(
+            "-represent_this_buyinggroup", "short_profile_name"
+        )
         if self.q:
             qs = qs.filter(short_profile_name__icontains=self.q)
         return qs
+
+    def get_result_label(self, item):
+        if item.represent_this_buyinggroup:
+            return format_html("<strong>{}</strong>", item.short_profile_name)
+        return item.short_profile_name
 
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
@@ -112,7 +121,8 @@ class AccountingExportAutocompleteProducer(autocomplete.Select2QuerySetView):
 
         data = json.loads(response.content)
         all_label = str(_("All producers"))
-        if not self.q or self.q.lower() in all_label.lower():
+        page = str(self.request.GET.get("page", "1"))
+        if page == "1" and (not self.q or self.q.lower() in all_label.lower()):
             data.setdefault("results", []).insert(
                 0, {"id": "__all__", "text": all_label, "selected_text": all_label}
             )
@@ -145,7 +155,7 @@ class AccountingExportAutocompleteCustomer(autocomplete.Select2QuerySetView):
         ):
             return Customer.objects.none()
         qs = Customer.objects.filter(is_active=True, is_anonymized=False).order_by(
-            "short_basket_name"
+            "-represent_this_buyinggroup", "short_basket_name"
         )
         group = self.forwarded.get("group", None)
         if group:
@@ -154,13 +164,19 @@ class AccountingExportAutocompleteCustomer(autocomplete.Select2QuerySetView):
             qs = qs.filter(short_basket_name__icontains=self.q)
         return qs
 
+    def get_result_label(self, item):
+        if item.represent_this_buyinggroup:
+            return format_html("<strong>{}</strong>", item.short_basket_name)
+        return item.short_basket_name
+
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
         import json
 
         data = json.loads(response.content)
         all_label = str(_("All members"))
-        if not self.q or self.q.lower() in all_label.lower():
+        page = str(self.request.GET.get("page", "1"))
+        if page == "1" and (not self.q or self.q.lower() in all_label.lower()):
             data.setdefault("results", []).insert(
                 0, {"id": "__all__", "text": all_label, "selected_text": all_label}
             )
@@ -206,7 +222,7 @@ class AccountingExportFilterForm(forms.Form):
         label=_("Producer"),
         widget=autocomplete.ModelSelect2Multiple(
             url=reverse_lazy("repanier:accounting_export_autocomplete_producer"),
-            attrs={"data-placeholder": _("All producers")},
+            attrs={"data-placeholder": _("All producers"), "data-html": "true"},
         ),
     )
     group = forms.ModelChoiceField(
@@ -225,7 +241,7 @@ class AccountingExportFilterForm(forms.Form):
         widget=autocomplete.ModelSelect2Multiple(
             url=reverse_lazy("repanier:accounting_export_autocomplete_customer"),
             forward=(forward.Field("group"),),
-            attrs={"data-placeholder": _("All members")},
+            attrs={"data-placeholder": _("All members"), "data-html": "true"},
         ),
     )
     status = forms.ChoiceField(
@@ -615,13 +631,13 @@ def accounting_exports(request):
                         [
                             {
                                 "key": "member",
-                                "title": _("Member accounts"),
-                                "description": _("Member account balances and internal bank movements."),
-                                "filters": [_("Year"), _("Permanence"), _("Producer"), _("Group"), _("Member")],
-                                "ignored": [_("Offer"), _("Permanence status")],
-                                "available": True,
-                                "count": _count(member_qs),
-                                "preview": list(member_qs[:5]) if member_qs is not None else [],
+                                "title": _("Member report"),
+                                "description": _("Full member history: contact, current balance, accounted invoices with purchase details, and in-progress/not-accounted items on a second sheet. Select exactly one member."),
+                                "filters": [_("Member")],
+                                "ignored": [_("Year"), _("Permanence"), _("Offer"), _("Producer"), _("Group"), _("Permanence status")],
+                                "available": valid and len(filters.customer_ids) == 1 and not getattr(form, "customer_all", False),
+                                "count": 1 if (valid and len(filters.customer_ids) == 1 and not getattr(form, "customer_all", False)) else 0,
+                                "preview": list(member_qs[:1]) if (member_qs is not None and len(filters.customer_ids) == 1 and not getattr(form, "customer_all", False)) else [],
                                 "preview_type": "member",
                             }
                         ]
@@ -632,14 +648,14 @@ def accounting_exports(request):
                         [
                             {
                                 "key": "producer",
-                                "title": _("Producer accounts"),
-                                "description": _("Producer closure/invoice amounts by permanence: calculated, claimed, booked, and reference."),
-                                "filters": [_("Year"), _("Permanence"), _("Producer"), _("Permanence status")],
-                                "ignored": [_("Offer"), _("Group"), _("Member")],
-                                "available": True,
-                                "count": _count(producer_qs),
-                                "preview": list(producer_qs[:5]) if producer_qs is not None else [],
-                                "preview_type": "producer",
+                                "title": _("Producer report"),
+                                "description": _("Full producer history: contact, current balance, accounted invoices with sale details, and in-progress/not-accounted items on a second sheet. Select exactly one producer."),
+                                "filters": [_("Producer")],
+                                "ignored": [_("Year"), _("Permanence"), _("Offer"), _("Member"), _("Group"), _("Permanence status")],
+                                "available": valid and len(filters.producer_ids) == 1 and not getattr(form, "producer_all", False),
+                                "count": 1 if (valid and len(filters.producer_ids) == 1 and not getattr(form, "producer_all", False)) else 0,
+                                "preview": list(Producer.objects.filter(pk__in=filters.producer_ids)[:1]) if (valid and len(filters.producer_ids) == 1 and not getattr(form, "producer_all", False)) else [],
+                                "preview_type": "producer_single",
                             }
                         ]
                         if show_producer_closures
@@ -720,19 +736,23 @@ def accounting_exports(request):
         if not valid:
             pass
         elif download == "producer":
-            response = export_closing_producer_response(filters)
+            if len(filters.producer_ids) != 1 or getattr(form, "producer_all", False):
+                raise Http404
+            response = export_producer_accounts_response(filters)
             if response is None:
                 raise Http404
             response["Content-Disposition"] = 'attachment; filename="{}.xlsx"'.format(
-                _export_filename("producer-closures", filters)
+                _export_filename("producer-report", filters)
             )
             return _mark_download(response)
         elif download == "member":
+            if len(filters.customer_ids) != 1 or getattr(form, "customer_all", False):
+                raise Http404
             response = export_member_accounts_response(filters)
             if response is None:
                 raise Http404
             response["Content-Disposition"] = 'attachment; filename="{}.xlsx"'.format(
-                _export_filename("member-accounts", filters)
+                _export_filename("member-report", filters)
             )
             return _mark_download(response)
         elif download == "preparation_trace":

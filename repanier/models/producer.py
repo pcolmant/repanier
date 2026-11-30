@@ -177,11 +177,23 @@ class Producer(models.Model):
     def get_products(self):
         # This producer may have product's list
         if self.is_active:
+            count = getattr(self, "active_product_count", None)
+            if count is None:
+                count = Product.objects.filter(producer_id=self.id, is_active=True).count()
             changeproductslist_url = reverse("admin:repanier_product_changelist")
-            link = '<a href="{}?is_active__exact=1&producer={}" class="repanier-a-info">&nbsp;{}</a>'.format(
-                changeproductslist_url, str(self.id), _("Products")
+            addproduct_url = reverse("admin:repanier_product_add")
+            return format_html(
+                '<a href="{}?is_active__exact=1&producer={}" class="repanier-a-info">{} ({})</a>'
+                '&nbsp;&nbsp;'
+                '<a href="{}?producer={}" class="repanier-a-info">{}</a>',
+                changeproductslist_url,
+                str(self.id),
+                _("Products"),
+                count,
+                addproduct_url,
+                str(self.id),
+                _("Add product"),
             )
-            return format_html(link)
 
         return EMPTY_STRING
 
