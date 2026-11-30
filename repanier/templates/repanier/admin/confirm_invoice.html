@@ -65,19 +65,14 @@
                 <div class="caisse-metric" style="flex:1 1 260px;">
                     <span class="label">{% translate "Delivery" %}</span>
                     <div class="value">
-                        <select id="caisse-permanence-select" style="font-size:16px; font-weight:600; max-width:100%;">
-                            {% for p in caisse_permanences %}
-                                <option value="{% url 'admin:permanence-invoice' p.id %}"{% if p.id == permanence.id %} selected{% endif %}>{{ p }}</option>
-                            {% endfor %}
-                        </select>
-                        {{ caisse_urls|json_script:"caisse-urls" }}
-                        <script>
-                        document.getElementById("caisse-permanence-select").addEventListener("change", function () {
-                            var urls = JSON.parse(document.getElementById("caisse-urls").textContent);
-                            var url = urls[this.selectedIndex];
-                            if (url) { window.location.href = url; }
-                        });
-                        </script>
+                        <details id="caisse-permanence-menu">
+                            <summary style="font-size:16px; font-weight:600; cursor:pointer; max-width:100%;">{{ permanence }}</summary>
+                            <div style="position:absolute; z-index:10; background:#fff; border:1px solid #ccc; border-radius:4px; max-height:320px; overflow:auto;">
+                                {% for p in caisse_permanences %}
+                                    <a href="{% url 'admin:permanence-invoice' p.id %}" style="display:block; padding:4px 10px; text-decoration:none; color:#000;{% if p.id == permanence.id %} font-weight:700; background:#eef{% endif %}">{{ p }}</a>
+                                {% endfor %}
+                            </div>
+                        </details>
                     </div>
                     <div style="font-size:12px;color:#666; display:flex; flex-direction:column; gap:6px; margin-top:4px;">
                         {% if closing_blocking %}

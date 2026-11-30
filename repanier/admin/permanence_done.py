@@ -1419,10 +1419,6 @@ class PermanenceDoneAdmin(SaleAdmin):
                 "initial_producer_id": str(initial_producer["id"]) if initial_producer else "",
                 "unforeseen_form": UnforeseenPurchaseForm(permanence=permanence),
                 "caisse_permanences": caisse_permanences_qs,
-                "caisse_urls": [
-                    reverse("admin:permanence-invoice", args=(p.id,))
-                    for p in caisse_permanences_qs
-                ],
                 "is_invoice_manager": bool(getattr(request.user, "is_invoice_manager", False) or request.user.is_superuser),
                 "adjustment_customers": Customer.objects.filter(
                     may_order=True,
