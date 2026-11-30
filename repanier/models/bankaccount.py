@@ -268,20 +268,21 @@ class BankAccount(models.Model):
             allow_unusual_direction=confirmed_unusual_direction,
         )
 
-    def save(self, *args, allow_unusual_amount_direction=False, **kwargs):
+    def save(self, *args, allow_unusual_amount_direction=False, skip_explicit_validation=False, **kwargs):
         if self.UNUSUAL_DIRECTION_CONFIRMED_MARKER in (self.operation_comment or ""):
             allow_unusual_amount_direction = True
-        self.validate_explicit_movement(
-            operation_status=self.operation_status,
-            business_reason=self.business_reason,
-            producer=self.producer,
-            customer=self.customer,
-            bank_amount_in=self.bank_amount_in,
-            bank_amount_out=self.bank_amount_out,
-            customer_invoice=self.customer_invoice,
-            producer_invoice=self.producer_invoice,
-            allow_unusual_direction=allow_unusual_amount_direction,
-        )
+        if not skip_explicit_validation:
+            self.validate_explicit_movement(
+                operation_status=self.operation_status,
+                business_reason=self.business_reason,
+                producer=self.producer,
+                customer=self.customer,
+                bank_amount_in=self.bank_amount_in,
+                bank_amount_out=self.bank_amount_out,
+                customer_invoice=self.customer_invoice,
+                producer_invoice=self.producer_invoice,
+                allow_unusual_direction=allow_unusual_amount_direction,
+            )
         super().save(*args, **kwargs)
 
     @classmethod

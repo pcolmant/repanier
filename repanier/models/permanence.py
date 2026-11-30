@@ -973,7 +973,10 @@ class Permanence(models.Model):
             )
             bank_account.customer_invoice_id = customer_invoice.id
             bank_account.permanence_id = self.id
-            bank_account.save()
+            # Automatic attachment during invoicing: the explicit-movement
+            # rules target manual entry and imports, not this flow (a zero
+            # total invoice is legitimate here).
+            bank_account.save(skip_explicit_validation=True)
 
         for bank_account in BankAccount.objects.select_for_update().filter(
                 customer_invoice__isnull=True,
@@ -1010,7 +1013,7 @@ class Permanence(models.Model):
             )
             bank_account.permanence_id = self.id
             bank_account.producer_invoice_id = producer_invoice.id
-            bank_account.save()
+            bank_account.save(skip_explicit_validation=True)
 
         # Cleanup the inert zero-total shells eventually left at the parent
         # by the split above: a fully moved customer leaves a customer
