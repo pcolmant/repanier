@@ -1,4 +1,5 @@
 import logging
+from decimal import Decimal
 
 from dal import autocomplete, forward
 from django import forms
@@ -33,12 +34,12 @@ from repanier.admin.tools import (
     get_back_to_change_list_url,
 )
 from django.conf import settings
-from repanier.const import BankMovement, DECIMAL_ZERO, EMPTY_STRING, OrderUnit, SaleStatus
+from repanier.const import BankMovement, DECIMAL_ZERO, EMPTY_STRING, OrderUnit, RoundUpTo, SaleStatus
 from repanier.fields.RepanierMoneyField import RepanierMoney
 from repanier.middleware import add_filter
 from repanier.models.bankaccount import BankAccount
 from repanier.models.invoice import ProducerInvoice
-from repanier.tools import get_repanier_template_name
+from repanier.tools import distribute_rule_of_3, get_repanier_template_name
 from repanier.xlsx.views import import_xslx_view
 from repanier.xlsx.xlsx_invoice import handle_uploaded_invoice
 from repanier.xlsx.xlsx_purchase import handle_uploaded_purchase
@@ -119,6 +120,125 @@ class UnforeseenPurchaseForm(forms.Form):
             attrs={"data-dropdown-auto-width": "true", "data-width": "100%", "data-html": True},
         )
         offer_item_field.widget.choices = offer_item_field.choices
+
+def _parse_decimal_field(raw, quantum):
+    if raw is None or raw == "":
+        return None
+    try:
+        value = Decimal(raw.replace(",", ".")).quantize(quantum)
+        if value < DECIMAL_ZERO:
+            value = DECIMAL_ZERO
+        return value
+    except Exception:
+        return None
+
+
+def _parse_rule_of_3_target(post):
+    raw = post.get("rule_of_3_target", "").strip()
+    if not raw:
+        return None
+    try:
+        return Decimal(raw.replace(",", ".")).quantize(RoundUpTo.TWO_DECIMALS)
+    except Exception:
+        return None
+
+
+def _is_weight_offer(offer_item):
+    return (not offer_item.wrapped) and offer_item.order_unit in [
+        OrderUnit.KG, OrderUnit.PC_KG, OrderUnit.LT,
+    ]
+
+
+def _apply_purchase_line_edit(purchase, offer_item, post, is_weight):
+    qty_raw = post.get(f"qty_{purchase.id}")
+    price_raw = post.get(f"price_{purchase.id}")
+    comment_raw = post.get(f"comment_{purchase.id}")
+    if comment_raw is not None:
+        purchase.comment = comment_raw
+
+    original_qty = purchase.quantity_invoiced
+    original_price = purchase.purchase_price.amount
+    parsed_qty = _parse_decimal_field(qty_raw, RoundUpTo.FOUR_DECIMALS)
+    parsed_price = _parse_decimal_field(price_raw, RoundUpTo.TWO_DECIMALS) if is_weight else None
+
+    if is_weight and parsed_price is not None and parsed_price != original_price:
+        purchase.purchase_price.amount = parsed_price
+        if offer_item.producer_unit_price.amount != DECIMAL_ZERO:
+            purchase.quantity_invoiced = (
+                parsed_price / offer_item.producer_unit_price.amount
+            ).quantize(RoundUpTo.FOUR_DECIMALS)
+        else:
+            purchase.quantity_invoiced = DECIMAL_ZERO
+    elif parsed_qty is not None and parsed_qty != original_qty:
+        purchase.quantity_invoiced = parsed_qty
+        purchase.purchase_price.amount = (
+            parsed_qty * offer_item.producer_unit_price.amount
+        ).quantize(RoundUpTo.TWO_DECIMALS)
+    elif parsed_qty is not None and not is_weight:
+        purchase.quantity_invoiced = parsed_qty
+        purchase.purchase_price.amount = (
+            parsed_qty * offer_item.producer_unit_price.amount
+        ).quantize(RoundUpTo.TWO_DECIMALS)
+
+
+def _apply_rule_of_3(purchases, target, unit_price_of):
+    new_quantities = distribute_rule_of_3(
+        quantities=[p.quantity_invoiced for p in purchases],
+        line_totals=[p.purchase_price.amount for p in purchases],
+        unit_prices=[unit_price_of(p) for p in purchases],
+        target=target,
+    )
+    if new_quantities is not None:
+        for p, new_qty in zip(purchases, new_quantities):
+            p.quantity_invoiced = new_qty
+            p.purchase_price.amount = (new_qty * unit_price_of(p)).quantize(RoundUpTo.TWO_DECIMALS)
+    return new_quantities
+
+
+def _apply_offer_item_edits(offer_item, post):
+    changed = False
+    offer_long_name = post.get("offer_long_name")
+    if offer_long_name is not None:
+        offer_long_name = offer_long_name[:100]
+        if offer_long_name != offer_item.long_name_v2:
+            offer_item.long_name_v2 = offer_long_name
+            changed = True
+    unit_price_raw = post.get("offer_producer_unit_price", "").strip()
+    if unit_price_raw:
+        new_unit_price = _parse_decimal_field(unit_price_raw, RoundUpTo.TWO_DECIMALS)
+        if new_unit_price is not None and new_unit_price != offer_item.producer_unit_price.amount:
+            offer_item.producer_unit_price.amount = new_unit_price
+            changed = True
+    deposit_raw = post.get("offer_unit_deposit", "").strip()
+    if deposit_raw:
+        new_deposit = _parse_decimal_field(deposit_raw, RoundUpTo.TWO_DECIMALS)
+        if new_deposit is not None and new_deposit != offer_item.unit_deposit.amount:
+            offer_item.unit_deposit.amount = new_deposit
+            changed = True
+    if changed:
+        offer_item.recalculate_prices()
+    return changed
+
+
+def _update_producer_invoice_calculated(permanence, producer):
+    producer_invoice = ProducerInvoice.objects.filter(
+        permanence_id=permanence.id, producer_id=producer.id, invoice_sort_order__isnull=True
+    ).first()
+    if producer_invoice is not None:
+        if not producer.represent_this_buyinggroup:
+            producer_invoice.calculated_invoiced_balance.amount = producer.get_calculated_purchases(permanence.id)
+        else:
+            producer_invoice.calculated_invoiced_balance.amount = producer_invoice.get_total_price_with_tax().amount
+        producer_invoice.save(update_fields=["calculated_invoiced_balance"])
+    return producer_invoice
+
+
+def _preview_warning(apply_rule_of_3, new_quantities):
+    if apply_rule_of_3 and new_quantities is None:
+        from django.utils.translation import gettext as _gettext
+        return _gettext("Rule of 3 cannot be applied when current invoiced total is zero.")
+    return None
+
 
 
 @admin.register(PermanenceDone)
@@ -520,19 +640,12 @@ class PermanenceDoneAdmin(SaleAdmin):
             RepanierMoney(result["total_calculated"] or DECIMAL_ZERO),
             RepanierMoney(result["total_to_be_invoiced"] or DECIMAL_ZERO),
         )
-
     @check_permanence(SaleStatus.SEND)
     def closing_adjust_offer(self, request, permanence_id, permanence=None, offer_item_id=None):
         if not self.has_change_permission(request, permanence) or not AccountingPolicy.manage_permanence_accounting():
             raise PermissionDenied
-        from decimal import Decimal
-
-        from django.db.models import Sum
-        from repanier.const import RoundUpTo
-        from repanier.models.invoice import ProducerInvoice
         from repanier.models.offeritem import OfferItem
         from repanier.models.purchase import Purchase
-        from repanier.tools import distribute_rule_of_3
 
         offer_item = (
             OfferItem.objects.filter(id=offer_item_id, permanence_id=permanence.id)
@@ -543,129 +656,36 @@ class PermanenceDoneAdmin(SaleAdmin):
             raise PermissionDenied
 
         producer = offer_item.producer
-        is_weight = (not offer_item.wrapped) and offer_item.order_unit in [
-            OrderUnit.KG, OrderUnit.PC_KG, OrderUnit.LT,
-        ]
+        is_weight = _is_weight_offer(offer_item)
+        purchases = list(
+            Purchase.objects.filter(
+                permanence_id=permanence.id,
+                offer_item_id=offer_item.id,
+                is_box_content=False,
+            ).select_related("customer").order_by("customer__short_basket_name")
+        )
 
         if request.method == "POST":
             is_preview = request.POST.get("preview") == "1"
-            rule_of_3_target_raw = request.POST.get("rule_of_3_target", "").strip()
-            rule_of_3_target = None
-            if rule_of_3_target_raw:
-                try:
-                    rule_of_3_target = Decimal(rule_of_3_target_raw.replace(",", ".")).quantize(RoundUpTo.TWO_DECIMALS)
-                except Exception:
-                    rule_of_3_target = None
-
-            purchases = list(
-                Purchase.objects.filter(
-                    permanence_id=permanence.id,
-                    offer_item_id=offer_item.id,
-                    is_box_content=False,
-                ).select_related("customer").order_by("customer__short_basket_name")
-            )
-
-            offer_long_name = request.POST.get("offer_long_name")
-            offer_producer_unit_price_raw = request.POST.get("offer_producer_unit_price", "").strip()
-            offer_unit_deposit_raw = request.POST.get("offer_unit_deposit", "").strip()
-            offer_item_changed = False
-            if offer_long_name is not None:
-                offer_long_name = offer_long_name[:100]
-                if offer_long_name != offer_item.long_name_v2:
-                    offer_item.long_name_v2 = offer_long_name
-                    offer_item_changed = True
-            if offer_producer_unit_price_raw:
-                try:
-                    new_unit_price = Decimal(offer_producer_unit_price_raw.replace(",", ".")).quantize(RoundUpTo.TWO_DECIMALS)
-                    if new_unit_price < DECIMAL_ZERO:
-                        new_unit_price = DECIMAL_ZERO
-                    if new_unit_price != offer_item.producer_unit_price.amount:
-                        offer_item.producer_unit_price.amount = new_unit_price
-                        offer_item_changed = True
-                except Exception:
-                    pass
-            if offer_unit_deposit_raw:
-                try:
-                    new_deposit = Decimal(offer_unit_deposit_raw.replace(",", ".")).quantize(RoundUpTo.TWO_DECIMALS)
-                    if new_deposit < DECIMAL_ZERO:
-                        new_deposit = DECIMAL_ZERO
-                    if new_deposit != offer_item.unit_deposit.amount:
-                        offer_item.unit_deposit.amount = new_deposit
-                        offer_item_changed = True
-                except Exception:
-                    pass
-            if offer_item_changed:
-                offer_item.recalculate_prices()
+            rule_of_3_target = _parse_rule_of_3_target(request.POST)
+            offer_item_changed = _apply_offer_item_edits(offer_item, request.POST)
 
             apply_rule_of_3 = is_preview and is_weight and rule_of_3_target is not None
             for purchase in purchases:
-                qty_raw = request.POST.get(f"qty_{purchase.id}")
-                price_raw = request.POST.get(f"price_{purchase.id}")
-                comment_raw = request.POST.get(f"comment_{purchase.id}")
-                if comment_raw is not None:
-                    purchase.comment = comment_raw
-
                 if apply_rule_of_3:
+                    comment_raw = request.POST.get(f"comment_{purchase.id}")
+                    if comment_raw is not None:
+                        purchase.comment = comment_raw
                     continue
-
-                original_qty = purchase.quantity_invoiced
-                original_price = purchase.purchase_price.amount
-
-                parsed_qty = None
-                if qty_raw is not None and qty_raw != "":
-                    try:
-                        parsed_qty = Decimal(qty_raw.replace(",", ".")).quantize(RoundUpTo.FOUR_DECIMALS)
-                        if parsed_qty < DECIMAL_ZERO:
-                            parsed_qty = DECIMAL_ZERO
-                    except Exception:
-                        parsed_qty = None
-
-                parsed_price = None
-                if is_weight and price_raw is not None and price_raw != "":
-                    try:
-                        parsed_price = Decimal(price_raw.replace(",", ".")).quantize(RoundUpTo.TWO_DECIMALS)
-                        if parsed_price < DECIMAL_ZERO:
-                            parsed_price = DECIMAL_ZERO
-                    except Exception:
-                        parsed_price = None
-
-                if is_weight and parsed_price is not None and parsed_price != original_price:
-                    purchase.purchase_price.amount = parsed_price
-                    if offer_item.producer_unit_price.amount != DECIMAL_ZERO:
-                        purchase.quantity_invoiced = (
-                            parsed_price / offer_item.producer_unit_price.amount
-                        ).quantize(RoundUpTo.FOUR_DECIMALS)
-                    else:
-                        purchase.quantity_invoiced = DECIMAL_ZERO
-                elif parsed_qty is not None and parsed_qty != original_qty:
-                    purchase.quantity_invoiced = parsed_qty
-                    purchase.purchase_price.amount = (
-                        parsed_qty * offer_item.producer_unit_price.amount
-                    ).quantize(RoundUpTo.TWO_DECIMALS)
-                elif parsed_qty is not None and not is_weight:
-                    purchase.quantity_invoiced = parsed_qty
-                    purchase.purchase_price.amount = (
-                        parsed_qty * offer_item.producer_unit_price.amount
-                    ).quantize(RoundUpTo.TWO_DECIMALS)
+                _apply_purchase_line_edit(purchase, offer_item, request.POST, is_weight)
 
             new_quantities = None
             if apply_rule_of_3:
-                quantities = [p.quantity_invoiced for p in purchases]
-                line_totals = [p.purchase_price.amount for p in purchases]
-                unit_prices = [offer_item.producer_unit_price.amount for _ in purchases]
-                new_quantities = distribute_rule_of_3(
-                    quantities=quantities,
-                    line_totals=line_totals,
-                    unit_prices=unit_prices,
-                    target=rule_of_3_target,
+                new_quantities = _apply_rule_of_3(
+                    purchases,
+                    rule_of_3_target,
+                    lambda p: offer_item.producer_unit_price.amount + offer_item.unit_deposit.amount,
                 )
-                if new_quantities is not None:
-                    for p, new_qty in zip(purchases, new_quantities):
-                        p.quantity_invoiced = new_qty
-                        p.purchase_price.amount = (
-                            new_qty
-                            * (offer_item.producer_unit_price.amount + offer_item.unit_deposit.amount)
-                        ).quantize(RoundUpTo.TWO_DECIMALS)
 
             if offer_item_changed and not apply_rule_of_3:
                 for p in purchases:
@@ -673,10 +693,6 @@ class PermanenceDoneAdmin(SaleAdmin):
                     p.deposit.amount = (p.quantity_invoiced * offer_item.unit_deposit.amount).quantize(RoundUpTo.TWO_DECIMALS)
 
             if is_preview:
-                from django.utils.translation import gettext as _gettext
-                preview_warning = None
-                if apply_rule_of_3 and new_quantities is None:
-                    preview_warning = _gettext("Rule of 3 cannot be applied when current invoiced total is zero.")
                 total_purchase = sum((p.purchase_price.amount for p in purchases), DECIMAL_ZERO)
                 context = {
                     **self.admin_site.each_context(request),
@@ -688,14 +704,12 @@ class PermanenceDoneAdmin(SaleAdmin):
                     "total_purchase": total_purchase,
                     "is_weight": is_weight,
                     "is_preview": True,
-                    "preview_warning": preview_warning,
+                    "preview_warning": _preview_warning(apply_rule_of_3, new_quantities),
                 }
                 response = render(request, "repanier/admin/closing_adjust_offer_partial.html", context)
                 response["HX-Retarget"] = f"#adjust-offer-cell-{offer_item.pk}"
                 response["HX-Reswap"] = "innerHTML"
                 return response
-
-            from django.db import transaction
 
             with transaction.atomic():
                 if offer_item_changed:
@@ -704,57 +718,12 @@ class PermanenceDoneAdmin(SaleAdmin):
                     p.save()
                 permanence.calculate_order_amount()
 
-            producer_invoice = ProducerInvoice.objects.filter(
-                permanence_id=permanence.id, producer_id=producer.id, invoice_sort_order__isnull=True
-            ).first()
-            if producer_invoice is not None:
-                if not producer.represent_this_buyinggroup:
-                    producer_invoice.calculated_invoiced_balance.amount = producer.get_calculated_purchases(permanence.id)
-                else:
-                    producer_invoice.calculated_invoiced_balance.amount = producer_invoice.get_total_price_with_tax().amount
-                producer_invoice.save(update_fields=["calculated_invoiced_balance"])
-
-            total_calculated, total_to_be_invoiced = self._get_caisse_totals(permanence)
-
-            original_method = request.method
-            request.method = "GET"
-            request.GET = request.GET.copy()
-            request.GET["producer"] = str(producer.id)
-            response = self.closing_products(request, permanence_id=permanence_id)
-            request.method = original_method
-            if not request.headers.get("HX-Request"):
-                return HttpResponseRedirect(reverse("admin:permanence-invoice", args=(permanence_id,)))
-
-            from django.template.loader import render_to_string
-            oob = render_to_string(
-                "repanier/admin/closing_adjust_oob.html",
-                {
-                    "total_calculated": total_calculated,
-                    "total_to_be_invoiced": total_to_be_invoiced,
-                    "producer_id": str(producer.id),
-                    "producer_calculated": producer_invoice.calculated_invoiced_balance if producer_invoice else None,
-                },
-                request=request,
+            producer_invoice = _update_producer_invoice_calculated(permanence, producer)
+            return self._closing_products_response(
+                request, permanence_id, permanence, producer, producer_invoice, str(producer.id)
             )
-            wrapped = (
-                b'<div class="caisse-detail" id="closing-products-detail">'
-                + response.content
-                + b"</div>"
-                + oob.encode("utf-8")
-            )
-            response.content = wrapped
-            response["HX-Reswap"] = "innerHTML"
-            response["HX-Retarget"] = ".caisse-right"
-            return response
 
         # GET: render inline form
-        purchases = list(
-            Purchase.objects.filter(
-                permanence_id=permanence.id,
-                offer_item_id=offer_item.id,
-                is_box_content=False,
-            ).select_related("customer").order_by("customer__short_basket_name")
-        )
         total_purchase = sum((p.purchase_price.amount for p in purchases), DECIMAL_ZERO)
         context = {
             **self.admin_site.each_context(request),
@@ -772,16 +741,9 @@ class PermanenceDoneAdmin(SaleAdmin):
     def closing_adjust_basket(self, request, permanence_id, permanence=None, producer_id=None, customer_id=None):
         if not self.has_change_permission(request, permanence) or not AccountingPolicy.manage_permanence_accounting():
             raise PermissionDenied
-        from decimal import Decimal
-        from django.db import transaction
-        from django.db.models import Sum
-        from django.template.loader import render_to_string
-        from repanier.const import RoundUpTo
         from repanier.models.customer import Customer
-        from repanier.models.invoice import ProducerInvoice
         from repanier.models.producer import Producer
         from repanier.models.purchase import Purchase
-        from repanier.tools import distribute_rule_of_3
 
         producer = Producer.objects.filter(id=producer_id).first()
         customer = Customer.objects.filter(id=customer_id).first()
@@ -798,103 +760,33 @@ class PermanenceDoneAdmin(SaleAdmin):
             .select_related("offer_item", "offer_item__department_for_customer")
             .order_by("offer_item__long_name_v2")
         )
-        all_weight = bool(purchases) and all(
-            (not p.offer_item.wrapped) and p.offer_item.order_unit in [OrderUnit.KG, OrderUnit.PC_KG, OrderUnit.LT]
-            for p in purchases
-        )
+        all_weight = bool(purchases) and all(_is_weight_offer(p.offer_item) for p in purchases)
 
         if request.method == "POST":
             is_preview = request.POST.get("preview") == "1"
-            rule_of_3_target_raw = request.POST.get("rule_of_3_target", "").strip()
-            rule_of_3_target = None
-            if rule_of_3_target_raw:
-                try:
-                    rule_of_3_target = Decimal(rule_of_3_target_raw.replace(",", ".")).quantize(RoundUpTo.TWO_DECIMALS)
-                except Exception:
-                    rule_of_3_target = None
+            rule_of_3_target = _parse_rule_of_3_target(request.POST)
             apply_rule_of_3 = is_preview and rule_of_3_target is not None and len(purchases) > 0 and all_weight
 
             with transaction.atomic():
                 for purchase in purchases:
-                    qty_raw = request.POST.get(f"qty_{purchase.id}")
-                    price_raw = request.POST.get(f"price_{purchase.id}")
-                    comment_raw = request.POST.get(f"comment_{purchase.id}")
-                    if comment_raw is not None:
-                        purchase.comment = comment_raw
                     if apply_rule_of_3:
+                        comment_raw = request.POST.get(f"comment_{purchase.id}")
+                        if comment_raw is not None:
+                            purchase.comment = comment_raw
                         continue
-
-                    original_qty = purchase.quantity_invoiced
-                    original_price = purchase.purchase_price.amount
-                    offer_item = purchase.offer_item
-                    is_weight = (not offer_item.wrapped) and offer_item.order_unit in [
-                        OrderUnit.KG, OrderUnit.PC_KG, OrderUnit.LT,
-                    ]
-
-                    parsed_qty = None
-                    if qty_raw is not None and qty_raw != "":
-                        try:
-                            parsed_qty = Decimal(qty_raw.replace(",", ".")).quantize(RoundUpTo.FOUR_DECIMALS)
-                            if parsed_qty < DECIMAL_ZERO:
-                                parsed_qty = DECIMAL_ZERO
-                        except Exception:
-                            parsed_qty = None
-
-                    parsed_price = None
-                    if is_weight and price_raw is not None and price_raw != "":
-                        try:
-                            parsed_price = Decimal(price_raw.replace(",", ".")).quantize(RoundUpTo.TWO_DECIMALS)
-                            if parsed_price < DECIMAL_ZERO:
-                                parsed_price = DECIMAL_ZERO
-                        except Exception:
-                            parsed_price = None
-
-                    if is_weight and parsed_price is not None and parsed_price != original_price:
-                        purchase.purchase_price.amount = parsed_price
-                        if offer_item.producer_unit_price.amount != DECIMAL_ZERO:
-                            purchase.quantity_invoiced = (
-                                parsed_price / offer_item.producer_unit_price.amount
-                            ).quantize(RoundUpTo.FOUR_DECIMALS)
-                        else:
-                            purchase.quantity_invoiced = DECIMAL_ZERO
-                    elif parsed_qty is not None and parsed_qty != original_qty:
-                        purchase.quantity_invoiced = parsed_qty
-                        purchase.purchase_price.amount = (
-                            parsed_qty * offer_item.producer_unit_price.amount
-                        ).quantize(RoundUpTo.TWO_DECIMALS)
-                    elif parsed_qty is not None and not is_weight:
-                        purchase.quantity_invoiced = parsed_qty
-                        purchase.purchase_price.amount = (
-                            parsed_qty * offer_item.producer_unit_price.amount
-                        ).quantize(RoundUpTo.TWO_DECIMALS)
+                    _apply_purchase_line_edit(
+                        purchase, purchase.offer_item, request.POST, _is_weight_offer(purchase.offer_item)
+                    )
 
                 new_quantities = None
                 if apply_rule_of_3:
-                    quantities = [p.quantity_invoiced for p in purchases]
-                    line_totals = [p.purchase_price.amount for p in purchases]
-                    unit_prices = [
-                        p.offer_item.producer_unit_price.amount + p.offer_item.unit_deposit.amount
-                        for p in purchases
-                    ]
-                    new_quantities = distribute_rule_of_3(
-                        quantities=quantities,
-                        line_totals=line_totals,
-                        unit_prices=unit_prices,
-                        target=rule_of_3_target,
+                    new_quantities = _apply_rule_of_3(
+                        purchases,
+                        rule_of_3_target,
+                        lambda p: p.offer_item.producer_unit_price.amount + p.offer_item.unit_deposit.amount,
                     )
-                    if new_quantities is not None:
-                        for p, new_qty in zip(purchases, new_quantities):
-                            p.quantity_invoiced = new_qty
-                            p.purchase_price.amount = (
-                                new_qty
-                                * (p.offer_item.producer_unit_price.amount + p.offer_item.unit_deposit.amount)
-                            ).quantize(RoundUpTo.TWO_DECIMALS)
 
                 if is_preview:
-                    from django.utils.translation import gettext as _gettext
-                    preview_warning = None
-                    if apply_rule_of_3 and new_quantities is None:
-                        preview_warning = _gettext("Rule of 3 cannot be applied when current invoiced total is zero.")
                     total_purchase = sum((p.purchase_price.amount for p in purchases), DECIMAL_ZERO)
                     context = {
                         **self.admin_site.each_context(request),
@@ -905,7 +797,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                         "purchases": purchases,
                         "total_purchase": total_purchase,
                         "is_preview": True,
-                        "preview_warning": preview_warning,
+                        "preview_warning": _preview_warning(apply_rule_of_3, new_quantities),
                         "all_weight": all_weight,
                     }
                     response = render(request, "repanier/admin/closing_adjust_basket_partial.html", context)
@@ -918,46 +810,14 @@ class PermanenceDoneAdmin(SaleAdmin):
 
                 permanence.calculate_order_amount()
 
-                producer_invoice = ProducerInvoice.objects.filter(
-                    permanence_id=permanence.id, producer_id=producer.id, invoice_sort_order__isnull=True
-                ).first()
-                if producer_invoice is not None:
-                    if not producer.represent_this_buyinggroup:
-                        producer_invoice.calculated_invoiced_balance.amount = producer.get_calculated_purchases(permanence.id)
-                    else:
-                        producer_invoice.calculated_invoiced_balance.amount = producer_invoice.get_total_price_with_tax().amount
-                    producer_invoice.save(update_fields=["calculated_invoiced_balance"])
+                _update_producer_invoice_calculated(permanence, producer)
 
-            total_calculated, total_to_be_invoiced = self._get_caisse_totals(permanence)
-            original_method = request.method
-            request.method = "GET"
-            request.GET = request.GET.copy()
-            request.GET["producer"] = str(producer.id)
-            response = self.closing_products(request, permanence_id=permanence_id)
-            request.method = original_method
-            if not request.headers.get("HX-Request"):
-                return HttpResponseRedirect(reverse("admin:permanence-invoice", args=(permanence_id,)))
-
-            oob = render_to_string(
-                "repanier/admin/closing_adjust_oob.html",
-                {
-                    "total_calculated": total_calculated,
-                    "total_to_be_invoiced": total_to_be_invoiced,
-                    "producer_id": producer.id,
-                    "producer_calculated": producer_invoice.calculated_invoiced_balance if producer_invoice else None,
-                },
-                request=request,
+            producer_invoice = ProducerInvoice.objects.filter(
+                permanence_id=permanence.id, producer_id=producer.id, invoice_sort_order__isnull=True
+            ).first()
+            return self._closing_products_response(
+                request, permanence_id, permanence, producer, producer_invoice, producer.id
             )
-            wrapped = (
-                b'<div class="caisse-detail" id="closing-products-detail">'
-                + response.content
-                + b"</div>"
-                + oob.encode("utf-8")
-            )
-            response.content = wrapped
-            response["HX-Reswap"] = "innerHTML"
-            response["HX-Retarget"] = ".caisse-right"
-            return response
 
         total_purchase = sum((p.purchase_price.amount for p in purchases), DECIMAL_ZERO)
         context = {
@@ -971,6 +831,41 @@ class PermanenceDoneAdmin(SaleAdmin):
             "all_weight": all_weight,
         }
         return render(request, "repanier/admin/closing_adjust_basket_partial.html", context)
+
+    def _closing_products_response(self, request, permanence_id, permanence, producer, producer_invoice, oob_producer_id):
+        from django.template.loader import render_to_string
+
+        total_calculated, total_to_be_invoiced = self._get_caisse_totals(permanence)
+        original_method = request.method
+        request.method = "GET"
+        request.GET = request.GET.copy()
+        request.GET["producer"] = str(producer.id)
+        response = self.closing_products(request, permanence_id=permanence_id)
+        request.method = original_method
+        if not request.headers.get("HX-Request"):
+            return HttpResponseRedirect(reverse("admin:permanence-invoice", args=(permanence_id,)))
+
+        oob = render_to_string(
+            "repanier/admin/closing_adjust_oob.html",
+            {
+                "total_calculated": total_calculated,
+                "total_to_be_invoiced": total_to_be_invoiced,
+                "producer_id": oob_producer_id,
+                "producer_calculated": producer_invoice.calculated_invoiced_balance if producer_invoice else None,
+            },
+            request=request,
+        )
+        wrapped = (
+            b'<div class="caisse-detail" id="closing-products-detail">'
+            + response.content
+            + b"</div>"
+            + oob.encode("utf-8")
+        )
+        response.content = wrapped
+        response["HX-Reswap"] = "innerHTML"
+        response["HX-Retarget"] = ".caisse-right"
+        return response
+
 
     @check_permanence(SaleStatus.SEND)
     def closing_unforeseen(self, request, permanence_id, permanence=None):
