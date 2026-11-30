@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 21:08+0100\n"
-"PO-Revision-Date: 2026-11-30 18:05+0100\n"
+"PO-Revision-Date: 2026-11-30 23:42+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language: fr\n"
@@ -3832,6 +3832,22 @@ msgstr "Je marque mon accord pour facturer, les provisions des membres sont enre
 #: templates/repanier/admin/confirm_invoice.html:65
 msgid "Please wait while payments are calculated"
 msgstr "Veuillez patienter pendant le calcul des paiements"
+
+#: templates/repanier/admin/confirm_invoice.html:80
+msgid "blocking"
+msgstr "bloquant(s)"
+
+#: templates/repanier/admin/confirm_invoice.html:88
+msgid "warnings"
+msgstr "avertissement(s)"
+
+#: templates/repanier/admin/closing_zero_invoiced_block.html:5
+msgid "Ordered lines with zero invoiced quantity"
+msgstr "Lignes commandées avec quantité facturée à zéro"
+
+#: templates/repanier/admin/closing_zero_invoiced_block.html:33
+msgid "Not delivered"
+msgstr "Non livré"
 
 #: templates/repanier/admin/confirm_invoice.html:83
 msgid "to be chosen between"

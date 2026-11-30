@@ -47,7 +47,7 @@
 {% block breadcrumbs %}
     <div class="breadcrumbs">
         {% translate 'Manage' %}
-        &rsaquo; <a href="{% url 'admin:repanier_permanencedone_changelist' %}">{% translate 'Offers history' %}</a>
+        &rsaquo; <a href="{% url 'admin:permanence-caisse' %}">{% translate 'Cash desk' %}</a>
         &rsaquo;
         {{ permanence }}
     </div>
@@ -65,14 +65,12 @@
                 <div class="caisse-metric" style="flex:1 1 260px;">
                     <span class="label">{% translate "Delivery" %}</span>
                     <div class="value">
-                        <details id="caisse-permanence-menu">
-                            <summary style="font-size:16px; font-weight:600; cursor:pointer; max-width:100%;">{{ permanence }}</summary>
-                            <div style="position:absolute; z-index:10; background:#fff; border:1px solid #ccc; border-radius:4px; max-height:320px; overflow:auto;">
-                                {% for p in caisse_permanences %}
-                                    <a href="{% url 'admin:permanence-invoice' p.id %}" style="display:block; padding:4px 10px; text-decoration:none; color:#000;{% if p.id == permanence.id %} font-weight:700; background:#eef{% endif %}">{{ p }}</a>
-                                {% endfor %}
-                            </div>
-                        </details>
+                        <select id="caisse-permanence-menu" style="font-size:16px; font-weight:600; max-width:100%; width:100%;"
+                                onchange="if(this.value){window.location.href=this.value;}">
+                            {% for p in caisse_permanences %}
+                                <option value="{% url 'admin:permanence-invoice' p.id %}"{% if p.id == permanence.id %} selected{% endif %}>{{ p }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <div style="font-size:12px;color:#666; display:flex; flex-direction:column; gap:6px; margin-top:4px;">
                         {% if closing_blocking %}
