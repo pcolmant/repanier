@@ -1398,6 +1398,7 @@ class PermanenceDoneAdmin(SaleAdmin):
             )
 
         template_name = get_repanier_template_name("admin/confirm_invoice.html")
+        caisse_permanences_qs = Permanence.objects.filter(status=SaleStatus.SEND).order_by("-invoice_sort_order", "-permanence_date", "-id")
         return render(
             request,
             template_name,
@@ -1417,7 +1418,11 @@ class PermanenceDoneAdmin(SaleAdmin):
                 "total_to_be_invoiced": total_to_be_invoiced,
                 "initial_producer_id": str(initial_producer["id"]) if initial_producer else "",
                 "unforeseen_form": UnforeseenPurchaseForm(permanence=permanence),
-                "caisse_permanences": Permanence.objects.filter(status=SaleStatus.SEND).order_by("-invoice_sort_order", "-permanence_date", "-id"),
+                "caisse_permanences": caisse_permanences_qs,
+                "caisse_urls": [
+                    reverse("admin:permanence-invoice", args=(p.id,))
+                    for p in caisse_permanences_qs
+                ],
                 "is_invoice_manager": bool(getattr(request.user, "is_invoice_manager", False) or request.user.is_superuser),
                 "adjustment_customers": Customer.objects.filter(
                     may_order=True,

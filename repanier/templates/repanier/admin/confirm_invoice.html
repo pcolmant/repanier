@@ -70,13 +70,12 @@
                                 <option value="{% url 'admin:permanence-invoice' p.id %}"{% if p.id == permanence.id %} selected{% endif %}>{{ p }}</option>
                             {% endfor %}
                         </select>
+                        {{ caisse_urls|json_script:"caisse-urls" }}
                         <script>
                         document.getElementById("caisse-permanence-select").addEventListener("change", function () {
-                            var url = this.value;
-                            // Only same-origin relative URLs are followed.
-                            if (url && url.charAt(0) === "/" && url.charAt(1) !== "/") {
-                                window.location.href = url;
-                            }
+                            var urls = JSON.parse(document.getElementById("caisse-urls").textContent);
+                            var url = urls[this.selectedIndex];
+                            if (url) { window.location.href = url; }
                         });
                         </script>
                     </div>

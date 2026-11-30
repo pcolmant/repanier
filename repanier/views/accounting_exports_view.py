@@ -1,5 +1,4 @@
 import datetime
-import re
 
 from dal import autocomplete, forward
 from django import forms
@@ -728,10 +727,10 @@ def _xlsx_response(wb, filename):
 
 
 def _mark_download(response, download_token):
-    # The token is only a client-side marker: never reflect raw user input
-    # into a cookie, accept a strict token format only.
-    if download_token and re.fullmatch(r"[A-Za-z0-9_\-]{8,64}", str(download_token)):
-        response.set_cookie("repanier_export_download", download_token, samesite="Lax")
+    # The cookie is only a "download finished" marker for the polling JS:
+    # a constant value, never the raw user-supplied token.
+    if download_token:
+        response.set_cookie("repanier_export_download", "1", samesite="Lax")
     return response
 
 
