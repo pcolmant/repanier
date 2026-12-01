@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 00:27+0100\n"
-"PO-Revision-Date: 2026-12-01 01:03+0100\n"
+"PO-Revision-Date: 2026-12-01 01:20+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
 "Language: de\n"
@@ -249,7 +249,7 @@ msgstr "Muss am oder nach dem Datum des letzten Banksaldos liegen."
 
 #: admin/bankaccount.py:469 admin/bankaccount.py:471
 msgid "This field must be zero for the selected direction."
-msgstr ""
+msgstr "Dieses Feld muss für die gewählte Richtung null sein."
 
 #: admin/bankaccount.py:486
 msgid "Confirm the unusual amount direction before saving."
@@ -296,7 +296,7 @@ msgstr ""
 
 #: admin/bankaccount.py:616 models/bankaccount.py:59
 msgid "Business reason"
-msgstr ""
+msgstr "Geschäftsgrund"
 
 #: admin/bankaccount.py:637 xlsx/xlsx_accounting_exports.py:780
 #: xlsx/xlsx_accounting_exports.py:811
@@ -629,7 +629,7 @@ msgstr "Buchhaltungsanpassung hinzugefügt und Summen neu berechnet."
 
 #: admin/permanence_done.py:933
 msgid "Unforeseen purchase saved."
-msgstr ""
+msgstr "Unvorhergesehener Kauf gespeichert."
 
 #: admin/permanence_done.py:1256
 msgid "No permanence to process."
@@ -1333,7 +1333,7 @@ msgstr "Exporte"
 
 #: cms_toolbar.py:201
 msgid "User settings"
-msgstr ""
+msgstr "Benutzereinstellungen"
 
 #: cms_toolbar.py:232 templates/admin/cms/page/tree/base_PCO.html:46
 msgid "Page Tree"
@@ -2514,13 +2514,15 @@ msgstr "Zero Waste"
 
 #: models/customer.py:161
 msgid "Assistance mode"
-msgstr ""
+msgstr "Assistenzmodus"
 
 #: models/customer.py:164
 msgid ""
 "When enabled, Repanier shows additional guidance to help this user operate "
 "safely."
 msgstr ""
+"Wenn aktiviert, zeigt Repanier zusätzliche Hinweise an, damit dieser "
+"Benutzer sicher arbeiten kann."
 
 #: models/customer.py:167
 msgid "Valid email"
@@ -3901,7 +3903,7 @@ msgstr "inkl. MwSt"
 
 #: templates/admin/repanier/product/change_list.html:41
 msgid "Price multiplier"
-msgstr ""
+msgstr "Preismultiplikator"
 
 #: templates/admin/repanier/product/change_list.html:44
 msgid "Edit producer"
@@ -4121,7 +4123,7 @@ msgstr "Diesen Gesamtbetrag auf die abgerechneten Mengen verteilen."
 #: templates/repanier/admin/closing_adjust_basket_partial.html:65
 #: templates/repanier/admin/closing_adjust_offer_partial.html:100
 msgid "Preview only — changes are not saved yet."
-msgstr ""
+msgstr "Nur Vorschau — Änderungen sind noch nicht gespeichert."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:77
 msgid "Catalogue producer sheet"
@@ -4129,7 +4131,7 @@ msgstr "Produzentenblatt im Katalog"
 
 #: templates/repanier/admin/closing_adjust_offer_partial.html:7
 msgid "available"
-msgstr ""
+msgstr "verfügbar"
 
 #: templates/repanier/admin/closing_adjust_offer_partial.html:19
 msgid "Name (this delivery)"
@@ -5530,6 +5532,9 @@ msgid ""
 "purchase details, and in-progress/not-accounted items on a second sheet. "
 "Select exactly one member."
 msgstr ""
+"Vollständiger Mitgliederverlauf: Kontakt, aktueller Saldo, verbuchte "
+"Rechnungen mit Kaufdetails und laufende/nicht verbuchte Posten auf einem "
+"zweiten Blatt. Wählen Sie genau ein Mitglied aus."
 
 #: views/accounting_exports_view.py:647 xlsx/xlsx_accounting_exports.py:645
 msgid "Producer report"
@@ -5541,6 +5546,9 @@ msgid ""
 "sale details, and in-progress/not-accounted items on a second sheet. Select "
 "exactly one producer."
 msgstr ""
+"Vollständiger Produzentenverlauf: Kontakt, aktueller Saldo, verbuchte "
+"Rechnungen mit Verkaufsdetails und laufende/nicht verbuchte Posten auf einem "
+"zweiten Blatt. Wählen Sie genau einen Produzenten aus."
 
 #: views/accounting_exports_view.py:660
 msgid "Accounting report (permanence)"
@@ -5921,11 +5929,11 @@ msgstr ""
 
 #: xlsx/xlsx_accounting_exports.py:471 xlsx/xlsx_accounting_exports.py:890
 msgid "Type"
-msgstr ""
+msgstr "Typ"
 
 #: xlsx/xlsx_accounting_exports.py:472
 msgid "Level"
-msgstr ""
+msgstr "Stufe"
 
 #: xlsx/xlsx_accounting_exports.py:474 xlsx/xlsx_accounting_exports.py:891
 msgid "Reference / description"

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 00:27+0100\n"
-"PO-Revision-Date: 2026-12-01 01:03+0100\n"
+"PO-Revision-Date: 2026-12-01 01:23+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
 "Language: nl\n"
@@ -246,7 +246,7 @@ msgstr "Moet op of na de datum van het laatste banksaldo liggen."
 
 #: admin/bankaccount.py:469 admin/bankaccount.py:471
 msgid "This field must be zero for the selected direction."
-msgstr ""
+msgstr "Dit veld moet nul zijn voor de geselecteerde richting."
 
 #: admin/bankaccount.py:486
 msgid "Confirm the unusual amount direction before saving."
@@ -292,7 +292,7 @@ msgstr ""
 
 #: admin/bankaccount.py:616 models/bankaccount.py:59
 msgid "Business reason"
-msgstr ""
+msgstr "Zakelijke reden"
 
 #: admin/bankaccount.py:637 xlsx/xlsx_accounting_exports.py:780
 #: xlsx/xlsx_accounting_exports.py:811
@@ -622,7 +622,7 @@ msgstr "Boekhoudkundige correctie toegevoegd en totalen herberekend."
 
 #: admin/permanence_done.py:933
 msgid "Unforeseen purchase saved."
-msgstr ""
+msgstr "Onvoorziene aankoop opgeslagen."
 
 #: admin/permanence_done.py:1256
 msgid "No permanence to process."
@@ -1320,7 +1320,7 @@ msgstr "Exports"
 
 #: cms_toolbar.py:201
 msgid "User settings"
-msgstr ""
+msgstr "Gebruikersinstellingen"
 
 #: cms_toolbar.py:232 templates/admin/cms/page/tree/base_PCO.html:46
 msgid "Page Tree"
@@ -2505,13 +2505,15 @@ msgstr "Zero waste"
 
 #: models/customer.py:161
 msgid "Assistance mode"
-msgstr ""
+msgstr "Assistentiemodus"
 
 #: models/customer.py:164
 msgid ""
 "When enabled, Repanier shows additional guidance to help this user operate "
 "safely."
 msgstr ""
+"Indien ingeschakeld, toont Repanier extra begeleiding om deze gebruiker "
+"veilig te laten werken."
 
 #: models/customer.py:167
 msgid "Valid email"
@@ -3886,7 +3888,7 @@ msgstr "incl. btw"
 
 #: templates/admin/repanier/product/change_list.html:41
 msgid "Price multiplier"
-msgstr ""
+msgstr "Prijsvermenigvuldiger"
 
 #: templates/admin/repanier/product/change_list.html:44
 msgid "Edit producer"
@@ -4103,7 +4105,7 @@ msgstr "Verdeel dit totaal over de gefactureerde hoeveelheden."
 #: templates/repanier/admin/closing_adjust_basket_partial.html:65
 #: templates/repanier/admin/closing_adjust_offer_partial.html:100
 msgid "Preview only — changes are not saved yet."
-msgstr ""
+msgstr "Alleen voorbeeld — wijzigingen zijn nog niet opgeslagen."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:77
 msgid "Catalogue producer sheet"
@@ -4111,7 +4113,7 @@ msgstr "Producentenfiche in catalogus"
 
 #: templates/repanier/admin/closing_adjust_offer_partial.html:7
 msgid "available"
-msgstr ""
+msgstr "beschikbaar"
 
 #: templates/repanier/admin/closing_adjust_offer_partial.html:19
 msgid "Name (this delivery)"
@@ -5501,6 +5503,9 @@ msgid ""
 "purchase details, and in-progress/not-accounted items on a second sheet. "
 "Select exactly one member."
 msgstr ""
+"Volledige ledenhistoriek: contact, huidig saldo, geboekte facturen met "
+"aankoopdetails, en lopende/niet-geboekte items op een tweede blad. Selecteer "
+"exact één lid."
 
 #: views/accounting_exports_view.py:647 xlsx/xlsx_accounting_exports.py:645
 msgid "Producer report"
@@ -5512,6 +5517,9 @@ msgid ""
 "sale details, and in-progress/not-accounted items on a second sheet. Select "
 "exactly one producer."
 msgstr ""
+"Volledige producentenhistoriek: contact, huidig saldo, geboekte facturen met "
+"verkoopdetails, en lopende/niet-geboekte items op een tweede blad. Selecteer "
+"exact één producent."
 
 #: views/accounting_exports_view.py:660
 msgid "Accounting report (permanence)"
@@ -5890,11 +5898,11 @@ msgstr ""
 
 #: xlsx/xlsx_accounting_exports.py:471 xlsx/xlsx_accounting_exports.py:890
 msgid "Type"
-msgstr ""
+msgstr "Type"
 
 #: xlsx/xlsx_accounting_exports.py:472
 msgid "Level"
-msgstr ""
+msgstr "Niveau"
 
 #: xlsx/xlsx_accounting_exports.py:474 xlsx/xlsx_accounting_exports.py:891
 msgid "Reference / description"
