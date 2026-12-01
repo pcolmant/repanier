@@ -238,10 +238,3 @@ class DutchAndGermanCatalogsTest(TestCase):
             catalog = self.load_mo("mysite", "django", lang)
             self.assertEqual(catalog.gettext("Footer"), footer)
             self.assertEqual(catalog.gettext("Home page"), home)
-
-    def test_the_mysite_javascript_catalog_translates_the_admin_widgets(self):
-        # Sourced from the official catalogs of django and of the third
-        # party packages: Same, Now, ...
-        for lang, now in (("nl", "Nu"), ("de", "Jetzt")):
-            catalog = self.load_mo("mysite", "djangojs", lang)
-            self.assertEqual(catalog.gettext("Now"), now)

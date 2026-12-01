@@ -6,7 +6,7 @@ from django.db import models
 from django.db.models import Sum, DecimalField, F
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.formats import number_format
+from django.utils.formats import date_format, number_format
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from repanier.accounting_policy import AccountingPolicy
@@ -200,7 +200,7 @@ class Producer(models.Model):
     get_products.short_description = EMPTY_STRING
 
     def get_admin_date_balance(self):
-        return timezone.now().strftime(settings.DJANGO_SETTINGS_DATETIME)
+        return date_format(timezone.now().date())
 
     get_admin_date_balance.short_description = _("Balance date")
 
@@ -380,29 +380,21 @@ class Producer(models.Model):
         )
         if producer_last_invoice is not None:
             total_price_with_tax = producer_last_invoice.get_total_price_with_tax()
-            if total_price_with_tax < DECIMAL_ZERO:
-                return format_html(
-                    '<span style="color:#298A08">{}</span>',
-                    number_format(total_price_with_tax, 2),
-                )
-            elif total_price_with_tax == DECIMAL_ZERO:
-                return format_html(
-                    '<span style="color:#32CD32">{}</span>',
-                    number_format(total_price_with_tax, 2),
-                )
-            elif total_price_with_tax > 30:
-                return format_html(
-                    '<span style="color:red">{}</span>',
-                    number_format(total_price_with_tax, 2),
-                )
+            amount = getattr(total_price_with_tax, "amount", total_price_with_tax)
+            if amount < DECIMAL_ZERO:
+                color = "#298A08"
+            elif amount == DECIMAL_ZERO:
+                color = "#32CD32"
+            elif amount > 30:
+                color = "red"
             else:
-                return format_html(
-                    '<span style="color:#696969">{}</span>',
-                    number_format(total_price_with_tax, 2),
-                )
+                color = "#696969"
+            return format_html(
+                '<span style="color:{}">{}</span>', color, total_price_with_tax
+            )
         else:
             return format_html(
-                '<span style="color:#32CD32">{}</span>', number_format(0, 2)
+                '<span style="color:#32CD32">{}</span>', RepanierMoney(0)
             )
 
     get_last_invoice.short_description = _("Last accounting entry")

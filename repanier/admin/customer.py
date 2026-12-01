@@ -451,49 +451,52 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
     get_customer_cockpit.short_description = _("Actions")
 
     def get_balance(self, customer):
-        balance_html = customer.get_balance()
-        request = getattr(self, "_current_request", None)
-        if (
-            request is not None
-            and request.user.is_invoice_manager
-            and AccountingPolicy.is_internal_bank()
-        ):
-            add_movement_url = "{}?customer={}&business_reason={}".format(
-                reverse("admin:repanier_bankaccount_add"),
-                customer.id,
-                BankAccountBusinessReason.CUSTOMER_PAYMENT,
-            )
-            return format_html(
-                '<span style="white-space:nowrap">{}&nbsp;&nbsp;<a href="{}" class="repanier-a-info">{}</a></span>',
-                balance_html,
-                add_movement_url,
-                _("Add movement"),
-            )
-        return balance_html
+        return customer.get_balance()
 
     get_balance.short_description = _("Balance")
     get_balance.admin_order_field = "balance"
 
     def get_list_display(self, request):
         self._current_request = request
-        if AccountingPolicy.is_internal_bank():
+        view = request.GET.get("view")
+        can_accounting = (
+            AccountingPolicy.is_internal_bank() and request.user.is_invoice_manager
+        )
+        if can_accounting and view != "management":
             return (
                 "get_member",
                 "get_balance",
-                "may_order",
-                "long_basket_name",
-                "phone1",
-                "get_email",
-                "get_last_login",
+                "get_admin_date_balance",
+                "membership_fee_valid_until",
+                "get_customer_cockpit",
             )
-        return (
+        fields = [
             "get_member",
+            "is_active",
             "may_order",
+        ]
+        if AccountingPolicy.use_groups() and Customer.objects.filter(is_group=True).exists():
+            fields.append("group")
+        fields += [
             "long_basket_name",
             "phone1",
             "get_email",
+            "valid_email",
             "get_last_login",
+            "is_assistance_enabled",
+        ]
+        if AccountingPolicy.is_internal_bank():
+            fields.append("membership_fee_valid_until")
+        return tuple(fields)
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        can_accounting = (
+            AccountingPolicy.is_internal_bank() and request.user.is_invoice_manager
         )
+        extra_context["can_switch_accounting_view"] = can_accounting
+        extra_context["current_view_is_management"] = request.GET.get("view") == "management"
+        return super().changelist_view(request, extra_context=extra_context)
 
     def get_fieldsets(self, request, customer=None):
         self._current_request = request

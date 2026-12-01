@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 00:27+0100\n"
-"PO-Revision-Date: 2026-12-01 01:23+0100\n"
+"PO-Revision-Date: 2026-12-01 10:01+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
 "Language: nl\n"
@@ -401,6 +401,12 @@ msgstr "Deze mandnaam {} is al aan een andere gebruiker toegewezen."
 #: admin/group.py:139 views/accounting_exports_view.py:771
 msgid "Accounting"
 msgstr "Boekhouding"
+
+msgid "Accounting view"
+msgstr "Boekhoudkundige weergave"
+
+msgid "Management view"
+msgstr "Beheerweergave"
 
 #: admin/customer.py:322 admin/group.py:149 admin/producer.py:132
 msgid "Export the list of products purchased in {}"

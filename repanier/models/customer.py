@@ -8,6 +8,7 @@ from django.db import connection
 from django.db.models import Sum, DecimalField
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
@@ -250,7 +251,7 @@ class Customer(models.Model):
         return customer
 
     def get_admin_date_balance(self):
-        return timezone.now().strftime(settings.DJANGO_SETTINGS_DATETIME)
+        return date_format(timezone.now().date())
 
     get_admin_date_balance.short_description = _("Balance date")
 

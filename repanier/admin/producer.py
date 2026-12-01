@@ -6,14 +6,20 @@ from django.contrib import admin
 from django.db.models import Count, Q
 from django.forms import Textarea, TextInput, EmailInput
 from django.http import HttpResponse, HttpResponseRedirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from import_export import resources, fields
 from import_export.admin import ImportExportMixin
 from import_export.formats.base_formats import CSV, XLSX
 from import_export.widgets import CharWidget
-from repanier.const import DECIMAL_ONE, DECIMAL_ZERO, EMPTY_STRING
+from repanier.const import (
+    BankAccountBusinessReason,
+    DECIMAL_ONE,
+    DECIMAL_ZERO,
+    EMPTY_STRING,
+)
 from repanier.middleware import get_query_filters
 from repanier.models.producer import Producer
 from repanier.tools import web_services_activated
@@ -264,12 +270,70 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
     #         form_klass=ImportStockForm,
     #     )
 
+    def get_producer_cockpit(self, producer):
+        request = getattr(self, "_current_request", None)
+        if (
+            request is None
+            or not request.user.is_invoice_manager
+            or not AccountingPolicy.is_internal_bank()
+        ):
+            return EMPTY_STRING
+        movements_url = "{}?producer__id__exact={}".format(
+            reverse("admin:repanier_bankaccount_changelist"),
+            producer.id,
+        )
+        add_movement_url = "{}?producer={}&business_reason={}".format(
+            reverse("admin:repanier_bankaccount_add"),
+            producer.id,
+            BankAccountBusinessReason.PRODUCER_PAYMENT,
+        )
+        return format_html(
+            '<span style="white-space:nowrap">'
+            '<a href="{}" class="repanier-a-info">{}</a>&nbsp;&nbsp;'
+            '<a href="{}" class="repanier-a-info">{}</a>'
+            "</span>",
+            movements_url,
+            _("Movements"),
+            add_movement_url,
+            _("Add movement"),
+        )
+
+    get_producer_cockpit.short_description = _("Actions")
+
     def get_list_display(self, request):
-        list_display = ["__str__", "get_products"]
+        self._current_request = request
+        view = request.GET.get("view")
+        can_accounting = (
+            AccountingPolicy.is_internal_bank() and request.user.is_invoice_manager
+        )
+        if can_accounting and view != "management":
+            return [
+                "__str__",
+                "get_products",
+                "get_balance",
+                "get_admin_date_balance",
+                "get_last_invoice",
+                "get_producer_cockpit",
+            ]
+        fields = [
+            "__str__",
+            "get_products",
+            "is_active",
+            "phone1",
+            "email",
+        ]
         if AccountingPolicy.is_internal_bank():
-            list_display += ["get_balance"]
-        list_display += ["phone1", "email"]
-        return list_display
+            fields.append("minimum_order_value")
+        return fields
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        can_accounting = (
+            AccountingPolicy.is_internal_bank() and request.user.is_invoice_manager
+        )
+        extra_context["can_switch_accounting_view"] = can_accounting
+        extra_context["current_view_is_management"] = request.GET.get("view") == "management"
+        return super().changelist_view(request, extra_context=extra_context)
 
     def get_fieldsets(self, request, producer=None):
         fields_basic = [

@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 00:27+0100\n"
-"PO-Revision-Date: 2026-12-01 01:23+0100\n"
+"PO-Revision-Date: 2026-12-01 10:01+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language: fr\n"
@@ -402,6 +402,12 @@ msgstr "Ce nom de panier {} est déjà attribué à un autre membre."
 #: admin/group.py:139 views/accounting_exports_view.py:771
 msgid "Accounting"
 msgstr "Comptabilisation"
+
+msgid "Accounting view"
+msgstr "Vue comptabilité"
+
+msgid "Management view"
+msgstr "Vue gestion"
 
 #: admin/customer.py:322 admin/group.py:149 admin/producer.py:132
 msgid "Export the list of products purchased in {}"

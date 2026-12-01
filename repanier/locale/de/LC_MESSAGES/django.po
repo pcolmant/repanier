@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 00:27+0100\n"
-"PO-Revision-Date: 2026-12-01 01:20+0100\n"
+"PO-Revision-Date: 2026-12-01 10:02+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
 "Language: de\n"
@@ -406,6 +406,12 @@ msgstr "Dieser Korbname {} ist bereits einem anderen Benutzer zugewiesen."
 #: admin/group.py:139 views/accounting_exports_view.py:771
 msgid "Accounting"
 msgstr "Buchhaltung"
+
+msgid "Accounting view"
+msgstr "Buchhaltungsansicht"
+
+msgid "Management view"
+msgstr "Verwaltungsansicht"
 
 #: admin/customer.py:322 admin/group.py:149 admin/producer.py:132
 msgid "Export the list of products purchased in {}"
