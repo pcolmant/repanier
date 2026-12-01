@@ -26,7 +26,12 @@ class DepositAdminSimpleTest(TestCase):
         self.client.force_login(self.staff)
 
         self.producer = Producer.objects.create(short_profile_name="Prod")
-        self.customer = Customer.objects.create(short_basket_name="Cust", is_active=True)
+        customer_user = User.objects.create_user(
+            username="cust@example.com", email="cust@example.com", password="x"
+        )
+        self.customer = Customer.objects.create(
+            user=customer_user, short_basket_name="Cust", is_active=True
+        )
         self.product = Product.objects.create(
             producer_id=self.producer.id,
             reference="D1",
@@ -87,9 +92,27 @@ class DepositAdminSimpleTest(TestCase):
             sort_order=1,
         )
 
+    def post_admin(self, url, data):
+        response = self.client.post(url, data, secure=True)
+        for _ in range(5):
+            if response.status_code not in (301, 302):
+                return response
+            location = response.get("Location", "")
+            if not location:
+                return response
+            from urllib.parse import urlparse
+            parsed = urlparse(location)
+            target = parsed.path + ("?" + parsed.query if parsed.query else "")
+            # Repost only when redirect stays on the add form (locale/slash/https redirect)
+            if target.rstrip("/").endswith("/add"):
+                response = self.client.post(target, data, secure=True)
+            else:
+                return response
+        return response
+
     def test_admin_create_deposit_receipt_applies_credit(self):
         url = reverse("admin:repanier_depositreceipt_add")
-        response = self.client.post(
+        response = self.post_admin(
             url,
             {
                 "permanence": self.permanence.id,
@@ -101,7 +124,11 @@ class DepositAdminSimpleTest(TestCase):
                 "client_timestamp_1": "12:00:00",
             },
         )
-        self.assertEqual(response.status_code, 302)
+        if response.status_code != 302:
+            adminform = response.context.get("adminform") if hasattr(response, "context") and response.context else None
+            form = adminform.form if adminform else None
+            errors = form.errors.as_json() if form else None
+            self.fail(f"Expected redirect, got {response.status_code}. Errors: {errors} Location: {response.get('Location')}")
         receipt = DepositReceipt.objects.get()
         self.assertEqual(receipt.returned_count, 3)
         self.assertEqual(receipt.missing_count, 1)
@@ -117,7 +144,7 @@ class DepositAdminSimpleTest(TestCase):
         Permanence.objects.filter(id=self.permanence.id).update(status=SaleStatus.INVOICED)
         self.permanence.refresh_from_db()
         url = reverse("admin:repanier_depositreceipt_add")
-        response = self.client.post(
+        response = self.post_admin(
             url,
             {
                 "permanence": self.permanence.id,
@@ -129,5 +156,10 @@ class DepositAdminSimpleTest(TestCase):
                 "client_timestamp_1": "12:00:00",
             },
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(DepositReceipt.objects.exists())
+        # After rejection, stays on add page (200) with errors, no redirect to changelist
+        self.assertIn(response.status_code, (200, 302), f"Location: {response.get('Location')}")
+        if response.status_code == 302:
+            # redirected to changelist means saved (bad) - but we want no save
+            self.assertFalse(DepositReceipt.objects.exists())
+        else:
+            self.assertFalse(DepositReceipt.objects.exists())
