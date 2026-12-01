@@ -312,6 +312,7 @@ class CancelPreparedRowActionsTest(TestCase):
         self.build_and_login(status=SaleStatus.PLANNED)
         row = self.row_actions(self.permanence)
         self.assertIn("/cancel-prepared/", row)
+        self.assertIn("/merge-permanence/", row)
         # The cancel button of a scheduled permanence crosses out a
         # shop - nothing has been delivered - while the cancel delivery
         # button of the closed rows crosses out a truck. Font Awesome 6
@@ -320,7 +321,7 @@ class CancelPreparedRowActionsTest(TestCase):
         self.assertIn("fa-ban", row)
         # Every button carries a tooltip, and it stays terse: at most
         # two translated words, no help sentence anymore.
-        self.assertEqual(row.count("data-repanier-tooltip="), 3)
+        self.assertEqual(row.count("data-repanier-tooltip="), 4)
         self.assertNotIn("data-repanier-help=", row)
         for tooltip in re.findall(r'data-repanier-tooltip="([^"]*)"', row):
             self.assertLessEqual(len(tooltip.split()), 2)
@@ -340,9 +341,10 @@ class CancelPreparedRowActionsTest(TestCase):
         row = self.row_actions(self.permanence)
         # The very same action as the payment screen, reversible from
         # there with restore_delivery
+        self.assertIn("/merge-permanence/", row)
         self.assertIn("/cancel-delivery/", row)
         self.assertNotIn("/cancel-prepared/", row)
-        self.assertEqual(row.count("data-repanier-tooltip="), 1)
+        self.assertEqual(row.count("data-repanier-tooltip="), 2)
         self.assertNotIn("data-repanier-help=", row)
         for tooltip in re.findall(r'data-repanier-tooltip="([^"]*)"', row):
             self.assertLessEqual(len(tooltip.split()), 2)
@@ -362,7 +364,7 @@ class CancelPreparedRowActionsTest(TestCase):
             row = self.row_actions(self.permanence)
             self.assertIn("/archive/", row)
             self.assertIn("fa-archive", row)
-            self.assertEqual(row.count("data-repanier-tooltip="), 2)
+            self.assertEqual(row.count("data-repanier-tooltip="), 3)
             # The archive button sits to the right of the cancel one
             self.assertLess(
                 row.index("/cancel-delivery/"), row.index("/archive/")

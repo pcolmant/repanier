@@ -1,0 +1,48 @@
+{% extends "admin/change_form.html" %}
+{% load i18n l10n static repanier_admin_tags %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% static 'admin/js/vendor/jquery/jquery.min.js' %}"></script>
+    {{ form.media }}
+    <script src="{% static 'admin/js/jquery.init.js' %}"></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs">
+        {% translate 'Manage' %}
+        &rsaquo; <a href="{% url 'admin:repanier_permanenceinpreparation_changelist' %}">{% translate 'Offers in preparation' %}</a>
+        &rsaquo; {{ permanence }}
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div id="content-main">
+        <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form">{% csrf_token %}
+            <h1>{{ permanence }}</h1>
+            <p>{% blocktranslate with target=permanence %}Merge another permanence into <strong>{{ target }}</strong>.{% endblocktranslate %}</p>
+            <p>{% translate "Quantities for the same product will be cumulated. Products only present in the source permanence will be moved to the target permanence." %}</p>
+            <p>{% translate "The source permanence will be removed after the merge. This action is intended before effective preparation and is blocked in case of incompatible data." %}</p>
+            <fieldset class="module aligned">
+                <div class="form-row field-source_permanence">
+                    {{ form.source_permanence.errors }}
+                    <div>
+                        <label for="{{ form.source_permanence.id_for_label }}" class="required" style="display:block; margin-bottom: 1rem;">{{ form.source_permanence.label }}:</label>
+                        <div style="max-width: 45rem;">
+                            {{ form.source_permanence }}
+                        </div>
+                        {% if form.source_permanence.help_text %}
+                            <div class="help">{{ form.source_permanence.help_text|safe }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </fieldset>
+            <div class="submit-row">
+                <input type="submit" name="apply" value="{% translate "Merge" %}" class="default">
+                <input type="submit" name="cancel" value="{% translate "No, cancel the action" %}" formnovalidate>
+            </div>
+            <input type="hidden" name="{{ action_checkbox_name }}" value="{{ permanence.id|unlocalize }}"/>
+            <input type="hidden" name="action" value="{{ action }}"/>
+        </form>
+    </div>
+{% endblock %}

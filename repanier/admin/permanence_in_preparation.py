@@ -11,6 +11,7 @@ from django.urls import reverse_lazy, reverse, path
 from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from dal import autocomplete
 from django.utils.translation import gettext_lazy as _
 
 import repanier.apps
@@ -21,6 +22,7 @@ from repanier.admin.forms import (
     OpenAndSendOfferForm,
     CloseAndSendOrderForm,
     GeneratePermanenceForm,
+    MergePermanenceForm,
 )
 from repanier.admin.sale import (
     ProducerAutocomplete,
@@ -45,10 +47,40 @@ from repanier.models.purchase import Purchase
 from repanier.models.staff import Staff
 from repanier.task import task_order
 from repanier.task.task_order import open_order, close_order
+from repanier.permanence_merge import PermanenceMergeError, merge_permanence
 from repanier.tools import get_recurrence_dates, get_repanier_template_name, get_repanier_static_name
 
 
 logger = logging.getLogger(__name__)
+
+class PermanenceMergeAutocomplete(autocomplete.Select2QuerySetView):
+    model = Permanence
+    search_fields = ["short_name_v2"]
+
+    def get_queryset(self):
+        if not self.request.user.is_staff:
+            return Permanence.objects.none()
+        target_id = self.kwargs.get("target_id")
+        target = Permanence.objects.filter(id=target_id).first()
+        if target is None:
+            return Permanence.objects.none()
+        from django.db.models import Count
+
+        qs = (
+            Permanence.objects.filter(
+                status=target.status,
+                with_delivery_point=target.with_delivery_point,
+                master_permanence__isnull=True,
+            )
+            .exclude(id=target.id)
+            .annotate(child_count=Count("child_permanence"))
+            .filter(child_count=0)
+            .order_by("permanence_date", "id")
+        )
+        if self.q:
+            qs = qs.filter(short_name_v2__icontains=self.q)
+        return qs
+
 
 @admin.register(PermanenceInPreparation)
 class PermanenceInPreparationAdmin(SaleAdmin):
@@ -152,6 +184,16 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 "<int:permanence_id>/generate-permanence/",
                 self.admin_site.admin_view(self.generate_permanence),
                 name="generate-permanence",
+            ),
+            path(
+                "<int:permanence_id>/merge-permanence/",
+                self.admin_site.admin_view(self.merge_permanence),
+                name="merge-permanence",
+            ),
+            path(
+                "<int:target_id>/merge-autocomplete/",
+                PermanenceMergeAutocomplete.as_view(),
+                name="merge-permanence-autocomplete",
             ),
         ]
         return custom_urls + urls
@@ -563,7 +605,58 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             },
         )
 
+    @check_cancel_in_post
+    @check_permanence((SaleStatus.PLANNED, SaleStatus.CLOSED, SaleStatus.SEND))
+    def merge_permanence(self, request, permanence_id, permanence=None):
+        if "cancel" in request.POST:
+            return HttpResponseRedirect(self.get_redirect_to_change_list_url())
+        if "apply" in request.POST:
+            form = MergePermanenceForm(request.POST, target_permanence=permanence)
+            if form.is_valid():
+                source = form.cleaned_data["source_permanence"]
+                try:
+                    merge_permanence(permanence, source)
+                except PermanenceMergeError as exc:
+                    self.message_user(request, str(exc), messages.ERROR)
+                    return HttpResponseRedirect(
+                        add_filter(
+                            reverse("admin:merge-permanence", args=[permanence.pk])
+                        )
+                    )
+                self.message_user(
+                    request,
+                    _("Permanence '%(source)s' merged into '%(target)s'.")
+                    % {"source": source, "target": permanence},
+                    messages.INFO,
+                )
+                return HttpResponseRedirect(self.get_redirect_to_change_list_url())
+        else:
+            form = MergePermanenceForm(target_permanence=permanence)
+
+        template_name = get_repanier_template_name(
+            "admin/confirm_merge_permanence.html"
+        )
+        return render(
+            request,
+            template_name,
+            {
+                **self.admin_site.each_context(request),
+                "action": "merge_permanence",
+                "permanence": permanence,
+                "form": form,
+                "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            },
+        )
+
     def get_row_actions(self, permanence):
+        merge_url = add_filter(
+            reverse("admin:merge-permanence", args=[permanence.pk])
+        )
+        merge_button = format_html(
+            '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-object-group"></i></a> ',
+            merge_url,
+            _("Merge"),
+        )
 
         if permanence.status == SaleStatus.PLANNED.value:
             # The cancel button of a scheduled permanence carries a
@@ -573,10 +666,12 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             # crossed out truck.
             return format_html(
                 '<div class="repanier-button-row">'
+                '{}'
                 '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-retweet"></i></a> '
                 '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-play" style="color: #32CD32;"></i></a> '
                 '<a class="repanier-a-tooltip repanier-a-cancel repanier-a-cancel-prepared" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fa-solid fa-shop fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
                 "</div>",
+                merge_button,
                 add_filter(reverse("admin:generate-permanence", args=[permanence.pk])),
                 _("Duplicate"),
                 add_filter(
@@ -589,9 +684,8 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 _("Cancel this permanence"),
             )
         elif permanence.status == SaleStatus.OPENED.value:
-            # Orders may already be placed: no shortcut allows to get
-            # rid of the permanence here. The staff closes the orders -
-            # or goes back to scheduled - before cancelling anything.
+            # Orders may already be placed: do not offer merge here to
+            # avoid disturbing customers while they are ordering.
             return format_html(
                 '<div class="repanier-button-row">'
                 '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-pencil-alt"></i></a> '
@@ -605,6 +699,11 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                     reverse("admin:permanence-close-order", args=[permanence.pk])
                 ),
                 _("Close orders"),
+            )
+        elif permanence.status == SaleStatus.CLOSED.value:
+            return format_html(
+                '<div class="repanier-button-row">{}</div>',
+                merge_button,
             )
         elif permanence.status == SaleStatus.SEND.value:
             # Same action as the payment screen: cancel_delivery of
@@ -632,9 +731,11 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 archive_url += "back=" + quote(back_url, safe="")
                 return format_html(
                     '<div class="repanier-button-row">'
+                    '{}'
                     '<a class="repanier-a-tooltip repanier-a-cancel repanier-a-cancel-prepared" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
                     '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-archive" style="color: #32CD32;"></i></a>'
                     "</div>",
+                    merge_button,
                     cancel_delivery_url,
                     _("Cancel the delivery"),
                     archive_url,
@@ -642,8 +743,10 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 )
             return format_html(
                 '<div class="repanier-button-row">'
+                '{}'
                 '<a class="repanier-a-tooltip repanier-a-cancel repanier-a-cancel-prepared" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
                 "</div>",
+                merge_button,
                 cancel_delivery_url,
                 _("Cancel the delivery"),
             )

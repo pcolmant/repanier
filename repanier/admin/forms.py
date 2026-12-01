@@ -1,3 +1,4 @@
+from dal import autocomplete
 from django import forms
 from django.contrib.admin.widgets import AdminDateWidget
 from django.forms.formsets import formset_factory
@@ -50,6 +51,49 @@ class GeneratePermanenceForm(forms.Form):
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop("request", None)
         super().__init__(*args, **kwargs)
+
+
+class MergePermanenceForm(forms.Form):
+    source_permanence = forms.ModelChoiceField(
+        label=_("Permanence to merge into this one"),
+        queryset=None,
+        required=True,
+    )
+
+    def __init__(self, *args, **kwargs):
+        self.target_permanence = kwargs.pop("target_permanence", None)
+        super().__init__(*args, **kwargs)
+        from django.urls import reverse
+
+        from repanier.models.permanence import Permanence
+
+        qs = Permanence.objects.none()
+        if self.target_permanence is not None:
+            from django.db.models import Count
+
+            qs = (
+                Permanence.objects.filter(
+                    status=self.target_permanence.status,
+                    with_delivery_point=self.target_permanence.with_delivery_point,
+                    master_permanence__isnull=True,
+                )
+                .exclude(id=self.target_permanence.id)
+                .annotate(child_count=Count("child_permanence"))
+                .filter(child_count=0)
+                .order_by("permanence_date", "id")
+            )
+            self.fields["source_permanence"].widget = autocomplete.ModelSelect2(
+                url=reverse(
+                    "admin:merge-permanence-autocomplete",
+                    args=[self.target_permanence.id],
+                ),
+                attrs={
+                    "data-minimum-input-length": 0,
+                    "data-width": "100%",
+                    "style": "max-width: 45rem;",
+                },
+            )
+        self.fields["source_permanence"].queryset = qs
 
 
 class PermanenceInvoicedForm(forms.Form):
