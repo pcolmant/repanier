@@ -233,3 +233,6 @@ class DepositReceipt(models.Model):
                 name="repa_dep_receipt_idx01",
             )
         ]
+
+    def __str__(self):
+        return f"{self.permanence} - {self.customer or '-'} ({self.container_type})"
