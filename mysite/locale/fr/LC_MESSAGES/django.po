@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 21:02+0100\n"
-"PO-Revision-Date: 2026-11-30 23:09+0100\n"
+"PO-Revision-Date: 2026-12-01 01:05+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: LANGUAGE <pcolmant@gmail.com>\n"
 "Language: fr\n"
@@ -61,66 +61,3 @@ msgstr "Contenu"
 #: _a_dev_site/common_settings.py:1094
 msgid "Footer"
 msgstr "Pied de page"
-
-#~ msgid "Bootstrap page"
-#~ msgstr "Page Bootstrap"
-
-#~ msgid "Bootstrap page with menu on left"
-#~ msgstr "Page Bootstrap avec menu à gauche"
-
-#~ msgid "mobile phones"
-#~ msgstr "GSM"
-
-#~ msgid "tablets"
-#~ msgstr "Tablettes"
-
-#~ msgid "laptops"
-#~ msgstr "Ecrans classiques"
-
-#~ msgid "large desktops"
-#~ msgstr "Ecrans larges"
-
-#~ msgid "Bootstrap Content"
-#~ msgstr "Contenu"
-
-#~ msgid "none"
-#~ msgstr "aucun"
-
-#~ msgid "vat 2.5%"
-#~ msgstr "TVA 2,5%"
-
-#~ msgid "vat 3.8%"
-#~ msgstr "TVA 3,8%"
-
-#~ msgid "vat 8%"
-#~ msgstr "TVA 8%"
-
-#~ msgid "vat 2.1%"
-#~ msgstr "TVA 2,1%"
-
-#~ msgid "vat 5.5%"
-#~ msgstr "TVA 5,5%"
-
-#~ msgid "vat 10%"
-#~ msgstr "TVA 10%"
-
-#~ msgid "vat 20%"
-#~ msgstr "TVA 20%"
-
-#~ msgid "vat 4%"
-#~ msgstr "TVA 4%"
-
-#~ msgid "vat 21%"
-#~ msgstr "TVA 21%"
-
-#~ msgid "vat 6%"
-#~ msgstr "TVA 6%"
-
-#~ msgid "vat 12%"
-#~ msgstr "TVA 12%"
-
-#~ msgid "Accueil"
-#~ msgstr "Acceuil"
-
-#~ msgid "Page sans menu a gauche"
-#~ msgstr "Zipo"

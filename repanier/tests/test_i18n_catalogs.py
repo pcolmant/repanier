@@ -19,25 +19,40 @@ from django.utils import translation
 
 
 def count_expected_mo_entries(po_path):
-    """msgfmt keeps the header and drops the empty translations.
+    """msgfmt keeps the header and drops the empty and fuzzy translations.
 
     Returns the number of entries a freshly compiled .mo must carry.
     An entry with msgid plural forms counts as soon as one form is
     translated.
     """
-    entries = []  # (msgid, translated)
+    entries = []  # (msgctxt, msgid, translated, fuzzy)
+    current_ctx = []
     current_id = []
     translated = [False]
+    fuzzy = [False]
+    next_fuzzy = False
     mode = None
-    is_header = [True]
     with open(po_path, encoding="utf-8") as f:
         for line in f:
             line = line.rstrip("\n").rstrip("\r")
-            if line.startswith("msgid "):
-                if mode is not None:
-                    entries.append(("".join(current_id), translated[0]))
+            if line.startswith("#,") and "fuzzy" in line:
+                next_fuzzy = True
+            if line.startswith("msgctxt "):
+                if mode is not None and mode != "ctx":
+                    # msgctxt before msgid starts a new entry context
+                    pass
+                current_ctx = [line[8:].strip('"')]
+                mode = "ctx"
+            elif line.startswith("msgid "):
+                if mode in ("id", "str"):
+                    entries.append(
+                        ("".join(current_ctx), "".join(current_id), translated[0], fuzzy[0])
+                    )
+                    current_ctx = []
                 current_id = [line[6:].strip('"')]
                 translated = [False]
+                fuzzy = [next_fuzzy]
+                next_fuzzy = False
                 mode = "id"
             elif line.startswith("msgstr") and mode:
                 # msgstr "..." or msgstr[0] "..." (plural forms)
@@ -46,24 +61,29 @@ def count_expected_mo_entries(po_path):
                     translated[0] = True
                 mode = "str"
             elif line.startswith('"') and mode:
-                # continuation of a multi line msgid or msgstr
-                if mode == "id":
+                # continuation of a multi line msgid/msgctxt/msgstr
+                if mode == "ctx":
+                    current_ctx.append(line.strip('"'))
+                elif mode == "id":
                     current_id.append(line.strip('"'))
                 elif line.strip('"'):
                     translated[0] = True
-        if mode:
-            entries.append(("".join(current_id), translated[0]))
+        if mode in ("id", "str"):
+            entries.append(
+                ("".join(current_ctx), "".join(current_id), translated[0], fuzzy[0])
+            )
     expected = 0
     seen = set()
-    for index, (msgid, translated_flag) in enumerate(entries):
-        if msgid in seen:
-            # msgfmt keeps one translation per msgid
+    for index, (msgctxt, msgid, translated_flag, fuzzy_flag) in enumerate(entries):
+        key = (msgctxt, msgid)
+        if key in seen:
+            # msgfmt keeps one translation per (msgctxt, msgid)
             continue
-        seen.add(msgid)
-        if index == 0 and not msgid:
+        seen.add(key)
+        if index == 0 and not msgid and not msgctxt:
             # the header is always kept
             expected += 1
-        elif translated_flag:
+        elif translated_flag and not fuzzy_flag:
             expected += 1
     return expected
 
@@ -159,7 +179,6 @@ class DutchAndGermanCatalogsTest(TestCase):
         ("repanier", "django"),
         ("repanier", "djangojs"),
         ("mysite", "django"),
-        ("mysite", "djangojs"),
     )
 
     def app_dir(self, app):

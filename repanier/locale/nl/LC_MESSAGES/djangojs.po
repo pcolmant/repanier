@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 21:08+0100\n"
-"PO-Revision-Date: 2026-11-30 23:08+0100\n"
+"POT-Creation-Date: 2026-12-01 00:46+0100\n"
+"PO-Revision-Date: 2026-12-01 01:02+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
 "Language: nl\n"
@@ -21,19 +21,3 @@ msgstr "Nieuwe informatie niet opgeslagen. Wilt u de pagina verlaten?"
 #: static/repanier/js/admin/confirm_purchase.js:5
 msgid "✓🔐"
 msgstr "🔑 - bevestigen en vergrendelen"
-
-#: static/repanier/tom-select/js/tom-select.complete.min.js:286
-msgid "loading"
-msgstr "laden"
-
-#: static/repanier/tom-select/js/tom-select.complete.min.js:286
-msgid "no_results"
-msgstr "geen resultaten"
-
-#: static/repanier/tom-select/js/tom-select.complete.min.js:286
-msgid "not_loading"
-msgstr "in afwachting"
-
-#: static/repanier/tom-select/js/tom-select.complete.min.js:286
-msgid "option_create"
-msgstr "optie aanmaken"

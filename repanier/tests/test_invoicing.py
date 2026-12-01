@@ -213,7 +213,7 @@ class IndividualInvoicingTest(InvoicingFixtureMixin, TestCase):
         # A 10.00 payment recorded by the accounting staff before invoicing
         BankAccount.objects.create(
             customer_id=customer.id,
-            operation_date=datetime.date.today(),
+            operation_date=PAYMENT_DATE,
             operation_comment="Payment",
             bank_amount_in=D("10.00"),
         )
@@ -251,7 +251,7 @@ class IndividualInvoicingTest(InvoicingFixtureMixin, TestCase):
         )
         BankAccount.objects.create(
             customer_id=empty_customer.id,
-            operation_date=datetime.date.today(),
+            operation_date=PAYMENT_DATE,
             operation_status=BankAccountBusinessReason.CUSTOMER_PAYMENT,
             operation_comment="Payment zero",
             bank_amount_in=D("10.00"),
