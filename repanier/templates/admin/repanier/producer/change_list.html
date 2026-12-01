@@ -1,0 +1,15 @@
+{% extends "admin/import_export/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block object-tools-items %}
+    {% if can_switch_accounting_view %}
+        {% if current_view_is_management %}
+            <li><a href="?{% for k, v in request.GET.items %}{% if k != 'view' and k != 'p' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}view=accounting">{% translate "Accounting view" %}</a></li>
+        {% else %}
+            <li><a href="?{% for k, v in request.GET.items %}{% if k != 'view' and k != 'p' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}view=management">{% translate "Management view" %}</a></li>
+        {% endif %}
+    {% endif %}
+    {% include "admin/import_export/change_list_import_item.html" %}
+    {% include "admin/import_export/change_list_export_item.html" %}
+    {{ block.super }}
+{% endblock %}
