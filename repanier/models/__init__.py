@@ -31,8 +31,6 @@ from .purchase import PurchaseWoReceiver
 from .emaillog import EmailLog
 from .permanence_reminder import PermanenceReminder
 from .preparation import (
-    DepositContainerType,
-    DepositReceipt,
     PermanencePreparationAccess,
     PreparationSyncEvent,
 )

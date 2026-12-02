@@ -198,27 +198,7 @@ class AccountingExportFilters:
             "validated_by",
         ).order_by("permanence_id", "client_timestamp", "id")
 
-    def preparation_trace_receipts(self):
-        from repanier.models.preparation import DepositReceipt
 
-        queryset = DepositReceipt.objects.all()
-        if self.date_from:
-            queryset = queryset.filter(permanence__permanence_date__gte=self.date_from)
-        if self.date_to:
-            queryset = queryset.filter(permanence__permanence_date__lte=self.date_to)
-        if self.permanence_id:
-            queryset = queryset.filter(permanence_id=self.permanence_id)
-        if self.customer_ids:
-            queryset = queryset.filter(customer_id__in=self.customer_ids)
-        if self.group_id and AccountingPolicy.use_groups():
-            queryset = queryset.filter(customer__group_id=self.group_id)
-        if self.status:
-            queryset = queryset.filter(permanence__status=self.status)
-        return queryset.select_related(
-            "permanence",
-            "customer",
-            "container_type",
-        ).order_by("permanence_id", "client_timestamp", "id")
 
 
 def export_purchase_lines(filters=None):
@@ -292,32 +272,6 @@ def export_preparation_trace(filters=None):
         ws.cell(row=row, column=9, value=event.conflict_reason)
         row += 1
 
-    wb, receipts_ws = new_landscape_a4_sheet(
-        wb,
-        _("Deposit receipts"),
-        _("Accounting export"),
-        [
-            (_("Permanence"), 25),
-            (_("UUID"), 38),
-            (_("Customer"), 22),
-            (_("Container"), 22),
-            (_("Returned"), 12),
-            (_("Missing"), 12),
-            (_("Credit"), 12),
-            (_("Accounting applied"), 22),
-        ],
-    )
-    row = 2
-    for receipt in filters.preparation_trace_receipts().iterator(chunk_size=500):
-        receipts_ws.cell(row=row, column=1, value=str(receipt.permanence))
-        receipts_ws.cell(row=row, column=2, value=str(receipt.uuid))
-        receipts_ws.cell(row=row, column=3, value=str(receipt.customer) if receipt.customer else "")
-        receipts_ws.cell(row=row, column=4, value=str(receipt.container_type))
-        receipts_ws.cell(row=row, column=5, value=receipt.returned_count)
-        receipts_ws.cell(row=row, column=6, value=receipt.missing_count)
-        receipts_ws.cell(row=row, column=7, value=receipt.credit_amount.amount)
-        receipts_ws.cell(row=row, column=8, value=receipt.accounting_applied_at)
-        row += 1
     return wb
 
 

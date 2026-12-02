@@ -199,3 +199,155 @@ class MembershipFeeCancelRestoreTest(TestCase):
             customer.membership_fee_valid_until,
             utc_today() + datetime.timedelta(days=367),
         )
+
+
+class MembershipFeeForcedOnTest(TestCase):
+    def setUp(self):
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",
+            bank_account="BE99 9999 9999 9999",
+            currency="100",
+        )
+        Configuration.objects.update(
+            membership_fee=D("10.00"), membership_fee_duration=D("12")
+        )
+        configuration = Configuration.objects.first()
+        configuration.save()
+        BankAccount.objects.create(
+            operation_status=BankMovement.LATEST_TOTAL,
+            operation_date=datetime.date.today(),
+            operation_comment="Account opening",
+        )
+        self.producer = Producer.objects.create(short_profile_name="Ferme")
+
+    def _create_customer(self, username, may_order=True, valid_until=None):
+        user = User.objects.create_user(
+            username=username, email=username, password="x"
+        )
+        return Customer.objects.create(
+            user=user,
+            short_basket_name=username.split("@")[0][:25],
+            may_order=may_order,
+            represent_this_buyinggroup=False,
+            membership_fee_valid_until=valid_until or OTHER_MEMBERSHIP_START,
+        )
+
+    def _create_permanence_with_product(self, permanence_date=None):
+        permanence = Permanence.objects.create(
+            permanence_date=permanence_date or datetime.date.today(),
+            status=SaleStatus.PLANNED,
+        )
+        permanence.producers.add(self.producer)
+        product = Product.objects.create(
+            producer=self.producer,
+            long_name_v2="Produit",
+            order_unit=OrderUnit.PC,
+            producer_unit_price=D("2.50"),
+            vat_level=Vat.VAT_100,
+            stock=D("99"),
+        )
+        product.is_into_offer = True
+        product.save()
+        task_order.open_order(permanence.id, send_mail=False)
+        offer_item = Product.objects.get(id=product.id).offeritem_set.get(
+            permanence=permanence
+        )
+        return permanence, offer_item
+
+    def test_forced_on_charges_all_may_order_customers_even_without_order(self):
+        forced_on = utc_today() - datetime.timedelta(days=1)
+        Configuration.objects.update(membership_fee_forced_on=forced_on)
+        Configuration.objects.first().save()
+
+        ordering = self._create_customer("ordering@example.com")
+        non_ordering = self._create_customer("nonordering@example.com")
+        no_may_order = self._create_customer(
+            "nomay@example.com", may_order=False
+        )
+        buyinggroup = Customer.objects.filter(represent_this_buyinggroup=True).first()
+
+        permanence, offer_item = self._create_permanence_with_product()
+        CustomerInvoice.get_or_create_invoice(
+            permanence_id=permanence.id, customer_id=ordering.id, status=SaleStatus.OPENED
+        )
+        create_or_update_one_cart_item(
+            customer=ordering, offer_item_id=offer_item.id, q_order=D("1"), comment=""
+        )
+
+        task_order.close_order(
+            permanence.id, everything=True, deliveries_id=(), send_mail=False
+        )
+
+        for customer in (ordering, non_ordering):
+            customer.refresh_from_db()
+            self.assertGreaterEqual(customer.membership_fee_valid_until, forced_on)
+            invoice = CustomerInvoice.objects.get(
+                permanence_id=permanence.id, customer_id=customer.id
+            )
+            self.assertTrue(
+                invoice.purchase_set.filter(
+                    offer_item__order_unit=OrderUnit.MEMBERSHIP_FEE
+                ).exists()
+            )
+
+        no_may_order.refresh_from_db()
+        self.assertEqual(no_may_order.membership_fee_valid_until, OTHER_MEMBERSHIP_START)
+        self.assertFalse(
+            CustomerInvoice.objects.filter(
+                permanence_id=permanence.id, customer_id=no_may_order.id
+            ).exists()
+        )
+        if buyinggroup is not None:
+            self.assertFalse(
+                CustomerInvoice.objects.filter(
+                    permanence_id=permanence.id, customer_id=buyinggroup.id
+                ).filter(
+                    purchase_set__offer_item__order_unit=OrderUnit.MEMBERSHIP_FEE
+                ).exists()
+            )
+
+    def test_forced_on_is_not_reapplied_once_satisfied(self):
+        forced_on = utc_today() - datetime.timedelta(days=1)
+        Configuration.objects.update(membership_fee_forced_on=forced_on)
+        Configuration.objects.first().save()
+
+        customer = self._create_customer(
+            "once@example.com",
+            valid_until=utc_today() - datetime.timedelta(days=30),
+        )
+        permanence, offer_item = self._create_permanence_with_product()
+        CustomerInvoice.get_or_create_invoice(
+            permanence_id=permanence.id, customer_id=customer.id, status=SaleStatus.OPENED
+        )
+        create_or_update_one_cart_item(
+            customer=customer, offer_item_id=offer_item.id, q_order=D("1"), comment=""
+        )
+        task_order.close_order(
+            permanence.id, everything=True, deliveries_id=(), send_mail=False
+        )
+        customer.refresh_from_db()
+        first_valid_until = customer.membership_fee_valid_until
+        self.assertGreaterEqual(first_valid_until, forced_on)
+
+        permanence2, offer_item2 = self._create_permanence_with_product(
+            permanence_date=datetime.date.today() + datetime.timedelta(days=7)
+        )
+        CustomerInvoice.get_or_create_invoice(
+            permanence_id=permanence2.id, customer_id=customer.id, status=SaleStatus.OPENED
+        )
+        create_or_update_one_cart_item(
+            customer=customer, offer_item_id=offer_item2.id, q_order=D("1"), comment=""
+        )
+        task_order.close_order(
+            permanence2.id, everything=True, deliveries_id=(), send_mail=False
+        )
+        customer.refresh_from_db()
+        self.assertEqual(customer.membership_fee_valid_until, first_valid_until)
+        self.assertFalse(
+            CustomerInvoice.objects.filter(
+                permanence_id=permanence2.id, customer_id=customer.id
+            ).filter(
+                purchase__offer_item__order_unit=OrderUnit.MEMBERSHIP_FEE
+            ).exists()
+        )

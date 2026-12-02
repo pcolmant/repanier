@@ -62,9 +62,10 @@
                 <button type="button" class="btn btn-outline-primary" data-open-preparation-modal="express">
                     {% translate "Demande express" %}
                 </button>
-                <button type="button" class="btn btn-outline-primary" data-open-preparation-modal="deposit">
-                    {% translate "Retour / manque de consigne" %}
+                <button type="button" class="btn btn-outline-primary" data-open-preparation-modal="deposit-return">
+                    {% translate "Deposit return" %}
                 </button>
+
                 <button type="button" class="btn btn-outline-primary" data-open-preparation-modal="parcel">
                     {% translate "Litige colis" %}
                 </button>
@@ -122,26 +123,27 @@
         </div>
     </div>
 
-    <div class="modal fade" id="depositModal" tabindex="-1" aria-hidden="true">
+
+
+    <div class="modal fade" id="depositReturnModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title h5">{% translate "Container return" %}</h2>
+                    <h2 class="modal-title h5">{% translate "Deposit return" %}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <label class="form-label" for="deposit-customer">{% translate "Member" %}</label>
-                    <select id="deposit-customer" class="form-select" data-deposit-customer></select>
-                    <label class="form-label mt-3" for="deposit-type">{% translate "Container type" %}</label>
-                    <select id="deposit-type" class="form-select" data-deposit-type></select>
-                    <label class="form-label mt-3" for="deposit-returned">{% translate "Returned" %}</label>
-                    <input id="deposit-returned" class="form-control" type="number" min="0" value="0" data-deposit-returned>
-                    <label class="form-label mt-3" for="deposit-missing">{% translate "Missing" %}</label>
-                    <input id="deposit-missing" class="form-control" type="number" min="0" value="0" data-deposit-missing>
+                    <label class="form-label" for="deposit-return-customer">{% translate "Member" %}</label>
+                    <select id="deposit-return-customer" class="form-select" data-deposit-return-customer></select>
+                    <label class="form-label mt-3" for="deposit-return-product">{% translate "Deposit" %}</label>
+                    <select id="deposit-return-product" class="form-select" data-deposit-return-product></select>
+                    <label class="form-label mt-3" for="deposit-return-quantity">{% translate "Returned quantity" %}</label>
+                    <input id="deposit-return-quantity" class="form-control" type="number" min="0" step="1"
+                           value="1" data-deposit-return-quantity>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" data-submit-deposit>
-                        {% translate "Record return" %}
+                    <button type="button" class="btn btn-primary" data-submit-deposit-return>
+                        {% translate "Record deposit return" %}
                     </button>
                 </div>
             </div>

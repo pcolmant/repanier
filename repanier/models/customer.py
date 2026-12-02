@@ -403,7 +403,7 @@ class Customer(models.Model):
 
         if any_customer_invoice.exists():
             return format_html(
-                '<a href="{}" class="repanier-a-info" target="_blank" ><span style="color:{}">{}</span></a>',
+                '<a href="{}" class="repanier-a-info viewsitelink" target="_top"><span style="color:{}">{}</span></a>',
                 reverse(
                     "repanier:customer_history_view",
                     args=(self.id,),

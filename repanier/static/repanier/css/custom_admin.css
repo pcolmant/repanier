@@ -90,7 +90,7 @@ a.repanier-a-info-selected:hover, a.repanier-a-info-selected:active {
     color: var(--info-hover-text-color);
 }
 
-a.repanier-a-cancel:link, a.repanier-a-cancel:link:visited {
+a.repanier-a-cancel:link, a.repanier-a-cancel:link:visited, button.repanier-a-cancel {
     background-color: var(--info-background-color);
     color: var(--info-text-color);
     border: var(--border-height) solid var(--info-border-color);
@@ -100,9 +100,12 @@ a.repanier-a-cancel:link, a.repanier-a-cancel:link:visited {
     display: inline-block;
     border-radius: var(--border-radius);
     white-space: nowrap;
+    cursor: pointer;
+    font: inherit;
+    line-height: inherit;
 }
 
-a.repanier-a-cancel:hover, a.repanier-a-cancel:active {
+a.repanier-a-cancel:hover, a.repanier-a-cancel:active, button.repanier-a-cancel:hover, button.repanier-a-cancel:active {
     background-color: var(--info-hover-border-color);
     color: var(--info-hover-text-color);
 }
@@ -123,7 +126,7 @@ a.repanier-a-cancel-prepared > i {
     -webkit-text-stroke: 1px Tomato;
 }
 
-a.repanier-a-cancel-selected:link, a.repanier-a-cancel-selected:visited {
+a.repanier-a-cancel-selected:link, a.repanier-a-cancel-selected:visited, button.repanier-a-cancel-selected {
     background-color: var(--info-hover-border-color);
     color: var(--info-hover-text-color);
     border: var(--border-height) solid var(--info-hover-border-color);
@@ -133,9 +136,12 @@ a.repanier-a-cancel-selected:link, a.repanier-a-cancel-selected:visited {
     display: inline-block;
     border-radius: var(--border-radius);
     white-space: nowrap;
+    cursor: pointer;
+    font: inherit;
+    line-height: inherit;
 }
 
-a.repanier-a-cancel-selected:hover, a.repanier-a-cancel-selected:active {
+a.repanier-a-cancel-selected:hover, a.repanier-a-cancel-selected:active, button.repanier-a-cancel-selected:hover, button.repanier-a-cancel-selected:active {
     background-color: var(--info-hover-border-color);
     color: var(--info-hover-text-color);
 }

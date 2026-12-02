@@ -77,6 +77,7 @@ def configuration_post_save(sender, **kwargs):
         apps.REPANIER_SETTINGS_VAT_ID = config.vat_id
         apps.REPANIER_SETTINGS_MEMBERSHIP_FEE = config.membership_fee
         apps.REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION = config.membership_fee_duration
+        apps.REPANIER_SETTINGS_MEMBERSHIP_FEE_FORCED_ON = config.membership_fee_forced_on
 
         if config.currency == Currency.EUR:
             currency_display = Currency.EUR.label

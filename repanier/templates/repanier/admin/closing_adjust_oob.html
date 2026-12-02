@@ -1,6 +1,14 @@
-{% load l10n %}
+{% load i18n l10n %}
 <div id="caisse-total-calculated" hx-swap-oob="innerHTML">{{ total_calculated }}</div>
 <div id="caisse-total-to-be-invoiced" hx-swap-oob="innerHTML">{{ total_to_be_invoiced }}</div>
 {% if producer_calculated %}
 <div id="producer-calculated-{{ producer_id|unlocalize }}" hx-swap-oob="innerHTML">{{ producer_calculated }}</div>
+{% endif %}
+{% if producer_id %}
+{% if closing_count is not None %}
+<button id="producer-products-btn-{{ producer_id|unlocalize }}" hx-swap-oob="innerHTML">{% if invoice_by_basket %}{% translate "Members" %}{% else %}{% translate "Products" %}{% endif %} ({{ closing_count|default:0 }})</button>
+{% endif %}
+{% if deposit_count is not None %}
+<button id="producer-deposits-btn-{{ producer_id|unlocalize }}" hx-swap-oob="innerHTML">{% translate "Deposits" %} ({{ deposit_count|default:0 }})</button>
+{% endif %}
 {% endif %}

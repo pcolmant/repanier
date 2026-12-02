@@ -542,10 +542,12 @@ CMS_MENU_TITLE_OVERWRITE = True
 CMS_REDIRECTS = True
 CMS_ENABLE_HELP = False
 CMS_EXTRA_HELP_MENU_ITEMS = (
-    (
-        gettext("Repanier guide"),
-        "https://drive.google.com/file/d/0B16D6fVMcuF1U25kSkVraWt0Snc/view?usp=sharing&resourcekey=0-Q9lqg6-RASeZpxu_EX_51A",
-    ),
+    ("Guide administrateur (FR)", "/repanier/admin-guide/fr/"),
+    ("Beheerdersgids (NL)", "/repanier/admin-guide/nl/"),
+    ("Administratorhandbuch (DE)", "/repanier/admin-guide/de/"),
+    ("Administrator guide (EN)", "/repanier/admin-guide/en/"),
+    ("Guía de administrador (ES)", "/repanier/admin-guide/es/"),
+    ("Guida amministratore (IT)", "/repanier/admin-guide/it/"),
     (
         gettext("django CMS guide"),
         "https://docs.google.com/document/d/1f5eWyD_sxUSok436fSqDI0NHcpQ88CXQoDoQm9ZXb0s/",

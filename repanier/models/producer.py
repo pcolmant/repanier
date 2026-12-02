@@ -356,7 +356,7 @@ class Producer(models.Model):
 
         if any_producer_invoice.exists():
             return format_html(
-                '<a href="{}" class="repanier-a-info" target="_blank"><span style="color:{}">{}</span></a>',
+                '<a href="{}" class="repanier-a-info viewsitelink" target="_top"><span style="color:{}">{}</span></a>',
                 reverse("repanier:producer_invoice_view", args=(0,self.id)),
                 color,
                 -balance,

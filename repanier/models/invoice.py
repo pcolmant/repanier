@@ -645,29 +645,6 @@ class CustomerInvoice(Invoice):
             result_set["deposit"] if result_set["deposit"] is not None else DECIMAL_ZERO
         )
 
-        from repanier.models.preparation import DepositReceipt
-
-        applied_deposit_credit = (
-            DepositReceipt.objects.filter(
-                permanence_id=self.permanence_id,
-                customer_id=self.customer_id,
-                accounting_status="applied",
-            ).aggregate(
-                credit=Sum(
-                    "credit_amount",
-                    output_field=DecimalField(
-                        max_digits=8,
-                        decimal_places=2,
-                        default=DECIMAL_ZERO,
-                    ),
-                )
-            )["credit"]
-            or DECIMAL_ZERO
-        )
-        self.delta_price_with_tax.amount = (
-            self.delta_price_with_tax.amount - applied_deposit_credit
-        ).quantize(RoundUpTo.TWO_DECIMALS)
-
         self.calculate_order_transport()
         self.calculate_order_rounding()
 

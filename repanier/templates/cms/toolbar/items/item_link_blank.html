@@ -1,0 +1,3 @@
+<li class="{% if active %}cms-toolbar-item-navigation-active{% endif %}{% if disabled %} cms-toolbar-item-navigation-disabled{% endif %} {{ extra_classes|join:' ' }}">
+    <a{% if disabled %} tabindex="-1"{% endif %} href="{{ url }}" target="_blank" rel="noopener noreferrer" onclick="if(window.CMS&&CMS.API&&CMS.API.Sideframe&&CMS.API.Sideframe.close){CMS.API.Sideframe.close();}"><span>{{ name }}</span></a>
+</li>

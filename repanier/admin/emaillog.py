@@ -5,13 +5,12 @@ from repanier.models.emaillog import EmailLog
 @admin.register(EmailLog)
 class EmailLogAdmin(admin.ModelAdmin):
     list_display = (
-        "updated_at",
         "recipient_email",
         "customer__short_basket_name",
         "permanence",
         "nature",
         "status",
-        "reason",
+        "updated_at",
     )
     list_filter = ("nature", "status")
     search_fields = ("recipient_email", "customer__short_basket_name", "customer__user__email",)
@@ -25,6 +24,7 @@ class EmailLogAdmin(admin.ModelAdmin):
         "updated_at",
     )
     date_hierarchy = "updated_at"
+    ordering = ("-updated_at",)
 
     def has_add_permission(self, request):
         return False

@@ -1,0 +1,499 @@
+{% extends 'cms_page.html' %}
+{% load i18n %}
+{% block sub_content %}
+<div class="container py-3 repanier-admin-guide">
+  <div class="row">
+    <div class="col-lg-3 mb-4">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+        <h2 class="h5">Inhalt</h2>
+        <ul class="list-unstyled mb-0 small">
+          <li><a href="#modes">Drei Anwendungsfälle</a></li>
+          <li><a href="#introduction">Einleitung</a></li>
+          <li><a href="#acces">Zugang und Rollen</a></li>
+          <li><a href="#configuration">Konfiguration</a></li>
+          <li><a href="#parametres">Parameter</a></li>
+          <li><a href="#equipe">Verwaltungsteam</a></li>
+          <li><a href="#clients">Kunden und Gruppen</a></li>
+          <li class="ms-3"><a href="#groupes">Gruppenverwaltung</a></li>
+          <li class="ms-3"><a href="#points-livraison">Lieferpunkte</a></li>
+          <li><a href="#passeport">Repanier-Pass</a></li>
+          <li><a href="#producteurs">Erzeuger</a></li>
+          <li><a href="#produits">Produkte und Produkttypen</a></li>
+          <li><a href="#permanences">Permanenzen / Angebote</a></li>
+          <li><a href="#fusion">Permanenzen zusammenführen</a></li>
+          <li><a href="#preparation">Vorbereitung und Kasse</a></li>
+          <li><a href="#consignes">Pfand / Rückgaben</a></li>
+          <li><a href="#facturation">Abrechnung und Abschluss</a></li>
+          <li><a href="#banque">Bankbewegungen</a></li>
+          <li><a href="#exports">Exporte</a></li>
+          <li><a href="#emails">E-Mails, Vorlagen und Protokoll</a></li>
+          <li><a href="#sondages">Umfragen / Entscheidungen</a></li>
+          <li><a href="#astuces">Tipps und bewährte Vorgehensweisen</a></li>
+        </ul>
+        <hr>
+        <div class="small"><strong>Sprache:</strong><br>
+          <a href="/repanier/admin-guide/fr/">FR</a> · <a href="/repanier/admin-guide/nl/">NL</a> · <a href="/repanier/admin-guide/de/"><strong>DE</strong></a> · <a href="/repanier/admin-guide/en/">EN</a> · <a href="/repanier/admin-guide/es/">ES</a> · <a href="/repanier/admin-guide/it/">IT</a>
+        </div>
+      </nav>
+    </div>
+    <div class="col-lg-9">
+      <h1 class="mb-3">Repanier Administratorhandbuch</h1>
+      <p class="lead">Dieser Leitfaden erklärt mit praktischen Beispielen, wie die Repanier-Verwaltungsoberfläche im Alltag genutzt wird: Gruppe konfigurieren, Mitglieder und Erzeuger verwalten, Angebote vorbereiten, Kasse nutzen, abrechnen, exportieren und kommunizieren.</p>
+
+
+      <section id="modes" class="mb-5">
+        <h2>Repanier richtet sich an drei verschiedene Anwendungsfälle</h2>
+        <p>Repanier ist von Anfang an darauf ausgelegt, sich an unterschiedliche Arbeitsweisen anzupassen. Die Wahl des <strong>Buchhaltungsmodus</strong> (Konfiguration &gt; Buchhaltungsmodus) bestimmt, welche Funktionen aktiv sind: Mitgliedersalden, Bankkonto, Zahlungen an Erzeuger oder nur Bestellorganisation. Wählen Sie den Modus, der zu Ihrer Realität passt.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Buchhaltungsmodus</th><th>Für wen</th><th>Was Repanier verwaltet</th><th>Konkretes Beispiel</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Einkaufsgruppe mit gemeinsamer Kasse / Bankkonto</strong><br><small class="text-muted">Vollständige Buchhaltung</small></td>
+              <td>Einkaufsgruppen, Food-Coops, GASAPs, bei denen Mitglieder in eine gemeinsame Kasse einzahlen und die Gruppe die Erzeuger bezahlt.</td>
+              <td>Mitgliedersalden, Bankbewegungen, Zahlungen an Erzeuger, Rechnungen, Mitgliedsbeiträge, Pfand, Buchhaltungsexporte.</td>
+              <td><em>Die Nachbarschafts-GASAP</em>: Mitglieder zahlen 50 € im Voraus auf ihr Konto ein. Jede Woche werden ihre Bestellungen vom Saldo abgezogen. Der Koordinator erfasst eingehende Überweisungen und bezahlt Erzeuger auf Basis der von Repanier erzeugten Rechnungen.</td>
+            </tr>
+            <tr>
+              <td><strong>Erzeuger im Direktverkauf</strong><br><small class="text-muted">Keine zentrale Kasse, Zahlung an den Erzeuger</small></td>
+              <td>Erzeuger, Hof, Bäckerei oder Handwerker, die direkt an Kunden verkaufen, ohne gemeinsame Gruppenkasse.</td>
+              <td>Katalog, Bestellungen, Vorbereitung, Summen pro Bestellung; kein zentrales Bankkonto und keine vom Gruppe verwalteten Mitgliedersalden. Die Zahlung wird direkt vom Erzeuger eingezogen.</td>
+              <td><em>Der Obsthof</em>: Kunden bestellen ihre Gemüsekörbe online vor Donnerstag. Der Erzeuger bereitet die Bestellungen vor und kassiert bei der Lieferung (Bar, QR, Direktüberweisung). Repanier dient der Bestellorganisation, nicht der Verwaltung einer gemeinsamen Kasse.</td>
+            </tr>
+            <tr>
+              <td><strong>Einfache Bestellungen ohne Buchhaltungsverfolgung</strong><br><small class="text-muted">Nur Bestellorganisation</small></td>
+              <td>Gruppen, Schulen, Vereine oder Kollektive, die nur Bestellungen oder Listen organisieren wollen, ohne finanzielle Nachverfolgung in Repanier.</td>
+              <td>Katalog, Angebote, Bestellungen, Vorbereitungslisten, Kommunikation. Keine Salden, keine Bankbewegungen, keine Buchhaltungsabrechnung.</td>
+              <td><em>Der Elternverein</em>: organisiert eine Sammelbestellung für Materialien oder Käse. Teilnehmer bestellen über Repanier, der Organisator nimmt die Bestellliste, bezahlt den Lieferanten und regelt die Zahlung außerhalb von Repanier.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info">
+          <strong>Guter Reflex:</strong> Stellen Sie den Buchhaltungsmodus bei der Einrichtung der Gruppe in <strong>Verwalten &gt; Parameter... &gt; Konfiguration</strong> ein. Er beeinflusst Menüs, sichtbare Felder und Abrechnungsabläufe. Im Zweifel vor einem Moduswechsel in einer bestehenden Gruppe beraten lassen.
+        </div>
+      </section>
+      <section id="introduction" class="mb-5">
+        <h2>Einleitung</h2>
+        <p>Repanier unterstützt eine Einkaufsgruppe bei der Organisation: Erzeugerkatalog, Mitgliederbestellungen, Vorbereitung, Verteilung, Pfand, Abrechnung und Kommunikation. Die Verwaltungsoberfläche ist über das Menü <strong>Verwalten</strong> in der Django-CMS-Werkzeugleiste erreichbar und für berechtigte Benutzer sichtbar.</p>
+        <div class="alert alert-info"><strong>Beispiel:</strong> Vor einer Verteilung bereitet das Team das Angebot vor, Mitglieder bestellen, und anschließend werden an der Kasse die tatsächlich gelieferten Mengen vor der Abrechnung korrigiert.</div>
+      </section>
+
+      <section id="acces" class="mb-5">
+        <h2>Zugang und Rollen</h2>
+        <p>Die sichtbaren Aktionen hängen von den Rechten des angemeldeten Benutzers ab. Häufige Rollen:</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Rolle</th><th>Typische Nutzung</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Koordinator / Superuser</td><td>Konfiguriert die Gruppe und verwaltet alle Vorgänge.</td><td>Konfiguration ändern, Permanenz erstellen, abrechnen.</td></tr>
+          <tr><td>Bestellverwalter</td><td>Bereitet Angebote vor, verfolgt Bestellungen, nutzt die Kasse.</td><td>Unvorhergesehenes Produkt hinzufügen oder Produkt als nicht geliefert markieren.</td></tr>
+          <tr><td>Abrechnungsverwalter</td><td>Prüft und validiert Rechnungen, konsultiert Buchhaltungsexporte.</td><td>Summen vor der Abrechnung einer Permanenz prüfen.</td></tr>
+          <tr><td>Webmaster / CMS-Redakteur</td><td>Verwaltet Seiten, Menüs und Inhalte der Website.</td><td>Startseite oder Informationsdokument aktualisieren.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="configuration" class="mb-5">
+        <h2>Konfiguration</h2>
+        <p>Menü: <strong>Verwalten &gt; Parameter... &gt; Konfiguration</strong>. Dies ist die zentrale Einstellung der Gruppe.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Bereich</th><th>Was eingestellt wird</th><th>Konkretes Beispiel</th></tr></thead><tbody>
+          <tr><td>Allgemein</td><td>Gruppenname, E-Mail, angezeigtes Label, Startseite.</td><td>Name: <em>Nachbarschafts-GASAP</em>; E-Mail: <em>contact@gasap.be</em>.</td></tr>
+          <tr><td>Betriebsmodus &amp; progressive Optionen</td><td>Buchhaltungsmodus, Gruppen, Warenkorb-Abrechnung, Pfand, mobile Vorbereitung.</td><td>Pfand aktivieren, wenn Sie Rückgabeflaschen verwalten.</td></tr>
+          <tr><td>Bestellungen und Teilnahme</td><td>Anonyme Anzeige, Wer-ist-wer, Teilnahme, automatischer Schluss, Erinnerung, Registrierungstext.</td><td>Automatischer Schluss Dienstag 20:00 mit Erinnerung 24 h vorher.</td></tr>
+          <tr><td>Mitgliedsbeitrag</td><td>Betrag, Dauer, Datum des verpflichtenden Mitgliedsbeitrags.</td><td>20 € für 12 Monate, verpflichtend ab 01.01.2027.</td></tr>
+          <tr><td>Zahlungen und Abrechnung</td><td>Bankkonto, Währung, USt-IdNr.</td><td>IBAN der Gruppe und EUR.</td></tr>
+          <tr><td>Öffnungs-/Bestell-E-Mails</td><td>E-Mail-Vorlagen an Mitglieder, Erzeuger und Team.</td><td>"Bitte Pfand zurückbringen" zur Öffnungs-E-Mail hinzufügen.</td></tr>
+        </tbody></table>
+        <div class="alert alert-warning"><strong>Verpflichtender Mitgliedsbeitrag:</strong> Am gewählten Datum werden aktive Mitglieder, die den Beitrag schulden, bei der ersten relevanten Abrechnung berechnet, auch wenn sie keine Bestellung aufgegeben haben. Beispiel: Ein Jahresbeitrag ab 01.01.2027 wird bei der ersten Abrechnung ab diesem Datum angewendet.</div>
+      </section>
+
+      <section id="parametres" class="mb-5">
+        <h2>Parameter</h2>
+        <p>Menü: <strong>Verwalten &gt; Parameter...</strong>. Diese Listen strukturieren den Alltag.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Element</th><th>Nutzen</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Aufgaben</td><td>Permanenz-Rollen, die unter Mitgliedern verteilt werden.</td><td>Empfang, Vorbereitung, Verteilung, Aufräumen.</td></tr>
+          <tr><td>Labels</td><td>Produktionsarten oder Labels auf Produkten.</td><td>Bio, lokal, fairer Handel.</td></tr>
+          <tr><td>Abteilungen</td><td>Produktklassifikation zur Erleichterung von Bestellung und Vorbereitung.</td><td>Obst &amp; Gemüse, Bäckerei, Trockenwaren.</td></tr>
+          <tr><td>Lieferpunkte</td><td>Abhol-/Lieferorte oder Gruppen, je nach Konfiguration.</td><td>Nachbarschaftshaus, Schule, Dienstag-Depot.</td></tr>
+          <tr><td>E-Mail-Protokoll</td><td>Technische Historie der von Repanier gesendeten E-Mails.</td><td>Prüfen, ob die Öffnungs-E-Mail an ein Mitglied gesendet wurde.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="equipe" class="mb-5">
+        <h2>Verwaltungsteam</h2>
+        <p>Menü: <strong>Verwalten &gt; Verwaltungsteam</strong>. Koordinatorenkonten anlegen, Rechte zuweisen und angeben, wer kontaktierbar ist.</p>
+        <div class="alert alert-info"><strong>Beispiel:</strong> Konto "Kasse Dienstag" mit Bestellverwaltungszugang für die Person anlegen, die Mitglieder empfängt und Pfandrückgaben erfasst.</div>
+      </section>
+
+      <section id="clients" class="mb-5">
+        <h2>Kunden und Gruppen</h2>
+        <p>Menüs: <strong>Verwalten &gt; Kunden</strong> und ggf. <strong>Gruppen</strong>.</p>
+        <h3>Mitgliederprofil</h3>
+        <ul>
+          <li><strong>Identität und Kontakt</strong>: Name, E-Mail, Telefon, kurzer Warenkorbname.</li>
+          <li><strong>Bestellzugang</strong>: Bestellmöglichkeit aktivieren oder deaktivieren.</li>
+          <li><strong>Teilnahme</strong>: Nachverfolgung von Aufgaben/Permanenzen gemäß Ihrer Organisation.</li>
+          <li><strong>Saldo und Mitgliedsbeitrag</strong>: sichtbar je nach Buchhaltungsmodus.</li>
+        </ul>
+        <h3>Beispiele</h3>
+        <ul>
+          <li><strong>Neues Mitglied:</strong> Profil anlegen, E-Mail prüfen, kurzen Warenkorbname setzen, dann Bestellen aktivieren.</li>
+          <li><strong>Inaktives Mitglied:</strong> Bestellen deaktivieren statt Profil löschen, um Historie zu behalten.</li>
+          <li><strong>Gruppe:</strong> Gruppe für gemeinsame Lieferung oder Sammelbestellung mit passendem Lieferpunkt nutzen.</li>
+        </ul>
+
+        <h3 id="groupes">Gruppenverwaltung</h3>
+        <p>Gruppen organisieren Mitglieder, die gemeinsam bestellen oder beliefert werden. Je nach Konfiguration kann eine Gruppe auch mit einem Lieferpunkt verknüpft sein.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Aktion</th><th>Warum</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Gruppe anlegen</td><td>Mitglieder mit gemeinsamer Organisation zusammenfassen.</td><td>Gruppe "Schulzentrum" für Familien, die Körbe an der Schule abholen.</td></tr>
+          <tr><td>Gruppe aktivieren/deaktivieren</td><td>Historie behalten, während Nutzung vorübergehend stoppt.</td><td>Abholpunkt deaktivieren, der im Sommer nicht genutzt wird.</td></tr>
+          <tr><td>Mitglieder zuordnen</td><td>Mitglieder der richtigen Liefer-/Bestellgruppe zuordnen.</td><td>Marie und Paul gehören zur Gruppe "Nachbarschaftshaus".</td></tr>
+          <tr><td>Verantwortliche / Lieferinfo festlegen</td><td>Angeben, wer Informationen erhält und wie die Lieferung organisiert ist.</td><td>Der Gruppenverantwortliche erhält die Bestellübersicht des Abholpunkts.</td></tr>
+        </tbody></table>
+
+        <h3 id="points-livraison">Verwaltung der Lieferpunkte</h3>
+        <p>Lieferpunkte werden genutzt, wenn eine Permanenz mit Abhol- oder Lieferorten arbeitet. Sie helfen, Vorbereitung und Verteilung nach Ort zu organisieren.</p>
+        <ul>
+          <li><strong>Funktion aktivieren:</strong> In <em>Konfiguration</em> Gruppen/Lieferpunkte aktivieren, wenn Ihre Organisation dies benötigt.</li>
+          <li><strong>Punkte anlegen oder prüfen:</strong> Menü <strong>Verwalten &gt; Parameter... &gt; Lieferpunkte</strong>.</li>
+          <li><strong>Bei Bedarf Gruppe verknüpfen:</strong> Ein Lieferpunkt kann zur Vereinfachung mit einer Gruppe verbunden werden.</li>
+          <li><strong>In Permanenzen nutzen:</strong> Wenn eine Permanenz Lieferpunkte nutzt, wählen Mitglieder ihren Punkt nach den festgelegten Regeln.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Beispiel:</strong> Ihre Gruppe verteilt dienstags im "Nachbarschaftshaus" und donnerstags in der "Schule". Sie legen zwei Lieferpunkte an. Für die betreffenden Permanenzen werden Bestellungen nach Lieferpunkt vorbereitet und verfolgt, wodurch Körbe nicht vermischt werden.</div>
+      </section>
+
+      <section id="passeport" class="mb-5">
+        <h2>Repanier-Pass</h2>
+        <p>Der <strong>Repanier-Pass</strong> ermöglicht es einem Mitglied der Repanier-Seitenfamilie, sich einfacher auf einer anderen Seite derselben Familie anzumelden, ohne alles neu anzulegen. Nützlich, wenn ein Mitglied in mehreren Gruppen mit Repanier teilnimmt.</p>
+        <h3>Wozu dient er?</h3>
+        <ul>
+          <li><strong>Zugang vereinfachen:</strong> Ein auf seiner Heimatseite bekanntes Mitglied kann per Pass auf eine andere Familienseite zugreifen.</li>
+          <li><strong>Doppeleingaben vermeiden:</strong> Die Heimatseite kann notwendige Profilinformationen gemäß Passregeln übermitteln.</li>
+          <li><strong>Mitglieder einer anderen Gruppe leichter aufnehmen:</strong> Eine Gruppe kann per Pass ankommende Mitglieder akzeptieren.</li>
+        </ul>
+        <h3>Die Option "Mitglieder akzeptieren, die mit dem Repanier-Pass ankommen"</h3>
+        <p>Diese Einstellung befindet sich im Formular <strong>Gruppe</strong>. Sie bestimmt, ob eine Gruppe Mitglieder akzeptiert, die per Repanier-Pass von einer anderen Familienseite ankommen.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Auswahl</th><th>Wirkung</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Option aktiviert</td><td>Die Gruppe akzeptiert per Pass ankommende Mitglieder. Ein per Pass erkanntes Mitglied kann entsprechend der Heimat-/Spiegelgruppen-Konfiguration in dieser Gruppe platziert werden.</td><td>Die Gruppe "GasAth-Mitglieder" akzeptiert Mitglieder von einer anderen Repanier-Familienseite.</td></tr>
+          <tr><td>Option deaktiviert</td><td>Die Gruppe akzeptiert diese Pass-Ankünfte nicht automatisch.</td><td>Eine interne oder temporäre Gruppe möchte keine Mitglieder per Pass aufnehmen.</td></tr>
+        </tbody></table>
+        <h3>Zu erwartende Auswirkungen</h3>
+        <ul>
+          <li><strong>Mitgliederaufnahme:</strong> Aktivieren ermöglicht einer Gruppe, Einstiegspunkt für Mitglieder einer anderen Repanier-Seite zu sein.</li>
+          <li><strong>Interne Organisation:</strong> Prüfen, ob die gewählte Gruppe zum erwarteten Publikum passt.</li>
+          <li><strong>Administrative Nachverfolgung:</strong> Wie bei jedem neuen Mitglied Kontaktdaten, Bestellrechte und Zuordnung zur richtigen Gruppe/zum richtigen Lieferpunkt prüfen.</li>
+        </ul>
+        <h3>Konfiguration</h3>
+        <ol>
+          <li>Gehen Sie zu <strong>Verwalten &gt; Gruppen</strong> (wenn Gruppen aktiviert sind).</li>
+          <li>Öffnen Sie die Gruppe, die Pass-Mitglieder aufnehmen soll.</li>
+          <li>Aktivieren Sie <strong>Mitglieder akzeptieren, die mit dem Repanier-Pass ankommen</strong>.</li>
+          <li>Speichern.</li>
+          <li>Mit einem betroffenen Mitglied testen: Die Pass-Anmeldung sollte zur erwarteten Seite/Gruppe führen.</li>
+        </ol>
+        <div class="alert alert-info"><strong>Beispiel:</strong> Ein Mitglied von "Site A" nimmt gelegentlich an "Site B" teil. Wenn "Site B" eine Spiegelgruppe hat, die Pass-Mitglieder akzeptiert, kann sich das Mitglied einfacher anmelden und der erwarteten Gruppe zugeordnet werden, ohne das ganze Profil manuell neu anzulegen.</div>
+        <div class="alert alert-warning"><strong>Guter Reflex:</strong> Aktivieren Sie diese Option nur für Gruppen, die diese Mitglieder aufnehmen sollen. Prüfen Sie bei der ersten Ankunft Bestellrechte und Kontaktdaten.</div>
+      </section>
+
+      <section id="producteurs" class="mb-5">
+        <h2>Erzeuger</h2>
+        <p>Menü: <strong>Verwalten &gt; Erzeuger</strong>. Jeder Erzeuger bündelt seine Produkte, Bedingungen und Rechnungen.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Feld / Option</th><th>Wozu</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Profil und Beschreibung</td><td>Den Erzeuger den Mitgliedern vorstellen.</td><td>"Obsthof — Äpfel, Saft und Kompott".</td></tr>
+          <tr><td>Aktiv / inaktiv</td><td>Einen Erzeuger ausblenden, der vorübergehend nicht liefert.</td><td>Gemüsebauer im Winter deaktivieren.</td></tr>
+          <tr><td>Rechnung pro Warenkorb</td><td>Vorbereitung/Abrechnung pro Mitglied für manche Erzeuger erleichtern.</td><td>Bäckerei: einen Beutel pro Mitglied statt pro Produkt vorbereiten.</td></tr>
+          <tr><td>Kontaktdaten</td><td>Erzeuger bei Anpassung schnell kontaktieren.</td><td>Telefonnummer anrufen, wenn gelieferte Menge abweicht.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="produits" class="mb-5">
+        <h2>Produkte und Produkttypen</h2>
+        <p>Menü: <strong>Verwalten &gt; Produkte</strong>. Der Produktkatalog ist die Basis für Angebote. In einer Permanenz werden diese Produkte dann den Mitgliedern angeboten.</p>
+        <h3>Häufige Produkttypen</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Typ</th><th>Wann verwenden</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Stück</td><td>Produkt pro Einheit verkauft.</td><td>Ein Baguette, ein Marmeladenglas, eine Seife.</td></tr>
+          <tr><td>Kg</td><td>Produkt nach Gewicht verkauft.</td><td>Kartoffeln zu 2,80 €/kg, Käse nach Gewicht.</td></tr>
+          <tr><td>Stück pro kg</td><td>Pro Stück verkauft, aber nach tatsächlichem Gewicht abgerechnet.</td><td>Ein Huhn geschätzt 1,8 kg, abgerechnet nach tatsächlichem Liefergewicht.</td></tr>
+          <tr><td>Liter</td><td>Produkt nach Volumen verkauft.</td><td>Rohmilch zu 1,60 €/L.</td></tr>
+          <tr><td>Stück angezeigt pro kg / Liter</td><td>Preis wird pro kg oder Liter angezeigt, Bestellung erfolgt pro Stück.</td><td>Joghurt pro Becher verkauft, Preis pro kg zum Vergleich angezeigt.</td></tr>
+          <tr><td>Pfand / Rückgabe</td><td>Rückgabeverpackung, die mit einem Erzeuger verknüpft ist.</td><td>Glasflasche Pfand 0,50 €.</td></tr>
+          <tr><td>Mitgliedsbeitrag</td><td>Mitgliedsbeitrag der Gruppe.</td><td>Jahresbeitrag 20 €.</td></tr>
+          <tr><td>Transport- / Servicegebühr</td><td>Gebühr, die je nach Organisation zur Bestellung hinzugefügt wird.</td><td>Transportbeitrag 1,00 € pro Lieferung.</td></tr>
+        </tbody></table>
+        <h3>Praktische Hinweise</h3>
+        <ul>
+          <li><strong>Preis und Bestand in Liste bearbeitbar:</strong> In der Produktliste können Sie schnell Preis oder Bestand anpassen. Repanier bittet um Bestätigung, wenn Sie die Seite mit ungespeicherten Änderungen verlassen.</li>
+          <li><strong>Dezimalstellen:</strong> Erlaubte Mengen passen sich dem Produkttyp an. Beispiel: Ein kg-Produkt kann 1,250 kg akzeptieren; ein Stückprodukt wird in ganzen Einheiten angegeben.</li>
+          <li><strong>Inaktives Produkt:</strong> Saisonprodukt deaktivieren statt löschen.</li>
+          <li><strong>Pfand:</strong> siehe den eigenen Abschnitt unten, da das Kassenverhalten spezifisch ist.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Beispiel:</strong> Für Äpfel nach Gewicht wählen Sie <em>Kg</em>, Preis 2,80 €/kg, Mindestmenge 0,500 kg. Für einen Kuchen pro Stück wählen Sie <em>Stück</em>, Preis 8,50 €, Schritt 1.</div>
+      </section>
+
+      <section id="permanences" class="mb-5">
+        <h2>Permanenzen / Angebote</h2>
+        <p>Menüs: <strong>Verwalten &gt; Angebote in Vorbereitung</strong> und <strong>Angebotshistorie</strong>. Eine Permanenz ist ein Bestell-/Verteilungszeitraum.</p>
+        <h3>Lebenszyklus</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Phase</th><th>Was passiert</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>In Vorbereitung</td><td>Permanenz anlegen, Erzeuger, Produkte, Daten und Nachrichten wählen.</td><td>Verteilung Dienstag, 12. Mai vorbereiten.</td></tr>
+          <tr><td>Offen</td><td>Mitglieder bestellen.</td><td>Bestellungen offen bis Sonntag 20:00.</td></tr>
+          <tr><td>Geschlossen / gesendet</td><td>Bestellungen für Vorbereitung eingefroren; tatsächliche Mengen werden angepasst.</td><td>Der Gemüsebauer lieferte nur 8 Salate statt 10.</td></tr>
+          <tr><td>Abgerechnet / archiviert</td><td>Rechnungen werden erzeugt und die Permanenz geht in die Historie.</td><td>Salden von Mitgliedern und Erzeugern werden aktualisiert.</td></tr>
+        </tbody></table>
+        <h3>Häufige Aktionen</h3>
+        <ul>
+          <li><strong>Angebot duplizieren:</strong> nützlich, um die Struktur von Woche zu Woche wiederzuverwenden.</li>
+          <li><strong>Unvorhergesehenes hinzufügen:</strong> vergessenes Produkt oder Last-Minute-Verkauf an der Kasse erfassen.</li>
+          <li><strong>Als nicht geliefert markieren:</strong> zeigt an, dass ein bestelltes Produkt nicht geliefert wurde, behält aber die Bestellspur.</li>
+        </ul>
+      </section>
+
+      <section id="fusion" class="mb-5">
+        <h2>Permanenzen zusammenführen</h2>
+        <p>Zusammenführen ermöglicht, eine Quell-Permanenz in eine Ziel-Permanenz aufzunehmen. Es dient hauptsächlich dazu, <strong>mehrere Angebote oder Lieferungen vor der eigentlichen Vorbereitung in einer Vorbereitungs-Permanenz zu bündeln</strong>.</p>
+        <h3>Warum verwenden?</h3>
+        <ul>
+          <li><strong>Bestellungen bündeln:</strong> z. B. zwei kleine Permanenzen oder zwei gemeinsam vorzubereitende Lieferungen.</li>
+          <li><strong>Vorbereitung vereinfachen:</strong> eine Vorbereitungsliste, eine Kasse, eine Abrechnung.</li>
+          <li><strong>Zeit sparen:</strong> vermeiden, zwei getrennte Permanenzen zu bearbeiten, wenn die Verteilung gemeinsam ist.</li>
+        </ul>
+        <h3>Wie funktioniert es?</h3>
+        <ol>
+          <li>Öffnen Sie die Ziel-Permanenz in <strong>Angebote in Vorbereitung</strong>.</li>
+          <li>Wählen Sie die Zusammenführungsaktion und die Quell-Permanenz.</li>
+          <li>Zusammenfassung prüfen und bestätigen.</li>
+        </ol>
+        <table class="table table-sm table-bordered"><thead><tr><th>Situation</th><th>Ergebnis</th></tr></thead><tbody>
+          <tr><td>Dasselbe Produkt existiert in beiden Permanenzen</td><td>Mengen werden in der Ziel-Permanenz addiert.</td></tr>
+          <tr><td>Ein Produkt existiert nur in der Quell-Permanenz</td><td>Es wird in die Ziel-Permanenz verschoben.</td></tr>
+          <tr><td>Beide Permanenzen haben Mitgliederbestellungen</td><td>Bestellungen werden in der Ziel-Permanenz gebündelt.</td></tr>
+        </tbody></table>
+        <h3>Wichtige Folgen</h3>
+        <ul>
+          <li><strong>Die Quell-Permanenz wird nach erfolgreicher Zusammenführung entfernt.</strong></li>
+          <li><strong>Die Zusammenführung ist vor der eigentlichen Vorbereitung vorgesehen.</strong> Vorsichtig einsetzen.</li>
+          <li><strong>Die Zusammenführung kann blockiert werden</strong> bei inkompatiblen Daten: inkompatible Status, unterschiedliche Liefermodi, bereits abgerechnete/archivierte Permanenz, aufgeteilte Zahlungskette, Lieferpunkt-Konflikte usw.</li>
+          <li><strong>Prüfen Sie nach der Zusammenführung immer das Ziel:</strong> Erzeuger, Produkte, Mengen, Lieferpunkte und Summen.</li>
+        </ul>
+        <div class="alert alert-warning"><strong>Beispiel:</strong> Sie haben versehentlich "Käselieferung Dienstag" und "Gemüselieferung Dienstag" angelegt. Sie können die zweite vor der Vorbereitung in die erste zusammenführen: Bestellungen und Mengen werden gebündelt, danach verwalten Sie nur noch eine Permanenz.</div>
+      </section>
+
+      <section id="preparation" class="mb-5">
+        <h2>Vorbereitung und Kasse</h2>
+        <p>Die Kasse ist der Arbeitsbildschirm für eine geschlossene Permanenz. Hier erfasst das Team, was tatsächlich geliefert wurde, bereitet die Abrechnung vor und verwaltet Pfand.</p>
+        <h3>Kasse kennenlernen: Schritt für Schritt</h3>
+        <ol>
+          <li><strong>Betroffene Permanenz öffnen.</strong> Aus der Historie oder Kasse die zu bearbeitende Permanenz wählen.</li>
+          <li><strong>Erzeuger im linken Bereich wählen.</strong> Jede Erzeugerkarte zeigt nützliche Zähler (Produkte/Mitglieder und Pfand).</li>
+          <li><strong>Richtigen Modus öffnen.</strong> Auf <em>Produkte</em> oder <em>Mitglieder</em> klicken, je nach Anzeige, oder auf <em>Pfand</em> für Rückgaben.</li>
+          <li><strong>Mengen prüfen.</strong> Bestellung und tatsächliche Lieferung vergleichen.</li>
+          <li><strong>Passende Aktionen nutzen.</strong>
+            <ul>
+              <li><em>Anpassen</em>: Menge oder Preis bei Bedarf korrigieren.</li>
+              <li><em>Nicht geliefert</em>: Produkt nicht geliefert; abgerechnete Menge wird null, aber Bestellung bleibt zur Nachverfolgbarkeit sichtbar.</li>
+              <li><em>Nicht zurückgegeben</em>: Pfand nicht zurückgegeben; gleiche Nachverfolgbarkeitslogik.</li>
+              <li><em>Unvorhergesehenes hinzufügen</em>: nicht vorgesehenes Produkt erfassen.</li>
+            </ul>
+          </li>
+          <li><strong>Summen prüfen.</strong> Vor der Abrechnung Abweichungen, Pfand und Kommentare kontrollieren.</li>
+        </ol>
+        <h3>Bildschirm verstehen</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Bereich</th><th>Rolle</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Linker Bereich</td><td>Liste der zu bearbeitenden Erzeuger mit Zählern und Schaltflächen.</td><td>"Käserei — Produkte (8) — Pfand (2)".</td></tr>
+          <tr><td>Rechter Bereich</td><td>Detail des gewählten Erzeugers: Produkte, Mitglieder oder Pfand.</td><td>Liste der Mitglieder, die Brot bestellt haben, zum Anpassen der Mengen.</td></tr>
+          <tr><td>Unabhängiges Scrollen</td><td>Hält die Erzeugerliste sichtbar, während das Detail gescrollt wird.</td><td>20 Produktzeilen durchsuchen, ohne den gewählten Erzeuger zu verlieren.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Vollständiges Beispiel:</strong> Bei der Verteilung lieferte Erzeuger "Gemüsebauer" 9 Karottenbunde statt 10. In der Kasse öffnen Sie "Gemüsebauer", klicken auf <em>Produkte</em> und passen die abgerechnete Menge an. Kam ein Produkt gar nicht an, nutzen Sie <em>Nicht geliefert</em>: Das Mitglied wird nicht dafür berechnet, aber die ursprüngliche Bestellung bleibt sichtbar.</div>
+      </section>
+
+      <section id="consignes" class="mb-5">
+        <h2>Pfand / Rückgaben</h2>
+        <p>Pfand ermöglicht die Verwaltung von Rückgabeverpackungen (Flaschen, Gläser, Kisten...) während der Verteilung. Ein Pfand ist mit einem <strong>Erzeuger</strong> und einem <strong>Pfandwert</strong> verknüpft.</p>
+        <h3>Pfand anlegen</h3>
+        <ol>
+          <li>Produkt beim betreffenden Erzeuger anlegen.</li>
+          <li>Typ <strong>Pfand / Rückgabe</strong> wählen.</li>
+          <li>Pfandwert als positiven Betrag eingeben. Beispiel: <code>0,50</code> € für eine Flasche.</li>
+          <li>Speichern. Dieses Produkt wird in der Kasse zur Erfassung von Rückgaben genutzt.</li>
+        </ol>
+        <h3>Wie Rückgaben in der Kasse funktionieren</h3>
+        <ul>
+          <li>Die Rückgabe erfolgt pro <strong>Erzeuger</strong>: Sie wird nicht mit einem bestimmten verkauften Produkt verknüpft.</li>
+          <li>Die zurückgegebene Menge wird normal eingegeben. Beispiel: 2 Flaschen zurückgegeben.</li>
+          <li>Der Pfandbetrag erscheint als <strong>Abzug</strong> auf der Mitgliederrechnung, damit die Erstattung verständlich ist.</li>
+          <li>Wurde das Pfand nicht zurückgegeben, nutzen Sie <strong>Nicht zurückgegeben</strong>: Die Spur bleibt erhalten, ohne den Abzug abzurechnen.</li>
+        </ul>
+        <h3>Beispiele</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Situation</th><th>Erfassung</th><th>Ergebnis</th></tr></thead><tbody>
+          <tr><td>Marie gibt 2 Flaschen zu 0,50 € zurück</td><td>Kasse &gt; Erzeuger &gt; Pfand &gt; Flasche 0,50 € &gt; Menge 2</td><td>1,00 € Abzug auf Maries Rechnung.</td></tr>
+          <tr><td>Paul sollte ein Glas zurückgeben, hat es aber nicht mitgebracht</td><td><em>Nicht zurückgegeben</em> verwenden</td><td>Kein Abzug, aber die Situation bleibt nachvollziehbar.</td></tr>
+          <tr><td>Ein Erzeuger hat kein Pfandprodukt im Angebot</td><td>Die Kasse kann den benötigten Erzeuger/das Pfand während der Bearbeitung hinzufügen</td><td>Die Rückgabe kann erfasst werden, ohne die Verteilung zu blockieren.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Merke:</strong> Pfand sind keine wie andere bestellten Produkte. Sie dienen dazu, Rückgaben zu erfassen und die Rechnung für das Mitglied klar zu machen.</div>
+      </section>
+
+      <section id="facturation" class="mb-5">
+        <h2>Abrechnung und Abschluss</h2>
+        <p>Die Abrechnung wandelt die validierte Vorbereitung in Rechnungen und Buchungsbewegungen um. Nehmen Sie sich vor der Abrechnung Zeit, die Kasse zu prüfen.</p>
+        <h3>Checkliste vor der Abrechnung</h3>
+        <ul>
+          <li>Abgerechnete Mengen entsprechen den tatsächlichen Lieferungen.</li>
+          <li>Fehlende Produkte sind als <strong>Nicht geliefert</strong> markiert.</li>
+          <li>Nicht zurückgegebenes Pfand ist als <strong>Nicht zurückgegeben</strong> markiert.</li>
+          <li>Unvorhergesehene Posten wurden beim richtigen Mitglied und Erzeuger erfasst.</li>
+          <li>Eventuelle Mitgliedsbeiträge sind korrekt, auch bei verpflichtendem Mitgliedsbeitrag.</li>
+        </ul>
+        <div class="alert alert-warning"><strong>Beispiel:</strong> Hat ein Mitglied 3 Käse bestellt, aber nur 2 erhalten, korrigieren Sie die abgerechnete Menge vor der Abrechnung. Sonst ist die Rechnung falsch und erfordert eine Korrektur.</div>
+      </section>
+
+      <section id="banque" class="mb-5">
+        <h2>Bankbewegungen</h2>
+        <p>Menü: <strong>Verwalten &gt; Bankbewegungen</strong> (sichtbar je nach Buchhaltungsmodus). Dieser Bildschirm dient zur Erfassung von Zahlungen, Erstattungen, Korrekturen und anderen Kontobewegungen.</p>
+        <ul>
+          <li><strong>Zahlung eines Mitglieds:</strong> Einzahlung erfassen, um das Saldo zu erhöhen.</li>
+          <li><strong>Erstattung:</strong> Ausgehende Bewegung mit klarer Notiz erfassen.</li>
+          <li><strong>Kontrolle:</strong> Prüfen, ob eine auf der Bank eingegangene Zahlung zum betreffenden Mitglied passt.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Beispiel:</strong> Marie überweist 50 € auf das Gruppenkonto. Sie erfassen die Bewegung, damit ihr Saldo diese Zahlung widerspiegelt.</div>
+      </section>
+
+      <section id="exports" class="mb-5">
+        <h2>Exporte</h2>
+        <p>Menü: <strong>Verwalten &gt; Exporte</strong>. Exporte liefern Excel-Dateien zur Vorbereitung, Kontrolle, Abrechnung oder Analyse. Verfügbare Exporte hängen von Buchhaltungsmodus und gewählten Filtern ab.</p>
+        <h3>Katalog / Angebot</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Wozu</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Kundenpreise</td><td>Preisliste für Kunden für einen oder mehrere Erzeuger, optional auf eine Permanenz begrenzt.</td><td>Dem Koordinator die Preisliste des Bäckers für die Woche senden.</td></tr>
+          <tr><td>Angebot auf dem Bestellbildschirm</td><td>Export des Angebots, wie es für eine Permanenz vorgeschlagen wurde.</td><td>Eine Excel-Spur des für Mitglieder geöffneten Angebots behalten.</td></tr>
+        </tbody></table>
+        <h3>Vorbereitung / Bestellungen</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Wozu</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Mitgliederbestellungen</td><td>Bestellungen pro Mitglied für eine Permanenz.</td><td>Körbe für die Verteilungsvorbereitung ausdrucken.</td></tr>
+          <tr><td>Erzeugerbestellungen</td><td>Bestellungen pro Erzeuger für eine Permanenz.</td><td>Dem Gemüsebauer die Zusammenfassung der bestellten Mengen senden.</td></tr>
+          <tr><td>Einkaufsliste (Permanenz)</td><td>Vorbereitungs-/Einkaufsliste in Excel bearbeitbar, dann vor Abrechnung wieder importierbar.</td><td>Gelieferte Mengen in Excel massenweise korrigieren und Datei erneut importieren.</td></tr>
+        </tbody></table>
+        <h3>Abrechnung / Buchhaltung</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Wozu</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Mitgliederbericht</td><td>Vollständige Historie eines Mitglieds: Kontakt, Saldo, verbuchte Rechnungen, Details und laufende Posten.</td><td>Einem Mitglied antworten, das nach dem Detail seines Saldos fragt.</td></tr>
+          <tr><td>Erzeugerbericht</td><td>Vollständige Historie eines Erzeugers: Kontakt, Saldo, verbuchte Rechnungen, Verkäufe und laufende Posten.</td><td>Den einem Erzeuger geschuldeten Betrag über den Zeitraum prüfen.</td></tr>
+          <tr><td>Buchhaltungsbericht (Permanenz)</td><td>Kombinierter Bericht für eine abgerechnete Permanenz: Bank, Rechnungen, Bestand je nach Fall.</td><td>Den buchhalterischen Abschluss einer Permanenz kontrollieren.</td></tr>
+        </tbody></table>
+        <h3>Analyse / Kontrolle</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Wozu</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Einkäufe pro Mitglied</td><td>Einkaufsanalyse pro Mitglied, mit Filtern Jahr/Permanenz/Erzeuger/Gruppe/Status.</td><td>Sehen, wie viel ein Mitglied im Jahr gekauft hat.</td></tr>
+          <tr><td>Einkäufe pro Erzeuger</td><td>Einkaufsanalyse pro Erzeuger, mit denselben Filtern.</td><td>Bei einem Erzeuger gekauftes Volumen über ein Quartal messen.</td></tr>
+          <tr><td>Vorbereitungsspur</td><td>Vorbereitungsereignisse und Pfandbelege, nützlich zur Kontrolle.</td><td>Herausfinden, wer eine Pfandrückgabe oder Anpassung erfasst hat.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Tipp:</strong> Beginnen Sie mit der Auswahl einer Permanenz oder eines Jahres und verfeinern Sie dann mit Filtern. Exporte zeigen an, welche Filter berücksichtigt und welche ignoriert werden.</div>
+      </section>
+
+      <section id="emails" class="mb-5">
+        <h2>E-Mails, Vorlagen und Protokoll</h2>
+        <h3>E-Mail-Protokoll: warum und wozu?</h3>
+        <p>Das <strong>E-Mail-Protokoll</strong> (Parameter &gt; E-Mail-Protokoll) hält eine technische Spur der von Repanier gesendeten E-Mails. Es dient dazu:</p>
+        <ul>
+          <li><strong>Einen Versand prüfen:</strong> wissen, ob eine Öffnungs-, Bestell- oder Erinnerungs-E-Mail ausgegeben wurde.</li>
+          <li><strong>Ein Problem diagnostizieren:</strong> Wenn ein Mitglied sagt "Ich habe nichts erhalten", hilft das Protokoll, den Versand auf Repanier-Seite zu prüfen.</li>
+          <li><strong>Eine Spur behalten:</strong> nützlich für das Koordinationsteam, besonders bei Wechsel von Freiwilligen.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Beispiel:</strong> Ein Mitglied hat die Öffnungs-E-Mail nicht erhalten. Sie prüfen das E-Mail-Protokoll: Ist die E-Mail vorhanden, liegt das Problem wahrscheinlich beim Postfach des Mitglieds (Spam, falsche Adresse); fehlt sie, prüfen Sie Konfiguration oder Auslöser.</div>
+
+        <h3>Automatischer Bestellschluss und Erinnerung</h3>
+        <p>Der automatische Schluss schließt Bestellungen zu einem geplanten Datum/Uhrzeit, ohne manuelles Eingreifen in letzter Minute. Er wird in <strong>Konfiguration</strong> eingestellt (automatische Schlusszeit und Erinnerungsverzögerung).</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Einstellung</th><th>Wirkung</th><th>Beispiel</th></tr></thead><tbody>
+          <tr><td>Automatische Schlusszeit</td><td>Die Permanenz schließt automatisch zur geplanten Zeit.</td><td>Schluss Dienstag 20:00: nach 20:00 können Mitglieder nicht mehr bestellen.</td></tr>
+          <tr><td>Stunden vor Schluss für Erinnerung</td><td>Repanier kann vor dem Schluss eine Erinnerung an betroffene Mitglieder senden.</td><td>Mit 24 h ist eine Erinnerung am Vortag für Mitglieder geplant, die noch nicht bestellt haben.</td></tr>
+        </tbody></table>
+        <p><strong>Auswirkung auf Öffnungs-E-Mail:</strong> Wenn automatischer Schluss und Erinnerung aktiv sind, kann die Öffnungs-E-Mail das Schlussdatum (<code>&#123;&#123; closing_datetime &#125;&#125;</code>) und einen Erinnerungslink/-button (<code>&#123;&#123; reminder_link &#125;&#125;</code>) enthalten. Das Mitglied kann um Erinnerung bitten.</p>
+        <p><strong>Auswirkung auf Erinnerungs-E-Mail:</strong> Die Erinnerung soll nützlich, aber nicht aufdringlich sein: Sie wird an Mitglieder gesendet, die vor dem Schluss noch nicht bestellt haben. Ein Mitglied, das bereits bestellt hat, muss nicht erinnert werden. Das vermeidet unnötige E-Mails und macht Erinnerungen wirksamer.</p>
+        <div class="alert alert-info"><strong>Beispiel:</strong> Permanenz schließt Dienstag 20:00, Erinnerung 24 h vorher eingestellt. Montag 20:00 sendet Repanier eine Erinnerung an Mitglieder, die noch nicht bestellt haben. Marie, die bereits am Sonntag bestellt hat, erhält diese Erinnerung nicht.</div>
+
+        <h3>Tags in E-Mail-Vorlagen</h3>
+        <p>E-Mail-Vorlagen werden in <strong>Konfiguration</strong> konfiguriert. Tags zwischen <code>&#123;&#123; ... &#125;&#125;</code> werden beim Versand automatisch von Repanier ersetzt. Sie können sie im Text platzieren, um die Nachricht zu personalisieren. Für fortgeschrittene Fälle können Sie auch Bedingungen verwenden, z. B. <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+
+        <h4>Bestellöffnungs-E-Mail</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Was es anzeigt</th><th>Anwendungsbeispiel</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Klickbarer Link zur Permanenz / Bestellung.</td><td>"Bestellungen für &#123;&#123; permanence_link &#125;&#125; sind offen."</td></tr>
+          <tr><td><code>&#123;&#123; offer_producer &#125;&#125;</code></td><td>Liste der Erzeuger im Angebot.</td><td>"Diese Woche: &#123;&#123; offer_producer &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; offer_description &#125;&#125;</code></td><td>Angebotsbeschreibung/-nachricht der Permanenz.</td><td>Spezielle Nachricht anzeigen: "Achtung, Verteilung verschoben."</td></tr>
+          <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Detail der angebotenen Produkte.</td><td>Produktliste unter der Öffnungsnachricht hinzufügen.</td></tr>
+          <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>Neue Produkte oder aktuelle Elemente.</td><td>"Neu: &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Automatisches Schlussdatum und -zeit, falls konfiguriert.</td><td>"Bestellen vor &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Link zur Aktivierung einer Erinnerung, wenn Erinnerungsfunktion aktiv ist.</td><td>"Erinnerung nötig? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Erinnerung an Aufgaben/Permanenzen, für die das Mitglied eingetragen ist.</td><td>Automatisch anzeigen "Sie sind für Empfang eingetragen".</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Konfigurierte Team-/Koordinator-Signatur.</td><td>E-Mail mit &#123;&#123; signature &#125;&#125; beenden.</td></tr>
+        </tbody></table>
+
+        <h4>Bestell- / Bestellstornierungs-E-Mail an Mitglied</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Was es anzeigt</th><th>Anwendungsbeispiel</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; name &#125;&#125;</code> oder <code>&#123;&#123; long_basket_name &#125;&#125;</code></td><td>Name des Mitglieds / langer Warenkorbname.</td><td>"Hallo &#123;&#123; name &#125;&#125;,"</td></tr>
+          <tr><td><code>&#123;&#123; basket_name &#125;&#125;</code> oder <code>&#123;&#123; short_basket_name &#125;&#125;</code></td><td>Kurzer Warenkorbname.</td><td>"Ihr Warenkorb &#123;&#123; basket_name &#125;&#125; ist registriert."</td></tr>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link zur betreffenden Permanenz.</td><td>"Ihre Bestellung für &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; last_balance &#125;&#125;</code></td><td>Letzter bekannter Saldo des Mitglieds.</td><td>"Ihr Saldo: &#123;&#123; last_balance &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; last_balance_link &#125;&#125;</code></td><td>Link zur Historie/zum Saldo des Mitglieds.</td><td>"Detail ansehen: &#123;&#123; last_balance_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; order_amount &#125;&#125;</code></td><td>Bestellbetrag.</td><td>"Bestellbetrag: &#123;&#123; order_amount &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; on_hold_movement &#125;&#125;</code></td><td>Wartende Bewegung, falls zutreffend.</td><td>Warnung zu ausstehender Zahlung anzeigen.</td></tr>
+          <tr><td><code>&#123;&#123; payment_needed &#125;&#125;</code></td><td>Nachricht, ob eine Zahlung nötig ist.</td><td>"&#123;&#123; payment_needed &#125;&#125;" um an Überweisung zu erinnern.</td></tr>
+          <tr><td><code>&#123;&#123; delivery_point &#125;&#125;</code></td><td>Lieferpunkt, falls verwendet.</td><td>"Abholung: &#123;&#123; delivery_point &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Team-Signatur.</td><td>E-Mail mit &#123;&#123; signature &#125;&#125; beenden.</td></tr>
+        </tbody></table>
+
+        <h4>E-Mail an Erzeuger</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Was es anzeigt</th><th>Anwendungsbeispiel</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; name &#125;&#125;</code></td><td>Name des Erzeugers.</td><td>"Hallo &#123;&#123; name &#125;&#125;,"</td></tr>
+          <tr><td><code>&#123;&#123; long_profile_name &#125;&#125;</code></td><td>Langer/Profilname des Erzeugers (Alias).</td><td>Vollständigen Namen in der Anrede verwenden.</td></tr>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Klickbarer Link zur Permanenz.</td><td>"Bestellung für &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; permanence &#125;&#125;</code></td><td>Name der Permanenz.</td><td>"Für &#123;&#123; permanence &#125;&#125;..."</td></tr>
+          <tr><td><code>&#123;&#123; order_empty &#125;&#125;</code></td><td>Wahr, wenn keine Bestellung für diesen Erzeuger vorliegt.</td><td>Bedingung: "Keine Bestellung diese Woche" anzeigen, wenn leer.</td></tr>
+          <tr><td><code>&#123;&#123; duplicate &#125;&#125;</code></td><td>Wahr, wenn die Bestellung doppelt geliefert wird.</td><td>Bedingung: warnen, dass ein Duplikat beigefügt ist.</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Team-Signatur.</td><td>E-Mail mit &#123;&#123; signature &#125;&#125; beenden.</td></tr>
+        </tbody></table>
+
+        <h4>E-Mail an Vorbereitungsteam</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Was es anzeigt</th><th>Anwendungsbeispiel</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link zur betreffenden Permanenz.</td><td>"Vorbereitung für &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Zusammensetzung des eingetragenen Teams.</td><td>"Team: &#123;&#123; board_composition &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Teamzusammensetzung mit Beschreibungen/Details.</td><td>Aufgaben und Vorbereitungsanweisungen anzeigen.</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Team-Signatur.</td><td>E-Mail mit &#123;&#123; signature &#125;&#125; beenden.</td></tr>
+        </tbody></table>
+
+        <div class="alert alert-warning"><strong>Guter Reflex:</strong> Nach Änderung einer E-Mail-Vorlage mit kleiner Gruppe oder Test-Permanenz testen, bevor Sie wirklich senden.</div>
+      </section>
+
+      <section id="sondages" class="mb-5">
+        <h2>Umfragen / Entscheidungen</h2>
+        <p>Menü: <strong>Verwalten &gt; Umfragen / Entscheidungen</strong> (falls aktiviert). Dieses Werkzeug ermöglicht, Mitglieder zu befragen oder eine formelle Spur einer kollektiven Entscheidung zu behalten.</p>
+        <h3>Wozu dient es?</h3>
+        <ul>
+          <li><strong>Umfrage:</strong> Meinung der Mitglieder vor einer Wahl einholen.</li>
+          <li><strong>Entscheidung:</strong> Eine von der Gruppe validierte Wahl dokumentieren.</li>
+        </ul>
+        <h3>Beispiele</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Bedarf</th><th>Nutzung</th><th>Erwartetes Ergebnis</th></tr></thead><tbody>
+          <tr><td>Neues Verteilungszeitfenster wählen</td><td>Umfrage mit mehreren Zeitoptionen erstellen.</td><td>Schnell die bevorzugte Option sehen.</td></tr>
+          <tr><td>Neuen Erzeuger validieren</td><td>Umfrage oder Entscheidung je nach Governance erstellen.</td><td>Klare Spur der Meinung oder Wahl der Gruppe behalten.</td></tr>
+          <tr><td>Über außergewöhnlichen Mitgliedsbeitrag entscheiden</td><td>Entscheidung und Modalitäten dokumentieren.</td><td>Koordinatoren wissen, was wann entschieden wurde.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="astuces" class="mb-5">
+        <h2>Tipps und bewährte Vorgehensweisen</h2>
+        <ul>
+          <li><strong>Vor Öffnung:</strong> Erzeuger, Produkte, Preise, Bestand, Daten, Lieferpunkte und E-Mail-Text prüfen.</li>
+          <li><strong>Während Bestellung:</strong> große strukturelle Änderungen vermeiden; lieber Kassenanpassung oder unvorhergesehenen Posten nutzen.</li>
+          <li><strong>Vor Abrechnung:</strong> nicht geliefert, Pfand, Mitgliedsbeiträge, unvorhergesehene Posten und Summen prüfen.</li>
+          <li><strong>Nachverfolgbarkeit:</strong> "Nicht geliefert" oder "Nicht zurückgegeben" verwenden statt Zeile zu löschen; so bleibt die Historie des Bestellten erhalten.</li>
+          <li><strong>Kommunikation:</strong> E-Mail-Vorlagen testen und bei Zweifel das E-Mail-Protokoll prüfen.</li>
+          <li><strong>Exporte:</strong> als Kontrollmittel vor der Abrechnung nutzen, nicht nur danach.</li>
+        </ul>
+        <div class="alert alert-secondary"><strong>Brauchen Sie Hilfe?</strong> Suchen Sie Hilfe bei anderen Mitgliedern Ihrer Gruppe und machen Sie Verbesserungsvorschläge an Patrick Colmant (<a href="mailto:pcolmant@repanier.be">pcolmant@repanier.be</a>).</div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
+.repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
+.repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
+.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
+.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide code { white-space: nowrap; }
+</style>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% load i18n l10n %}
+<div style="border:1px solid #ddd; padding:10px; margin:4px 0; background:#fafafa;">
+  <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+    <strong>{{ product.long_name_v2 }}</strong>
+    <span style="color:#666; font-size:12px;">
+      {% translate "Deposit value" %}: {{ deposit_value }}
+    </span>
+  </div>
+
+  <form method="post"
+        hx-post="{% url 'admin:permanence-closing-adjust-deposit' permanence.id product.pk %}?producer={{ producer.pk|unlocalize }}"
+        hx-target="#closing-products-detail"
+        hx-swap="innerHTML"
+        style="margin-top:8px;">
+    {% csrf_token %}
+    <table class="table table-sm" style="margin-bottom:8px;">
+      <thead>
+        <tr>
+          <th>{% translate "Member" %}</th>
+          <th>{% translate "Returned quantity" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><strong>{{ row.customer.short_basket_name }}</strong></td>
+          <td>
+            <input type="text" name="qty_{{ row.customer.id|unlocalize }}" value="{{ row.quantity|floatformat:'-4' }}" style="width:90px;" inputmode="decimal">
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2">{% translate "No customers ordered from this producer in this delivery." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <input type="hidden" name="mark_not_returned" value="" data-mark-not-returned>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button type="submit" class="button default" onclick="var h=this.closest('form').querySelector('[data-mark-not-returned]');if(h){h.value='';}">{% translate "Save" %}</button>
+      <button type="button" class="button" onclick="var f=this.closest('form');f.querySelectorAll('input[name^=\'qty_\']').forEach(function(i){i.value='0';});var h=f.querySelector('[data-mark-not-returned]');if(h){h.value='1';}f.requestSubmit();">{% translate "Not returned" %}</button>
+    </div>
+  </form>
+</div>

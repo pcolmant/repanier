@@ -1,0 +1,500 @@
+{% extends 'cms_page.html' %}
+{% load i18n %}
+{% block sub_content %}
+<div class="container py-3 repanier-admin-guide">
+  <div class="row">
+    <div class="col-lg-3 mb-4">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+        <h2 class="h5">Inhoud</h2>
+        <ul class="list-unstyled mb-0 small">
+          <li><a href="#modes">Drie gebruiksscenario's</a></li>
+          <li><a href="#introduction">Inleiding</a></li>
+          <li><a href="#acces">Toegang en rollen</a></li>
+          <li><a href="#configuration">Configuratie</a></li>
+          <li><a href="#parametres">Parameters</a></li>
+          <li><a href="#equipe">Beheerteam</a></li>
+          <li><a href="#clients">Klanten en groepen</a></li>
+          <li class="ms-3"><a href="#groupes">Groepenbeheer</a></li>
+          <li class="ms-3"><a href="#points-livraison">Leveringspunten</a></li>
+          <li><a href="#passeport">Repanier-paspoort</a></li>
+          <li><a href="#producteurs">Producenten</a></li>
+          <li><a href="#produits">Producten en producttypes</a></li>
+          <li><a href="#permanences">Permanences / aanbiedingen</a></li>
+          <li><a href="#fusion">Permanences samenvoegen</a></li>
+          <li><a href="#preparation">Voorbereiding en kassa</a></li>
+          <li><a href="#consignes">Statiegeld / retouren</a></li>
+          <li><a href="#facturation">Facturatie en afsluiting</a></li>
+          <li><a href="#banque">Bankbewegingen</a></li>
+          <li><a href="#exports">Exports</a></li>
+          <li><a href="#emails">E-mails, sjablonen en logboek</a></li>
+          <li><a href="#sondages">Peilingen / beslissingen</a></li>
+          <li><a href="#astuces">Tips en best practices</a></li>
+        </ul>
+        <hr>
+        <div class="small"><strong>Taal:</strong><br>
+          <a href="/repanier/admin-guide/fr/">FR</a> · <a href="/repanier/admin-guide/nl/"><strong>NL</strong></a> · <a href="/repanier/admin-guide/de/">DE</a> · <a href="/repanier/admin-guide/en/">EN</a> · <a href="/repanier/admin-guide/es/">ES</a> · <a href="/repanier/admin-guide/it/">IT</a>
+        </div>
+      </nav>
+    </div>
+    <div class="col-lg-9">
+      <h1 class="mb-3">Repanier Beheerdersgids</h1>
+      <p class="lead">Deze gids legt met praktische voorbeelden uit hoe je de Repanier-beheerinterface dagelijks gebruikt: de groep configureren, leden en producenten beheren, aanbiedingen voorbereiden, de kassa gebruiken, factureren, exporteren en communiceren.</p>
+
+
+      <section id="modes" class="mb-5">
+        <h2>Repanier is bedoeld voor drie verschillende gebruiksscenario's</h2>
+        <p>Vanaf het begin is Repanier ontworpen om zich aan te passen aan verschillende werkingswijzen. De keuze van de <strong>boekhoudmodus</strong> (Configuratie &gt; Boekhoudmodus) bepaalt welke functies actief zijn: ledenbalansen, bankrekening, betalingen aan producenten, of gewoon bestellingen organiseren. Kies de modus die bij jouw werking past.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Boekhoudmodus</th><th>Voor wie</th><th>Wat Repanier beheert</th><th>Concreet voorbeeld</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Aankoopgroep met gemeenschappelijke kas / bankrekening</strong><br><small class="text-muted">Volledige boekhouding</small></td>
+              <td>Aankoopgroepen, GASAP's, voedselcoöperaties waar leden in een gemeenschappelijke kas betalen en de groep de producenten betaalt.</td>
+              <td>Ledenbalansen, bankbewegingen, betalingen aan producenten, facturen, lidgelden, statiegeld, boekhoudkundige exports.</td>
+              <td><em>De buurt-GASAP</em>: leden storten 50 € vooraf op hun rekening. Elke week worden hun bestellingen van hun saldo afgetrokken. De coördinator registreert ontvangen overschrijvingen en betaalt producenten op basis van facturen die Repanier genereert.</td>
+            </tr>
+            <tr>
+              <td><strong>Producent in rechtstreekse verkoop</strong><br><small class="text-muted">Geen centrale kas, betaling aan de producent</small></td>
+              <td>Producent, boerderij, bakkerij of ambachtsman die rechtstreeks aan klanten verkoopt, zonder gemeenschappelijke groepskas.</td>
+              <td>Catalogus, bestellingen, voorbereiding, totalen per bestelling; geen centrale bankrekening of lidbalans beheerd door de groep. De betaling wordt rechtstreeks door de producent geïnd.</td>
+              <td><em>De Boomgaardhoeve</em>: klanten bestellen hun groentemanden online vóór donderdag. De producent bereidt de bestellingen voor en int bij levering (cash, QR, rechtstreekse overschrijving). Repanier dient om bestellingen te organiseren, niet om een gemeenschappelijke kas te beheren.</td>
+            </tr>
+            <tr>
+              <td><strong>Eenvoudige bestellingen zonder boekhoudkundige opvolging</strong><br><small class="text-muted">Alleen bestelorganisatie</small></td>
+              <td>Groepen, scholen, verenigingen of collectieven die enkel bestellingen of lijsten willen organiseren, zonder financiële opvolging in Repanier.</td>
+              <td>Catalogus, aanbiedingen, bestellingen, voorbereidingslijsten, communicatie. Geen saldi, geen bankbewegingen, geen boekhoudkundige facturatie.</td>
+              <td><em>De oudervereniging</em>: organiseert een groepsbestelling van fournituren of kaas. Deelnemers bestellen via Repanier, de organisator haalt de bestellijst op, betaalt de leverancier en regelt de betaling buiten Repanier.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info">
+          <strong>Goede reflex:</strong> stel de boekhoudmodus in bij de opstart van de groep in <strong>Beheren &gt; Parameters... &gt; Configuratie</strong>. Dit beïnvloedt menu's, zichtbare velden en facturatiestromen. Bij twijfel: vraag advies voordat je van modus verandert op een bestaande groep.
+        </div>
+      </section>
+      <section id="introduction" class="mb-5">
+        <h2>Inleiding</h2>
+        <p>Repanier helpt een aankoopgroep bij het beheren van zijn werking: producentencatalogus, ledenbestellingen, voorbereiding, verdeling, statiegeld, facturatie en communicatie. De beheerinterface is bereikbaar via het menu <strong>Beheren</strong> in de Django CMS-werkbalk, zichtbaar voor geautoriseerde gebruikers.</p>
+        <div class="alert alert-info"><strong>Voorbeeld:</strong> voor een verdeling bereidt het team de aanbieding voor, plaatsen leden bestellingen, en daarna gebruikt de kassa de werkelijk geleverde hoeveelheden om te corrigeren vóór facturatie.</div>
+      </section>
+
+      <section id="acces" class="mb-5">
+        <h2>Toegang en rollen</h2>
+        <p>De zichtbare acties hangen af van de rechten van de ingelogde gebruiker. Veelvoorkomende rollen:</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Rol</th><th>Typisch gebruik</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Coördinator / supergebruiker</td><td>Configureert de groep en beheert alle bewerkingen.</td><td>Configuratie wijzigen, een permanence aanmaken, factureren.</td></tr>
+          <tr><td>Bestelbeheerder</td><td>Bereidt aanbiedingen voor, volgt bestellingen op, gebruikt de kassa.</td><td>Een onverwacht product toevoegen of een product als niet geleverd markeren.</td></tr>
+          <tr><td>Facturatiebeheerder</td><td>Controleert en valideert facturen, raadpleegt boekhoudkundige exports.</td><td>Totalen controleren vóór facturatie van een permanence.</td></tr>
+          <tr><td>Webmaster / CMS-redacteur</td><td>Beheert sitepagina's, menu's en inhoud.</td><td>De startpagina of een informatiedocument bijwerken.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="configuration" class="mb-5">
+        <h2>Configuratie</h2>
+        <p>Menu: <strong>Beheren &gt; Parameters... &gt; Configuratie</strong>. Dit is de centrale instelling van de groep.</p>
+        <h3>Belangrijkste secties</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Sectie</th><th>Wat je instelt</th><th>Concreet voorbeeld</th></tr></thead><tbody>
+          <tr><td>Algemeen</td><td>Groepsnaam, e-mail, weergegeven label, startsite.</td><td>Naam: <em>Buurt-GASAP</em>; e-mail: <em>contact@gasap.be</em>.</td></tr>
+          <tr><td>Werkingsmodus &amp; progressieve opties</td><td>Boekhoudmodus, groepen, facturatie per mand, statiegeld, mobiele voorbereiding.</td><td>Statiegeld inschakelen als je retourflessen beheert.</td></tr>
+          <tr><td>Bestellingen en deelname</td><td>Anonieme weergave, wie is wie, deelname, automatische sluiting, herinnering, inschrijvingstekst.</td><td>Automatische sluiting dinsdag 20:00 met herinnering 24 u ervoor.</td></tr>
+          <tr><td>Lidgeld</td><td>Bedrag, duur, datum verplicht lidgeld.</td><td>€20 voor 12 maanden, verplicht vanaf 01/01/2027.</td></tr>
+          <tr><td>Betalingen en facturatie</td><td>Bankrekening, munt, btw-nummer.</td><td>IBAN van de groep en EUR.</td></tr>
+          <tr><td>Openings-/bestelmails</td><td>E-mailsjablonen naar leden, producenten en team.</td><td>"Breng je statiegeld terug mee" toevoegen aan de openingsmail.</td></tr>
+        </tbody></table>
+        <div class="alert alert-warning"><strong>Verplicht lidgeld:</strong> op de gekozen datum worden actieve leden die het lidgeld verschuldigd zijn bij de eerste relevante facturatie gefactureerd, zelfs als ze geen bestelling plaatsten. Voorbeeld: een jaarlijks lidgeld verplicht vanaf 01/01/2027 wordt toegepast bij de eerste facturatie vanaf die datum.</div>
+      </section>
+
+      <section id="parametres" class="mb-5">
+        <h2>Parameters</h2>
+        <p>Menu: <strong>Beheren &gt; Parameters...</strong>. Deze lijsten structureren de dagelijkse werking.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Item</th><th>Nut</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Taken</td><td>Permanence-rollen te verdelen onder leden.</td><td>Onthaal, voorbereiding, verdeling, opruimen.</td></tr>
+          <tr><td>Labels</td><td>Productiewijzen of labels zichtbaar op producten.</td><td>Bio, lokaal, fair trade.</td></tr>
+          <tr><td>Rayons</td><td>Productclassificatie om bestellen en voorbereiden te vergemakkelijken.</td><td>Groenten &amp; fruit, bakkerij, droge kruidenierswaren.</td></tr>
+          <tr><td>Leveringspunten</td><td>Afhaal-/leverplaatsen of groepen, volgens configuratie.</td><td>Buurtcentrum, school, dinsdagdepot.</td></tr>
+          <tr><td>E-maillogboek</td><td>Technische historiek van e-mails verzonden door Repanier.</td><td>Controleren of de openingsmail naar een lid is verzonden.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="equipe" class="mb-5">
+        <h2>Beheerteam</h2>
+        <p>Menu: <strong>Beheren &gt; Beheerteam</strong>. Maak coördinatoraccounts aan, wijs rechten toe en geef aan wie contacteerbaar is.</p>
+        <div class="alert alert-info"><strong>Voorbeeld:</strong> maak een account "Kassa dinsdag" met toegangsrechten voor bestelbeheer voor de persoon die leden ontvangt en statiegeldretouren encodeert.</div>
+      </section>
+
+      <section id="clients" class="mb-5">
+        <h2>Klanten en groepen</h2>
+        <p>Menu's: <strong>Beheren &gt; Klanten</strong> en eventueel <strong>Groepen</strong>.</p>
+        <h3>Ledenfiche</h3>
+        <ul>
+          <li><strong>Identiteit en contact</strong>: naam, e-mail, telefoon, korte mandnaam.</li>
+          <li><strong>Besteltoegang</strong>: de mogelijkheid om te bestellen in- of uitschakelen.</li>
+          <li><strong>Deelname</strong>: opvolging van taken/permanences volgens je organisatie.</li>
+          <li><strong>Saldo en lidgeld</strong>: zichtbaar afhankelijk van de boekhoudmodus.</li>
+        </ul>
+        <h3>Voorbeelden</h3>
+        <ul>
+          <li><strong>Nieuw lid:</strong> fiche aanmaken, e-mail controleren, korte mandnaam instellen, dan bestellen activeren.</li>
+          <li><strong>Inactief lid:</strong> bestellen uitschakelen in plaats van de fiche te verwijderen, om historiek te bewaren.</li>
+          <li><strong>Groep:</strong> gebruik een groep voor een gemeenschappelijke levering of collectieve bestelling, met het geschikte leveringspunt.</li>
+        </ul>
+
+        <h3 id="groupes">Groepenbeheer</h3>
+        <p>Groepen organiseren leden die samen bestellen of geleverd worden. Afhankelijk van de configuratie kan een groep ook aan een leveringspunt gekoppeld zijn.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Actie</th><th>Waarom</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Een groep aanmaken</td><td>Leden met een gemeenschappelijke werking samenbrengen.</td><td>Groep "Schoolcentrum" voor gezinnen die manden op school afhalen.</td></tr>
+          <tr><td>Groep activeren/deactiveren</td><td>Historiek bewaren terwijl het gebruik tijdelijk stopt.</td><td>Een afhaalpunt deactiveren dat in de zomer niet gebruikt wordt.</td></tr>
+          <tr><td>Leden koppelen</td><td>Leden aan de juiste leverings-/bestelgroep koppelen.</td><td>Marie en Paul behoren tot de groep "Buurtcentrum".</td></tr>
+          <tr><td>Verantwoordelijke / leverinfo bepalen</td><td>Aangeven wie informatie ontvangt en hoe de levering georganiseerd is.</td><td>De groepsverantwoordelijke ontvangt het besteloverzicht van het afhaalpunt.</td></tr>
+        </tbody></table>
+
+        <h3 id="points-livraison">Beheer van leveringspunten</h3>
+        <p>Leveringspunten worden gebruikt wanneer een permanence werkt met afhaal- of leverplaatsen. Ze helpen voorbereiding en verdeling per plaats te organiseren.</p>
+        <ul>
+          <li><strong>Functionaliteit inschakelen:</strong> in <em>Configuratie</em>, activeer groepen/leveringspunten als je organisatie dit nodig heeft.</li>
+          <li><strong>Punten aanmaken of controleren:</strong> menu <strong>Beheren &gt; Parameters... &gt; Leveringspunten</strong>.</li>
+          <li><strong>Indien nodig een groep koppelen:</strong> een leveringspunt kan aan een groep gekoppeld worden om het beheer te vereenvoudigen.</li>
+          <li><strong>Gebruiken in permanences:</strong> wanneer een permanence leveringspunten gebruikt, kiezen leden hun punt volgens de voorziene regels.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Voorbeeld:</strong> je groep verdeelt op dinsdag in het "Buurtcentrum" en donderdag op de "School". Je maakt twee leveringspunten aan. Voor de betrokken permanences worden bestellingen per leveringspunt voorbereid en opgevolgd, zodat manden niet door elkaar raken.</div>
+      </section>
+
+      <section id="passeport" class="mb-5">
+        <h2>Repanier-paspoort</h2>
+        <p>Het <strong>Repanier-paspoort</strong> laat een lid van de Repanier-sitefamilie eenvoudiger aanmelden op een andere site van dezelfde familie, zonder alles opnieuw aan te maken. Handig wanneer een lid deelneemt aan meerdere groepen die Repanier gebruiken.</p>
+        <h3>Waarvoor dient het?</h3>
+        <ul>
+          <li><strong>Toegang vereenvoudigen:</strong> een lid dat al bekend is op zijn thuissite kan via het paspoort toegang krijgen tot een andere familiesite.</li>
+          <li><strong>Dubbele invoer vermijden:</strong> de thuissite kan de nodige profielinformatie doorgeven, volgens de paspoortregels.</li>
+          <li><strong>Leden van een andere groep makkelijker verwelkomen:</strong> een groep kan leden accepteren die via paspoort aankomen.</li>
+        </ul>
+        <h3>De keuze "Accepteert leden die via het Repanier-paspoort aankomen"</h3>
+        <p>Deze instelling staat op de fiche <strong>Groep</strong>. Ze bepaalt of een groep leden accepteert die via het Repanier-paspoort van een andere familiesite aankomen.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Keuze</th><th>Effect</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Optie ingeschakeld</td><td>De groep accepteert leden die via paspoort aankomen. Een via paspoort herkend lid kan in deze groep geplaatst worden volgens de configuratie van thuissite/spiegelgroep.</td><td>De groep "GasAth-leden" accepteert leden van een andere Repanier-familiesite.</td></tr>
+          <tr><td>Optie uitgeschakeld</td><td>De groep accepteert deze paspoortaankomsten niet automatisch.</td><td>Een interne of tijdelijke groep wil geen leden via paspoort ontvangen.</td></tr>
+        </tbody></table>
+        <h3>Impact om te voorzien</h3>
+        <ul>
+          <li><strong>Onthaal van leden:</strong> inschakelen maakt van een groep een toegangspunt voor leden van een andere Repanier-site.</li>
+          <li><strong>Interne organisatie:</strong> controleer of de gekozen groep overeenkomt met het verwachte publiek.</li>
+          <li><strong>Administratieve opvolging:</strong> zoals bij elk nieuw lid, controleer nadien contactgegevens, bestelrecht en toewijzing aan de juiste groep/leveringspunt.</li>
+        </ul>
+        <h3>Hoe configureren</h3>
+        <ol>
+          <li>Ga naar <strong>Beheren &gt; Groepen</strong> (als groepen ingeschakeld zijn).</li>
+          <li>Open de groep die paspoortleden moet ontvangen.</li>
+          <li>Vink <strong>Accepteert leden die via het Repanier-paspoort aankomen</strong> aan.</li>
+          <li>Sla op.</li>
+          <li>Test met een betrokken lid: de paspoortaanmelding moet naar de verwachte site/groep leiden.</li>
+        </ol>
+        <div class="alert alert-info"><strong>Voorbeeld:</strong> een lid van "Site A" neemt af en toe deel aan "Site B". Als "Site B" een spiegelgroep heeft die paspoortleden accepteert, kan het lid eenvoudiger aanmelden en aan de verwachte groep gekoppeld worden, zonder zijn volledige dossier manueel opnieuw aan te maken.</div>
+        <div class="alert alert-warning"><strong>Goede reflex:</strong> activeer deze optie alleen op groepen die bedoeld zijn om deze leden te ontvangen. Controleer nadien bestelrechten en contactgegevens bij de eerste aankomst.</div>
+      </section>
+
+      <section id="producteurs" class="mb-5">
+        <h2>Producenten</h2>
+        <p>Menu: <strong>Beheren &gt; Producenten</strong>. Elke producent groepeert zijn producten, voorwaarden en facturen.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Veld / optie</th><th>Waarvoor</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Profiel en beschrijving</td><td>De producent voorstellen aan leden.</td><td>"Boomgaardhoeve — appels, sap en compote".</td></tr>
+          <tr><td>Actief / inactief</td><td>Een producent verbergen die tijdelijk niet levert.</td><td>De groenteteler deactiveren tijdens de winter.</td></tr>
+          <tr><td>Factuur per mand</td><td>Voorbereiding/facturatie per lid vergemakkelijken voor sommige producenten.</td><td>Bakkerij: één zak per lid voorbereiden in plaats van per product.</td></tr>
+          <tr><td>Contactgegevens</td><td>De producent snel contacteren bij een aanpassing.</td><td>Telefoonnummer om te bellen als de geleverde hoeveelheid afwijkt.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="produits" class="mb-5">
+        <h2>Producten en producttypes</h2>
+        <p>Menu: <strong>Beheren &gt; Producten</strong>. De productcatalogus is de basis voor aanbiedingen. In een permanence worden deze producten dan aan leden voorgesteld.</p>
+        <h3>Veelvoorkomende producttypes</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Type</th><th>Wanneer gebruiken</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Stuk</td><td>Product verkocht per eenheid.</td><td>Een stokbrood, een pot confituur, een zeep.</td></tr>
+          <tr><td>Kg</td><td>Product verkocht per gewicht.</td><td>Aardappelen aan €2,80/kg, kaas op gewicht.</td></tr>
+          <tr><td>Stuk per kg</td><td>Verkocht per stuk maar gefactureerd volgens werkelijk gewicht.</td><td>Een kip geschat op 1,8 kg, gefactureerd op werkelijk geleverd gewicht.</td></tr>
+          <tr><td>Liter</td><td>Product verkocht per volume.</td><td>Rauwe melk aan €1,60/L.</td></tr>
+          <tr><td>Stuk weergegeven per kg / liter</td><td>Prijs wordt per kg of liter getoond, maar bestelling gebeurt per stuk.</td><td>Yoghurt per pot verkocht, prijs per kg getoond ter vergelijking.</td></tr>
+          <tr><td>Statiegeld / retour</td><td>Retourverpakking gekoppeld aan een producent.</td><td>Glazen fles statiegeld €0,50.</td></tr>
+          <tr><td>Lidgeld</td><td>Lidgeld van de groep.</td><td>Jaarlijks lidgeld €20.</td></tr>
+          <tr><td>Transport- / servicekost</td><td>Kost toegevoegd aan de bestelling volgens je organisatie.</td><td>Transportbijdrage €1,00 per levering.</td></tr>
+        </tbody></table>
+        <h3>Praktische punten</h3>
+        <ul>
+          <li><strong>Prijs en voorraad bewerkbaar in lijst:</strong> in de productlijst kan je snel een prijs of voorraad aanpassen. Repanier vraagt bevestiging als je de pagina verlaat met niet-opgeslagen wijzigingen.</li>
+          <li><strong>Decimalen:</strong> toegestane hoeveelheden passen zich aan het producttype aan. Voorbeeld: een kg-product kan 1,250 kg accepteren; een stukproduct wordt in hele eenheden uitgedrukt.</li>
+          <li><strong>Inactief product:</strong> deactiveer een seizoensproduct in plaats van het te verwijderen.</li>
+          <li><strong>Statiegeld:</strong> zie de aparte sectie hieronder, want het kassagedrag is specifiek.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Voorbeeld:</strong> voor appels per gewicht, kies <em>Kg</em>, prijs €2,80/kg, minimumhoeveelheid 0,500 kg. Voor een taart per stuk, kies <em>Stuk</em>, prijs €8,50, stap van 1.</div>
+      </section>
+
+      <section id="permanences" class="mb-5">
+        <h2>Permanences / aanbiedingen</h2>
+        <p>Menu's: <strong>Beheren &gt; Aanbiedingen in voorbereiding</strong> en <strong>Historiek van aanbiedingen</strong>. Een permanence is een bestel-/verdeelperiode.</p>
+        <h3>Levenscyclus</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Fase</th><th>Wat gebeurt er</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>In voorbereiding</td><td>Permanence aanmaken, producenten, producten, data en berichten kiezen.</td><td>Verdeling van dinsdag 12 mei voorbereiden.</td></tr>
+          <tr><td>Open</td><td>Leden plaatsen bestellingen.</td><td>Bestellingen open tot zondag 20:00.</td></tr>
+          <tr><td>Gesloten / verzonden</td><td>Bestellingen bevroren voor voorbereiding; werkelijke hoeveelheden worden aangepast.</td><td>De groenteteler leverde slechts 8 sla's in plaats van 10.</td></tr>
+          <tr><td>Gefactureerd / gearchiveerd</td><td>Facturen worden gegenereerd en de permanence gaat naar historiek.</td><td>Saldi van leden en producenten worden bijgewerkt.</td></tr>
+        </tbody></table>
+        <h3>Veelvoorkomende acties</h3>
+        <ul>
+          <li><strong>Aanbieding dupliceren:</strong> handig om de structuur van week tot week te hergebruiken.</li>
+          <li><strong>Onvoorzien product toevoegen:</strong> een vergeten product of last-minute verkoop in de kassa encoderen.</li>
+          <li><strong>Niet geleverd markeren:</strong> geeft aan dat een besteld product niet geleverd werd, terwijl de bestelspoor behouden blijft.</li>
+        </ul>
+      </section>
+
+      <section id="fusion" class="mb-5">
+        <h2>Permanences samenvoegen</h2>
+        <p>Samenvoegen laat toe een bron-permanence in een doel-permanence op te nemen. Dit dient vooral om <strong>meerdere aanbiedingen of leveringen te groeperen in één voorbereidingspermanence</strong> vóór de effectieve voorbereiding.</p>
+        <h3>Waarom gebruiken?</h3>
+        <ul>
+          <li><strong>Bestellingen groeperen:</strong> bijvoorbeeld twee kleine permanences of twee leveringen samen voorbereiden.</li>
+          <li><strong>Voorbereiding vereenvoudigen:</strong> één voorbereidingslijst, één kassa, één facturatie.</li>
+          <li><strong>Tijd winnen:</strong> vermijd twee afzonderlijke permanences te verwerken wanneer de verdeling gemeenschappelijk is.</li>
+        </ul>
+        <h3>Hoe werkt het?</h3>
+        <ol>
+          <li>Open de doel-permanence in <strong>Aanbiedingen in voorbereiding</strong>.</li>
+          <li>Kies de samenvoegactie en selecteer de bron-permanence.</li>
+          <li>Controleer de samenvatting en bevestig.</li>
+        </ol>
+        <table class="table table-sm table-bordered"><thead><tr><th>Situatie</th><th>Resultaat</th></tr></thead><tbody>
+          <tr><td>Hetzelfde product bestaat in beide permanences</td><td>Hoeveelheden worden opgeteld in de doel-permanence.</td></tr>
+          <tr><td>Een product bestaat alleen in de bron-permanence</td><td>Het wordt verplaatst naar de doel-permanence.</td></tr>
+          <tr><td>Beide permanences hebben ledenbestellingen</td><td>Bestellingen worden gegroepeerd in de doel-permanence.</td></tr>
+        </tbody></table>
+        <h3>Belangrijke gevolgen</h3>
+        <ul>
+          <li><strong>De bron-permanence wordt verwijderd</strong> na een succesvolle samenvoeging.</li>
+          <li><strong>De samenvoeging is bedoeld vóór de effectieve voorbereiding.</strong> Gebruik ze voorzichtig.</li>
+          <li><strong>De samenvoeging kan geblokkeerd worden</strong> bij incompatibele gegevens: incompatibele statussen, verschillende leveringsmodi, reeds gefactureerde/gearchiveerde permanence, gesplitste betalingsketen, conflicten van leveringspunt, enz.</li>
+          <li><strong>Controleer altijd de doel-permanence na samenvoeging:</strong> producenten, producten, hoeveelheden, leveringspunten en totalen.</li>
+        </ul>
+        <div class="alert alert-warning"><strong>Voorbeeld:</strong> je maakte per vergissing "Kaaslevering dinsdag" en "Groentenlevering dinsdag" aan. Je kan de tweede in de eerste samenvoegen vóór voorbereiding: bestellingen en hoeveelheden worden gegroepeerd, en je beheert nog maar één permanence.</div>
+      </section>
+
+      <section id="preparation" class="mb-5">
+        <h2>Voorbereiding en kassa</h2>
+        <p>De kassa is het werkscherm voor een gesloten permanence. Hier encodeert het team wat werkelijk geleverd werd, bereidt de facturatie voor en beheert statiegeld.</p>
+        <h3>De kassa leren gebruiken: stap voor stap</h3>
+        <ol>
+          <li><strong>Open de betrokken permanence.</strong> Vanuit historiek of kassa, selecteer de te verwerken permanence.</li>
+          <li><strong>Kies een producent in het linkerpaneel.</strong> Elke producentkaart toont nuttige tellers (producten/leden en statiegeld).</li>
+          <li><strong>Open de juiste modus.</strong> Klik op <em>Producten</em> of <em>Leden</em> afhankelijk van de weergave, of op <em>Statiegeld</em> voor retouren.</li>
+          <li><strong>Controleer hoeveelheden.</strong> Vergelijk bestelling en wat werkelijk geleverd werd.</li>
+          <li><strong>Gebruik de geschikte acties.</strong>
+            <ul>
+              <li><em>Aanpassen</em>: hoeveelheid of prijs corrigeren indien nodig.</li>
+              <li><em>Niet geleverd</em>: product niet geleverd; gefactureerde hoeveelheid wordt nul maar de bestelling blijft zichtbaar voor traceerbaarheid.</li>
+              <li><em>Niet teruggebracht</em>: statiegeld niet teruggebracht; dezelfde traceerbaarheidslogica.</li>
+              <li><em>Onvoorzien toevoegen</em>: een niet voorzien product encoderen.</li>
+            </ul>
+          </li>
+          <li><strong>Controleer totalen.</strong> Voor facturatie: controleer verschillen, statiegeld en opmerkingen.</li>
+        </ol>
+        <h3>Het scherm begrijpen</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Zone</th><th>Rol</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Linkerpaneel</td><td>Lijst van te verwerken producenten, met tellers en knoppen.</td><td>"Kaasmaker — Producten (8) — Statiegeld (2)".</td></tr>
+          <tr><td>Rechterpaneel</td><td>Detail van de geselecteerde producent: producten, leden of statiegeld.</td><td>Lijst van leden die brood bestelden om hoeveelheden aan te passen.</td></tr>
+          <tr><td>Onafhankelijk scrollen</td><td>Houdt de producentenlijst zichtbaar terwijl je door het detail scrolt.</td><td>20 productlijnen doorlopen zonder de geselecteerde producent te verliezen.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Volledig voorbeeld:</strong> bij de verdeling leverde producent "Groenteteler" 9 bosjes wortelen in plaats van 10. In de kassa open je "Groenteteler", klik je op <em>Producten</em> en pas je de gefactureerde hoeveelheid aan. Als een product helemaal niet aankwam, gebruik je <em>Niet geleverd</em>: het lid wordt er niet voor gefactureerd, maar de oorspronkelijke bestelling blijft zichtbaar.</div>
+      </section>
+
+      <section id="consignes" class="mb-5">
+        <h2>Statiegeld / retouren</h2>
+        <p>Statiegeld laat toe retourverpakkingen (flessen, potten, kratten...) te beheren tijdens de verdeling. Een statiegeld is gekoppeld aan een <strong>producent</strong> en een <strong>statiegeldwaarde</strong>.</p>
+        <h3>Een statiegeld aanmaken</h3>
+        <ol>
+          <li>Maak een product aan bij de betrokken producent.</li>
+          <li>Kies het type <strong>Statiegeld / retour</strong>.</li>
+          <li>Voer de statiegeldwaarde in als positief bedrag. Voorbeeld: <code>0,50</code> € voor een fles.</li>
+          <li>Sla op. Dit product wordt in de kassa gebruikt om retouren te encoderen.</li>
+        </ol>
+        <h3>Hoe retouren werken in de kassa</h3>
+        <ul>
+          <li>De retour gebeurt per <strong>producent</strong>: ze wordt niet gekoppeld aan een specifiek verkocht product.</li>
+          <li>De geretourneerde hoeveelheid wordt normaal ingevoerd. Voorbeeld: 2 flessen teruggebracht.</li>
+          <li>Het statiegeldbedrag verschijnt als <strong>aftrek</strong> op de factuur van het lid, zodat de terugbetaling duidelijk is.</li>
+          <li>Als het statiegeld niet werd teruggebracht, gebruik <strong>Niet teruggebracht</strong>: de spoor blijft behouden, zonder de aftrek te factureren.</li>
+        </ul>
+        <h3>Voorbeelden</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Situatie</th><th>Encodering</th><th>Resultaat</th></tr></thead><tbody>
+          <tr><td>Marie brengt 2 flessen van €0,50 terug</td><td>Kassa &gt; producent &gt; Statiegeld &gt; fles €0,50 &gt; hoeveelheid 2</td><td>€1,00 aftrek op de factuur van Marie.</td></tr>
+          <tr><td>Paul moest een pot terugbrengen maar deed het niet</td><td>Gebruik <em>Niet teruggebracht</em></td><td>Geen aftrek, maar de situatie blijft getraceerd.</td></tr>
+          <tr><td>Een producent heeft geen statiegeldproduct in de aanbieding</td><td>De kassa kan de nodige producent/statiegeld tijdens de verwerking toevoegen</td><td>De retour kan geëncodeerd worden zonder de verdeling te blokkeren.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Onthoud:</strong> statiegeld zijn geen producten die besteld worden zoals andere. Ze dienen om retouren te registreren en de factuur duidelijk te maken voor het lid.</div>
+      </section>
+
+      <section id="facturation" class="mb-5">
+        <h2>Facturatie en afsluiting</h2>
+        <p>Facturatie zet de gevalideerde voorbereiding om in facturen en boekhoudbewegingen. Neem voor de facturatie de tijd om de kassa te controleren.</p>
+        <h3>Checklist vóór facturatie</h3>
+        <ul>
+          <li>Gefactureerde hoeveelheden komen overeen met werkelijke leveringen.</li>
+          <li>Ontbrekende producten zijn gemarkeerd als <strong>Niet geleverd</strong>.</li>
+          <li>Niet teruggebracht statiegeld is gemarkeerd als <strong>Niet teruggebracht</strong>.</li>
+          <li>Onvoorziene items zijn bij het juiste lid en de juiste producent ingevoerd.</li>
+          <li>Eventuele lidgelden zijn correct, ook bij verplicht lidgeld.</li>
+        </ul>
+        <div class="alert alert-warning"><strong>Voorbeeld:</strong> als een lid 3 kazen bestelde maar er slechts 2 ontving, corrigeer de gefactureerde hoeveelheid vóór facturatie. Anders is de factuur fout en is een regularisatie nodig.</div>
+      </section>
+
+      <section id="banque" class="mb-5">
+        <h2>Bankbewegingen</h2>
+        <p>Menu: <strong>Beheren &gt; Bankbewegingen</strong> (zichtbaar volgens boekhoudmodus). Dit scherm dient om betalingen, terugbetalingen, correcties en andere rekeningbewegingen te registreren.</p>
+        <ul>
+          <li><strong>Betaling van een lid:</strong> een storting registreren om het saldo te verhogen.</li>
+          <li><strong>Terugbetaling:</strong> een uitgaande beweging registreren met een duidelijke nota.</li>
+          <li><strong>Controle:</strong> controleren of een ontvangen betaling in de bank overeenkomt met het betrokken lid.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Voorbeeld:</strong> Marie stort €50 op de groepsrekening. Je registreert de beweging zodat haar saldo deze betaling weerspiegelt.</div>
+      </section>
+
+      <section id="exports" class="mb-5">
+        <h2>Exports</h2>
+        <p>Menu: <strong>Beheren &gt; Exports</strong>. Exports leveren Excel-bestanden om activiteit voor te bereiden, te controleren, te factureren of te analyseren. Beschikbare exports hangen af van boekhoudmodus en gekozen filters.</p>
+        <h3>Catalogus / Aanbieding</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Waarvoor</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Klantentarieven</td><td>Prijslijst klanten voor één of meerdere producenten, eventueel beperkt tot een permanence.</td><td>De coördinator de prijslijst van de bakker voor de week sturen.</td></tr>
+          <tr><td>Aanbieding op bestelscherm</td><td>Export van de aanbieding zoals voorgesteld voor een permanence.</td><td>Een Excel-spoor bewaren van de aan leden geopende aanbieding.</td></tr>
+        </tbody></table>
+        <h3>Voorbereiding / Bestellingen</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Waarvoor</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Ledenbestellingen</td><td>Bestellingen per lid voor een permanence.</td><td>Manden afdrukken om voor te bereiden voor de verdeling.</td></tr>
+          <tr><td>Producentenbestellingen</td><td>Bestellingen per producent voor een permanence.</td><td>De groenteteler het overzicht van bestelde hoeveelheden sturen.</td></tr>
+          <tr><td>Aankooplijst (permanence)</td><td>Voorbereidings-/aankooplijst bewerkbaar in Excel, daarna opnieuw importeerbaar vóór facturatie.</td><td>Geleverde hoeveelheden massaal in Excel corrigeren en het bestand opnieuw importeren.</td></tr>
+        </tbody></table>
+        <h3>Facturatie / Boekhouding</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Waarvoor</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Ledenrapport</td><td>Volledige historiek van één lid: contact, saldo, geboekte facturen, details en lopende elementen.</td><td>Een lid antwoorden dat detail van zijn saldo vraagt.</td></tr>
+          <tr><td>Producentenrapport</td><td>Volledige historiek van één producent: contact, saldo, geboekte facturen, verkopen en lopende elementen.</td><td>Het bedrag verschuldigd aan een producent over de periode controleren.</td></tr>
+          <tr><td>Boekhoudrapport (permanence)</td><td>Gecombineerd rapport voor een gefactureerde permanence: bank, facturen, voorraad indien van toepassing.</td><td>De boekhoudkundige afsluiting van een permanence controleren.</td></tr>
+        </tbody></table>
+        <h3>Analyse / Controle</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Waarvoor</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Aankopen per lid</td><td>Aankoopanalyse per lid, met filters jaar/permanence/producent/groep/status.</td><td>Zien hoeveel een lid over het jaar kocht.</td></tr>
+          <tr><td>Aankopen per producent</td><td>Aankoopanalyse per producent, met dezelfde filters.</td><td>Volume gekocht bij een producent over een kwartaal meten.</td></tr>
+          <tr><td>Voorbereidingsspoor</td><td>Voorbereidingsgebeurtenissen en statiegeldbewijzen, nuttig voor controle.</td><td>Terugvinden wie een statiegeldretour of aanpassing encodeerde.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Tip:</strong> begin met een permanence of jaar te selecteren en verfijn dan met filters. Exports geven aan welke filters in aanmerking genomen worden en welke genegeerd.</div>
+      </section>
+
+      <section id="emails" class="mb-5">
+        <h2>E-mails, sjablonen en logboek</h2>
+        <h3>E-maillogboek: waarom en waarvoor?</h3>
+        <p>Het <strong>e-maillogboek</strong> (Parameters &gt; E-maillogboek) houdt een technische spoor bij van e-mails verzonden door Repanier. Het dient om:</p>
+        <ul>
+          <li><strong>Een verzending te controleren:</strong> weten of een openings-, bestel- of herinneringsmail werd uitgegeven.</li>
+          <li><strong>Een probleem te diagnosticeren:</strong> wanneer een lid zegt "ik heb niets ontvangen", helpt het logboek de verzending aan Repanier-zijde te controleren.</li>
+          <li><strong>Een spoor te bewaren:</strong> nuttig voor het coördinatieteam, vooral bij wissel van vrijwilligers.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Voorbeeld:</strong> een lid ontving de openingsmail niet. Je controleert het e-maillogboek: als de e-mail aanwezig is, ligt het probleem waarschijnlijk bij de mailbox van het lid (spam, verkeerd adres); als hij afwezig is, controleer configuratie of verzendtrigger.</div>
+
+        <h3>Automatische sluiting van bestellingen en herinnering</h3>
+        <p>Automatische sluiting sluit bestellingen op een geplande datum/tijd, zonder manuele tussenkomst op het laatste moment. Ze wordt geconfigureerd in <strong>Configuratie</strong> (automatische sluitingstijd en herinneringsvertraging).</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Instelling</th><th>Effect</th><th>Voorbeeld</th></tr></thead><tbody>
+          <tr><td>Automatische sluitingstijd</td><td>De permanence sluit automatisch op het geplande uur.</td><td>Sluiting dinsdag 20:00: na 20:00 kunnen leden niet meer bestellen.</td></tr>
+          <tr><td>Uren voor sluiting voor herinnering</td><td>Repanier kan vóór de sluiting een herinnering sturen naar betrokken leden.</td><td>Met 24 u is een herinnering gepland de dag ervoor voor leden die nog niet besteld hebben.</td></tr>
+        </tbody></table>
+        <p><strong>Impact op openingsmail:</strong> wanneer automatische sluiting en herinnering actief zijn, kan de openingsmail de sluitingsdatum (<code>&#123;&#123; closing_datetime &#125;&#125;</code>) en een herinneringslink/-knop (<code>&#123;&#123; reminder_link &#125;&#125;</code>) bevatten. Het lid kan vragen herinnerd te worden.</p>
+        <p><strong>Impact op herinneringsmail:</strong> de herinnering is nuttig maar niet opdringerig: ze wordt gestuurd naar leden die nog geen bestelling plaatsten vóór de sluiting. Een lid dat al besteld heeft, hoeft niet herinnerd te worden. Dit vermijdt onnodige e-mails en maakt herinneringen effectiever.</p>
+        <div class="alert alert-info"><strong>Voorbeeld:</strong> permanence sluit dinsdag 20:00, herinnering ingesteld 24 u ervoor. Maandag 20:00 stuurt Repanier een herinnering naar leden die nog niet besteld hebben. Marie, die zondag al besteld heeft, ontvangt deze herinnering niet.</div>
+
+        <h3>Tags in e-mailsjablonen</h3>
+        <p>E-mailsjablonen worden geconfigureerd in <strong>Configuratie</strong>. Tags tussen <code>&#123;&#123; ... &#125;&#125;</code> worden automatisch door Repanier vervangen bij verzending. Je kan ze in de tekst plaatsen om het bericht te personaliseren. Voor gevorderde gevallen kan je ook voorwaarden gebruiken, bijvoorbeeld <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+
+        <h4>Openingsmail van bestellingen</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Wat het toont</th><th>Gebruiksvoorbeeld</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Klikbare link naar de permanence / bestelling.</td><td>"Bestellingen voor &#123;&#123; permanence_link &#125;&#125; zijn open."</td></tr>
+          <tr><td><code>&#123;&#123; offer_producer &#125;&#125;</code></td><td>Lijst van producenten in de aanbieding.</td><td>"Deze week: &#123;&#123; offer_producer &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; offer_description &#125;&#125;</code></td><td>Beschrijving/bericht van de aanbieding.</td><td>Een speciaal bericht tonen: "Opgelet, verdeling uitgesteld."</td></tr>
+          <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Detail van aangeboden producten.</td><td>De productlijst onder het openingsbericht toevoegen.</td></tr>
+          <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>Nieuwe producten of recente items.</td><td>"Nieuw: &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Automatische sluitingsdatum en -tijd, indien geconfigureerd.</td><td>"Bestel vóór &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Link om een herinnering te activeren, als de herinneringsfunctie actief is.</td><td>"Herinnering nodig? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Herinnering aan taken/permanences waarvoor het lid ingeschreven is.</td><td>Automatisch tonen "Je bent ingeschreven voor onthaal".</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Geconfigureerde team-/coördinatorhandtekening.</td><td>De mail afsluiten met &#123;&#123; signature &#125;&#125;.</td></tr>
+        </tbody></table>
+
+        <h4>Bestel- / bestelannulatiemail aan lid</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Wat het toont</th><th>Gebruiksvoorbeeld</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; name &#125;&#125;</code> of <code>&#123;&#123; long_basket_name &#125;&#125;</code></td><td>Naam van het lid / lange mandnaam.</td><td>"Hallo &#123;&#123; name &#125;&#125;,"</td></tr>
+          <tr><td><code>&#123;&#123; basket_name &#125;&#125;</code> of <code>&#123;&#123; short_basket_name &#125;&#125;</code></td><td>Korte mandnaam.</td><td>"Je mand &#123;&#123; basket_name &#125;&#125; is geregistreerd."</td></tr>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link naar de betrokken permanence.</td><td>"Je bestelling voor &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; last_balance &#125;&#125;</code></td><td>Laatst gekend saldo van het lid.</td><td>"Je saldo: &#123;&#123; last_balance &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; last_balance_link &#125;&#125;</code></td><td>Link naar historiek/saldo van het lid.</td><td>"Zie detail: &#123;&#123; last_balance_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; order_amount &#125;&#125;</code></td><td>Bestelbedrag.</td><td>"Bestelbedrag: &#123;&#123; order_amount &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; on_hold_movement &#125;&#125;</code></td><td>Beweging in wacht, indien van toepassing.</td><td>Een waarschuwing voor betaling in afwachting tonen.</td></tr>
+          <tr><td><code>&#123;&#123; payment_needed &#125;&#125;</code></td><td>Bericht dat aangeeft of een betaling nodig is.</td><td>"&#123;&#123; payment_needed &#125;&#125;" om aan een overschrijving te herinneren.</td></tr>
+          <tr><td><code>&#123;&#123; delivery_point &#125;&#125;</code></td><td>Leveringspunt, indien gebruikt.</td><td>"Afhaling: &#123;&#123; delivery_point &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Teamhandtekening.</td><td>De mail afsluiten met &#123;&#123; signature &#125;&#125;.</td></tr>
+        </tbody></table>
+
+        <h4>Mail aan producent</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Wat het toont</th><th>Gebruiksvoorbeeld</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; name &#125;&#125;</code></td><td>Naam van de producent.</td><td>"Hallo &#123;&#123; name &#125;&#125;,"</td></tr>
+          <tr><td><code>&#123;&#123; long_profile_name &#125;&#125;</code></td><td>Lange/profielnaam van de producent (alias).</td><td>De volledige naam in de begroeting gebruiken.</td></tr>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Klikbare link naar de permanence.</td><td>"Bestelling voor &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; permanence &#125;&#125;</code></td><td>Naam van de permanence.</td><td>"Voor &#123;&#123; permanence &#125;&#125;..."</td></tr>
+          <tr><td><code>&#123;&#123; order_empty &#125;&#125;</code></td><td>Waar als er geen bestelling is voor deze producent.</td><td>Voorwaarde: "Geen bestelling deze week" tonen als leeg.</td></tr>
+          <tr><td><code>&#123;&#123; duplicate &#125;&#125;</code></td><td>Waar als de bestelling in tweevoud wordt geleverd.</td><td>Voorwaarde: verwittigen dat een duplicaat is toegevoegd.</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Teamhandtekening.</td><td>De mail afsluiten met &#123;&#123; signature &#125;&#125;.</td></tr>
+        </tbody></table>
+
+        <h4>Mail aan voorbereidingsteam</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Wat het toont</th><th>Gebruiksvoorbeeld</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link naar de betrokken permanence.</td><td>"Voorbereiding voor &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Samenstelling van het ingeschreven team.</td><td>"Team: &#123;&#123; board_composition &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Teamsamenstelling met beschrijvingen/details.</td><td>Taken en voorbereidingsinstructies tonen.</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Teamhandtekening.</td><td>De mail afsluiten met &#123;&#123; signature &#125;&#125;.</td></tr>
+        </tbody></table>
+
+        <div class="alert alert-warning"><strong>Goede reflex:</strong> na wijziging van een e-mailsjabloon, test met een kleine groep of test-permanence vóór een echte verzending.</div>
+      </section>
+
+      <section id="sondages" class="mb-5">
+        <h2>Peilingen / beslissingen</h2>
+        <p>Menu: <strong>Beheren &gt; Peilingen / Beslissingen</strong> (indien ingeschakeld). Dit hulpmiddel laat toe leden te raadplegen of een formeel spoor van een collectieve beslissing te bewaren.</p>
+        <h3>Waarvoor dient het?</h3>
+        <ul>
+          <li><strong>Peiling:</strong> mening van leden verzamelen vóór een keuze.</li>
+          <li><strong>Beslissing:</strong> een door de groep gevalideerde keuze documenteren.</li>
+        </ul>
+        <h3>Voorbeelden</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Nood</th><th>Gebruik</th><th>Verwacht resultaat</th></tr></thead><tbody>
+          <tr><td>Een nieuw verdeeltijdslot kiezen</td><td>Een peiling maken met meerdere tijdsopties.</td><td>Snel de voorkeursoptie van leden zien.</td></tr>
+          <tr><td>Een nieuwe producent valideren</td><td>Een peiling of beslissing maken volgens je governance.</td><td>Een duidelijk spoor bewaren van de mening of keuze van de groep.</td></tr>
+          <tr><td>Beslissen over een uitzonderlijk lidgeld</td><td>De beslissing en haar modaliteiten documenteren.</td><td>Coördinatoren weten wat wanneer beslist werd.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="astuces" class="mb-5">
+        <h2>Tips en best practices</h2>
+        <ul>
+          <li><strong>Vóór opening:</strong> producenten, producten, prijzen, voorraad, data, leveringspunten en mailtekst controleren.</li>
+          <li><strong>Tijdens bestelling:</strong> grote structurele wijzigingen vermijden; geef voorkeur aan een kassaanpassing of een onvoorzien item.</li>
+          <li><strong>Vóór facturatie:</strong> niet geleverd, statiegeld, lidgelden, onvoorziene items en totalen controleren.</li>
+          <li><strong>Traceerbaarheid:</strong> gebruik "Niet geleverd" of "Niet teruggebracht" in plaats van een lijn te verwijderen; zo blijft de historiek van wat besteld werd behouden.</li>
+          <li><strong>Communicatie:</strong> test e-mailsjablonen en raadpleeg het e-maillogboek bij twijfel.</li>
+          <li><strong>Exports:</strong> gebruik ze als controlemiddel vóór facturatie, niet alleen erna.</li>
+        </ul>
+        <div class="alert alert-secondary"><strong>Hulp nodig?</strong> Zoek hulp bij andere leden van je groep en doe aanbevelingen voor verbetering aan Patrick Colmant (<a href="mailto:pcolmant@repanier.be">pcolmant@repanier.be</a>).</div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
+.repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
+.repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
+.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
+.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide code { white-space: nowrap; }
+</style>
+{% endblock %}

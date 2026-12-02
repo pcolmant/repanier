@@ -9,8 +9,14 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from repanier.const import PreparationOrigin, PreparationStatus
-from repanier.const import SaleStatus
+from repanier.const import (
+    DECIMAL_ZERO,
+    OrderUnit,
+    PreparationOrigin,
+    PreparationStatus,
+    RoundUpTo,
+    SaleStatus,
+)
 from repanier.models.preparation import (
     PermanencePreparationAccess,
     PreparationSyncEvent,
@@ -111,7 +117,7 @@ SYNC_OPERATIONS = {
     "validate",
     "substitute",
     "express_request",
-    "deposit_receipt",
+    "deposit_return",
     "parcel_disposition",
 }
 
@@ -272,52 +278,109 @@ def _apply_express_request(permanence, event, event_payload):
     return _result(event, purchase_id=purchase.id)
 
 
-def _apply_deposit_receipt(permanence, event, event_payload, event_uuid, client_timestamp):
-    from repanier.accounting_policy import AccountingPolicy
-    if not AccountingPolicy.use_deposits():
-        return _reject(event, "deposits_disabled")
-    from repanier.models.preparation import DepositContainerType, DepositReceipt
+def _apply_deposit_return(permanence, event, event_payload):
     from repanier.models.customer import Customer
-    if not event_payload.get("container_type_id"):
-        return _reject(event, "missing_container_type")
-
-    container_type = DepositContainerType.objects.select_for_update().filter(
-        id=event_payload["container_type_id"],
-        is_active=True,
-    ).first()
-    if container_type is None:
-        return _reject(event, "unknown_container_type")
-
-    customer = None
-    customer_id = event_payload.get("customer_id")
-    if customer_id:
-        customer = Customer.objects.filter(id=customer_id).first()
-
-    try:
-        returned = int(event_payload.get("returned_count", 0))
-        missing = int(event_payload.get("missing_count", 0))
-    except (TypeError, ValueError, OverflowError):
-        returned = missing = -1
-    if returned < 0 or missing < 0:
-        return _reject(event, "invalid_deposit_count")
-
-    net = returned - missing
-    credit = (container_type.unit_credit.amount * Decimal(net)).quantize(Decimal("0.01"))
-
-    receipt = DepositReceipt.objects.create(
-        uuid=event_uuid,
-        permanence=permanence,
-        customer=customer,
-        container_type=container_type,
-        returned_count=returned,
-        missing_count=missing,
-        credit_amount=credit,
-        status=PreparationSyncEvent.STATUS_APPLIED,
-        client_timestamp=client_timestamp,
+    from repanier.models.invoice import (
+        CustomerInvoice,
+        CustomerProducerInvoice,
+        ProducerInvoice,
     )
+    from repanier.models.offeritem import OfferItem
+    from repanier.models.product import Product
+    from repanier.models.purchase import Purchase
+
+    customer_id = event_payload.get("customer_id")
+    product_id = event_payload.get("product_id")
+    if not customer_id or not product_id:
+        return _reject(event, "missing_reference")
+
+    quantity = parse_preparation_quantity(event_payload.get("quantity"))
+    if quantity is None:
+        return _reject(event, "invalid_quantity")
+    quantity = quantity.quantize(RoundUpTo.FOUR_DECIMALS)
+
+    customer = (
+        Customer.objects.filter(id=customer_id, is_active=True, may_order=True)
+        .only("id")
+        .first()
+    )
+    if customer is None:
+        return _reject(event, "unknown_customer")
+
+    product = (
+        Product.objects.select_for_update()
+        .filter(
+            id=product_id,
+            is_active=True,
+            order_unit=OrderUnit.DEPOSIT,
+            producer__is_active=True,
+        )
+        .select_related("producer")
+        .first()
+    )
+    if product is None:
+        return _reject(event, "unknown_deposit_product")
+
+    if not permanence.producers.filter(pk=product.producer_id).exists():
+        permanence.producers.add(product.producer_id)
+
+    offer_item = OfferItem.objects.filter(
+        permanence_id=permanence.id, product_id=product.id
+    ).first()
+    if offer_item is None:
+        offer_item = product.get_or_create_offer_item(permanence)
+
+    customer_invoice = CustomerInvoice.get_or_create_invoice(
+        permanence_id=permanence.id,
+        customer_id=customer.id,
+        status=permanence.status,
+    )
+    producer_invoice = ProducerInvoice.get_or_create_invoice(
+        permanence_id=permanence.id,
+        producer_id=offer_item.producer_id,
+        status=permanence.status,
+    )
+    customer_producer_invoice = CustomerProducerInvoice.get_or_create_invoice(
+        permanence_id=permanence.id,
+        customer_id=customer.id,
+        producer_id=offer_item.producer_id,
+    )
+
+    purchase = Purchase.objects.select_for_update().filter(
+        permanence_id=permanence.id,
+        offer_item_id=offer_item.id,
+        customer_id=customer.id,
+        is_box_content=False,
+    ).first()
+    if purchase is None:
+        purchase = Purchase.objects.create(
+            permanence_id=permanence.id,
+            offer_item_id=offer_item.id,
+            producer_id=offer_item.producer_id,
+            customer_id=customer.id,
+            customer_invoice_id=customer_invoice.id,
+            producer_invoice_id=producer_invoice.id,
+            customer_producer_invoice_id=customer_producer_invoice.id,
+            status=permanence.status,
+            quantity_ordered=DECIMAL_ZERO,
+            quantity_invoiced=quantity,
+            quantity_prepared=quantity,
+            quantity_received=quantity,
+        )
+    else:
+        purchase.customer_invoice = customer_invoice
+        purchase.producer_invoice = producer_invoice
+        purchase.customer_producer_invoice = customer_producer_invoice
+        purchase.quantity_invoiced = quantity
+        purchase.quantity_prepared = quantity
+        purchase.quantity_received = quantity
+        purchase.save()
+
+    permanence.calculate_order_amount()
+    event.purchase = purchase
     event.status = PreparationSyncEvent.STATUS_APPLIED
-    event.save(update_fields=["status"])
-    return _result(event, receipt_id=receipt.id, credit_amount=str(receipt.credit_amount.amount))
+    event.save(update_fields=["purchase", "status"])
+    return _result(event, purchase_id=purchase.id)
 
 
 def _apply_parcel_disposition(permanence, event, event_payload):
@@ -507,8 +570,8 @@ def apply_preparation_sync(permanence, event_payload, validated_by=None):
     if operation == "express_request":
         return _apply_express_request(permanence, event, event_payload)
 
-    if operation == "deposit_receipt":
-        return _apply_deposit_receipt(permanence, event, event_payload, event_uuid, client_timestamp)
+    if operation == "deposit_return":
+        return _apply_deposit_return(permanence, event, event_payload)
 
     if operation == "parcel_disposition":
         return _apply_parcel_disposition(permanence, event, event_payload)

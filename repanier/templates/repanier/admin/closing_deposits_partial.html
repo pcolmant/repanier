@@ -1,0 +1,31 @@
+{% load i18n l10n %}
+{% if producer %}
+<h4>{{ producer.short_profile_name }} — {% translate "Deposits" %}</h4>
+{% endif %}
+<p class="ae-muted">{% translate "Record deposit returns by member. Only members who ordered from this producer in this delivery are listed." %}</p>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>{% translate "Product" %}</th>
+            <th>{% translate "Amount" %}</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for row in deposit_rows %}
+        <tr id="deposit-row-{{ row.product.pk|unlocalize }}">
+            <td>{{ row.product.long_name_v2 }}</td>
+            <td id="deposit-total-{{ row.product.pk|unlocalize }}">{{ row.display_total }}</td>
+            <td>
+                <button type="button" class="button"
+                    onclick="toggleAdjustRow('adjust-deposit-{{ row.product.pk|unlocalize }}','adjust-deposit-cell-{{ row.product.pk|unlocalize }}','{% url 'admin:permanence-closing-adjust-deposit' permanence.id row.product.pk %}?producer={{ producer.pk|unlocalize }}')">{% translate "Adjust" %}</button>
+            </td>
+        </tr>
+        <tr id="adjust-deposit-{{ row.product.pk|unlocalize }}" style="display:none;">
+            <td colspan="3" id="adjust-deposit-cell-{{ row.product.pk|unlocalize }}"></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="3">{% translate "No deposit products for this producer." %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>

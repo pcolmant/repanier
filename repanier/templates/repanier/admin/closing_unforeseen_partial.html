@@ -13,6 +13,12 @@
               hx-target="#unforeseen-container"
               hx-swap="outerHTML"
               hx-include="#unforeseen-container input, #unforeseen-container select, #unforeseen-container textarea">{% translate "Save" %}</button>
+      <button type="button" class="button"
+              hx-post="{% url 'admin:permanence-closing-unforeseen' permanence.id %}"
+              hx-target="#unforeseen-container"
+              hx-swap="outerHTML"
+              hx-vals='{"mark_not_delivered":"1"}'
+              hx-include="#unforeseen-container input, #unforeseen-container select, #unforeseen-container textarea">{% translate "Not delivered" %}</button>
       <button type="button" class="button" onclick="document.getElementById('unforeseen-panel').style.display='none';">{% translate "Cancel" %}</button>
     </div>
   </div>

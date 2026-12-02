@@ -115,6 +115,12 @@ class Configuration(models.Model):
         decimal_places=0,
         validators=[MinValueValidator(0)],
     )
+    membership_fee_forced_on = models.DateField(
+        _("Forced membership fee on"),
+        help_text=_("Force a compulsory membership fee from this date."),
+        null=True,
+        blank=True,
+    )
     home_site = models.URLField(_("Home site"), blank=True, default="/")
     permanence_of_last_cancelled_invoice = models.ForeignKey(
         "Permanence", on_delete=models.PROTECT, blank=True, null=True

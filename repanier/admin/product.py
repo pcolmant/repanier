@@ -142,9 +142,15 @@ class ProductResource(resources.ModelResource):
             instance.stock = DECIMAL_ZERO
         if instance.order_unit is None:
             raise ValueError(_("The order unit must be set."))
-        if instance.order_unit != OrderUnit.DEPOSIT:
-            if instance.producer_unit_price < DECIMAL_ZERO:
+        if instance.order_unit == OrderUnit.DEPOSIT:
+            instance.stock = DECIMAL_ZERO
+            instance.unit_deposit = REPANIER_MONEY_ZERO
+        if instance.producer_unit_price < DECIMAL_ZERO:
+            if instance.order_unit != OrderUnit.DEPOSIT:
                 raise ValueError(_("The price must be greater than or equal to zero."))
+        if instance.unit_deposit is not None and instance.unit_deposit < DECIMAL_ZERO:
+            raise ValueError(_("The price must be greater than or equal to zero."))
+        if instance.order_unit != OrderUnit.DEPOSIT:
             if instance.customer_unit_price < DECIMAL_ZERO:
                 raise ValueError(_("The price must be greater than or equal to zero."))
             if instance.order_unit in {
@@ -169,6 +175,12 @@ class ProductResource(resources.ModelResource):
                     raise ValueError(_("The increment must be an integer."))
                 if instance.stock != instance.stock // 1:
                     raise ValueError(_("The stock must be an integer."))
+
+        if (
+            instance.order_unit == OrderUnit.DEPOSIT
+            and instance.producer_unit_price > DECIMAL_ZERO
+        ):
+            instance.producer_unit_price = -abs(instance.producer_unit_price)
 
         if instance.order_unit < OrderUnit.DEPOSIT:
             if instance.customer_minimum_order_quantity <= DECIMAL_ZERO:
@@ -226,6 +238,74 @@ class ProductDataForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if not AccountingPolicy.use_deposits():
             self.fields.pop("unit_deposit", None)
+        if "order_unit" in self.fields:
+            current_order_unit = (
+                str(self.instance.order_unit)
+                if self.instance and self.instance.pk and self.instance.order_unit
+                else None
+            )
+            self.fields["order_unit"].choices = [
+                choice
+                for choice in self.fields["order_unit"].choices
+                if str(choice[0]) != str(OrderUnit.MEMBERSHIP_FEE)
+                or str(choice[0]) == current_order_unit
+            ]
+        if self.instance and self.instance.pk and self.instance.order_unit == OrderUnit.DEPOSIT:
+            for field_name in ("producer_unit_price", "unit_deposit", "customer_unit_price"):
+                if field_name in self.fields:
+                    value = getattr(self.instance, field_name, None)
+                    if value is not None:
+                        amount = value.amount if hasattr(value, "amount") else value
+                        abs_amount = abs(amount)
+                        self.initial[field_name] = abs_amount
+                        self.fields[field_name].initial = abs_amount
+        quantity_decimal_rules = {
+            OrderUnit.PC: {"customer_minimum_order_quantity": 0, "stock": 0},
+            OrderUnit.PC_PRICE_KG: {"customer_minimum_order_quantity": 0, "stock": 0},
+            OrderUnit.PC_PRICE_LT: {"customer_minimum_order_quantity": 0, "stock": 0},
+            OrderUnit.PC_PRICE_PC: {
+                "order_average_weight": 0,
+                "customer_minimum_order_quantity": 0,
+                "stock": 0,
+            },
+            OrderUnit.PC_KG: {
+                "customer_minimum_order_quantity": 0,
+                "customer_increment_order_quantity": 0,
+                "stock": 0,
+            },
+            OrderUnit.KG: {
+                "customer_minimum_order_quantity": 3,
+                "customer_increment_order_quantity": 3,
+                "stock": 3,
+            },
+            OrderUnit.LT: {
+                "customer_minimum_order_quantity": 3,
+                "customer_increment_order_quantity": 3,
+                "stock": 3,
+            },
+        }
+        if self.instance and self.instance.pk:
+            rules = quantity_decimal_rules.get(self.instance.order_unit) or quantity_decimal_rules.get(
+                str(self.instance.order_unit)
+            )
+            if rules:
+                from decimal import Decimal, ROUND_HALF_UP
+
+                for field_name, decimals in rules.items():
+                    if field_name not in self.fields:
+                        continue
+                    self.fields[field_name].decimal_places = decimals
+                    self.fields[field_name].widget.attrs["step"] = (
+                        "1" if decimals == 0 else "0.001"
+                    )
+                    if self.initial.get(field_name) is not None:
+                        try:
+                            quantum = Decimal("1") if decimals == 0 else Decimal("0.001")
+                            self.initial[field_name] = Decimal(
+                                str(self.initial[field_name])
+                            ).quantize(quantum, rounding=ROUND_HALF_UP)
+                        except Exception:
+                            pass
 
     class Media:
         js = ("repanier/js/admin/product_producer_help.js",)
@@ -257,32 +337,50 @@ class ProductDataForm(forms.ModelForm):
                         % {"product": qs.first()},
                     )
 
-        order_unit = self.cleaned_data.get("order_unit", OrderUnit.PC)
-        if order_unit != OrderUnit.DEPOSIT:
-            producer_unit_price = self.cleaned_data["producer_unit_price"]
-            if producer_unit_price < DECIMAL_ZERO:
-                self.add_error(
-                    "producer_unit_price",
-                    _("The price must be greater than or equal to zero."),
-                )
+        order_unit = self.cleaned_data.get("order_unit")
+        if order_unit is None:
+            if self.instance and self.instance.pk:
+                order_unit = self.instance.order_unit
+            else:
+                order_unit = OrderUnit.PC
+        if order_unit == OrderUnit.DEPOSIT:
+            self.cleaned_data["stock"] = DECIMAL_ZERO
 
-            customer_unit_price = self.cleaned_data.get(
-                "customer_unit_price", DECIMAL_ZERO
+        producer_unit_price = self.cleaned_data.get("producer_unit_price")
+        if producer_unit_price is not None and producer_unit_price < DECIMAL_ZERO:
+            self.add_error(
+                "producer_unit_price",
+                _("The price must be greater than or equal to zero."),
             )
-            if customer_unit_price < DECIMAL_ZERO:
-                self.add_error(
-                    "customer_unit_price",
-                    _("The price must be greater than or equal to zero."),
-                )
+
+        unit_deposit = self.cleaned_data.get("unit_deposit")
+        if unit_deposit is not None and unit_deposit < DECIMAL_ZERO:
+            self.add_error(
+                "unit_deposit",
+                _("The price must be greater than or equal to zero."),
+            )
+
+        customer_unit_price = self.cleaned_data.get("customer_unit_price")
+        if customer_unit_price is not None and customer_unit_price < DECIMAL_ZERO:
+            self.add_error(
+                "customer_unit_price",
+                _("The price must be greater than or equal to zero."),
+            )
+
+        if order_unit == OrderUnit.DEPOSIT:
+            if "unit_deposit" in self.cleaned_data:
+                self.cleaned_data["unit_deposit"] = REPANIER_MONEY_ZERO
+            if producer_unit_price is not None and producer_unit_price >= DECIMAL_ZERO:
+                self.cleaned_data["producer_unit_price"] = -abs(producer_unit_price)
 
         if order_unit < OrderUnit.DEPOSIT:
             customer_minimum_order_quantity = self.cleaned_data.get(
-                "customer_minimum_order_quantity", DECIMAL_ZERO
+                "customer_minimum_order_quantity"
             )
             customer_increment_order_quantity = self.cleaned_data.get(
-                "customer_increment_order_quantity", DECIMAL_ZERO
+                "customer_increment_order_quantity"
             )
-            stock = self.cleaned_data.get("stock", DECIMAL_ZERO)
+            stock = self.cleaned_data.get("stock")
 
             if order_unit in {
                 OrderUnit.PC,
@@ -293,7 +391,8 @@ class ProductDataForm(forms.ModelForm):
             }:
                 # Do not allow decimal value when the qty represents pieces.
                 if (
-                    customer_minimum_order_quantity
+                    customer_minimum_order_quantity is not None
+                    and customer_minimum_order_quantity
                     != customer_minimum_order_quantity // 1
                 ):
                     self.add_error(
@@ -301,22 +400,29 @@ class ProductDataForm(forms.ModelForm):
                         _("The minimum order quantity must be an integer."),
                     )
                 if (
-                    customer_increment_order_quantity
+                    customer_increment_order_quantity is not None
+                    and customer_increment_order_quantity
                     != customer_increment_order_quantity // 1
                 ):
                     self.add_error(
                         "customer_increment_order_quantity",
                         _("The increment must be an integer."),
                     )
-                if stock != stock // 1:
+                if stock is not None and stock != stock // 1:
                     self.add_error("stock", _("The stock must be an integer."))
-            if customer_minimum_order_quantity <= DECIMAL_ZERO:
+            if (
+                customer_minimum_order_quantity is not None
+                and customer_minimum_order_quantity <= DECIMAL_ZERO
+            ):
                 self.add_error(
                     "customer_minimum_order_quantity",
                     _("The minimum order quantity must be greater than zero."),
                 )
 
-            if customer_increment_order_quantity <= DECIMAL_ZERO:
+            if (
+                customer_increment_order_quantity is not None
+                and customer_increment_order_quantity <= DECIMAL_ZERO
+            ):
                 self.add_error(
                     "customer_increment_order_quantity",
                     _("The increment must be greater than zero."),
@@ -580,6 +686,81 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
         )
         return form
 
+    def get_changelist_formset(self, request, **kwargs):
+        formset_class = super().get_changelist_formset(request, **kwargs)
+
+        class ProductChangelistFormSet(formset_class):
+            def _construct_form(self, i, **kwargs):
+                form = super()._construct_form(i, **kwargs)
+                if (
+                    form.instance
+                    and form.instance.pk
+                    and form.instance.order_unit == OrderUnit.DEPOSIT
+                ):
+                    if not form.is_bound and "producer_unit_price" in form.fields:
+                        value = getattr(form.instance, "producer_unit_price", None)
+                        if value is not None:
+                            amount = value.amount if hasattr(value, "amount") else value
+                            abs_amount = abs(amount)
+                            form.initial["producer_unit_price"] = abs_amount
+                            form.fields["producer_unit_price"].initial = abs_amount
+                    if "stock" in form.fields:
+                        form.fields["stock"].disabled = True
+                        form.fields["stock"].widget = forms.HiddenInput()
+                        form.initial["stock"] = DECIMAL_ZERO
+                elif not form.is_bound and form.instance and form.instance.pk:
+                    quantity_decimal_rules = {
+                        OrderUnit.PC: {"customer_minimum_order_quantity": 0, "stock": 0},
+                        OrderUnit.PC_PRICE_KG: {"customer_minimum_order_quantity": 0, "stock": 0},
+                        OrderUnit.PC_PRICE_LT: {"customer_minimum_order_quantity": 0, "stock": 0},
+                        OrderUnit.PC_PRICE_PC: {
+                            "order_average_weight": 0,
+                            "customer_minimum_order_quantity": 0,
+                            "stock": 0,
+                        },
+                        OrderUnit.PC_KG: {
+                            "customer_minimum_order_quantity": 0,
+                            "customer_increment_order_quantity": 0,
+                            "stock": 0,
+                        },
+                        OrderUnit.KG: {
+                            "customer_minimum_order_quantity": 3,
+                            "customer_increment_order_quantity": 3,
+                            "stock": 3,
+                        },
+                        OrderUnit.LT: {
+                            "customer_minimum_order_quantity": 3,
+                            "customer_increment_order_quantity": 3,
+                            "stock": 3,
+                        },
+                    }
+                    rules = quantity_decimal_rules.get(form.instance.order_unit) or quantity_decimal_rules.get(
+                        str(form.instance.order_unit)
+                    )
+                    if rules:
+                        from decimal import Decimal, ROUND_HALF_UP
+
+                        for field_name, decimals in rules.items():
+                            if field_name not in form.fields:
+                                continue
+                            form.fields[field_name].decimal_places = decimals
+                            form.fields[field_name].widget.attrs["step"] = (
+                                "1" if decimals == 0 else "0.001"
+                            )
+                            if form.initial.get(field_name) is not None:
+                                try:
+                                    quantum = (
+                                        Decimal("1") if decimals == 0 else Decimal("0.001")
+                                    )
+                                    form.initial[field_name] = Decimal(
+                                        str(form.initial[field_name])
+                                    ).quantize(quantum, rounding=ROUND_HALF_UP)
+                                except Exception:
+                                    pass
+                return form
+
+        return ProductChangelistFormSet
+
     def changelist_view(self, request, extra_context=None):
         extra_context = extra_context or {}
         producer_id = request.GET.get("producer")
@@ -637,7 +818,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        qs = qs.filter(is_box=False)
+        qs = qs.filter(is_box=False).exclude(order_unit=OrderUnit.MEMBERSHIP_FEE)
         return qs
 
     def get_import_formats(self):

@@ -1,0 +1,499 @@
+{% extends 'cms_page.html' %}
+{% load i18n %}
+{% block sub_content %}
+<div class="container py-3 repanier-admin-guide">
+  <div class="row">
+    <div class="col-lg-3 mb-4">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+        <h2 class="h5">Indice</h2>
+        <ul class="list-unstyled mb-0 small">
+          <li><a href="#modes">Tre casi d'uso</a></li>
+          <li><a href="#introduction">Introduzione</a></li>
+          <li><a href="#acces">Accesso e ruoli</a></li>
+          <li><a href="#configuration">Configurazione</a></li>
+          <li><a href="#parametres">Parametri</a></li>
+          <li><a href="#equipe">Team di gestione</a></li>
+          <li><a href="#clients">Clienti e gruppi</a></li>
+          <li class="ms-3"><a href="#groupes">Gestione dei gruppi</a></li>
+          <li class="ms-3"><a href="#points-livraison">Punti di consegna</a></li>
+          <li><a href="#passeport">Passaporto Repanier</a></li>
+          <li><a href="#producteurs">Produttori</a></li>
+          <li><a href="#produits">Prodotti e tipi di prodotto</a></li>
+          <li><a href="#permanences">Permanenze / offerte</a></li>
+          <li><a href="#fusion">Unire le permanenze</a></li>
+          <li><a href="#preparation">Preparazione e cassa</a></li>
+          <li><a href="#consignes">Vuoti a rendere / resi</a></li>
+          <li><a href="#facturation">Fatturazione e chiusura</a></li>
+          <li><a href="#banque">Movimenti bancari</a></li>
+          <li><a href="#exports">Esportazioni</a></li>
+          <li><a href="#emails">Email, modelli e registro</a></li>
+          <li><a href="#sondages">Sondaggi / decisioni</a></li>
+          <li><a href="#astuces">Consigli e buone pratiche</a></li>
+        </ul>
+        <hr>
+        <div class="small"><strong>Lingua:</strong><br>
+          <a href="/repanier/admin-guide/fr/">FR</a> · <a href="/repanier/admin-guide/nl/">NL</a> · <a href="/repanier/admin-guide/de/">DE</a> · <a href="/repanier/admin-guide/en/">EN</a> · <a href="/repanier/admin-guide/es/">ES</a> · <a href="/repanier/admin-guide/it/"><strong>IT</strong></a>
+        </div>
+      </nav>
+    </div>
+    <div class="col-lg-9">
+      <h1 class="mb-3">Guida per l'amministratore Repanier</h1>
+      <p class="lead">Questa guida spiega, con esempi pratici, come usare quotidianamente l'interfaccia di amministrazione di Repanier: configurare il gruppo, gestire soci e produttori, preparare le offerte, usare la cassa, fatturare, esportare e comunicare.</p>
+
+
+      <section id="modes" class="mb-5">
+        <h2>Repanier è pensato per tre diversi casi d'uso</h2>
+        <p>Fin dall'inizio, Repanier è progettato per adattarsi a diversi modi di funzionare. La scelta della <strong>modalità contabile</strong> (Configurazione &gt; Modalità contabile) determina quali funzionalità sono attive: saldi dei soci, conto bancario, pagamenti ai produttori, o semplicemente gestione degli ordini. Scegliete la modalità che corrisponde alla vostra realtà.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Modalità contabile</th><th>A chi si rivolge</th><th>Cosa gestisce Repanier</th><th>Esempio concreto</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Gruppo d'acquisto con cassa / conto bancario comune</strong><br><small class="text-muted">Contabilità completa</small></td>
+              <td>Gruppi d'acquisto, GAS, cooperative alimentari dove i soci versano in una cassa comune e il gruppo paga i produttori.</td>
+              <td>Saldi soci, movimenti bancari, pagamenti ai produttori, fatture, quote associative, vuoti a rendere, esportazioni contabili.</td>
+              <td><em>Il GAS di quartiere</em>: i soci versano 50 € in anticipo sul loro conto. Ogni settimana i loro ordini vengono detratti dal saldo. Il coordinatore registra i bonifici ricevuti e paga i produttori in base alle fatture generate da Repanier.</td>
+            </tr>
+            <tr>
+              <td><strong>Produttore in vendita diretta</strong><br><small class="text-muted">Nessuna cassa centrale, pagamento al produttore</small></td>
+              <td>Produttore, azienda agricola, panetteria o artigiano che vende direttamente ai clienti, senza cassa comune del gruppo.</td>
+              <td>Catalogo, ordini, preparazione, totali per ordine; nessun conto bancario centrale né saldi soci gestiti dal gruppo. Il pagamento è incassato direttamente dal produttore.</td>
+              <td><em>La Fattoria del Frutteto</em>: i clienti ordinano i loro panieri di verdura online prima di giovedì. Il produttore prepara gli ordini e incassa alla consegna (contanti, QR, bonifico diretto). Repanier serve a organizzare gli ordini, non a gestire una cassa comune.</td>
+            </tr>
+            <tr>
+              <td><strong>Ordini semplici senza tracciamento contabile</strong><br><small class="text-muted">Solo organizzazione ordini</small></td>
+              <td>Gruppi, scuole, associazioni o collettivi che vogliono solo organizzare ordini o liste, senza tracciamento finanziario in Repanier.</td>
+              <td>Catalogo, offerte, ordini, liste di preparazione, comunicazioni. Nessun saldo, nessun movimento bancario, nessuna fatturazione contabile.</td>
+              <td><em>L'associazione dei genitori</em>: organizza un ordine di gruppo di forniture o formaggio. I partecipanti ordinano tramite Repanier, l'organizzatore recupera la lista ordini, paga il fornitore e gestisce il pagamento fuori da Repanier.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info">
+          <strong>Buon riflesso:</strong> configurate la modalità contabile fin dall'avvio del gruppo in <strong>Gestione &gt; Parametri... &gt; Configurazione</strong>. Influenza menu, campi visibili e flussi di fatturazione. In caso di dubbio, chiedete consiglio prima di cambiare modalità su un gruppo esistente.
+        </div>
+      </section>
+      <section id="introduction" class="mb-5">
+        <h2>Introduzione</h2>
+        <p>Repanier aiuta un gruppo d'acquisto a gestire il proprio funzionamento: catalogo produttori, ordini dei soci, preparazione, distribuzione, vuoti a rendere, fatturazione e comunicazione. L'interfaccia di amministrazione è accessibile dal menu <strong>Gestione</strong> nella barra degli strumenti di Django CMS, visibile agli utenti autorizzati.</p>
+        <div class="alert alert-info"><strong>Esempio:</strong> prima di una distribuzione, il team prepara l'offerta, i soci effettuano gli ordini, poi la cassa viene usata per correggere le quantità realmente consegnate prima della fatturazione.</div>
+      </section>
+
+      <section id="acces" class="mb-5">
+        <h2>Accesso e ruoli</h2>
+        <p>Le azioni visibili dipendono dai diritti dell'utente connesso. Ruoli comuni:</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Ruolo</th><th>Uso tipico</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Coordinatore / superutente</td><td>Configura il gruppo e gestisce tutte le operazioni.</td><td>Modificare la configurazione, creare una permanenza, fatturare.</td></tr>
+          <tr><td>Gestore ordini</td><td>Prepara le offerte, segue gli ordini, usa la cassa.</td><td>Aggiungere un prodotto imprevisto o segnare un prodotto come non consegnato.</td></tr>
+          <tr><td>Gestore fatturazione</td><td>Controlla e valida le fatture, consulta le esportazioni contabili.</td><td>Verificare i totali prima di fatturare una permanenza.</td></tr>
+          <tr><td>Webmaster / redattore CMS</td><td>Gestisce pagine, menu e contenuti del sito.</td><td>Aggiornare la home page o un documento informativo.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="configuration" class="mb-5">
+        <h2>Configurazione</h2>
+        <p>Menu: <strong>Gestione &gt; Parametri... &gt; Configurazione</strong>. È l'impostazione centrale del gruppo.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Sezione</th><th>Cosa si imposta</th><th>Esempio concreto</th></tr></thead><tbody>
+          <tr><td>Generale</td><td>Nome del gruppo, email, etichetta visualizzata, sito di riferimento.</td><td>Nome: <em>GASAP di quartiere</em>; email: <em>contact@gasap.be</em>.</td></tr>
+          <tr><td>Modalità di funzionamento &amp; funzioni progressive</td><td>Modalità contabile, gruppi, fatturazione per paniere, vuoti a rendere, preparazione mobile.</td><td>Attivare i vuoti a rendere se si gestiscono bottiglie restituibili.</td></tr>
+          <tr><td>Ordini e partecipazione</td><td>Visualizzazione anonima, chi è chi, partecipazione, chiusura automatica, promemoria, testo di registrazione.</td><td>Chiusura automatica martedì alle 20:00 con promemoria 24 h prima.</td></tr>
+          <tr><td>Quota associativa</td><td>Importo, durata, data di quota associativa obbligatoria.</td><td>20 € per 12 mesi, obbligatoria dal 01/01/2027.</td></tr>
+          <tr><td>Pagamenti e fatturazione</td><td>Conto bancario, valuta, partita IVA.</td><td>IBAN del gruppo e valuta EUR.</td></tr>
+          <tr><td>Email apertura / ordine</td><td>Modelli di email inviati a soci, produttori e team.</td><td>Aggiungere "Riportate i vuoti a rendere" all'email di apertura.</td></tr>
+        </tbody></table>
+        <div class="alert alert-warning"><strong>Quota associativa obbligatoria:</strong> alla data scelta, durante la prima fatturazione pertinente, i soci attivi che devono la quota saranno fatturati anche se non hanno effettuato un ordine. Esempio: una quota annuale obbligatoria dal 01/01/2027 viene applicata alla prima fatturazione a partire da tale data.</div>
+      </section>
+
+      <section id="parametres" class="mb-5">
+        <h2>Parametri</h2>
+        <p>Menu: <strong>Gestione &gt; Parametri...</strong>. Questi elenchi strutturano il funzionamento quotidiano.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Elemento</th><th>Utilità</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Compiti</td><td>Ruoli di permanenza da distribuire tra i soci.</td><td>Accoglienza, preparazione, distribuzione, pulizia.</td></tr>
+          <tr><td>Etichette</td><td>Modalità di produzione o etichette visibili sui prodotti.</td><td>Biologico, locale, equo-solidale.</td></tr>
+          <tr><td>Reparti</td><td>Classificazione dei prodotti per facilitare ordine e preparazione.</td><td>Frutta e verdura, panetteria, drogheria secca.</td></tr>
+          <tr><td>Punti di consegna</td><td>Luoghi di ritiro/consegna o gruppi, secondo la configurazione.</td><td>Casa di quartiere, scuola, deposito del martedì.</td></tr>
+          <tr><td>Registro email</td><td>Storico tecnico delle email inviate da Repanier.</td><td>Verificare se l'email di apertura è stata inviata a un socio.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="equipe" class="mb-5">
+        <h2>Team di gestione</h2>
+        <p>Menu: <strong>Gestione &gt; Team di gestione</strong>. Create gli account dei coordinatori, assegnate i diritti e indicate chi può essere contattato.</p>
+        <div class="alert alert-info"><strong>Esempio:</strong> creare un account "Cassa martedì" con accesso alla gestione ordini per la persona che accoglie i soci e registra i resi dei vuoti a rendere.</div>
+      </section>
+
+      <section id="clients" class="mb-5">
+        <h2>Clienti e gruppi</h2>
+        <p>Menu: <strong>Gestione &gt; Clienti</strong> ed eventualmente <strong>Gruppi</strong>.</p>
+        <h3>Scheda socio</h3>
+        <ul>
+          <li><strong>Identità e contatto</strong>: nome, email, telefono, nome breve del paniere.</li>
+          <li><strong>Accesso agli ordini</strong>: attivare o disattivare la possibilità di ordinare.</li>
+          <li><strong>Partecipazione</strong>: monitoraggio di compiti/permanenze secondo la vostra organizzazione.</li>
+          <li><strong>Saldo e quota associativa</strong>: visibili a seconda della modalità contabile.</li>
+        </ul>
+        <h3>Esempi</h3>
+        <ul>
+          <li><strong>Nuovo socio:</strong> creare la scheda, verificare l'email, definire il nome breve paniere, poi attivare l'ordine.</li>
+          <li><strong>Socio inattivo:</strong> disattivare l'ordine invece di eliminare la scheda, per conservare lo storico.</li>
+          <li><strong>Gruppo:</strong> usare un gruppo per una consegna comune o un ordine collettivo, con il punto di consegna appropriato.</li>
+        </ul>
+
+        <h3 id="groupes">Gestione dei gruppi</h3>
+        <p>I gruppi permettono di organizzare i soci che ordinano o si fanno consegnare insieme. A seconda della configurazione, un gruppo può anche essere collegato a un punto di consegna.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Azione</th><th>Perché</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Creare un gruppo</td><td>Riunire soci con un funzionamento comune.</td><td>Gruppo "Scuola del centro" per le famiglie che ritirano i panieri a scuola.</td></tr>
+          <tr><td>Attivare/disattivare un gruppo</td><td>Conservare lo storico interrompendo temporaneamente l'uso.</td><td>Disattivare un punto di ritiro non usato in estate.</td></tr>
+          <tr><td>Associare i soci</td><td>Associare i soci al gruppo di consegna/ordine corretto.</td><td>Marie e Paul fanno parte del gruppo "Casa di quartiere".</td></tr>
+          <tr><td>Definire responsabile / info consegna</td><td>Precisare chi riceve le informazioni e come è organizzata la consegna.</td><td>Il responsabile del gruppo riceve il riepilogo ordini del punto di ritiro.</td></tr>
+        </tbody></table>
+
+        <h3 id="points-livraison">Gestione dei punti di consegna</h3>
+        <p>I punti di consegna si usano quando una permanenza funziona con luoghi di ritiro o consegna. Permettono di organizzare preparazione e distribuzione per luogo.</p>
+        <ul>
+          <li><strong>Attivare la funzione:</strong> in <em>Configurazione</em>, attivare l'opzione gruppi/punti di consegna se la vostra organizzazione ne ha bisogno.</li>
+          <li><strong>Creare o verificare i punti:</strong> menu <strong>Gestione &gt; Parametri... &gt; Punti di consegna</strong>.</li>
+          <li><strong>Collegare un gruppo se necessario:</strong> un punto di consegna può essere associato a un gruppo per semplificare la gestione.</li>
+          <li><strong>Usare nelle permanenze:</strong> quando una permanenza usa punti di consegna, i soci scelgono il loro punto secondo le regole previste.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Esempio:</strong> il vostro gruppo distribuisce il martedì alla "Casa di quartiere" e il giovedì alla "Scuola". Create due punti di consegna. Nelle permanenze interessate, gli ordini sono preparati e seguiti per punto di consegna, evitando scambi di panieri.</div>
+      </section>
+
+      <section id="passeport" class="mb-5">
+        <h2>Passaporto Repanier</h2>
+        <p>Il <strong>Passaporto Repanier</strong> permette a un socio della famiglia di siti Repanier di accedere più facilmente a un altro sito della stessa famiglia, senza dover ricreare tutto. È utile quando un socio partecipa a più gruppi che usano Repanier.</p>
+        <h3>A cosa serve?</h3>
+        <ul>
+          <li><strong>Semplificare l'accesso:</strong> un socio già noto sul suo sito di origine può usare il passaporto per accedere a un altro sito della famiglia.</li>
+          <li><strong>Evitare doppie inserzioni:</strong> il sito di origine può trasmettere le informazioni di profilo necessarie, secondo le regole del passaporto.</li>
+          <li><strong>Facilitare l'accoglienza di soci di un altro gruppo:</strong> un gruppo può accettare i soci che arrivano tramite passaporto.</li>
+        </ul>
+        <h3>La scelta "Accetta i soci che arrivano con il passaporto Repanier"</h3>
+        <p>Questa impostazione si trova nella scheda <strong>Gruppo</strong>. Determina se un gruppo accetta i soci che arrivano tramite Passaporto Repanier da un altro sito della famiglia.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Scelta</th><th>Effetto</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Opzione attivata</td><td>Il gruppo accetta i soci che arrivano tramite passaporto. Un socio riconosciuto dal passaporto può essere inserito in questo gruppo secondo la configurazione sito di origine/gruppo specchio.</td><td>Il gruppo "Soci GasAth" accetta soci provenienti da un altro sito Repanier della famiglia.</td></tr>
+          <tr><td>Opzione disattivata</td><td>Il gruppo non accetta automaticamente questi arrivi tramite passaporto.</td><td>Un gruppo interno o temporaneo non vuole ricevere soci tramite passaporto.</td></tr>
+        </tbody></table>
+        <h3>Impatto da prevedere</h3>
+        <ul>
+          <li><strong>Accoglienza dei soci:</strong> attivare l'opzione permette a un gruppo di essere punto d'ingresso per soci provenienti da un altro sito Repanier.</li>
+          <li><strong>Organizzazione interna:</strong> verificare che il gruppo scelto corrisponda al pubblico previsto.</li>
+          <li><strong>Follow-up amministrativo:</strong> come per ogni nuovo socio, verificare poi contatti, diritto di ordinare e assegnazione al gruppo/punto di consegna corretto.</li>
+        </ul>
+        <h3>Come configurare</h3>
+        <ol>
+          <li>Andare in <strong>Gestione &gt; Gruppi</strong> (se i gruppi sono attivati).</li>
+          <li>Aprire il gruppo che deve accogliere i soci tramite passaporto.</li>
+          <li>Spuntare <strong>Accetta i soci che arrivano con il passaporto Repanier</strong>.</li>
+          <li>Salvare.</li>
+          <li>Testare con un socio interessato: l'accesso tramite passaporto deve indirizzarlo al sito/gruppo previsto.</li>
+        </ol>
+        <div class="alert alert-info"><strong>Esempio:</strong> un socio del "Sito A" partecipa occasionalmente al "Sito B". Se il "Sito B" ha un gruppo specchio configurato per accettare soci tramite passaporto, il socio può accedere più facilmente ed essere associato al gruppo previsto, senza ricreare manualmente tutta la sua scheda.</div>
+        <div class="alert alert-warning"><strong>Buon riflesso:</strong> attivare questa opzione solo sui gruppi destinati a ricevere questi soci. Verificare poi diritti di ordine e informazioni di contatto al primo arrivo.</div>
+      </section>
+
+      <section id="producteurs" class="mb-5">
+        <h2>Produttori</h2>
+        <p>Menu: <strong>Gestione &gt; Produttori</strong>. Ogni produttore raggruppa i suoi prodotti, le condizioni e le fatture.</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Campo / opzione</th><th>A cosa serve</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Profilo e descrizione</td><td>Presentare il produttore ai soci.</td><td>"Frutteto — mele, succo e composte".</td></tr>
+          <tr><td>Attivo / inattivo</td><td>Nascondere un produttore che temporaneamente non consegna.</td><td>Disattivare l'orticoltore in inverno.</td></tr>
+          <tr><td>Fattura per paniere</td><td>Facilitare preparazione/fatturazione per socio per alcuni produttori.</td><td>Panetteria: preparare un sacchetto per socio invece che per prodotto.</td></tr>
+          <tr><td>Contatti</td><td>Contattare rapidamente il produttore in caso di aggiustamento.</td><td>Numero da chiamare se la quantità consegnata è diversa.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="produits" class="mb-5">
+        <h2>Prodotti e tipi di prodotto</h2>
+        <p>Menu: <strong>Gestione &gt; Prodotti</strong>. Il catalogo prodotti è la base delle offerte. In una permanenza, questi prodotti vengono poi proposti ai soci.</p>
+        <h3>Tipi di prodotto comuni</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tipo</th><th>Quando usarlo</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Pezzo / unità</td><td>Prodotto venduto per unità.</td><td>Una baguette, un vasetto di marmellata, un sapone.</td></tr>
+          <tr><td>Kg</td><td>Prodotto venduto a peso.</td><td>Patate a 2,80 €/kg, formaggio a peso.</td></tr>
+          <tr><td>Pezzo al kg</td><td>Venduto a pezzo ma fatturato secondo il peso reale.</td><td>Un pollo stimato 1,8 kg, fatturato al peso reale consegnato.</td></tr>
+          <tr><td>Litro</td><td>Prodotto venduto a volume.</td><td>Latte crudo a 1,60 €/L.</td></tr>
+          <tr><td>Pezzo visualizzato al kg / litro</td><td>Il prezzo è visualizzato al kg o litro, ma l'ordine è a pezzo.</td><td>Yogurt venduto a vasetto, prezzo visualizzato al kg per confronto.</td></tr>
+          <tr><td>Vuoto a rendere / reso</td><td>Imballaggio a rendere collegato a un produttore.</td><td>Vuoto bottiglia di vetro 0,50 €.</td></tr>
+          <tr><td>Quota associativa</td><td>Quota di adesione al gruppo.</td><td>Quota annuale 20 €.</td></tr>
+          <tr><td>Costo trasporto / servizio</td><td>Costo aggiunto all'ordine secondo la vostra organizzazione.</td><td>Contributo trasporto 1,00 € per consegna.</td></tr>
+        </tbody></table>
+        <h3>Punti pratici</h3>
+        <ul>
+          <li><strong>Prezzo e stock modificabili in elenco:</strong> nell'elenco prodotti potete modificare rapidamente prezzo o stock. Repanier chiede conferma se lasciate la pagina con modifiche non salvate.</li>
+          <li><strong>Decimali:</strong> le quantità ammesse si adattano al tipo di prodotto. Esempio: un prodotto al kg può accettare 1,250 kg; un prodotto a pezzo si esprime in unità intere.</li>
+          <li><strong>Prodotto inattivo:</strong> disattivare un prodotto stagionale invece di eliminarlo.</li>
+          <li><strong>Vuoto a rendere:</strong> vedere la sezione dedicata sotto, perché il comportamento in cassa è specifico.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Esempio:</strong> per mele vendute a peso, scegliere <em>Kg</em>, prezzo 2,80 €/kg, quantità minima 0,500 kg. Per una torta venduta a pezzo, scegliere <em>Pezzo</em>, prezzo 8,50 €, passo 1.</div>
+      </section>
+
+      <section id="permanences" class="mb-5">
+        <h2>Permanenze / offerte</h2>
+        <p>Menu: <strong>Gestione &gt; Offerte in preparazione</strong> e <strong>Storico offerte</strong>. Una permanenza è un periodo di ordine/distribuzione.</p>
+        <h3>Ciclo di vita</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Fase</th><th>Cosa succede</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>In preparazione</td><td>Creare la permanenza, scegliere produttori, prodotti, date e messaggi.</td><td>Preparare la distribuzione di martedì 12 maggio.</td></tr>
+          <tr><td>Aperta</td><td>I soci effettuano gli ordini.</td><td>Ordini aperti fino a domenica 20:00.</td></tr>
+          <tr><td>Chiusa / inviata</td><td>Ordini bloccati per la preparazione; si correggono le quantità reali.</td><td>L'orticoltore ha consegnato solo 8 insalate invece di 10.</td></tr>
+          <tr><td>Fatturata / archiviata</td><td>Le fatture vengono generate e la permanenza passa nello storico.</td><td>I saldi di soci e produttori vengono aggiornati.</td></tr>
+        </tbody></table>
+        <h3>Azioni frequenti</h3>
+        <ul>
+          <li><strong>Duplicare un'offerta:</strong> utile per riutilizzare la struttura da una settimana all'altra.</li>
+          <li><strong>Aggiungere un imprevisto:</strong> registrare in cassa un prodotto dimenticato o una vendita dell'ultimo minuto.</li>
+          <li><strong>Segnare come non consegnato:</strong> indica che un prodotto ordinato non è stato consegnato, mantenendo la traccia dell'ordine.</li>
+        </ul>
+      </section>
+
+      <section id="fusion" class="mb-5">
+        <h2>Unire le permanenze</h2>
+        <p>L'unione permette di integrare una permanenza sorgente in una permanenza di destinazione. Serve soprattutto a <strong>raggruppare più offerte o consegne in un'unica permanenza di preparazione</strong> prima della preparazione effettiva.</p>
+        <h3>Perché usarla?</h3>
+        <ul>
+          <li><strong>Raggruppare ordini:</strong> ad esempio due piccole permanenze o due consegne da preparare insieme.</li>
+          <li><strong>Semplificare la preparazione:</strong> una lista di preparazione, una cassa, una fatturazione.</li>
+          <li><strong>Risparmiare tempo:</strong> evitare di trattare due permanenze separate quando la distribuzione è comune.</li>
+        </ul>
+        <h3>Come funziona?</h3>
+        <ol>
+          <li>Aprire la permanenza di destinazione in <strong>Offerte in preparazione</strong>.</li>
+          <li>Scegliere l'azione di unione e selezionare la permanenza sorgente.</li>
+          <li>Controllare il riepilogo visualizzato e confermare.</li>
+        </ol>
+        <table class="table table-sm table-bordered"><thead><tr><th>Situazione</th><th>Risultato</th></tr></thead><tbody>
+          <tr><td>Lo stesso prodotto esiste in entrambe le permanenze</td><td>Le quantità vengono sommate nella permanenza di destinazione.</td></tr>
+          <tr><td>Un prodotto esiste solo nella permanenza sorgente</td><td>Viene spostato nella permanenza di destinazione.</td></tr>
+          <tr><td>Entrambe le permanenze hanno ordini dei soci</td><td>Gli ordini vengono raggruppati nella destinazione.</td></tr>
+        </tbody></table>
+        <h3>Conseguenze importanti</h3>
+        <ul>
+          <li><strong>La permanenza sorgente viene eliminata</strong> dopo un'unione riuscita.</li>
+          <li><strong>L'unione è pensata prima della preparazione effettiva.</strong> Usarla con attenzione.</li>
+          <li><strong>L'unione può essere bloccata</strong> se i dati sono incompatibili: stati incompatibili, modalità di consegna diverse, permanenza già fatturata/archiviata, catena di pagamento divisa, conflitti di punti di consegna, ecc.</li>
+          <li><strong>Controllare sempre la destinazione dopo l'unione:</strong> produttori, prodotti, quantità, punti di consegna e totali.</li>
+        </ul>
+        <div class="alert alert-warning"><strong>Esempio:</strong> avete creato per errore "Consegna formaggio martedì" e "Consegna verdura martedì". Potete unire la seconda nella prima prima della preparazione: ordini e quantità vengono raggruppati, poi gestite una sola permanenza.</div>
+      </section>
+
+      <section id="preparation" class="mb-5">
+        <h2>Preparazione e cassa</h2>
+        <p>La cassa è lo schermo di lavoro per una permanenza chiusa. Qui il team registra ciò che è stato realmente consegnato, prepara la fatturazione e gestisce i vuoti a rendere.</p>
+        <h3>Prendere in mano la cassa: passo dopo passo</h3>
+        <ol>
+          <li><strong>Aprire la permanenza interessata.</strong> Dallo storico o dalla cassa, selezionare la permanenza da trattare.</li>
+          <li><strong>Scegliere un produttore nel pannello sinistro.</strong> Ogni scheda produttore mostra contatori utili (prodotti/soci e vuoti a rendere).</li>
+          <li><strong>Aprire la modalità giusta.</strong> Cliccare <em>Prodotti</em> o <em>Soci</em> a seconda della visualizzazione, oppure <em>Vuoti</em> per i resi.</li>
+          <li><strong>Controllare le quantità.</strong> Confrontare l'ordine e ciò che è stato realmente consegnato.</li>
+          <li><strong>Usare le azioni appropriate.</strong>
+            <ul>
+              <li><em>Regolare</em>: correggere quantità o prezzo se necessario.</li>
+              <li><em>Non consegnato</em>: prodotto non consegnato; la quantità fatturata diventa zero ma l'ordine resta visibile per tracciabilità.</li>
+              <li><em>Non reso</em>: vuoto non reso; stessa logica di tracciabilità.</li>
+              <li><em>Aggiungere imprevisto</em>: registrare un prodotto non previsto inizialmente.</li>
+            </ul>
+          </li>
+          <li><strong>Controllare i totali.</strong> Prima della fatturazione, verificare differenze, vuoti e commenti.</li>
+        </ol>
+        <h3>Capire lo schermo</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Zona</th><th>Ruolo</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Pannello sinistro</td><td>Elenco dei produttori da trattare, con contatori e pulsanti.</td><td>"Casaro — Prodotti (8) — Vuoti (2)".</td></tr>
+          <tr><td>Pannello destro</td><td>Dettaglio del produttore selezionato: prodotti, soci o vuoti.</td><td>Elenco dei soci che hanno ordinato pane per regolare le quantità.</td></tr>
+          <tr><td>Scorrimento indipendente</td><td>Mantiene visibile l'elenco produttori mentre si scorre il dettaglio.</td><td>Scorrere 20 righe prodotto senza perdere il produttore selezionato.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Esempio completo:</strong> alla distribuzione, il produttore "Ortolano" ha consegnato 9 mazzi di carote invece di 10. In cassa, aprire "Ortolano", cliccare <em>Prodotti</em>, regolare la quantità fatturata. Se un prodotto non è arrivato affatto, usare <em>Non consegnato</em>: il socio non sarà fatturato per quel prodotto, ma l'ordine originale resta visibile.</div>
+      </section>
+
+      <section id="consignes" class="mb-5">
+        <h2>Vuoti a rendere / resi</h2>
+        <p>I vuoti a rendere permettono di gestire gli imballaggi restituibili (bottiglie, vasetti, casse...) durante la distribuzione. Un vuoto è collegato a un <strong>produttore</strong> e a un <strong>valore del vuoto</strong>.</p>
+        <h3>Come creare un vuoto</h3>
+        <ol>
+          <li>Creare un prodotto presso il produttore interessato.</li>
+          <li>Scegliere il tipo <strong>Vuoto a rendere / reso</strong>.</li>
+          <li>Inserire il valore del vuoto come importo positivo. Esempio: <code>0,50</code> € per una bottiglia.</li>
+          <li>Salvare. Questo prodotto sarà usato in cassa per registrare i resi.</li>
+        </ol>
+        <h3>Come funzionano i resi in cassa</h3>
+        <ul>
+          <li>Il reso si fa per <strong>produttore</strong>: non è collegato a un prodotto venduto specifico.</li>
+          <li>La quantità resa si inserisce normalmente. Esempio: 2 bottiglie rese.</li>
+          <li>L'importo del vuoto appare come <strong>detrazione</strong> sulla fattura del socio, così il rimborso è comprensibile.</li>
+          <li>Se il vuoto non è stato reso, usare <strong>Non reso</strong>: la traccia resta, senza fatturare la detrazione.</li>
+        </ul>
+        <h3>Esempi</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Situazione</th><th>Registrazione</th><th>Risultato</th></tr></thead><tbody>
+          <tr><td>Marie rende 2 bottiglie a 0,50 €</td><td>Cassa &gt; produttore &gt; Vuoti &gt; bottiglia 0,50 € &gt; quantità 2</td><td>1,00 € di detrazione sulla fattura di Marie.</td></tr>
+          <tr><td>Paul doveva rendere un vasetto ma non l'ha riportato</td><td>Usare <em>Non reso</em></td><td>Nessuna detrazione, ma la situazione resta tracciata.</td></tr>
+          <tr><td>Un produttore non ha un prodotto vuoto nell'offerta</td><td>La cassa può aggiungere il produttore/vuoto necessario durante il trattamento</td><td>Il reso può essere registrato senza bloccare la distribuzione.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Da ricordare:</strong> i vuoti non sono prodotti ordinati come gli altri. Servono a registrare i resi e rendere chiara la fattura per il socio.</div>
+      </section>
+
+      <section id="facturation" class="mb-5">
+        <h2>Fatturazione e chiusura</h2>
+        <p>La fatturazione trasforma la preparazione validata in fatture e movimenti contabili. Prima di fatturare, prendersi il tempo di controllare la cassa.</p>
+        <h3>Checklist prima della fatturazione</h3>
+        <ul>
+          <li>Le quantità fatturate corrispondono alle consegne reali.</li>
+          <li>I prodotti mancanti sono segnati come <strong>Non consegnato</strong>.</li>
+          <li>I vuoti non resi sono segnati come <strong>Non reso</strong>.</li>
+          <li>Gli imprevisti sono stati inseriti per il socio e produttore corretti.</li>
+          <li>Eventuali quote associative sono corrette, anche in caso di quota obbligatoria.</li>
+        </ul>
+        <div class="alert alert-warning"><strong>Esempio:</strong> se un socio ha ordinato 3 formaggi ma ne ha ricevuti solo 2, correggere la quantità fatturata prima della fatturazione. Altrimenti la fattura sarà errata e richiederà una regolarizzazione.</div>
+      </section>
+
+      <section id="banque" class="mb-5">
+        <h2>Movimenti bancari</h2>
+        <p>Menu: <strong>Gestione &gt; Movimenti bancari</strong> (visibile a seconda della modalità contabile). Questa schermata serve a registrare pagamenti, rimborsi, correzioni e altri movimenti legati ai conti.</p>
+        <ul>
+          <li><strong>Pagamento di un socio:</strong> registrare un versamento per aumentare il saldo.</li>
+          <li><strong>Rimborso:</strong> registrare un movimento in uscita con una nota chiara.</li>
+          <li><strong>Controllo:</strong> verificare che un pagamento ricevuto in banca corrisponda al socio interessato.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Esempio:</strong> Marie versa 50 € sul conto del gruppo. Si registra il movimento affinché il suo saldo rifletta questo pagamento.</div>
+      </section>
+
+      <section id="exports" class="mb-5">
+        <h2>Esportazioni</h2>
+        <p>Menu: <strong>Gestione &gt; Esportazioni</strong>. Le esportazioni forniscono file Excel per preparare, controllare, fatturare o analizzare l'attività. Le esportazioni disponibili dipendono dalla modalità contabile e dai filtri selezionati.</p>
+        <h3>Catalogo / Offerta</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Esportazione</th><th>A cosa serve</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Tariffe clienti</td><td>Listino prezzi clienti per uno o più produttori, eventualmente limitato a una permanenza.</td><td>Inviare al coordinatore il listino del panettiere della settimana.</td></tr>
+          <tr><td>Offerta sulla schermata ordine</td><td>Esportazione dell'offerta come proposta per una permanenza.</td><td>Conservare una traccia Excel dell'offerta aperta ai soci.</td></tr>
+        </tbody></table>
+        <h3>Preparazione / Ordini</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Esportazione</th><th>A cosa serve</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Ordini soci</td><td>Ordini per socio per una permanenza.</td><td>Stampare i panieri da preparare per la distribuzione.</td></tr>
+          <tr><td>Ordini produttori</td><td>Ordini per produttore per una permanenza.</td><td>Inviare all'orticoltore il riepilogo delle quantità ordinate.</td></tr>
+          <tr><td>Lista acquisti (permanenza)</td><td>Lista preparazione/acquisti modificabile in Excel, poi reimportabile prima della fatturazione.</td><td>Correggere in massa le quantità consegnate in Excel e reimportare il file.</td></tr>
+        </tbody></table>
+        <h3>Fatturazione / Contabilità</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Esportazione</th><th>A cosa serve</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Rapporto socio</td><td>Storico completo di un socio: contatto, saldo, fatture contabilizzate, dettagli ed elementi in corso.</td><td>Rispondere a un socio che chiede il dettaglio del suo saldo.</td></tr>
+          <tr><td>Rapporto produttore</td><td>Storico completo di un produttore: contatto, saldo, fatture contabilizzate, vendite ed elementi in corso.</td><td>Verificare l'importo dovuto a un produttore nel periodo.</td></tr>
+          <tr><td>Rapporto contabile (permanenza)</td><td>Rapporto combinato per una permanenza fatturata: banca, fatture, stock se applicabile.</td><td>Controllare la chiusura contabile di una permanenza.</td></tr>
+        </tbody></table>
+        <h3>Analisi / Controllo</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Esportazione</th><th>A cosa serve</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Acquisti per socio</td><td>Analisi acquisti per socio, con filtri anno/permanenza/produttore/gruppo/stato.</td><td>Vedere quanto un socio ha acquistato nell'anno.</td></tr>
+          <tr><td>Acquisti per produttore</td><td>Analisi acquisti per produttore, con gli stessi filtri.</td><td>Misurare il volume acquistato da un produttore in un trimestre.</td></tr>
+          <tr><td>Traccia preparazione</td><td>Eventi di preparazione e ricevute vuoti, utili per il controllo.</td><td>Ritrovare chi ha registrato un reso di vuoti o un aggiustamento.</td></tr>
+        </tbody></table>
+        <div class="alert alert-info"><strong>Consiglio:</strong> iniziare selezionando una permanenza o un anno, poi affinare con i filtri. Le esportazioni indicano quali filtri sono presi in considerazione e quali ignorati.</div>
+      </section>
+
+      <section id="emails" class="mb-5">
+        <h2>Email, modelli e registro</h2>
+        <h3>Registro email: perché e a cosa serve?</h3>
+        <p>Il <strong>registro email</strong> (Parametri &gt; Registro email) conserva una traccia tecnica delle email inviate da Repanier. Serve a:</p>
+        <ul>
+          <li><strong>Verificare un invio:</strong> sapere se un'email di apertura, ordine o promemoria è stata emessa.</li>
+          <li><strong>Diagnosticare un problema:</strong> quando un socio dice "non ho ricevuto nulla", il registro aiuta a verificare l'invio lato Repanier.</li>
+          <li><strong>Conservare una traccia:</strong> utile per il team di coordinamento, soprattutto in caso di cambio volontari.</li>
+        </ul>
+        <div class="alert alert-info"><strong>Esempio:</strong> un socio non ha ricevuto l'email di apertura. Controllate il registro email: se l'email è presente, il problema è probabilmente nella casella del socio (spam, indirizzo errato); se è assente, controllare configurazione o trigger di invio.</div>
+
+        <h3>Chiusura automatica degli ordini e promemoria</h3>
+        <p>La chiusura automatica chiude gli ordini a una data/ora prevista, senza intervento manuale all'ultimo momento. Si configura in <strong>Configurazione</strong> (ora di chiusura automatica e ritardo promemoria).</p>
+        <table class="table table-sm table-bordered"><thead><tr><th>Impostazione</th><th>Effetto</th><th>Esempio</th></tr></thead><tbody>
+          <tr><td>Ora di chiusura automatica</td><td>La permanenza si chiude automaticamente all'ora prevista.</td><td>Chiusura martedì 20:00: dopo le 20:00 i soci non possono più ordinare.</td></tr>
+          <tr><td>Ore prima della chiusura per il promemoria</td><td>Repanier può inviare un promemoria prima della chiusura ai soci interessati.</td><td>Con 24 h, un promemoria è previsto il giorno prima per i soci che non hanno ancora ordinato.</td></tr>
+        </tbody></table>
+        <p><strong>Impatto sull'email di apertura:</strong> quando chiusura automatica e promemoria sono attivi, l'email di apertura può includere la data di chiusura (<code>&#123;&#123; closing_datetime &#125;&#125;</code>) e un link/pulsante promemoria (<code>&#123;&#123; reminder_link &#125;&#125;</code>). Il socio può chiedere di essere avvisato.</p>
+        <p><strong>Impatto sull'email di promemoria:</strong> il promemoria è pensato per essere utile senza essere invadente: viene inviato ai soci che non hanno ancora effettuato un ordine prima della chiusura. Un socio che ha già ordinato non ha bisogno di essere sollecitato. Questo evita email inutili e rende i promemoria più efficaci.</p>
+        <div class="alert alert-info"><strong>Esempio:</strong> la permanenza chiude martedì 20:00, promemoria impostato 24 h prima. Lunedì 20:00, Repanier invia un promemoria ai soci che non hanno ancora ordinato. Marie, che ha già ordinato domenica, non riceve questo promemoria.</div>
+
+        <h3>Tag nei modelli email</h3>
+        <p>I modelli email si configurano in <strong>Configurazione</strong>. I tag tra <code>&#123;&#123; ... &#125;&#125;</code> vengono sostituiti automaticamente da Repanier al momento dell'invio. Potete inserirli nel testo per personalizzare il messaggio. Per casi avanzati, potete anche usare condizioni, ad esempio <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+
+        <h4>Email di apertura ordini</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Cosa mostra</th><th>Esempio d'uso</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link cliccabile alla permanenza / ordine.</td><td>"Gli ordini per &#123;&#123; permanence_link &#125;&#125; sono aperti."</td></tr>
+          <tr><td><code>&#123;&#123; offer_producer &#125;&#125;</code></td><td>Elenco dei produttori presenti nell'offerta.</td><td>"Questa settimana: &#123;&#123; offer_producer &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; offer_description &#125;&#125;</code></td><td>Descrizione/messaggio dell'offerta della permanenza.</td><td>Mostrare un messaggio speciale: "Attenzione, distribuzione rinviata."</td></tr>
+          <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Dettaglio dei prodotti offerti.</td><td>Aggiungere l'elenco prodotti sotto il messaggio di apertura.</td></tr>
+          <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>Nuovi prodotti o elementi recenti.</td><td>"Novità: &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Data e ora di chiusura automatica, se configurate.</td><td>"Ordinate entro &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Link per attivare un promemoria, se la funzione è attiva.</td><td>"Serve un promemoria? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Promemoria dei compiti/permanenze a cui il socio è iscritto.</td><td>Mostrare automaticamente "Sei iscritto all'accoglienza".</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Firma team/coordinatore configurata.</td><td>Chiudere l'email con &#123;&#123; signature &#125;&#125;.</td></tr>
+        </tbody></table>
+
+        <h4>Email di ordine / annullamento ordine al socio</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Cosa mostra</th><th>Esempio d'uso</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; name &#125;&#125;</code> o <code>&#123;&#123; long_basket_name &#125;&#125;</code></td><td>Nome del socio / nome lungo paniere.</td><td>"Ciao &#123;&#123; name &#125;&#125;,"</td></tr>
+          <tr><td><code>&#123;&#123; basket_name &#125;&#125;</code> o <code>&#123;&#123; short_basket_name &#125;&#125;</code></td><td>Nome breve paniere.</td><td>"Il tuo paniere &#123;&#123; basket_name &#125;&#125; è registrato."</td></tr>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link alla permanenza interessata.</td><td>"Il tuo ordine per &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; last_balance &#125;&#125;</code></td><td>Ultimo saldo noto del socio.</td><td>"Il tuo saldo: &#123;&#123; last_balance &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; last_balance_link &#125;&#125;</code></td><td>Link allo storico/saldo del socio.</td><td>"Vedi dettaglio: &#123;&#123; last_balance_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; order_amount &#125;&#125;</code></td><td>Importo dell'ordine.</td><td>"Importo ordine: &#123;&#123; order_amount &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; on_hold_movement &#125;&#125;</code></td><td>Movimento in sospeso, se applicabile.</td><td>Mostrare un avviso di pagamento in attesa.</td></tr>
+          <tr><td><code>&#123;&#123; payment_needed &#125;&#125;</code></td><td>Messaggio che indica se è necessario un pagamento.</td><td>"&#123;&#123; payment_needed &#125;&#125;" per ricordare un bonifico.</td></tr>
+          <tr><td><code>&#123;&#123; delivery_point &#125;&#125;</code></td><td>Punto di consegna, se utilizzato.</td><td>"Ritiro: &#123;&#123; delivery_point &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Firma del team.</td><td>Chiudere l'email con &#123;&#123; signature &#125;&#125;.</td></tr>
+        </tbody></table>
+
+        <h4>Email al produttore</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Cosa mostra</th><th>Esempio d'uso</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; name &#125;&#125;</code></td><td>Nome del produttore.</td><td>"Ciao &#123;&#123; name &#125;&#125;,"</td></tr>
+          <tr><td><code>&#123;&#123; long_profile_name &#125;&#125;</code></td><td>Nome lungo/profilo del produttore (alias).</td><td>Usare il nome completo nel saluto.</td></tr>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link cliccabile alla permanenza.</td><td>"Ordine per &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; permanence &#125;&#125;</code></td><td>Nome della permanenza.</td><td>"Per &#123;&#123; permanence &#125;&#125;..."</td></tr>
+          <tr><td><code>&#123;&#123; order_empty &#125;&#125;</code></td><td>Vero se nessun ordine è stato effettuato per questo produttore.</td><td>Condizione: mostrare "Nessun ordine questa settimana" se vuoto.</td></tr>
+          <tr><td><code>&#123;&#123; duplicate &#125;&#125;</code></td><td>Vero se l'ordine è fornito in duplicato (due copie).</td><td>Condizione: avvisare che è allegato un duplicato.</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Firma del team.</td><td>Chiudere l'email con &#123;&#123; signature &#125;&#125;.</td></tr>
+        </tbody></table>
+
+        <h4>Email al team di preparazione</h4>
+        <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Cosa mostra</th><th>Esempio d'uso</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link alla permanenza interessata.</td><td>"Preparazione per &#123;&#123; permanence_link &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Composizione del team iscritto.</td><td>"Team: &#123;&#123; board_composition &#125;&#125;."</td></tr>
+          <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Composizione del team con descrizioni/dettagli.</td><td>Mostrare compiti e istruzioni di preparazione.</td></tr>
+          <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Firma del team.</td><td>Chiudere l'email con &#123;&#123; signature &#125;&#125;.</td></tr>
+        </tbody></table>
+
+        <div class="alert alert-warning"><strong>Buon riflesso:</strong> dopo aver modificato un modello email, testare con un piccolo gruppo o una permanenza di prova prima di un invio reale.</div>
+      </section>
+
+      <section id="sondages" class="mb-5">
+        <h2>Sondaggi / decisioni</h2>
+        <p>Menu: <strong>Gestione &gt; Sondaggi / Decisioni</strong> (se attivato). Questo strumento permette di consultare i soci o di conservare una traccia formale di una decisione collettiva.</p>
+        <h3>A cosa serve?</h3>
+        <ul>
+          <li><strong>Sondaggio:</strong> raccogliere l'opinione dei soci prima di scegliere.</li>
+          <li><strong>Decisione:</strong> documentare una scelta validata dal gruppo.</li>
+        </ul>
+        <h3>Esempi</h3>
+        <table class="table table-sm table-bordered"><thead><tr><th>Esigenza</th><th>Uso</th><th>Risultato atteso</th></tr></thead><tbody>
+          <tr><td>Scegliere una nuova fascia oraria di distribuzione</td><td>Creare un sondaggio con più opzioni orarie.</td><td>Vedere rapidamente l'opzione preferita.</td></tr>
+          <tr><td>Validare un nuovo produttore</td><td>Creare un sondaggio o una decisione secondo la vostra governance.</td><td>Conservare una traccia chiara dell'opinione o della scelta del gruppo.</td></tr>
+          <tr><td>Decidere una quota associativa eccezionale</td><td>Documentare la decisione e le sue modalità.</td><td>I coordinatori sanno cosa è stato deciso e quando.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="astuces" class="mb-5">
+        <h2>Consigli e buone pratiche</h2>
+        <ul>
+          <li><strong>Prima dell'apertura:</strong> controllare produttori, prodotti, prezzi, stock, date, punti di consegna e testo delle email.</li>
+          <li><strong>Durante l'ordine:</strong> evitare grandi cambiamenti strutturali; preferire un aggiustamento in cassa o un imprevisto.</li>
+          <li><strong>Prima della fatturazione:</strong> controllare non consegnati, vuoti, quote associative, imprevisti e totali.</li>
+          <li><strong>Tracciabilità:</strong> usare "Non consegnato" o "Non reso" invece di eliminare una riga; conserva lo storico di ciò che è stato ordinato.</li>
+          <li><strong>Comunicazione:</strong> testare i modelli email e consultare il registro email in caso di dubbio.</li>
+          <li><strong>Esportazioni:</strong> usarle come strumento di controllo prima della fatturazione, non solo dopo.</li>
+        </ul>
+        <div class="alert alert-secondary"><strong>Avete bisogno di aiuto?</strong> Cercate aiuto presso altri membri del vostro gruppo e fate raccomandazioni di miglioramento a Patrick Colmant (<a href="mailto:pcolmant@repanier.be">pcolmant@repanier.be</a>).</div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
+.repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
+.repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
+.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
+.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide code { white-space: nowrap; }
+</style>
+{% endblock %}

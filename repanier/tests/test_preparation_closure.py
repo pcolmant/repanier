@@ -20,8 +20,6 @@ from repanier.models.customer import Customer
 from repanier.models.offeritem import OfferItem
 from repanier.models.permanence import Permanence
 from repanier.models.preparation import (
-    DepositContainerType,
-    DepositReceipt,
     PreparationSyncEvent,
 )
 from repanier.models.producer import Producer
@@ -155,31 +153,6 @@ class PreparationClosureTest(TestCase):
         self.purchase.refresh_from_db()
         self.assertEqual(self.purchase.quantity_invoiced, Decimal("2"))
 
-    def test_deposit_credit_is_applied_once_on_repeated_promotion_and_recalculation(self):
-        from repanier.models.invoice import CustomerInvoice
-
-        invoice = CustomerInvoice.objects.get(
-            permanence=self.permanence, customer=self.customer,
-        )
-        container = DepositContainerType.objects.create(
-            code="CREDIT-ONCE", label="Credit", unit_credit=Decimal("1.25"),
-        )
-        DepositReceipt.objects.create(
-            permanence=self.permanence, customer=self.customer,
-            container_type=container, returned_count=1,
-            credit_amount=Decimal("1.25"), status=PreparationSyncEvent.STATUS_APPLIED,
-            client_timestamp=timezone.now(),
-        )
-        for _ in range(2):
-            self.assertEqual(
-                promote_preparation_to_accounting(self.permanence)["status"], "applied"
-            )
-            invoice.refresh_from_db()
-            self.assertEqual(invoice.delta_price_with_tax.amount, Decimal("-1.25"))
-        self.permanence.calculate_order_amount()
-        invoice.refresh_from_db()
-        self.assertEqual(invoice.delta_price_with_tax.amount, Decimal("-1.25"))
-
     def test_invalid_parcel_disposition_does_not_partially_promote(self):
         product = Product.objects.create(
             producer=self.producer, long_name_v2="Second", order_unit=OrderUnit.PC,
@@ -214,12 +187,8 @@ class PreparationClosureTest(TestCase):
         )
         self.assertEqual(result["reason"], "invalid_parcel_dispositions")
 
-    def test_substitution_lost_disposition_and_deposit_credit_are_consistent(self):
-        from repanier.models.preparation import (
-            DepositContainerType,
-            DepositReceipt,
-            PreparationSyncEvent,
-        )
+    def test_substitution_lost_disposition_is_consistent(self):
+        from repanier.models.preparation import PreparationSyncEvent
 
         target_product = Product.objects.create(
             producer=self.producer,
@@ -269,22 +238,6 @@ class PreparationClosureTest(TestCase):
             },
             status=PreparationSyncEvent.STATUS_APPLIED,
         )
-        container = DepositContainerType.objects.create(
-            code="CLOSURE-CONTAINER",
-            label="Closure container",
-            unit_credit=Decimal("1.25"),
-        )
-        receipt = DepositReceipt.objects.create(
-            uuid=uuid.uuid4(),
-            permanence=self.permanence,
-            customer=self.customer,
-            container_type=container,
-            returned_count=1,
-            missing_count=0,
-            credit_amount=Decimal("1.25"),
-            status=PreparationSyncEvent.STATUS_APPLIED,
-            client_timestamp=timezone.now(),
-        )
 
         result = promote_preparation_to_accounting(
             self.permanence,
@@ -293,10 +246,7 @@ class PreparationClosureTest(TestCase):
 
         self.assertEqual(result["status"], "applied")
         target.refresh_from_db()
-        receipt.refresh_from_db()
         self.assertEqual(target.quantity_invoiced, Decimal("0"))
-        self.assertEqual(receipt.accounting_status, "applied")
-        self.assertIsNotNone(receipt.accounting_applied_at)
 
     def test_persisted_lost_in_transit_disposition_is_used(self):
         from repanier.models.preparation import PreparationSyncEvent

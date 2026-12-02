@@ -57,7 +57,6 @@ def preparation_snapshot(request, token):
     purchases = []
     from repanier.models.customer import Customer
     from repanier.models.offeritem import OfferItem
-    from repanier.models.preparation import DepositContainerType
 
     customer_queryset = Customer.objects.filter(
         is_active=True,
@@ -80,14 +79,21 @@ def preparation_snapshot(request, token):
             permanence=permanence,
         ).select_related("product").order_by("long_name_v2")
     ]
-    container_queryset = DepositContainerType.objects.filter(is_active=True)
-    deposit_types = [
+    from repanier.const import OrderUnit
+    from repanier.models.product import Product
+    deposit_products = [
         {
-            "id": container.id,
-            "name": container.label,
+            "id": product.id,
+            "name": f"{product.producer.short_profile_name} — {product.long_name_v2}",
+            "producer_id": product.producer_id,
         }
-        for container in container_queryset.order_by("sort_order", "label")
+        for product in Product.objects.filter(
+            is_active=True,
+            order_unit=OrderUnit.DEPOSIT,
+            producer__is_active=True,
+        ).select_related("producer").order_by("producer__short_profile_name", "long_name_v2")
     ]
+
     queryset = (
         Purchase.objects.filter(permanence_id=permanence.id)
         .select_related(
@@ -162,7 +168,7 @@ def preparation_snapshot(request, token):
             "purchases": purchases,
             "customers": customers,
             "offers": available_offers,
-            "deposit_types": deposit_types,
+            "deposit_products": deposit_products,
         }
     )
 

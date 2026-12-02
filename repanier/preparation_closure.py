@@ -3,7 +3,6 @@ from django.utils import timezone
 
 from repanier.const import DECIMAL_ZERO, PreparationOrigin, PreparationStatus
 from repanier.models.preparation import (
-    DepositReceipt,
     PreparationSyncEvent,
 )
 from repanier.models.purchase import Purchase
@@ -103,18 +102,6 @@ def promote_preparation_to_accounting(permanence, *, user=None, parcel_dispositi
                 "validated_at",
             ]
         )
-
-    newly_applied_receipts = list(
-        DepositReceipt.objects.select_for_update().filter(
-        permanence=permanence,
-        status=PreparationSyncEvent.STATUS_APPLIED,
-        accounting_status="",
-        )
-    )
-    for receipt in newly_applied_receipts:
-        receipt.accounting_status = "applied"
-        receipt.accounting_applied_at = timezone.now()
-        receipt.save(update_fields=["accounting_status", "accounting_applied_at"])
 
     permanence.calculate_order_amount()
 

@@ -93,6 +93,13 @@ class Placement(models.TextChoices):
     BASKET = "400", _("Into the basket")
 
 
+# Règles appliquées dans ProductDataForm.__init__() et dans get_changelist_formset() (repanier/admin/product.py) :
+# PC, PC_PRICE_KG, PC_PRICE_LT : customer_minimum_order_quantity, stock → 0 décimale.
+# PC_PRICE_PC : order_average_weight (nb pièces/pack), customer_minimum_order_quantity, stock → 0 décimale.
+# PC_KG : customer_minimum_order_quantity, customer_increment_order_quantity, stock → 0 décimale.
+# KG, LT : customer_minimum_order_quantity, customer_increment_order_quantity, stock → 3 décimales.
+# decimal_places, step, et valeur initiale sont ajustés. Recharge uwsgi puis rafraîchis la liste/fiche produit.
+
 class OrderUnit(models.TextChoices):
     PC = "100", _(
         "Sold by the piece without further details (not recommended if the weight or the litre is available): bouquet of thyme, ..."

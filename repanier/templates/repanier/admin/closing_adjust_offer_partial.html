@@ -50,7 +50,7 @@
       <tbody>
         {% for p in purchases %}
         <tr>
-          <td>{{ p.customer.short_basket_name }}</td>
+          <td><strong>{{ p.customer.short_basket_name }}</strong></td>
           <td>
             <input type="text" name="qty_{{ p.id|unlocalize }}" value="{{ p.quantity_invoiced|floatformat:'-4' }}" style="width:90px;" inputmode="decimal">
           </td>
@@ -106,8 +106,10 @@
     </div>
     {% endif %}
 
+    <input type="hidden" name="mark_not_delivered" value="" data-mark-not-delivered>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-      <button type="submit" class="button default">{% translate "Save" %}</button>
+      <button type="submit" class="button default" onclick="var h=this.closest('form').querySelector('[data-mark-not-delivered]');if(h){h.value='';}">{% translate "Save" %}</button>
+      <button type="button" class="button" onclick="var f=this.closest('form');var m='{% filter escapejs %}{% translate "Not delivered" %}{% endfilter %}';f.querySelectorAll('input[name^=\'qty_\']').forEach(function(i){i.value='0';});f.querySelectorAll('input[name^=\'price_\']').forEach(function(i){i.value='0';});f.querySelectorAll('input[name^=\'comment_\']').forEach(function(i){if(!i.value.trim()){i.value=m;}});var h=f.querySelector('[data-mark-not-delivered]');if(h){h.value='1';}f.requestSubmit();">{% translate "Not delivered" %}</button>
       {% if offer_item.product_id %}
       <a href="{% url 'admin:repanier_product_change' offer_item.product_id %}" target="_blank" rel="noopener" style="margin-left:auto; font-size:12px;">{% translate "Catalogue product sheet" %}</a>
       {% endif %}

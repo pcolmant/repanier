@@ -202,6 +202,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
     change_list_url = reverse_lazy("admin:repanier_producer_changelist")
 
     search_fields = ("short_profile_name", "email")
+    ordering = ("short_profile_name",)
     list_per_page = 20
     list_max_show_all = 20
     list_filter = ("invoice_by_basket",)

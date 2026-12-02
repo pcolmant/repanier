@@ -76,10 +76,34 @@
       fieldContainers(fieldName).forEach(function (el) {
         el.dataset.repanierOuManaged = "1";
         setVisible(el, visible);
+        if (fieldName === "stock" && !visible) {
+          el.querySelectorAll("input, textarea, select").forEach(function (input) {
+            if (input.type === "checkbox" || input.type === "radio") return;
+            input.value = "0";
+          });
+        }
       });
     });
 
     updateRows(managed);
+
+    var qRules = (config.quantity_decimals || {})[value] || {};
+    Object.keys(qRules).forEach(function (fieldName) {
+      var decimals = qRules[fieldName];
+      var step = decimals === 0 ? "1" : "0.001";
+      fieldContainers(fieldName).forEach(function (el) {
+        el.querySelectorAll("input[type='number']").forEach(function (input) {
+          input.step = step;
+          input.setAttribute("step", step);
+          if (input.value !== "") {
+            var n = Number(input.value);
+            if (!isNaN(n)) {
+              input.value = decimals === 0 ? String(Math.round(n)) : n.toFixed(decimals);
+            }
+          }
+        });
+      });
+    });
 
     var labels = profile.labels || {};
     Object.keys(labels).forEach(function (fieldName) {

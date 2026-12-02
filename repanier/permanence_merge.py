@@ -467,17 +467,6 @@ def merge_permanence(target, source):
             source_oi.save(update_fields=["permanence"])
         result.merged_offer_items += 1
 
-    # Move deposit receipts to target permanence.
-    try:
-        from repanier.models.preparation import DepositReceipt
-
-        DepositReceipt.objects.filter(permanence_id=source.id).update(
-            permanence_id=target.id
-        )
-    except Exception:
-        # Deposit model may not be present in all configurations.
-        pass
-
     # Delete empty source invoices/boards, then delete source permanence if empty.
     CustomerProducerInvoice.objects.filter(permanence_id=source.id).delete()
     ProducerInvoice.objects.filter(permanence_id=source.id).delete()

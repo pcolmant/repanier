@@ -47,6 +47,18 @@ from repanier.xlsx.xlsx_purchase import handle_uploaded_purchase
 logger = logging.getLogger(__name__)
 
 
+NOT_DELIVERED_COMMENT_MARKERS = [
+    "Non livré",
+    "Not delivered",
+    "Nicht geliefert",
+    "Niet geleverd",
+    "Non remise",
+    "Not returned",
+    "Nicht zurückgegeben",
+    "Niet geretourneerd",
+]
+
+
 class UnforeseenPurchaseForm(forms.Form):
     customer = forms.ModelChoiceField(
         label=_("Customer"),
@@ -313,6 +325,16 @@ class PermanenceDoneAdmin(SaleAdmin):
                 name="permanence-closing-products",
             ),
             path(
+                "<int:permanence_id>/closing-deposits/",
+                self.admin_site.admin_view(self.closing_deposits),
+                name="permanence-closing-deposits",
+            ),
+            path(
+                "<int:permanence_id>/closing-adjust-deposit/<int:product_id>/",
+                self.admin_site.admin_view(self.closing_adjust_deposit),
+                name="permanence-closing-adjust-deposit",
+            ),
+            path(
                 "<int:permanence_id>/closing-adjust-offer/<int:offer_item_id>/",
                 self.admin_site.admin_view(self.closing_adjust_offer),
                 name="permanence-closing-adjust-offer",
@@ -531,7 +553,9 @@ class PermanenceDoneAdmin(SaleAdmin):
 
         offers = OfferItem.objects.filter(
             permanence=permanence,
-        ).select_related("product", "producer", "department_for_customer").order_by(
+        ).exclude(order_unit=OrderUnit.DEPOSIT).select_related(
+            "product", "producer", "department_for_customer"
+        ).order_by(
             "producer_sort_order_v2", "long_name_v2"
         )
         if producer is not None:
@@ -548,6 +572,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                     producer_id=producer.id,
                     is_box_content=False,
                 )
+                .exclude(offer_item__order_unit=OrderUnit.DEPOSIT)
                 .exclude(quantity_invoiced=DECIMAL_ZERO)
                 .select_related("customer")
                 .order_by("customer__short_basket_name")
@@ -608,6 +633,204 @@ class PermanenceDoneAdmin(SaleAdmin):
         )
         return render(request, template, context)
 
+    @check_permanence(SaleStatus.SEND)
+    def closing_deposits(self, request, permanence_id, permanence=None):
+        if (
+            request.method != "GET"
+            or not self.has_change_permission(request, permanence)
+            or not AccountingPolicy.manage_permanence_accounting()
+        ):
+            raise PermissionDenied
+        from django.db.models import Sum
+        from repanier.models.offeritem import OfferItem
+        from repanier.models.producer import Producer
+        from repanier.models.product import Product
+        from repanier.models.purchase import Purchase
+
+        producer_id = request.GET.get("producer")
+        producer = Producer.objects.filter(id=producer_id).first() if producer_id else None
+        if producer is None:
+            raise PermissionDenied
+
+        deposit_products = Product.objects.filter(
+            producer_id=producer.id,
+            is_active=True,
+            order_unit=OrderUnit.DEPOSIT,
+        ).order_by("long_name_v2")
+        deposit_rows = []
+        for product in deposit_products:
+            offer_item = OfferItem.objects.filter(
+                permanence_id=permanence.id, product_id=product.id
+            ).first()
+            total = DECIMAL_ZERO
+            if offer_item is not None:
+                total = (
+                    Purchase.objects.filter(
+                        permanence_id=permanence.id,
+                        offer_item_id=offer_item.id,
+                        is_box_content=False,
+                    ).aggregate(total=Sum("purchase_price"))["total"]
+                    or DECIMAL_ZERO
+                )
+            deposit_rows.append(
+                {
+                    "product": product,
+                    "offer_item": offer_item,
+                    "total": total,
+                    "display_total": RepanierMoney(abs(total)),
+                }
+            )
+
+        context = {
+            **self.admin_site.each_context(request),
+            "permanence": permanence,
+            "producer": producer,
+            "deposit_rows": deposit_rows,
+        }
+        template = (
+            "repanier/admin/closing_deposits_partial.html"
+            if request.headers.get("HX-Request") == "true"
+            else "repanier/admin/closing_deposits.html"
+        )
+        return render(request, template, context)
+
+    @check_permanence(SaleStatus.SEND)
+    def closing_adjust_deposit(self, request, permanence_id, permanence=None, product_id=None):
+        if not self.has_change_permission(request, permanence) or not AccountingPolicy.manage_permanence_accounting():
+            raise PermissionDenied
+        from django.db.models import Exists, OuterRef, Q
+        from repanier.models.customer import Customer
+        from repanier.models.offeritem import OfferItem
+        from repanier.models.producer import Producer
+        from repanier.models.product import Product
+        from repanier.models.purchase import Purchase
+
+        product = Product.objects.filter(
+            id=product_id, is_active=True, order_unit=OrderUnit.DEPOSIT
+        ).select_related("producer").first()
+        if product is None:
+            raise PermissionDenied
+        producer = product.producer
+        if producer is None:
+            raise PermissionDenied
+
+        # Ensure producer and offer item exist in permanence
+        if not permanence.producers.filter(pk=producer.id).exists():
+            permanence.producers.add(producer.id)
+        offer_item = OfferItem.objects.filter(
+            permanence_id=permanence.id, product_id=product.id
+        ).first()
+        if offer_item is None:
+            offer_item = product.get_or_create_offer_item(permanence)
+
+        # Customers who ordered from this producer in this permanence
+        customer_ids = (
+            Purchase.objects.filter(
+                permanence_id=permanence.id,
+                producer_id=producer.id,
+                is_box_content=False,
+            )
+            .exclude(offer_item__order_unit=OrderUnit.DEPOSIT)
+            .values_list("customer_id", flat=True)
+            .distinct()
+        )
+        customers = list(
+            Customer.objects.filter(id__in=customer_ids, is_active=True)
+            .order_by("short_basket_name")
+        )
+
+        existing_purchases = {
+            p.customer_id: p
+            for p in Purchase.objects.filter(
+                permanence_id=permanence.id,
+                offer_item_id=offer_item.id,
+                is_box_content=False,
+            ).select_related("customer")
+        }
+
+        # Build rows for all eligible customers
+        rows = []
+        for customer in customers:
+            purchase = existing_purchases.get(customer.id)
+            rows.append({
+                "customer": customer,
+                "purchase": purchase,
+                "quantity": purchase.quantity_invoiced if purchase else DECIMAL_ZERO,
+            })
+
+        if request.method == "POST":
+            mark_not_returned = request.POST.get("mark_not_returned")
+            with transaction.atomic():
+                for row in rows:
+                    customer = row["customer"]
+                    purchase = row["purchase"]
+                    if mark_not_returned:
+                        parsed_qty = DECIMAL_ZERO
+                    else:
+                        qty_raw = request.POST.get(f"qty_{customer.id}")
+                        parsed_qty = _parse_decimal_field(qty_raw, RoundUpTo.FOUR_DECIMALS)
+                        if parsed_qty is None:
+                            continue
+                        if parsed_qty < DECIMAL_ZERO:
+                            parsed_qty = DECIMAL_ZERO
+
+                    if parsed_qty == DECIMAL_ZERO and purchase is None:
+                        continue
+                    from repanier.accounting_closing import _get_or_create_adjustment_invoices
+                    customer_invoice, producer_invoice, cpi = _get_or_create_adjustment_invoices(
+                        permanence=permanence, customer=customer, offer_item=offer_item
+                    )
+                    if purchase is None:
+                        purchase = Purchase.objects.create(
+                            permanence_id=permanence.id,
+                            offer_item_id=offer_item.id,
+                            producer_id=producer.id,
+                            customer_id=customer.id,
+                            customer_invoice_id=customer_invoice.id,
+                            producer_invoice_id=producer_invoice.id,
+                            customer_producer_invoice_id=cpi.id,
+                            status=permanence.status,
+                            quantity_ordered=DECIMAL_ZERO,
+                            quantity_invoiced=parsed_qty,
+                            quantity_prepared=parsed_qty,
+                            quantity_received=parsed_qty,
+                        )
+                    else:
+                        purchase.customer_invoice_id = customer_invoice.id
+                        purchase.producer_invoice_id = producer_invoice.id
+                        purchase.customer_producer_invoice_id = cpi.id
+                        purchase.quantity_invoiced = parsed_qty
+                        purchase.quantity_prepared = parsed_qty
+                        purchase.quantity_received = parsed_qty
+                        purchase.save()
+                    if mark_not_returned and (not purchase.comment or not purchase.comment.strip()):
+                        purchase.comment = str(_("Not returned"))
+                        purchase.save(update_fields=["comment"])
+                permanence.calculate_order_amount()
+
+            producer_invoice = _update_producer_invoice_calculated(permanence, producer)
+            return self._closing_deposits_response(
+                request, permanence_id, permanence, producer, producer_invoice, str(producer.id)
+            )
+
+        total = sum(
+            (p.purchase_price.amount for p in existing_purchases.values()),
+            DECIMAL_ZERO,
+        )
+        deposit_value = RepanierMoney(abs(product.producer_unit_price.amount))
+        context = {
+            **self.admin_site.each_context(request),
+            **self._get_currency_context(),
+            "permanence": permanence,
+            "producer": producer,
+            "product": product,
+            "offer_item": offer_item,
+            "rows": rows,
+            "total": total,
+            "deposit_value": deposit_value,
+        }
+        return render(request, "repanier/admin/closing_adjust_deposit_partial.html", context)
+
     def _get_currency_context(self):
         from repanier.apps import REPANIER_SETTINGS_AFTER_AMOUNT, REPANIER_SETTINGS_CURRENCY_DISPLAY
         return {
@@ -640,6 +863,39 @@ class PermanenceDoneAdmin(SaleAdmin):
             RepanierMoney(result["total_calculated"] or DECIMAL_ZERO),
             RepanierMoney(result["total_to_be_invoiced"] or DECIMAL_ZERO),
         )
+
+    def _get_producer_closing_counts(self, permanence, producer):
+        from django.db.models import Count
+        from repanier.models.purchase import Purchase
+
+        deposit_count = Purchase.objects.filter(
+            permanence_id=permanence.id,
+            producer_id=producer.id,
+            is_box_content=False,
+            offer_item__order_unit=OrderUnit.DEPOSIT,
+        ).exclude(quantity_invoiced=DECIMAL_ZERO).values("offer_item_id").distinct().count()
+        if producer.invoice_by_basket:
+            closing_count = Purchase.objects.filter(
+                permanence_id=permanence.id,
+                producer_id=producer.id,
+                is_box_content=False,
+            ).exclude(quantity_invoiced=DECIMAL_ZERO).exclude(
+                offer_item__order_unit=OrderUnit.DEPOSIT
+            ).values("customer_id").distinct().count()
+        else:
+            closing_count = Purchase.objects.filter(
+                permanence_id=permanence.id,
+                producer_id=producer.id,
+                is_box_content=False,
+            ).exclude(quantity_invoiced=DECIMAL_ZERO).exclude(
+                offer_item__order_unit=OrderUnit.DEPOSIT
+            ).values("offer_item_id").distinct().count()
+        return {
+            "invoice_by_basket": producer.invoice_by_basket,
+            "closing_count": closing_count,
+            "deposit_count": deposit_count,
+        }
+
     @check_permanence(SaleStatus.SEND)
     def closing_adjust_offer(self, request, permanence_id, permanence=None, offer_item_id=None):
         if not self.has_change_permission(request, permanence) or not AccountingPolicy.manage_permanence_accounting():
@@ -845,6 +1101,7 @@ class PermanenceDoneAdmin(SaleAdmin):
         if not request.headers.get("HX-Request"):
             return HttpResponseRedirect(reverse("admin:permanence-invoice", args=(permanence_id,)))
 
+        counts = self._get_producer_closing_counts(permanence, producer)
         oob = render_to_string(
             "repanier/admin/closing_adjust_oob.html",
             {
@@ -852,6 +1109,43 @@ class PermanenceDoneAdmin(SaleAdmin):
                 "total_to_be_invoiced": total_to_be_invoiced,
                 "producer_id": oob_producer_id,
                 "producer_calculated": producer_invoice.calculated_invoiced_balance if producer_invoice else None,
+                **counts,
+            },
+            request=request,
+        )
+        wrapped = (
+            b'<div class="caisse-detail" id="closing-products-detail">'
+            + response.content
+            + b"</div>"
+            + oob.encode("utf-8")
+        )
+        response.content = wrapped
+        response["HX-Reswap"] = "innerHTML"
+        response["HX-Retarget"] = ".caisse-right"
+        return response
+
+    def _closing_deposits_response(self, request, permanence_id, permanence, producer, producer_invoice, oob_producer_id):
+        from django.template.loader import render_to_string
+
+        total_calculated, total_to_be_invoiced = self._get_caisse_totals(permanence)
+        original_method = request.method
+        request.method = "GET"
+        request.GET = request.GET.copy()
+        request.GET["producer"] = str(producer.id)
+        response = self.closing_deposits(request, permanence_id=permanence_id)
+        request.method = original_method
+        if not request.headers.get("HX-Request"):
+            return HttpResponseRedirect(reverse("admin:permanence-invoice", args=(permanence_id,)))
+
+        counts = self._get_producer_closing_counts(permanence, producer)
+        oob = render_to_string(
+            "repanier/admin/closing_adjust_oob.html",
+            {
+                "total_calculated": total_calculated,
+                "total_to_be_invoiced": total_to_be_invoiced,
+                "producer_id": oob_producer_id,
+                "producer_calculated": producer_invoice.calculated_invoiced_balance if producer_invoice else None,
+                **counts,
             },
             request=request,
         )
@@ -879,7 +1173,12 @@ class PermanenceDoneAdmin(SaleAdmin):
         success_message = None
         saved_producer = None
         if request.method == "POST":
-            form = UnforeseenPurchaseForm(request.POST, permanence=permanence)
+            post_data = request.POST.copy()
+            if post_data.get("mark_not_delivered"):
+                post_data["quantity"] = "0"
+                if not post_data.get("comment", "").strip():
+                    post_data["comment"] = str(_("Not delivered"))
+            form = UnforeseenPurchaseForm(post_data, permanence=permanence)
             if form.is_valid():
                 customer = form.cleaned_data["customer"]
                 offer_item = form.cleaned_data["offer_item"]
@@ -950,6 +1249,11 @@ class PermanenceDoneAdmin(SaleAdmin):
                 ).first()
                 if producer_invoice is not None:
                     producer_calculated = producer_invoice.calculated_invoiced_balance
+            counts = (
+                self._get_producer_closing_counts(permanence, saved_producer)
+                if saved_producer is not None
+                else {}
+            )
             oob = render_to_string(
                 "repanier/admin/closing_adjust_oob.html",
                 {
@@ -957,6 +1261,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                     "total_to_be_invoiced": total_to_be_invoiced,
                     "producer_id": str(saved_producer.id) if saved_producer is not None else None,
                     "producer_calculated": producer_calculated,
+                    **counts,
                 },
                 request=request,
             )
@@ -995,7 +1300,8 @@ class PermanenceDoneAdmin(SaleAdmin):
                 purchase.quantity_invoiced = purchase.quantity_ordered
             elif decision == "not_delivered":
                 purchase.quantity_invoiced = DECIMAL_ZERO
-                purchase.quantity_ordered = DECIMAL_ZERO
+                if not purchase.comment or not purchase.comment.strip():
+                    purchase.comment = str(_("Not delivered"))
             else:
                 raise PermissionDenied
             purchase.save()
@@ -1019,6 +1325,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                 quantity_invoiced=DECIMAL_ZERO,
             )
             .exclude(quantity_ordered=DECIMAL_ZERO)
+            .exclude(comment__in=NOT_DELIVERED_COMMENT_MARKERS)
             .select_related("customer", "offer_item", "producer")
             .order_by(
                 "producer__short_profile_name",
@@ -1036,6 +1343,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                 "zero_invoiced_purchases": zero_invoiced_purchases,
             },
         )
+        counts = self._get_producer_closing_counts(permanence, producer)
         oob = render_to_string(
             "repanier/admin/closing_adjust_oob.html",
             {
@@ -1043,6 +1351,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                 "total_to_be_invoiced": total_to_be_invoiced,
                 "producer_id": producer.id,
                 "producer_calculated": producer_invoice.calculated_invoiced_balance if producer_invoice else None,
+                **counts,
             },
             request=request,
         )
@@ -1070,7 +1379,8 @@ class PermanenceDoneAdmin(SaleAdmin):
         return min_payment_date, max_payment_date
 
     def _get_producers_invoiced(self, permanence):
-        from django.db.models import Sum
+        from django.db.models import Count, Sum
+        from repanier.models.product import Product
         from repanier.models.purchase import Purchase
 
         basket_producer_ids = set(
@@ -1093,6 +1403,49 @@ class PermanenceDoneAdmin(SaleAdmin):
             .values("producer_id")
             .annotate(total=Sum("purchase_price"))
         }
+        basket_producer_customer_counts = {
+            row["producer_id"]: row["count"]
+            for row in Purchase.objects.filter(
+                permanence_id=permanence.id,
+                producer__invoice_by_basket=True,
+                is_box_content=False,
+            )
+            .exclude(quantity_invoiced=DECIMAL_ZERO)
+            .exclude(offer_item__order_unit=OrderUnit.DEPOSIT)
+            .values("producer_id")
+            .annotate(count=Count("customer_id", distinct=True))
+        }
+        product_producer_item_counts = {
+            row["producer_id"]: row["count"]
+            for row in Purchase.objects.filter(
+                permanence_id=permanence.id,
+                producer__invoice_by_basket=False,
+                is_box_content=False,
+            )
+            .exclude(quantity_invoiced=DECIMAL_ZERO)
+            .exclude(offer_item__order_unit=OrderUnit.DEPOSIT)
+            .values("producer_id")
+            .annotate(count=Count("offer_item_id", distinct=True))
+        }
+        deposit_return_counts = {
+            row["producer_id"]: row["count"]
+            for row in Purchase.objects.filter(
+                permanence_id=permanence.id,
+                is_box_content=False,
+                offer_item__order_unit=OrderUnit.DEPOSIT,
+            )
+            .exclude(quantity_invoiced=DECIMAL_ZERO)
+            .values("producer_id")
+            .annotate(count=Count("offer_item_id", distinct=True))
+        }
+        producer_ids_with_deposit_products = set(
+            Product.objects.filter(
+                producer__producerinvoice__permanence_id=permanence.id,
+                producer__producerinvoice__invoice_sort_order__isnull=True,
+                is_active=True,
+                order_unit=OrderUnit.DEPOSIT,
+            ).values_list("producer_id", flat=True)
+        )
 
         producers_invoiced = []
         for producer_invoice in (
@@ -1122,10 +1475,12 @@ class PermanenceDoneAdmin(SaleAdmin):
             )
             if producer.invoice_by_basket:
                 has_closing_products = producer.id in basket_producer_ids
+                closing_count = basket_producer_customer_counts.get(producer.id, 0)
             else:
                 has_closing_products = (
                     product_producer_totals.get(producer.id, DECIMAL_ZERO) != DECIMAL_ZERO
                 )
+                closing_count = product_producer_item_counts.get(producer.id, 0)
             producers_invoiced.append(
                 {
                     "id": producer_invoice.producer_id,
@@ -1136,6 +1491,10 @@ class PermanenceDoneAdmin(SaleAdmin):
                     "invoice_reference": producer_invoice.invoice_reference,
                     "producer_price_are_wo_vat": producer_invoice.producer.producer_price_are_wo_vat,
                     "represent_this_buyinggroup": producer.represent_this_buyinggroup,
+                    "invoice_by_basket": producer.invoice_by_basket,
+                    "closing_count": closing_count,
+                    "deposit_count": deposit_return_counts.get(producer.id, 0),
+                    "has_deposit_products": producer.id in producer_ids_with_deposit_products,
                     "has_closing_products": has_closing_products,
                 }
             )
@@ -1389,6 +1748,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                     quantity_invoiced=DECIMAL_ZERO,
                 )
                 .exclude(quantity_ordered=DECIMAL_ZERO)
+                .exclude(comment__in=NOT_DELIVERED_COMMENT_MARKERS)
                 .select_related("customer", "offer_item", "producer")
                 .order_by(
                     "producer__short_profile_name",

@@ -242,4 +242,6 @@ class RepanierToolbar(BasicToolbar):
         extra_menu_items = getattr(settings, 'CMS_EXTRA_HELP_MENU_ITEMS', False)
         if extra_menu_items:
             for label, url in extra_menu_items:
-                self._help_menu.add_link_item(label, url=url)
+                item = self._help_menu.add_link_item(label, url=url)
+                if not (url.startswith("http://") or url.startswith("https://")):
+                    item.template = "cms/toolbar/items/item_link_blank.html"

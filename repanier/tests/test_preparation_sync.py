@@ -28,7 +28,7 @@ from repanier.models.invoice import (
 from repanier.models.offeritem import OfferItem
 from repanier.models.permanence import Permanence
 from repanier.models.preparation import PreparationSyncEvent
-from repanier.models.preparation import DepositContainerType, DepositReceipt
+from repanier.models.preparation import PreparationSyncEvent
 from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.models.purchase import Purchase
@@ -566,61 +566,6 @@ class PreparationSyncTest(TestCase):
         self.assertEqual(express.quantity_ordered, Decimal("0"))
         self.assertEqual(express.origin, PreparationOrigin.EXPRESS_REQUEST)
 
-    def test_deposit_receipt_calculates_credit_and_respects_disabled_flag(self):
-        container = DepositContainerType.objects.create(
-            code="CRATE",
-            label="Crate",
-            unit_credit=Decimal("1.25"),
-        )
-        result = apply_preparation_sync(
-            self.permanence,
-            {
-                "uuid": str(uuid.uuid4()),
-                "client_timestamp": timezone.now().isoformat(),
-                "operation": "deposit_receipt",
-                "container_type_id": container.id,
-                "customer_id": self.customer.id,
-                "returned_count": 3,
-                "missing_count": 1,
-            },
-        )
-        self.assertEqual(result["status"], PreparationSyncEvent.STATUS_APPLIED)
-        self.assertEqual(result["credit_amount"], "2.50")
-        receipt = DepositReceipt.objects.get(uuid=result["uuid"])
-        self.assertEqual(receipt.credit_amount.amount, Decimal("2.50"))
-
-        from django.test.utils import override_settings
-        from repanier import apps
-
-        previous = apps.REPANIER_SETTINGS_USE_DEPOSITS
-        previous_cache = cache.get("repanier_use_deposits")
-        apps.REPANIER_SETTINGS_USE_DEPOSITS = False
-        cache.set("repanier_use_deposits", False, None)
-        try:
-            disabled = apply_preparation_sync(
-                self.permanence,
-                {
-                    "uuid": str(uuid.uuid4()),
-                    "client_timestamp": timezone.now().isoformat(),
-                    "operation": "deposit_receipt",
-                    "container_type_id": container.id,
-                    "customer_id": self.customer.id,
-                    "returned_count": 1,
-                    "missing_count": 0,
-                },
-            )
-            self.assertEqual(
-                disabled["status"],
-                PreparationSyncEvent.STATUS_REJECTED,
-            )
-            self.assertEqual(disabled["reason"], "deposits_disabled")
-        finally:
-            apps.REPANIER_SETTINGS_USE_DEPOSITS = previous
-            if previous_cache is None:
-                cache.delete("repanier_use_deposits")
-            else:
-                cache.set("repanier_use_deposits", previous_cache, None)
-
     def test_invalid_quantity_returns_rejected(self):
         result = apply_preparation_sync(
             self.permanence,
@@ -638,9 +583,6 @@ class PreparationSyncTest(TestCase):
     def test_mutations_are_rejected_once_the_permanence_left_the_closing_state(self):
         Status = SaleStatus
 
-        container = DepositContainerType.objects.create(
-            code="POSTINV", label="Post invoicing", unit_credit=Decimal("1.25"),
-        )
         target_offer_item = OfferItem.objects.create(
             permanence=self.permanence,
             product=Product.objects.create(
@@ -663,12 +605,6 @@ class PreparationSyncTest(TestCase):
                 "offer_item_id": target_offer_item.id,
                 "customer_id": self.customer.id,
                 "quantity": "2.0000",
-            },
-            "deposit_receipt": {
-                "container_type_id": container.id,
-                "customer_id": self.customer.id,
-                "returned_count": 3,
-                "missing_count": 1,
             },
             "prepare": {"purchase_id": self.purchase.id, "quantity": "1.0000"},
             "validate": {"purchase_id": self.purchase.id},
@@ -693,30 +629,8 @@ class PreparationSyncTest(TestCase):
                 )
                 self.assertEqual(result["reason"], "permanence_closed")
             self.assertEqual(Purchase.objects.count(), purchases_before)
-            self.assertFalse(DepositReceipt.objects.exists())
             self.purchase.refresh_from_db()
             self.assertEqual(self.purchase.preparation_status, PreparationStatus.ORDERED)
-
-    def test_invalid_deposit_counts_are_rejected(self):
-        container = DepositContainerType.objects.create(
-            code="INVALID",
-            label="Invalid",
-            unit_credit=Decimal("1.25"),
-        )
-        result = apply_preparation_sync(
-            self.permanence,
-            {
-                "uuid": str(uuid.uuid4()),
-                "client_timestamp": timezone.now().isoformat(),
-                "operation": "deposit_receipt",
-                "container_type_id": container.id,
-                "customer_id": self.customer.id,
-                "returned_count": "not-an-integer",
-                "missing_count": 0,
-            },
-        )
-        self.assertEqual(result["status"], PreparationSyncEvent.STATUS_REJECTED)
-        self.assertEqual(result["reason"], "invalid_deposit_count")
 
     def test_four_preparation_states_are_isolated_from_sale_status(self):
         prepared = apply_preparation_sync(

@@ -340,8 +340,8 @@
   function populateSnapshotReferences(snapshot) {
     populateReferenceSelect("[data-express-customer]", snapshot.customers, "name");
     populateReferenceSelect("[data-express-offer]", snapshot.offers, "name");
-    populateReferenceSelect("[data-deposit-customer]", snapshot.customers, "name");
-    populateReferenceSelect("[data-deposit-type]", snapshot.deposit_types, "name");
+    populateReferenceSelect("[data-deposit-return-customer]", snapshot.customers, "name");
+    populateReferenceSelect("[data-deposit-return-product]", snapshot.deposit_products, "name");
     populateReferenceSelect("[data-substitution-target]", snapshot.offers, "name");
     const lines = (snapshot.purchases || []).filter((purchase) => purchase.purchase_id)
       .map((purchase) => ({ id: purchase.purchase_id, product: purchase.product }));
@@ -738,15 +738,14 @@
     await synchronizeQueue();
   }
 
-  async function queueDepositReceipt(containerTypeId, customerId, returnedCount, missingCount) {
+  async function queueDepositReturn(productId, customerId, quantity) {
     const page = document.querySelector("[data-preparation-sync]");
     if (!page) return;
     await enqueueEvent(page.dataset.preparationSync, {
-      operation: "deposit_receipt",
-      container_type_id: containerTypeId,
+      operation: "deposit_return",
+      product_id: productId,
       customer_id: customerId,
-      returned_count: returnedCount,
-      missing_count: missingCount,
+      quantity: quantity,
     });
     await synchronizeQueue();
   }
@@ -778,7 +777,7 @@
     renderConflicts,
     queueSubstitution,
     queueExpressRequest,
-    queueDepositReceipt,
+    queueDepositReturn,
     queueParcelDisposition,
     queueGroupHandover,
   };
@@ -794,7 +793,7 @@
         const modalIds = {
           substitution: "substitutionModal",
           express: "expressModal",
-          deposit: "depositModal",
+          "deposit-return": "depositReturnModal",
           parcel: "parcelModal",
         };
         const modalElement = document.getElementById(modalIds[button.dataset.openPreparationModal]);
@@ -839,12 +838,11 @@
             Number(document.querySelector("[data-express-customer]").value),
             document.querySelector("[data-express-quantity]").value,
           ));
-    bindModalSubmit("[data-submit-deposit]", "depositModal", () =>
-          queueDepositReceipt(
-            Number(document.querySelector("[data-deposit-type]").value),
-            Number(document.querySelector("[data-deposit-customer]").value),
-            Number(document.querySelector("[data-deposit-returned]").value),
-            Number(document.querySelector("[data-deposit-missing]").value),
+    bindModalSubmit("[data-submit-deposit-return]", "depositReturnModal", () =>
+          queueDepositReturn(
+            Number(document.querySelector("[data-deposit-return-product]").value),
+            Number(document.querySelector("[data-deposit-return-customer]").value),
+            document.querySelector("[data-deposit-return-quantity]").value,
           ));
     bindModalSubmit("[data-submit-parcel]", "parcelModal", () =>
           queueParcelDisposition(

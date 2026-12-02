@@ -382,3 +382,4 @@ def create_catalogue_adjustment(*, permanence, customer, product, quantity):
     return create_accounting_adjustment(
         permanence=permanence, customer=customer, offer_item=offer_item, quantity=quantity,
     )
+

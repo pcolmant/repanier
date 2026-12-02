@@ -5,12 +5,14 @@ from repanier.tools import get_repanier_template_name
 
 
 ORDER_UNIT_MANAGED_FIELDS = [
+    "producer_unit_price",
     "unit_deposit",
     "order_average_weight",
     "customer_minimum_order_quantity",
     "customer_increment_order_quantity",
     "customer_unit_price",
     "wrapped",
+    "stock",
 ]
 
 
@@ -97,7 +99,7 @@ def get_order_unit_profiles():
         },
         "300": {
             "show": [],
-            "hide": ["unit_deposit", "order_average_weight", "customer_minimum_order_quantity", "customer_increment_order_quantity", "customer_unit_price", "wrapped"],
+            "hide": ["unit_deposit", "order_average_weight", "customer_minimum_order_quantity", "customer_increment_order_quantity", "customer_unit_price", "wrapped", "stock"],
             "labels": {
                 "producer_unit_price": _("Producer price for one deposit"),
             },
@@ -127,5 +129,14 @@ class SelectAdminOrderUnitWidget(forms.Select):
         context["order_unit_config"] = {
             "managed": ORDER_UNIT_MANAGED_FIELDS,
             "profiles": get_order_unit_profiles(),
+            "quantity_decimals": {
+                "100": {"customer_minimum_order_quantity": 0, "stock": 0},
+                "105": {"customer_minimum_order_quantity": 0, "stock": 0},
+                "110": {"customer_minimum_order_quantity": 0, "stock": 0},
+                "115": {"order_average_weight": 0, "customer_minimum_order_quantity": 0, "stock": 0},
+                "140": {"customer_minimum_order_quantity": 0, "customer_increment_order_quantity": 0, "stock": 0},
+                "120": {"customer_minimum_order_quantity": 3, "customer_increment_order_quantity": 3, "stock": 3},
+                "150": {"customer_minimum_order_quantity": 3, "customer_increment_order_quantity": 3, "stock": 3},
+            },
         }
         return context

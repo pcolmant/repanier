@@ -31,6 +31,13 @@ def generate_customer_xlsx(
             xlsx_formula=False,
             wb=None,
         )
+        wb = export_customer(
+            permanence=permanence,
+            customer_invoice=customer_invoice,
+            deposit=True,
+            xlsx_formula=False,
+            wb=wb,
+        )
         return wb, None
     else:
         wb = export_abstract(

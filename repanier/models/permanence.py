@@ -624,6 +624,7 @@ class Permanence(models.Model):
         from repanier.apps import (
             REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION,
             REPANIER_SETTINGS_MEMBERSHIP_FEE,
+            REPANIER_SETTINGS_MEMBERSHIP_FEE_FORCED_ON,
         )
 
         if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
@@ -652,6 +653,11 @@ class Permanence(models.Model):
                 # Update the prices
                 membership_fee_product.save()
 
+                forced_on = REPANIER_SETTINGS_MEMBERSHIP_FEE_FORCED_ON
+                forced_membership_fee = (
+                    forced_on is not None and self.permanence_date >= forced_on
+                )
+
                 customer_invoice_qs = CustomerInvoice.objects.filter(
                     permanence_id=self.id, customer_charged_id=F("customer_id")
                 ).select_related("customer")
@@ -659,42 +665,58 @@ class Permanence(models.Model):
                     customer_invoice_qs = customer_invoice_qs.filter(
                         delivery_id__in=deliveries_id
                     )
+                customers_by_id = {
+                    ci.customer_id: ci.customer
+                    for ci in customer_invoice_qs
+                    if not ci.customer.represent_this_buyinggroup
+                }
+                if forced_membership_fee:
+                    for customer in Customer.objects.filter(
+                        may_order=True,
+                        represent_this_buyinggroup=False,
+                        membership_fee_valid_until__lt=forced_on,
+                    ):
+                        customers_by_id.setdefault(customer.id, customer)
 
-                for customer_invoice in customer_invoice_qs:
-                    customer = customer_invoice.customer
-                    if not customer.represent_this_buyinggroup:
-                        # Should pay a membership fee
-                        if customer.membership_fee_valid_until < self.permanence_date:
-                            membership_fee_offer_item = (
-                                membership_fee_product.get_or_create_offer_item(self)
+                for customer in customers_by_id.values():
+                    if customer.membership_fee_valid_until < self.permanence_date:
+                        customer_invoice = CustomerInvoice.get_or_create_invoice(
+                            permanence_id=self.id,
+                            customer_id=customer.id,
+                            status=self.status,
+                        )
+                        membership_fee_offer_item = (
+                            membership_fee_product.get_or_create_offer_item(self)
+                        )
+                        self.producers.add(membership_fee_offer_item.producer_id)
+                        create_or_update_one_purchase(
+                            customer_id=customer.id,
+                            offer_item=membership_fee_offer_item,
+                            status=SaleStatus.OPENED,
+                            q_order=1,
+                            batch_job=True,
+                            comment=EMPTY_STRING,
+                        )
+                        # Snapshot the renewal date before extending it:
+                        # cancel_delivery / cancel_invoice restore it,
+                        # restore_delivery / a re-invoicing re-apply it
+                        CustomerInvoice.objects.filter(
+                            id=customer_invoice.id
+                        ).update(
+                            membership_fee_valid_until_save=customer.membership_fee_valid_until
+                        )
+                        membership_fee_valid_until = (
+                            Customer.compute_membership_fee_valid_until(
+                                customer.membership_fee_valid_until
                             )
-                            self.producers.add(membership_fee_offer_item.producer_id)
-                            create_or_update_one_purchase(
-                                customer_id=customer.id,
-                                offer_item=membership_fee_offer_item,
-                                status=SaleStatus.OPENED,
-                                q_order=1,
-                                batch_job=True,
-                                comment=EMPTY_STRING,
-                            )
-                            # Snapshot the renewal date before extending it:
-                            # cancel_delivery / cancel_invoice restore it,
-                            # restore_delivery / a re-invoicing re-apply it
-                            CustomerInvoice.objects.filter(
-                                id=customer_invoice.id
-                            ).update(
-                                membership_fee_valid_until_save=customer.membership_fee_valid_until
-                            )
-                            membership_fee_valid_until = (
-                                Customer.compute_membership_fee_valid_until(
-                                    customer.membership_fee_valid_until
-                                )
-                            )
-                            # customer.save(update_fields=['membership_fee_valid_until', ])
-                            # use vvvv because ^^^^^ will call "pre_save" function which reset valid_email to None
-                            Customer.objects.filter(id=customer.id).update(
-                                membership_fee_valid_until=membership_fee_valid_until
-                            )
+                        )
+                        if forced_membership_fee and membership_fee_valid_until < forced_on:
+                            membership_fee_valid_until = forced_on
+                        # customer.save(update_fields=['membership_fee_valid_until', ])
+                        # use vvvv because ^^^^^ will call "pre_save" function which reset valid_email to None
+                        Customer.objects.filter(id=customer.id).update(
+                            membership_fee_valid_until=membership_fee_valid_until
+                        )
         if everything or self.with_delivery_point:
             # Add deposit products to be able to return them
             customer_qs = Customer.objects.filter(

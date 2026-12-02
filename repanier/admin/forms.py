@@ -170,6 +170,10 @@ class ProducerInvoicedForm(forms.Form):
     )
     producer_price_are_wo_vat = forms.BooleanField(required=False)
     represent_this_buyinggroup = forms.BooleanField(required=False)
+    invoice_by_basket = forms.BooleanField(required=False)
+    closing_count = forms.IntegerField(required=False, initial=0)
+    deposit_count = forms.IntegerField(required=False, initial=0)
+    has_deposit_products = forms.BooleanField(required=False)
     has_closing_products = forms.BooleanField(required=False)
 
     def __init__(self, *args, **kwargs):

@@ -137,7 +137,11 @@ class AdminFilterOrderUnit(SimpleListFilter):
     parameter_name = "order_unit"
 
     def lookups(self, request, model_admin):
-        return OrderUnitShort.choices
+        return [
+            choice
+            for choice in OrderUnitShort.choices
+            if choice[0] != OrderUnitShort.MEMBERSHIP_FEE
+        ]
 
     def queryset(self, request, queryset):
         if self.value():

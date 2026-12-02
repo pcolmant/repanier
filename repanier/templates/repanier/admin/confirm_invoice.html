@@ -15,9 +15,9 @@
     .caisse-metric { min-width: 140px; }
     .caisse-metric .label { font-size: 12px; color: #666; display: block; }
     .caisse-metric .value { font-size: 18px; font-weight: 600; }
-    .caisse-layout { display: flex; gap: 16px; align-items: flex-start; }
-    .caisse-left { flex: 0 0 33.333%; max-width: 33.333%; min-width: 320px; }
-    .caisse-right { flex: 1 1 66.666%; min-width: 320px; position: sticky; top: 100px; }
+    .caisse-layout { display: flex; gap: 16px; align-items: stretch; height: calc(100vh - 220px); min-height: 300px; }
+    .caisse-left { flex: 0 0 33.333%; max-width: 33.333%; min-width: 320px; overflow-y: auto; }
+    .caisse-right { flex: 1 1 66.666%; min-width: 320px; overflow-y: auto; }
     .caisse-producer { border: 1px solid #ddd; border-radius: 4px; margin-bottom: 8px; background: #fff; }
     .caisse-producer.selected { border-color: #79aec8; box-shadow: 0 0 0 1px #79aec8; }
     .caisse-producer-header { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
@@ -38,8 +38,8 @@
     .caisse-left .producer_invoiced_form { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
     .caisse-left label.caisse-producer-name { cursor: pointer; }
     @media (max-width: 1100px) {
-        .caisse-layout { flex-direction: column; }
-        .caisse-left, .caisse-right { flex: 1 1 auto; max-width: 100%; width: 100%; position: static; }
+        .caisse-layout { flex-direction: column; height: auto; }
+        .caisse-left, .caisse-right { flex: 1 1 auto; max-width: 100%; width: 100%; overflow: visible; }
     }
     </style>
 {% endblock %}
@@ -167,6 +167,10 @@
                 <div class="caisse-producer{% if initial_producer_id and f_form.id.value|stringformat:'s' == initial_producer_id %} selected{% endif %}" data-producer-id="{{ f_form.id.value|unlocalize }}">
                     <div class="caisse-producer-header">
                         {{ f_form.id.as_hidden }}
+                        {{ f_form.invoice_by_basket.as_hidden }}
+                        {{ f_form.closing_count.as_hidden }}
+                        {{ f_form.deposit_count.as_hidden }}
+                        {{ f_form.has_deposit_products.as_hidden }}
                         {% if is_invoice_manager %}
                         <input id="id_form-{{ forloop.counter0 }}-selected"
                                name="form-{{ forloop.counter0 }}-selected"
@@ -189,20 +193,34 @@
                             <span>{% if f_form.producer_price_are_wo_vat.value %}{% translate "excl. VAT" %}{% else %}{% translate "incl. VAT" %}{% endif %}</span>
                         </div>
                         {% endif %}
+                        {% if not f_form.represent_this_buyinggroup.value %}
                         <div class="caisse-producer-edit-row">
-                            {% if not f_form.represent_this_buyinggroup.value %}
                             <span>{% translate "Accounting reference" %}:</span>
                             {{ f_form.invoice_reference }}
-                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% if f_form.has_closing_products.value or f_form.has_deposit_products.value %}
+                        <div class="caisse-producer-edit-row" style="width:100%; justify-content:flex-end; gap:8px;">
                             {% if f_form.has_closing_products.value %}
                             <button type="button"
+                               id="producer-products-btn-{{ f_form.id.value|unlocalize }}"
                                class="button"
-                               style="min-height:36px; box-sizing:border-box;{% if not f_form.represent_this_buyinggroup.value %} margin-left:auto;{% endif %}"
+                               style="min-height:36px; box-sizing:border-box;"
                                data-products-url="{% url 'admin:permanence-closing-products' permanence.id %}?producer={{ f_form.id.value|unlocalize }}"
                                data-producer-id="{{ f_form.id.value|unlocalize }}"
-                               onclick="loadProducerProducts(this)">{% translate "Products" %}</button>
+                               onclick="loadProducerProducts(this)">{% if f_form.invoice_by_basket.value %}{% translate "Members" %}{% else %}{% translate "Products" %}{% endif %} ({{ f_form.closing_count.value|default:0 }})</button>
+                            {% endif %}
+                            {% if f_form.has_deposit_products.value %}
+                            <button type="button"
+                               id="producer-deposits-btn-{{ f_form.id.value|unlocalize }}"
+                               class="button"
+                               style="min-height:36px; box-sizing:border-box;"
+                               data-products-url="{% url 'admin:permanence-closing-deposits' permanence.id %}?producer={{ f_form.id.value|unlocalize }}"
+                               data-producer-id="{{ f_form.id.value|unlocalize }}"
+                               onclick="loadProducerProducts(this)">{% translate "Deposits" %} ({{ f_form.deposit_count.value|default:0 }})</button>
                             {% endif %}
                         </div>
+                        {% endif %}
                     </div>
                 </div>
                 {% endfor %}

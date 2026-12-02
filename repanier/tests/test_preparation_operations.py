@@ -17,8 +17,6 @@ from repanier.models.invoice import (
 from repanier.models.offeritem import OfferItem
 from repanier.models.permanence import Permanence
 from repanier.models.preparation import (
-    DepositContainerType,
-    DepositReceipt,
     PreparationSyncEvent,
 )
 from repanier.models.producer import Producer
@@ -160,30 +158,6 @@ class PreparationOperationsTest(TestCase):
         self.assertEqual(purchase.quantity_ordered, Decimal("0"))
         self.assertEqual(purchase.origin, PreparationOrigin.EXPRESS_REQUEST)
 
-    def test_deposit_receipt_credit_is_two_decimals(self):
-        container = DepositContainerType.objects.create(
-            code="CRATE",
-            label="Crate",
-            unit_credit=Decimal("1.25"),
-            is_active=True,
-        )
-        result = apply_preparation_sync(
-            self.permanence,
-            {
-                "uuid": str(__import__("uuid").uuid4()),
-                "client_timestamp": timezone.now().isoformat(),
-                "operation": "deposit_receipt",
-                "container_type_id": container.id,
-                "customer_id": self.customer.id,
-                "returned_count": 3,
-                "missing_count": 1,
-            },
-        )
-        self.assertEqual(result["status"], PreparationSyncEvent.STATUS_APPLIED)
-        self.assertEqual(result["credit_amount"], "2.50")
-        receipt = DepositReceipt.objects.get(uuid=result["uuid"])
-        self.assertEqual(receipt.credit_amount.amount, Decimal("2.50"))
-
     def test_invalid_express_quantity_is_rejected_before_creation(self):
         customer_invoice_count = CustomerInvoice.objects.filter(
             permanence=self.permanence,
@@ -265,35 +239,101 @@ class PreparationOperationsTest(TestCase):
         self.assertEqual(self.source.quantity_prepared, old_prepared)
         self.assertEqual(self.source.quantity_received, old_received)
 
-    def test_deposit_receipt_disabled_is_rejected(self):
-        container = DepositContainerType.objects.create(
-            code="BOTTLE",
-            label="Bottle",
-            unit_credit=Decimal("0.50"),
+
+class PreparationDepositReturnTest(TestCase):
+    def setUp(self):
+        user = User.objects.create_user(
+            username="deposit@example.com",
+            email="deposit@example.com",
+            password="password",
+        )
+        self.customer = Customer.objects.create(
+            user=user,
+            short_basket_name="Deposit",
+            may_order=True,
+        )
+        self.producer = Producer.objects.create(short_profile_name="Deposit producer")
+        self.permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status=SaleStatus.SEND,
+            preparation_enabled=True,
+        )
+        self.permanence.producers.add(self.producer)
+        self.deposit_product = Product.objects.create(
+            producer=self.producer,
+            long_name_v2="Consigne bouteille",
+            order_unit=OrderUnit.DEPOSIT,
+            producer_unit_price=Decimal("-0.50"),
+            customer_unit_price=Decimal("-0.50"),
+            unit_deposit=Decimal("0"),
+            vat_level=Vat.VAT_100,
+            is_active=True,
+            stock=Decimal("0"),
+        )
+
+    def _payload(self, quantity="2", **overrides):
+        payload = {
+            "uuid": str(__import__("uuid").uuid4()),
+            "client_timestamp": timezone.now().isoformat(),
+            "operation": "deposit_return",
+            "product_id": self.deposit_product.id,
+            "customer_id": self.customer.id,
+            "quantity": quantity,
+        }
+        payload.update(overrides)
+        return payload
+
+    def test_deposit_return_creates_negative_purchase_and_links_invoices(self):
+        result = apply_preparation_sync(self.permanence, self._payload(quantity="2"))
+        self.assertEqual(result["status"], PreparationSyncEvent.STATUS_APPLIED)
+        purchase = Purchase.objects.get(id=result["purchase_id"])
+        self.assertEqual(purchase.offer_item.order_unit, OrderUnit.DEPOSIT)
+        self.assertEqual(purchase.quantity_invoiced, Decimal("2.0000"))
+        self.assertTrue(purchase.purchase_price.amount < 0)
+        self.assertTrue(purchase.selling_price.amount < 0)
+        self.assertEqual(purchase.offer_item.unit_deposit.amount, Decimal("0.00"))
+        self.assertIsNotNone(purchase.customer_invoice_id)
+        self.assertIsNotNone(purchase.producer_invoice_id)
+        self.assertTrue(self.permanence.producers.filter(pk=self.producer.id).exists())
+
+    def test_deposit_return_adds_missing_producer_and_offer_item(self):
+        other_producer = Producer.objects.create(short_profile_name="Other deposit")
+        other_product = Product.objects.create(
+            producer=other_producer,
+            long_name_v2="Consigne caisse",
+            order_unit=OrderUnit.DEPOSIT,
+            producer_unit_price=Decimal("-1.00"),
+            customer_unit_price=Decimal("-1.00"),
+            unit_deposit=Decimal("0"),
+            vat_level=Vat.VAT_100,
             is_active=True,
         )
-        previous = apps.REPANIER_SETTINGS_USE_DEPOSITS
-        previous_cache = cache.get("repanier_use_deposits")
-        apps.REPANIER_SETTINGS_USE_DEPOSITS = False
-        cache.set("repanier_use_deposits", False, None)
-        try:
-            result = apply_preparation_sync(
-                self.permanence,
-                {
-                    "uuid": str(__import__("uuid").uuid4()),
-                    "client_timestamp": timezone.now().isoformat(),
-                    "operation": "deposit_receipt",
-                    "container_type_id": container.id,
-                    "customer_id": self.customer.id,
-                    "returned_count": 1,
-                    "missing_count": 0,
-                },
-            )
-        finally:
-            apps.REPANIER_SETTINGS_USE_DEPOSITS = previous
-            if previous_cache is None:
-                cache.delete("repanier_use_deposits")
-            else:
-                cache.set("repanier_use_deposits", previous_cache, None)
+        self.assertFalse(self.permanence.producers.filter(pk=other_producer.id).exists())
+        result = apply_preparation_sync(
+            self.permanence,
+            self._payload(product_id=other_product.id, quantity="1"),
+        )
+        self.assertEqual(result["status"], PreparationSyncEvent.STATUS_APPLIED)
+        self.assertTrue(self.permanence.producers.filter(pk=other_producer.id).exists())
+        purchase = Purchase.objects.get(id=result["purchase_id"])
+        self.assertEqual(purchase.producer_id, other_producer.id)
+        self.assertEqual(purchase.offer_item.product_id, other_product.id)
+
+    def test_deposit_return_rejects_non_deposit_product(self):
+        normal_product = Product.objects.create(
+            producer=self.producer,
+            long_name_v2="Pomme",
+            order_unit=OrderUnit.PC,
+            producer_unit_price=Decimal("2.00"),
+            customer_unit_price=Decimal("2.50"),
+            vat_level=Vat.VAT_100,
+            is_active=True,
+        )
+        result = apply_preparation_sync(
+            self.permanence,
+            self._payload(product_id=normal_product.id, quantity="1"),
+        )
         self.assertEqual(result["status"], PreparationSyncEvent.STATUS_REJECTED)
-        self.assertEqual(result["reason"], "deposits_disabled")
+        self.assertEqual(result["reason"], "unknown_deposit_product")
+
+
