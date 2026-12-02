@@ -52,6 +52,19 @@ Setting up a multi-site or production instance involves a few moving parts (data
 
 Recurring jobs—such as closing orders on schedule, cleaning up unconfirmed carts, and running backups—are exposed as `manage.py` commands that you can trigger manually while testing or automate via `cron` / systemd timers.
 
+## Documentation
+
+Administrator guides (also available in-app from the Django CMS **Help** menu):
+
+- [Français (FR)](docs/admin-guide/fr.md)
+- [Nederlands (NL)](docs/admin-guide/nl.md)
+- [Deutsch (DE)](docs/admin-guide/de.md)
+- [English (EN)](docs/admin-guide/en.md)
+- [Español (ES)](docs/admin-guide/es.md)
+- [Italiano (IT)](docs/admin-guide/it.md)
+
+The guides explain the three Repanier use cases/accounting modes (shared-fund buying group, direct-selling producer, simple orders without accounting tracking), configuration, day-to-day operations, cash desk, deposits, invoicing, exports, emails, and more.
+
 ## Questions, Feedback & Contact
 
 Curious to test Repanier for a local food group, need guidance on setup or workflows, or spotted an improvement? Feel free to open an issue or reach out—I'm happy to help in **French (FR)**, **English (EN)**, or **Dutch (NL)**.
