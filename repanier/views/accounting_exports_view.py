@@ -670,7 +670,7 @@ def _invoicing_section(form, filters, valid, member_qs, show_member_accounts, sh
     return {"title": _("Invoicing / Accounting"), "cards": cards}
 
 
-def _analysis_section(valid, cp_qs, pp_qs, customer_purchases_count, producer_purchases_count, trace_qs, receipt_qs):
+def _analysis_section(valid, cp_qs, pp_qs, customer_purchases_count, producer_purchases_count, trace_qs):
     def _count(qs):
         return qs.count() if qs is not None else 0
 
@@ -703,14 +703,13 @@ def _analysis_section(valid, cp_qs, pp_qs, customer_purchases_count, producer_pu
             {
                 "key": "preparation_trace",
                 "title": _("Preparation trace"),
-                "description": _("Two sheets: preparation events and deposit receipts."),
+                "description": _("Preparation events trace for the selected scope."),
                 "filters": [_("Year"), _("Permanence"), _("Producer"), _("Member"), _("Group"), _("Permanence status")],
                 "ignored": [_("Offer")],
                 "available": True,
-                "count": (_count(trace_qs) + _count(receipt_qs)) if valid else 0,
+                "count": _count(trace_qs) if valid else 0,
                 "preview": list(trace_qs[:5]) if trace_qs is not None else [],
                 "preview_type": "trace",
-                "receipt_count": _count(receipt_qs),
                 "trace_count": _count(trace_qs),
             }
         )
@@ -880,7 +879,6 @@ def accounting_exports(request):
 
     member_qs = filters.member_accounts() if (valid and manage_member_balances) else None
     trace_qs = filters.preparation_trace_events() if valid else None
-    receipt_qs = filters.preparation_trace_receipts() if valid else None
 
     year = int(filters.year) if filters.year else datetime.date.today().year
     cp_qs, pp_qs, customer_purchases_count, producer_purchases_count = _purchase_querysets(filters, valid, year)
@@ -905,7 +903,7 @@ def accounting_exports(request):
             _invoicing_section(form, filters, valid, member_qs, show_member_accounts, show_producer_closures, stats)
         )
     export_sections.append(
-        _analysis_section(valid, cp_qs, pp_qs, customer_purchases_count, producer_purchases_count, trace_qs, receipt_qs)
+        _analysis_section(valid, cp_qs, pp_qs, customer_purchases_count, producer_purchases_count, trace_qs)
     )
 
     download = request.GET.get("download")
