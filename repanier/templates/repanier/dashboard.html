@@ -1,0 +1,126 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 24px; }
+  .dashboard-card { display: block; padding: 14px; border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; background: var(--body-bg, #fff); text-decoration: none; color: inherit; }
+  .dashboard-card:hover { border-color: var(--primary, #79aec8); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .dashboard-card .label { font-size: 0.85rem; color: var(--body-quiet-color, #666); margin-bottom: 6px; }
+  .dashboard-card .value { font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+  .dashboard-card .value-date { display: block; font-size: 0.8rem; font-weight: 700; color: var(--body-quiet-color, #666); margin-top: 2px; }
+  .dashboard-card .desc { font-size: 0.78rem; color: var(--body-quiet-color, #666); margin-top: 8px; min-height: 2.4em; }
+  .dashboard-card.level-danger { border-left: 4px solid #ba2121; }
+  .dashboard-card.level-warning { border-left: 4px solid #e0a800; }
+  .dashboard-card.level-ok { border-left: 4px solid #28a745; }
+  .dashboard-card.level-info { border-left: 4px solid #79aec8; }
+  .dashboard-section { margin-top: 24px; }
+  .dashboard-alerts { margin: 12px 0 24px; padding: 12px 16px; border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; background: var(--darkened-bg, #f8f8f8); }
+  .dashboard-alerts ul { margin: 8px 0 0 18px; }
+  .dashboard-alerts li { margin: 4px 0; }
+  .dashboard-muted { color: var(--body-quiet-color, #666); }
+  .dashboard-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .dashboard-table th, .dashboard-table td { padding: 8px; border-bottom: 1px solid var(--hairline-color, #ddd); text-align: left; vertical-align: top; }
+  .dashboard-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; background: #f1f1f1; margin: 2px 4px 2px 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <h1>{% translate "Coordinator dashboard" %}</h1>
+  <p class="dashboard-muted">{% translate "A quick overview of financial, member and group dynamics alerts. Each card links to a targeted list or action." %}</p>
+
+  <div class="dashboard-alerts">
+    <strong>{% translate "Priority alerts" %}</strong>
+    {% if alerts %}
+      <ul>
+        {% for card in alerts %}
+          <li>
+            <a href="{{ card.url }}" title="{{ card.description }}">{{ card.label }}</a>:
+            <strong>{{ card.value }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="dashboard-muted" style="margin:8px 0 0;">{% translate "No priority alerts detected." %}</p>
+    {% endif %}
+  </div>
+
+  {% if finance_cards %}
+  <div class="dashboard-section">
+    <h2>{% translate "Finances" %}</h2>
+    <p class="dashboard-muted">{% translate "Visible to authorized accounting roles. Amounts and balances are indicators; verify details before taking action." %}</p>
+    <div class="dashboard-alerts" style="margin-top:8px;">
+      <strong>{% translate "How to read these numbers" %}</strong>
+      <ul>
+        <li>{% translate "Bank balance (anchor): the last bank total recorded in Repanier. It is a reference point, not the money the group can spend freely." %}</li>
+        <li>{% translate "Group accounting balance: the internal balance of the member representing the buying group. It helps follow the group's accounting situation, but it is not the same as the bank balance." %}</li>
+        <li>{% translate "These two numbers can be different. This is normal. Before making a decision, check the bank details and member/producer balances." %}</li>
+      </ul>
+    </div>
+    <div class="dashboard-grid">
+      {% for card in finance_cards %}
+        <a class="dashboard-card level-{{ card.level }}" href="{{ card.url }}" title="{{ card.description }}">
+          <div class="label">{{ card.label }}</div>
+          <div class="value">{{ card.value }}{% if card.value_date %}<span class="value-date">({{ card.value_date }})</span>{% endif %}</div>
+          <div class="desc">{{ card.description }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="dashboard-section">
+    <h2>{% translate "Members" %}</h2>
+    <div class="dashboard-grid">
+      {% for card in member_cards %}
+        <a class="dashboard-card level-{{ card.level }}" href="{{ card.url }}" title="{{ card.description }}">
+          <div class="label">{{ card.label }}</div>
+          <div class="value">{{ card.value }}{% if card.value_date %}<span class="value-date">({{ card.value_date }})</span>{% endif %}</div>
+          <div class="desc">{{ card.description }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="dashboard-section">
+    <h2>{% translate "Group dynamics" %}</h2>
+    <div class="dashboard-grid">
+      {% for card in dynamic_cards %}
+        <a class="dashboard-card level-{{ card.level }}" href="{{ card.url }}" title="{{ card.description }}">
+          <div class="label">{{ card.label }}</div>
+          <div class="value">{{ card.value }}{% if card.value_date %}<span class="value-date">({{ card.value_date }})</span>{% endif %}</div>
+          <div class="desc">{{ card.description }}</div>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if understaffed %}
+      <h3 style="margin-top:16px;">{% translate "Understaffed upcoming permanences" %}</h3>
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>{% translate "Permanence" %}</th>
+            <th>{% translate "Task roles without assignee" %}</th>
+            <th>{% translate "Action" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in understaffed %}
+            <tr>
+              <td>{{ item.permanence.get_permanence_display }}</td>
+              <td>
+                {% for role in item.missing %}
+                  <span class="dashboard-pill">{{ role }}</span>
+                {% endfor %}
+              </td>
+              <td><a href="{% url 'admin:repanier_permanenceinpreparation_change' item.permanence.id %}">{% translate "Open permanence" %}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

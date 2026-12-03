@@ -1,0 +1,60 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 23:01+0100\n"
+"PO-Revision-Date: 2026-12-03 23:29+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
+
+#: common_settings.py:552
+msgid "django CMS guide"
+msgstr ""
+
+#: common_settings.py:983
+msgid "Internal page with menu on left"
+msgstr ""
+
+#: common_settings.py:984
+msgid "Internal page"
+msgstr ""
+
+#: common_settings.py:985
+msgid "Home page"
+msgstr ""
+
+#: common_settings.py:1047
+msgid "Hero"
+msgstr ""
+
+#: common_settings.py:1055
+msgid "Column 1"
+msgstr ""
+
+#: common_settings.py:1063
+msgid "Column 2"
+msgstr ""
+
+#: common_settings.py:1071
+msgid "Column 3"
+msgstr ""
+
+#: common_settings.py:1079
+msgid "Content"
+msgstr ""
+
+#: common_settings.py:1096
+msgid "Footer"
+msgstr ""

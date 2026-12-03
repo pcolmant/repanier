@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 21:02+0100\n"
-"PO-Revision-Date: 2026-12-01 01:05+0100\n"
+"POT-Creation-Date: 2026-12-03 23:01+0100\n"
+"PO-Revision-Date: 2026-12-03 23:28+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
 "Language: de\n"
@@ -14,46 +14,42 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: _a_dev_site/common_settings.py:546
-msgid "Repanier guide"
-msgstr "Repanier-Anleitung"
-
-#: _a_dev_site/common_settings.py:550
+#: common_settings.py:552
 msgid "django CMS guide"
 msgstr "Anleitung django CMS"
 
-#: _a_dev_site/common_settings.py:981
+#: common_settings.py:983
 msgid "Internal page with menu on left"
 msgstr "Interne Seite mit Menü links"
 
-#: _a_dev_site/common_settings.py:982
+#: common_settings.py:984
 msgid "Internal page"
 msgstr "Interne Seite"
 
-#: _a_dev_site/common_settings.py:983
+#: common_settings.py:985
 msgid "Home page"
 msgstr "Startseite"
 
-#: _a_dev_site/common_settings.py:1045
+#: common_settings.py:1047
 msgid "Hero"
 msgstr "Hero"
 
-#: _a_dev_site/common_settings.py:1053
+#: common_settings.py:1055
 msgid "Column 1"
 msgstr "Spalte 1"
 
-#: _a_dev_site/common_settings.py:1061
+#: common_settings.py:1063
 msgid "Column 2"
 msgstr "Spalte 2"
 
-#: _a_dev_site/common_settings.py:1069
+#: common_settings.py:1071
 msgid "Column 3"
 msgstr "Spalte 3"
 
-#: _a_dev_site/common_settings.py:1077
+#: common_settings.py:1079
 msgid "Content"
 msgstr "Inhalt"
 
-#: _a_dev_site/common_settings.py:1094
+#: common_settings.py:1096
 msgid "Footer"
 msgstr "Fußzeile"

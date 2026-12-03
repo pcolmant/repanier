@@ -10,6 +10,7 @@
           <li><a href="#modes">Drie gebruiksscenario's</a></li>
           <li><a href="#introduction">Inleiding</a></li>
           <li><a href="#acces">Toegang en rollen</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
           <li><a href="#configuration">Configuratie</a></li>
           <li><a href="#parametres">Parameters</a></li>
           <li><a href="#equipe">Beheerteam</a></li>
@@ -86,6 +87,35 @@
           <tr><td>Facturatiebeheerder</td><td>Controleert en valideert facturen, raadpleegt boekhoudkundige exports.</td><td>Totalen controleren vóór facturatie van een permanence.</td></tr>
           <tr><td>Webmaster / CMS-redacteur</td><td>Beheert sitepagina's, menu's en inhoud.</td><td>De startpagina of een informatiedocument bijwerken.</td></tr>
         </tbody></table>
+      </section>
+
+      <section id="dashboard" class="mb-5">
+        <h2>Dashboard</h2>
+        <p>Het dashboard geeft een snel overzicht van de groep: prioritaire waarschuwingen, financiën, leden en groepsdynamiek. Elke kaart linkt naar een gerichte lijst of scherm.</p>
+        <div class="alert alert-info">
+          <strong>Voorbeeld:</strong> vóór een verdeling open je het dashboard om te zien of leden debet staan, lidgelden vervallen zijn of een permanence nog gefactureerd moet worden.
+        </div>
+
+        <h3>Hoe financiële indicatoren lezen</h3>
+        <p>Financiële cijfers zijn nuttige indicatoren, maar ze mogen niet gelezen worden als “het exacte geld dat overblijft als we vandaag stoppen”. Controleer bij twijfel altijd het bankdetail en de saldi van leden/productenten.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Indicator</th><th>Wat het betekent</th><th>Wat controleren</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Banksaldo (anker)</strong></td>
+              <td>Het laatst geregistreerde banktotaal in Repanier (<code>LATEST_TOTAL</code>). Het is een bankreferentiepunt op een bepaalde datum.</td>
+              <td>Vergelijk met het echte bankafschrift en de datum van het anker.</td>
+            </tr>
+            <tr>
+              <td><strong>Boekhoudkundig groepssaldo</strong></td>
+              <td>Het interne saldo van het lid dat de aankoopgroep vertegenwoordigt. Het helpt de boekhoudkundige situatie van de groep te volgen.</td>
+              <td>Het is niet hetzelfde als het banksaldo, noch een liquidatiebedrag. Controleer saldi van leden en producenten.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning">
+          <strong>Belangrijk:</strong> deze twee cijfers kunnen verschillen. Dat is normaal. Repanier helpt de boekhouding te volgen, maar de groepsverantwoordelijken moeten boekingen, saldi en bankankers controleren voor ze een beslissing nemen.
+        </div>
       </section>
 
       <section id="configuration" class="mb-5">

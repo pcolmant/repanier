@@ -42,6 +42,23 @@
       
 
       
+        ## Dashboard
+
+        Het dashboard geeft een snel overzicht van de groep: prioritaire waarschuwingen, financiën, leden en groepsdynamiek. Elke kaart linkt naar een gerichte lijst of scherm.
+
+        > **Voorbeeld:** vóór een verdeling open je het dashboard om te zien of leden debet staan, lidgelden vervallen zijn of een permanence nog gefactureerd moet worden.
+
+        ### Hoe financiële indicatoren lezen
+
+        Financiële cijfers zijn nuttige indicatoren, maar ze mogen niet gelezen worden als “het exacte geld dat overblijft als we vandaag stoppen”. Controleer bij twijfel altijd het bankdetail en de saldi van leden/productenten.
+
+        | Indicator | Wat het betekent | Wat controleren |
+        | --- | --- | --- |
+        | **Banksaldo (anker)** | Het laatst geregistreerde banktotaal in Repanier (`LATEST_TOTAL`). Het is een bankreferentiepunt op een bepaalde datum. | Vergelijk met het echte bankafschrift en de datum van het anker. |
+        | **Boekhoudkundig groepssaldo** | Het interne saldo van het lid dat de aankoopgroep vertegenwoordigt. Het helpt de boekhoudkundige situatie van de groep te volgen. | Het is niet hetzelfde als het banksaldo, noch een liquidatiebedrag. Controleer saldi van leden en producenten. |
+
+        > **Belangrijk:** deze twee cijfers kunnen verschillen. Dat is normaal. Repanier helpt de boekhouding te volgen, maar de groepsverantwoordelijken moeten boekingen, saldi en bankankers controleren voor ze een beslissing nemen.
+
         ## Configuratie
 
         Menu: **Beheren > Parameters... > Configuratie**. Dit is de centrale instelling van de groep.

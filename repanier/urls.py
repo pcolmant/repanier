@@ -55,6 +55,7 @@ from repanier.views.accounting_exports_view import (
     AccountingExportAutocompleteProducer,
     accounting_exports,
 )
+from repanier.views.dashboard_view import dashboard_view
 from repanier.views.preparation_view import (
     preparation_page,
     preparation_snapshot,
@@ -82,6 +83,11 @@ urlpatterns = [
         "admin/accounting-exports/",
         accounting_exports,
         name="accounting_exports",
+    ),
+    path(
+        "dashboard/",
+        dashboard_view,
+        name="dashboard",
     ),
     path(
         "admin/accounting-exports/autocomplete/permanence/",

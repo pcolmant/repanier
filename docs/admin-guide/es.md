@@ -43,6 +43,23 @@
       
 
       
+        ## Panel de control
+
+        El panel de control ofrece una vista rápida del grupo: alertas prioritarias, finanzas, socios y dinámica del grupo. Cada tarjeta enlaza a una lista o pantalla específica.
+
+        > **Ejemplo:** antes de una distribución, abre el panel para comprobar si hay socios deudores, cuotas caducadas o una permanencia pendiente de facturar.
+
+        ### Cómo leer los indicadores financieros
+
+        Las cifras financieras son indicadores útiles, pero no deben leerse como “el dinero exacto que queda si paramos todo hoy”. Ante la duda, comprueba siempre el detalle bancario y los saldos de socios/productores.
+
+        | Indicador | Qué significa | Qué comprobar |
+        | --- | --- | --- |
+        | **Saldo bancario (ancla)** | El último total bancario registrado en Repanier (`LATEST_TOTAL`). Es un punto de referencia bancario en una fecha dada. | Compáralo con el extracto bancario real y la fecha del ancla. |
+        | **Saldo contable del grupo** | El saldo interno del socio que representa el grupo de compra. Ayuda a seguir la situación contable del grupo. | No es lo mismo que el saldo bancario, ni un importe de liquidación. Comprueba los saldos de socios y productores. |
+
+        > **Importante:** estos dos números pueden ser diferentes. Es normal. Repanier ayuda a seguir la contabilidad, pero los responsables del grupo deben verificar asientos, saldos y anclas bancarias antes de tomar una decisión.
+
         ## Configuración
 
         Menú: **Gestionar > Parámetros... > Configuración**. Es el centro de ajustes del grupo.

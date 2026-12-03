@@ -10,6 +10,7 @@
           <li><a href="#modes">Trois cas d'usage</a></li>
           <li><a href="#introduction">Introduction</a></li>
           <li><a href="#acces">Accès et rôles</a></li>
+          <li><a href="#dashboard">Tableau de bord</a></li>
           <li><a href="#configuration">Configuration</a></li>
           <li><a href="#parametres">Paramètres</a></li>
           <li><a href="#equipe">Équipe de gestion</a></li>
@@ -92,6 +93,35 @@
             <tr><td>Webmaster / éditeur CMS</td><td>Gère les pages, menus et contenus du site.</td><td>Mettre à jour la page d'accueil ou un document d'information.</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section id="dashboard" class="mb-5">
+        <h2>Tableau de bord</h2>
+        <p>Le tableau de bord donne une vue rapide de la situation du groupe : alertes prioritaires, finances, membres et dynamique du groupe. Chaque carte renvoie vers une liste ou un écran ciblé.</p>
+        <div class="alert alert-info">
+          <strong>Exemple :</strong> avant une permanence, vous ouvrez le tableau de bord pour voir si des membres sont débiteurs, si des cotisations sont expirées ou si une permanence doit encore être facturée.
+        </div>
+
+        <h3>Comment lire les indicateurs financiers</h3>
+        <p>Les chiffres financiers sont des indicateurs utiles, mais ils ne doivent pas être interprétés comme “l’argent exact qu’il reste si on arrête tout aujourd’hui”. En cas de doute, vérifiez toujours le détail bancaire et les soldes membres/producteurs.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Indicateur</th><th>Ce qu'il signifie</th><th>À vérifier</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Solde bancaire (ancre)</strong></td>
+              <td>Dernier total bancaire enregistré dans Repanier (<code>LATEST_TOTAL</code>). C'est un repère bancaire à une date donnée.</td>
+              <td>Comparez avec le relevé bancaire réel et la date de l'ancre.</td>
+            </tr>
+            <tr>
+              <td><strong>Solde comptable du groupe</strong></td>
+              <td>Solde interne du membre qui représente le groupe d'achat. Il aide à suivre la situation comptable du groupe.</td>
+              <td>Ce n'est pas la même chose que le solde bancaire, ni un montant de liquidation. Vérifiez les soldes membres et producteurs.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning">
+          <strong>Important :</strong> ces deux chiffres peuvent être différents. C’est normal. Repanier aide à suivre la comptabilité, mais les responsables du groupe doivent contrôler les écritures, les soldes et les ancrages bancaires avant de prendre une décision.
+        </div>
       </section>
 
       <section id="configuration" class="mb-5">

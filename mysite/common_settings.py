@@ -882,7 +882,7 @@ if DJANGO_SETTINGS_LANGUAGE == "fr-de-en-nl-sv":
         "default": {"fallbacks": [LANGUAGE_CODE], "hide_untranslated": False},
     }
 
-if DJANGO_SETTINGS_LANGUAGE == "fr-nl-de-en":
+if DJANGO_SETTINGS_LANGUAGE == "fr-nl-de-en-it-es":
 
     LANGUAGE_CODE = "fr"
     LANGUAGES = [
@@ -890,6 +890,8 @@ if DJANGO_SETTINGS_LANGUAGE == "fr-nl-de-en":
         ("nl", get_language_info("nl")["name_local"]),
         ("de", get_language_info("de")["name_local"]),
         ("en", get_language_info("en")["name_local"]),
+        ("it", get_language_info("it")["name_local"]),
+        ("es", get_language_info("es")["name_local"]),
     ]
     CMS_LANGUAGES = {
         SITE_ID: [
@@ -918,6 +920,18 @@ if DJANGO_SETTINGS_LANGUAGE == "fr-nl-de-en":
                 "fallbacks": [LANGUAGE_CODE],
                 "public": True,
             },
+            {
+                "code": "it",
+                "name": get_language_info("it")["name"],
+                "fallbacks": [LANGUAGE_CODE],
+                "public": True,
+            },
+            {
+                "code": "es",
+                "name": get_language_info("es")["name"],
+                "fallbacks": [LANGUAGE_CODE],
+                "public": True,
+            },
         ]
     }
     PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
@@ -927,6 +941,8 @@ if DJANGO_SETTINGS_LANGUAGE == "fr-nl-de-en":
             {"code": "nl"},
             {"code": "de"},
             {"code": "en"},
+            {"code": "it"},
+            {"code": "es"},
         ),
         "default": {"fallbacks": [LANGUAGE_CODE], "hide_untranslated": False},
     }

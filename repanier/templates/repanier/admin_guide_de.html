@@ -10,6 +10,7 @@
           <li><a href="#modes">Drei Anwendungsfälle</a></li>
           <li><a href="#introduction">Einleitung</a></li>
           <li><a href="#acces">Zugang und Rollen</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
           <li><a href="#configuration">Konfiguration</a></li>
           <li><a href="#parametres">Parameter</a></li>
           <li><a href="#equipe">Verwaltungsteam</a></li>
@@ -86,6 +87,35 @@
           <tr><td>Abrechnungsverwalter</td><td>Prüft und validiert Rechnungen, konsultiert Buchhaltungsexporte.</td><td>Summen vor der Abrechnung einer Permanenz prüfen.</td></tr>
           <tr><td>Webmaster / CMS-Redakteur</td><td>Verwaltet Seiten, Menüs und Inhalte der Website.</td><td>Startseite oder Informationsdokument aktualisieren.</td></tr>
         </tbody></table>
+      </section>
+
+      <section id="dashboard" class="mb-5">
+        <h2>Dashboard</h2>
+        <p>Das Dashboard gibt einen schnellen Überblick über die Gruppe: Prioritätswarnungen, Finanzen, Mitglieder und Gruppendynamik. Jede Karte verlinkt zu einer gezielten Liste oder Ansicht.</p>
+        <div class="alert alert-info">
+          <strong>Beispiel:</strong> vor einer Verteilung öffnen Sie das Dashboard, um zu prüfen, ob Mitglieder im Minus sind, Mitgliedsbeiträge abgelaufen sind oder eine Permanenz noch abgerechnet werden muss.
+        </div>
+
+        <h3>Finanzindikatoren richtig lesen</h3>
+        <p>Finanzzahlen sind nützliche Indikatoren, aber sie sollten nicht als „das genaue Geld, das übrig bleibt, wenn wir heute aufhören“ gelesen werden. Im Zweifel prüfen Sie immer Bankdetails und Salden von Mitgliedern/Produzenten.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Indikator</th><th>Was er bedeutet</th><th>Was prüfen</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Bank-Saldo (Anker)</strong></td>
+              <td>Der zuletzt in Repanier erfasste Bankgesamtbetrag (<code>LATEST_TOTAL</code>). Er ist ein Bankreferenzpunkt zu einem bestimmten Datum.</td>
+              <td>Mit dem echten Kontoauszug und dem Ankerdatum vergleichen.</td>
+            </tr>
+            <tr>
+              <td><strong>Buchhalterischer Gruppensaldo</strong></td>
+              <td>Der interne Saldo des Mitglieds, das die Einkaufsgruppe vertritt. Er hilft, die buchhalterische Situation der Gruppe zu verfolgen.</td>
+              <td>Er ist nicht dasselbe wie der Bank-Saldo und kein Liquidationsbetrag. Salden von Mitgliedern und Produzenten prüfen.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning">
+          <strong>Wichtig:</strong> diese beiden Zahlen können unterschiedlich sein. Das ist normal. Repanier hilft bei der Buchhaltung, aber die Gruppenverantwortlichen sollten Buchungen, Salden und Bankanker vor Entscheidungen prüfen.
+        </div>
       </section>
 
       <section id="configuration" class="mb-5">

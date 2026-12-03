@@ -90,6 +90,19 @@ class RepanierToolbar(BasicToolbar):
         )
         position += 1
 
+        if (
+            self.request.user.is_superuser
+            or getattr(self.request.user, "is_repanier_admin", False)
+            or getattr(self.request.user, "is_order_manager", False)
+            or getattr(self.request.user, "is_invoice_manager", False)
+        ):
+            repanier_menu.add_sideframe_item(
+                _("Dashboard"),
+                url=reverse("repanier:dashboard"),
+                position=position,
+            )
+            position += 1
+
         url = reverse("admin:repanier_configuration_change", args=(1,))
         office_menu.add_sideframe_item(_("Configuration"), url=url)
 

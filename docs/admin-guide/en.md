@@ -42,6 +42,23 @@
       
 
       
+        ## Dashboard
+
+        The dashboard gives a quick overview of the group: priority alerts, finances, members and group dynamics. Each card links to a targeted list or screen.
+
+        > **Example:** before a distribution, open the dashboard to check whether members are in debt, membership fees have expired, or a permanence still needs invoicing.
+
+        ### How to read financial indicators
+
+        Financial figures are useful indicators, but they should not be read as “the exact cash left if we stop everything today”. When in doubt, always check bank details and member/producer balances.
+
+        | Indicator | What it means | What to check |
+        | --- | --- | --- |
+        | **Bank balance (anchor)** | The last bank total recorded in Repanier (`LATEST_TOTAL`). It is a bank reference point at a given date. | Compare it with the real bank statement and the anchor date. |
+        | **Group accounting balance** | The internal balance of the member representing the buying group. It helps track the group's accounting situation. | It is not the same as the bank balance, nor a liquidation amount. Check member and producer balances. |
+
+        > **Important:** these two numbers can be different. This is normal. Repanier helps track accounting, but group managers should check entries, balances and bank anchors before making a decision.
+
         ## Configuration
 
         Menu: **Manage > Parameters... > Configuration**. This is the central setup for the group.

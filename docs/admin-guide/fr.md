@@ -42,6 +42,23 @@
       
 
       
+        ## Tableau de bord
+
+        Le tableau de bord donne une vue rapide de la situation du groupe : alertes prioritaires, finances, membres et dynamique du groupe. Chaque carte renvoie vers une liste ou un écran ciblé.
+
+        > **Exemple :** avant une permanence, vous ouvrez le tableau de bord pour voir si des membres sont débiteurs, si des cotisations sont expirées ou si une permanence doit encore être facturée.
+
+        ### Comment lire les indicateurs financiers
+
+        Les chiffres financiers sont des indicateurs utiles, mais ils ne doivent pas être interprétés comme “l’argent exact qu’il reste si on arrête tout aujourd’hui”. En cas de doute, vérifiez toujours le détail bancaire et les soldes membres/producteurs.
+
+        | Indicateur | Ce qu'il signifie | À vérifier |
+        | --- | --- | --- |
+        | **Solde bancaire (ancre)** | Dernier total bancaire enregistré dans Repanier (`LATEST_TOTAL`). C'est un repère bancaire à une date donnée. | Comparez avec le relevé bancaire réel et la date de l'ancre. |
+        | **Solde comptable du groupe** | Solde interne du membre qui représente le groupe d'achat. Il aide à suivre la situation comptable du groupe. | Ce n'est pas la même chose que le solde bancaire, ni un montant de liquidation. Vérifiez les soldes membres et producteurs. |
+
+        > **Important :** ces deux chiffres peuvent être différents. C’est normal. Repanier aide à suivre la comptabilité, mais les responsables du groupe doivent contrôler les écritures, les soldes et les ancrages bancaires avant de prendre une décision.
+
         ## Configuration
 
         Menu : **Gérer > Paramètres... > Configuration**. C'est le centre de réglage du groupement.

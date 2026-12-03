@@ -10,6 +10,7 @@
           <li><a href="#modes">Tres casos de uso</a></li>
           <li><a href="#introduction">Introducción</a></li>
           <li><a href="#acces">Acceso y roles</a></li>
+          <li><a href="#dashboard">Panel de control</a></li>
           <li><a href="#configuration">Configuración</a></li>
           <li><a href="#parametres">Parámetros</a></li>
           <li><a href="#equipe">Equipo de gestión</a></li>
@@ -90,6 +91,35 @@
             <tr><td>Webmaster / editor CMS</td><td>Gestiona páginas, menús y contenidos del sitio.</td><td>Actualizar la página de inicio o un documento informativo.</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section id="dashboard" class="mb-5">
+        <h2>Panel de control</h2>
+        <p>El panel de control ofrece una vista rápida del grupo: alertas prioritarias, finanzas, socios y dinámica del grupo. Cada tarjeta enlaza a una lista o pantalla específica.</p>
+        <div class="alert alert-info">
+          <strong>Ejemplo:</strong> antes de una distribución, abre el panel para comprobar si hay socios deudores, cuotas caducadas o una permanencia pendiente de facturar.
+        </div>
+
+        <h3>Cómo leer los indicadores financieros</h3>
+        <p>Las cifras financieras son indicadores útiles, pero no deben leerse como “el dinero exacto que queda si paramos todo hoy”. Ante la duda, comprueba siempre el detalle bancario y los saldos de socios/productores.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Indicador</th><th>Qué significa</th><th>Qué comprobar</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Saldo bancario (ancla)</strong></td>
+              <td>El último total bancario registrado en Repanier (<code>LATEST_TOTAL</code>). Es un punto de referencia bancario en una fecha dada.</td>
+              <td>Compáralo con el extracto bancario real y la fecha del ancla.</td>
+            </tr>
+            <tr>
+              <td><strong>Saldo contable del grupo</strong></td>
+              <td>El saldo interno del socio que representa el grupo de compra. Ayuda a seguir la situación contable del grupo.</td>
+              <td>No es lo mismo que el saldo bancario, ni un importe de liquidación. Comprueba los saldos de socios y productores.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning">
+          <strong>Importante:</strong> estos dos números pueden ser diferentes. Es normal. Repanier ayuda a seguir la contabilidad, pero los responsables del grupo deben verificar asientos, saldos y anclas bancarias antes de tomar una decisión.
+        </div>
       </section>
 
       <section id="configuration" class="mb-5">

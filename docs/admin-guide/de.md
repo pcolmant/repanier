@@ -42,6 +42,23 @@
       
 
       
+        ## Dashboard
+
+        Das Dashboard gibt einen schnellen Überblick über die Gruppe: Prioritätswarnungen, Finanzen, Mitglieder und Gruppendynamik. Jede Karte verlinkt zu einer gezielten Liste oder Ansicht.
+
+        > **Beispiel:** vor einer Verteilung öffnen Sie das Dashboard, um zu prüfen, ob Mitglieder im Minus sind, Mitgliedsbeiträge abgelaufen sind oder eine Permanenz noch abgerechnet werden muss.
+
+        ### Finanzindikatoren richtig lesen
+
+        Finanzzahlen sind nützliche Indikatoren, aber sie sollten nicht als „das genaue Geld, das übrig bleibt, wenn wir heute aufhören“ gelesen werden. Im Zweifel prüfen Sie immer Bankdetails und Salden von Mitgliedern/Produzenten.
+
+        | Indikator | Was er bedeutet | Was prüfen |
+        | --- | --- | --- |
+        | **Bank-Saldo (Anker)** | Der zuletzt in Repanier erfasste Bankgesamtbetrag (`LATEST_TOTAL`). Er ist ein Bankreferenzpunkt zu einem bestimmten Datum. | Mit dem echten Kontoauszug und dem Ankerdatum vergleichen. |
+        | **Buchhalterischer Gruppensaldo** | Der interne Saldo des Mitglieds, das die Einkaufsgruppe vertritt. Er hilft, die buchhalterische Situation der Gruppe zu verfolgen. | Er ist nicht dasselbe wie der Bank-Saldo und kein Liquidationsbetrag. Salden von Mitgliedern und Produzenten prüfen. |
+
+        > **Wichtig:** diese beiden Zahlen können unterschiedlich sein. Das ist normal. Repanier hilft bei der Buchhaltung, aber die Gruppenverantwortlichen sollten Buchungen, Salden und Bankanker vor Entscheidungen prüfen.
+
         ## Konfiguration
 
         Menü: **Verwalten > Parameter... > Konfiguration**. Dies ist die zentrale Einstellung der Gruppe.

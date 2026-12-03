@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 00:46+0100\n"
-"PO-Revision-Date: 2026-12-01 16:27+0100\n"
+"POT-Creation-Date: 2026-12-02 23:29+0100\n"
+"PO-Revision-Date: 2026-12-03 23:26+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language: fr\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: static/repanier/js/admin/confirm_exit.js:12
+#: static/repanier/js/admin/confirm_exit.js:52
 msgid "New information not saved. Do you wish to leave the page?"
 msgstr "Les modifications ne sont pas sauvegardées. Voulez-vous quitter la page ?"
 

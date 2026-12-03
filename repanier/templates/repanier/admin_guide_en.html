@@ -10,6 +10,7 @@
           <li><a href="#modes">Three use cases</a></li>
           <li><a href="#introduction">Introduction</a></li>
           <li><a href="#acces">Access and roles</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
           <li><a href="#configuration">Configuration</a></li>
           <li><a href="#parametres">Parameters</a></li>
           <li><a href="#equipe">Management team</a></li>
@@ -90,6 +91,35 @@
             <tr><td>Webmaster / CMS editor</td><td>Manages site pages, menus and content.</td><td>Update the home page or an information document.</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section id="dashboard" class="mb-5">
+        <h2>Dashboard</h2>
+        <p>The dashboard gives a quick overview of the group: priority alerts, finances, members and group dynamics. Each card links to a targeted list or screen.</p>
+        <div class="alert alert-info">
+          <strong>Example:</strong> before a distribution, you open the dashboard to check whether members are in debt, membership fees have expired, or a permanence still needs invoicing.
+        </div>
+
+        <h3>How to read financial indicators</h3>
+        <p>Financial figures are useful indicators, but they should not be read as “the exact cash left if we stop everything today”. When in doubt, always check the bank details and member/producer balances.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Indicator</th><th>What it means</th><th>What to check</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Bank balance (anchor)</strong></td>
+              <td>The last bank total recorded in Repanier (<code>LATEST_TOTAL</code>). It is a bank reference point at a given date.</td>
+              <td>Compare it with the real bank statement and the anchor date.</td>
+            </tr>
+            <tr>
+              <td><strong>Group accounting balance</strong></td>
+              <td>The internal balance of the member representing the buying group. It helps track the group's accounting situation.</td>
+              <td>It is not the same as the bank balance, nor a liquidation amount. Check member and producer balances.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning">
+          <strong>Important:</strong> these two numbers can be different. This is normal. Repanier helps track accounting, but group managers should check entries, balances and bank anchors before making a decision.
+        </div>
       </section>
 
       <section id="configuration" class="mb-5">

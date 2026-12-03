@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:16+0100\n"
-"PO-Revision-Date: 2026-12-02 21:51+0100\n"
+"POT-Creation-Date: 2026-12-03 23:02+0100\n"
+"PO-Revision-Date: 2026-12-03 23:26+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
 "Language: de\n"
@@ -68,7 +68,8 @@ msgstr "Für diese Verteilung sind keine Kundenbuchhaltungsbücher vorhanden."
 
 #: accounting_closing.py:199
 msgid "No producer accounting books exist for this permanence."
-msgstr "Für diese Verteilung sind keine Produzentenbuchhaltungsbücher vorhanden."
+msgstr ""
+"Für diese Verteilung sind keine Produzentenbuchhaltungsbücher vorhanden."
 
 #: accounting_closing.py:211
 msgid "The latest bank anchor has no operation date."
@@ -87,7 +88,8 @@ msgstr "Kundenkaufgesamtsummen weichen von den Kundenbuchhaltungsbüchern ab."
 #: accounting_closing.py:252
 msgid "Producer purchase totals differ from producer accounting books."
 msgstr ""
-"Produzentenkaufgesamtsummen weichen von den Produzentenbuchhaltungsbüchern ab."
+"Produzentenkaufgesamtsummen weichen von den Produzentenbuchhaltungsbüchern "
+"ab."
 
 #: accounting_closing.py:258
 msgid "Customer purchase totals differ from the pending customer books."
@@ -95,13 +97,13 @@ msgstr "Kundenkaufgesamtsummen weichen von den ausstehenden Kundenbüchern ab."
 
 #: admin/admin_filter.py:14 admin/purchase.py:63
 #: admin/rule_of_3_per_customer.py:114 admin/rule_of_3_per_product.py:83
-#: cms_toolbar.py:153 models/permanence.py:101 models/producer.py:465
+#: cms_toolbar.py:166 models/permanence.py:101 models/producer.py:465
 #: templates/admin/repanier/product/change_list.html:20
-#: views/accounting_exports_view.py:846 xlsx/xlsx_order_customer.py:317
+#: views/accounting_exports_view.py:845 xlsx/xlsx_order_customer.py:317
 msgid "Producers"
 msgstr "Erzeuger"
 
-#: admin/admin_filter.py:20 cms_toolbar.py:109 models/lut.py:176
+#: admin/admin_filter.py:20 cms_toolbar.py:122 models/lut.py:176
 msgid "Departments"
 msgstr "Abteilungen"
 
@@ -115,7 +117,8 @@ msgstr "Nur erfasst"
 
 #: admin/admin_filter.py:40 admin/admin_filter.py:74 admin/admin_filter.py:102
 #: models/deliveryboard.py:32 models/invoice.py:36 models/permanence.py:87
-#: models/permanence.py:1712 templates/repanier/admin/accounting_exports.html:157
+#: models/permanence.py:1734
+#: templates/repanier/admin/accounting_exports.html:157
 #: templates/repanier/admin/accounting_exports.html:197
 #: xlsx/xlsx_accounting_exports.py:253 xlsx/xlsx_accounting_exports.py:304
 #: xlsx/xlsx_accounting_exports.py:434 xlsx/xlsx_accounting_exports.py:850
@@ -146,7 +149,8 @@ msgstr "Bestellart"
 #: admin/bankaccount.py:139
 msgid "An operation with an unusual amount direction requires a comment."
 msgstr ""
-"Ein Vorgang mit einer ungewöhnlichen Betragsrichtung erfordert einen Kommentar."
+"Ein Vorgang mit einer ungewöhnlichen Betragsrichtung erfordert einen "
+"Kommentar."
 
 #: admin/bankaccount.py:147
 msgid "Only a customer or a producer may be entered."
@@ -170,7 +174,7 @@ msgstr ""
 "Nur erforderlich bei einer ungewöhnlichen Geldeingangsrichtung bei einem "
 "Produzentenverzicht oder einem beanspruchten Produzentenbetrag."
 
-#: admin/bankaccount.py:279 admin/permanence_done.py:52 admin/purchase.py:277
+#: admin/bankaccount.py:279 admin/permanence_done.py:64 admin/purchase.py:277
 #: admin/rule_of_3_per_product.py:130 models/bankaccount.py:38
 #: models/bankaccount.py:434 models/customer.py:608 models/emaillog.py:29
 #: models/invoice.py:141 models/invoice.py:145 models/invoice.py:889
@@ -187,7 +191,7 @@ msgstr ""
 msgid "Customer"
 msgstr "Kunde"
 
-#: admin/bankaccount.py:292 admin/forms.py:138 admin/permanence_done.py:57
+#: admin/bankaccount.py:292 admin/forms.py:138 admin/permanence_done.py:69
 #: admin/purchase.py:306 models/bankaccount.py:31 models/bankaccount.py:406
 #: models/invoice.py:764 models/invoice.py:892 models/item.py:24
 #: models/producer.py:435 models/producer.py:464 models/purchase.py:65
@@ -283,8 +287,8 @@ msgstr "Es darf nur ein Kunde oder ein Produzent angegeben werden."
 
 #: admin/bankaccount.py:570
 msgid ""
-"The operation date must be greater than or equal to the latest total operation "
-"date."
+"The operation date must be greater than or equal to the latest total "
+"operation date."
 msgstr ""
 "Das Datum der Bewegung muss größer oder gleich dem Datum des letzten Saldos "
 "sein."
@@ -321,7 +325,7 @@ msgstr "Letzte 5 Bankbewegungen"
 msgid "Date"
 msgstr "Datum"
 
-#: admin/bankaccount.py:774 admin/permanence_done.py:74
+#: admin/bankaccount.py:774 admin/permanence_done.py:86
 #: models/deliveryboard.py:13 models/poll.py:105 models/purchase.py:184
 #: templates/repanier/admin/closing_adjust_basket_partial.html:19
 #: templates/repanier/admin/closing_adjust_offer_partial.html:47
@@ -332,7 +336,7 @@ msgstr "Datum"
 msgid "Comment"
 msgstr "Kommentar"
 
-#: admin/configuration.py:12 models/configuration.py:118
+#: admin/configuration.py:12 models/configuration.py:124
 msgid "Home site"
 msgstr "Mit der Schaltfläche \"Home\" verknüpfte URL der Bestellwebsite"
 
@@ -348,37 +352,38 @@ msgstr "Name der Gruppe"
 msgid "Email"
 msgstr "E-Mail"
 
-#: admin/configuration.py:31 models/configuration.py:123
+#: admin/configuration.py:31 models/configuration.py:129
 msgid "Label to be shown on orders"
 msgstr "Auf den Bestellungen angezeigtes Label"
 
-#: admin/configuration.py:86
-msgid "Opening mails"
-msgstr "E-Mails zur Öffnung der Bestellungen"
-
-#: admin/configuration.py:96 admin/configuration.py:113
-msgid "Ordering mails"
-msgstr "Bestell-E-Mails"
-
-#: admin/configuration.py:133 admin/group.py:316 admin/producer.py:396
-msgid "Advanced options"
-msgstr "Erweiterte Optionen"
-
-#: admin/configuration.py
+#: admin/configuration.py:65
 msgid "General"
 msgstr "Allgemein"
 
-#: admin/configuration.py
+#: admin/configuration.py:77
+msgid "Operating mode & progressive features"
+msgstr "Betriebsmodus & schrittweise Funktionen"
+
+#: admin/configuration.py:89
 msgid "Orders and participation"
 msgstr "Bestellungen und Teilnahme"
 
-#: admin/configuration.py
+#: admin/configuration.py:102 const.py:120 const.py:132 const.py:219
+#: const.py:229 models/configuration.py:108 models/producer.py:161
+msgid "Membership fee"
+msgstr "Mitgliedsbeitrag"
+
+#: admin/configuration.py:111
 msgid "Payments and invoicing"
 msgstr "Zahlungen und Rechnungsstellung"
 
-#: admin/configuration.py:143
-msgid "Operating mode & progressive features"
-msgstr "Betriebsmodus & schrittweise Funktionen"
+#: admin/configuration.py:123
+msgid "Opening mails"
+msgstr "E-Mails zur Öffnung der Bestellungen"
+
+#: admin/configuration.py:150
+msgid "Ordering mails"
+msgstr "Bestell-E-Mails"
 
 #: admin/customer.py:69 admin/group.py:46
 msgid "The given short_basket_name must be set"
@@ -390,12 +395,13 @@ msgstr "Dieser Korbname ist bereits einem anderen Benutzer zugewiesen."
 
 #: admin/customer.py:93 admin/customer.py:233 admin/group.py:70
 msgid "The email address {} is already used by another user."
-msgstr "Die E-Mail-Adresse {} wird bereits von einem anderen Benutzer verwendet."
+msgstr ""
+"Die E-Mail-Adresse {} wird bereits von einem anderen Benutzer verwendet."
 
 #: admin/customer.py:105
 msgid ""
-"If the customer is member of a group, the customer.price_list_multiplier must "
-"be set to ONE."
+"If the customer is member of a group, the customer.price_list_multiplier "
+"must be set to ONE."
 msgstr ""
 "Wenn der Kunde Mitglied einer Gruppe ist, muss dieser Koeffizient 1 sein."
 
@@ -409,7 +415,7 @@ msgid "The short_basket_name {} is already used by another user."
 msgstr "Dieser Korbname {} ist bereits einem anderen Benutzer zugewiesen."
 
 #: admin/customer.py:312 admin/customer.py:525 admin/customer.py:565
-#: admin/group.py:139 views/accounting_exports_view.py:771
+#: admin/group.py:139 views/accounting_exports_view.py:770
 msgid "Accounting"
 msgstr "Buchhaltung"
 
@@ -449,15 +455,15 @@ msgstr "E-Mails anzeigen"
 msgid "Last sign in"
 msgstr "Letzte Anmeldung"
 
-#: admin/customer.py:430 admin/producer.py:296
+#: admin/customer.py:430 admin/producer.py:297
 msgid "Movements"
 msgstr "Bewegungen"
 
-#: admin/customer.py:444 admin/producer.py:298
+#: admin/customer.py:444 admin/producer.py:299
 msgid "Add movement"
 msgstr "Bewegung hinzufügen"
 
-#: admin/customer.py:451 admin/producer.py:301
+#: admin/customer.py:451 admin/producer.py:302
 msgid "Actions"
 msgstr "Aktionen"
 
@@ -534,10 +540,13 @@ msgid "Accounting reference"
 msgstr "Buchhaltungsreferenz"
 
 #: admin/forms.py:152 admin/permanence_in_preparation.py:269
-#: admin/permanence_in_preparation.py:270 admin/permanence_in_preparation.py:391
-#: admin/permanence_in_preparation.py:394 admin/permanence_in_preparation.py:412
-#: admin/permanence_in_preparation.py:413 models/customer.py:56 models/lut.py:34
-#: models/lut.py:81 models/lut.py:161 models/lut.py:199 models/producer.py:33
+#: admin/permanence_in_preparation.py:270
+#: admin/permanence_in_preparation.py:391
+#: admin/permanence_in_preparation.py:394
+#: admin/permanence_in_preparation.py:412
+#: admin/permanence_in_preparation.py:413 models/customer.py:56
+#: models/lut.py:34 models/lut.py:81 models/lut.py:161 models/lut.py:199
+#: models/producer.py:33
 msgid "Short name"
 msgstr "Kurzname"
 
@@ -558,6 +567,7 @@ msgstr "Vom Produzenten beanspruchter Betrag"
 #: admin/group.py:160 admin/group.py:161
 #: templates/repanier/admin/closing_adjust_oob.html:9
 #: templates/repanier/admin/confirm_invoice.html:211
+#: templates/repanier/dashboard.html:75
 msgid "Members"
 msgstr "Mitglieder"
 
@@ -576,6 +586,10 @@ msgstr "Versandkosten"
 msgid "Minimum order amount for free shipping cost"
 msgstr "Mindestbestellbetrag für kostenlosen Versand"
 
+#: admin/group.py:316 admin/producer.py:397
+msgid "Advanced options"
+msgstr "Erweiterte Optionen"
+
 #: admin/group.py:359
 msgid "Passeport"
 msgstr "Pass"
@@ -588,7 +602,7 @@ msgstr "# Pässe"
 msgid "---------"
 msgstr "---------"
 
-#: admin/permanence_done.py:62 models/offeritem.py:33 models/product.py:157
+#: admin/permanence_done.py:74 models/offeritem.py:33 models/product.py:157
 #: templates/repanier/admin/accounting_exports.html:226
 #: templates/repanier/admin/closing_adjust_basket_partial.html:16
 #: templates/repanier/admin/closing_deposits_partial.html:9
@@ -605,122 +619,124 @@ msgstr "---------"
 msgid "Product"
 msgstr "Produkt"
 
-#: admin/permanence_done.py:67
+#: admin/permanence_done.py:79
 #: templates/repanier/admin/closing_adjust_basket_partial.html:17
 #: templates/repanier/admin/closing_adjust_offer_partial.html:45
 msgid "Qty invoiced"
 msgstr "Abgerechnete Menge"
 
-#: admin/permanence_done.py:423
+#: admin/permanence_done.py:435
 #: templates/admin/repanier/permanencedone/change_list.html:7
 msgid "Import an invoice"
 msgstr "Eine Rechnung importieren"
 
-#: admin/permanence_done.py:437
+#: admin/permanence_done.py:449
 msgid "Import purchases"
 msgstr "Die Verkäufe importieren"
 
-#: admin/permanence_done.py:448 admin/permanence_done.py:1794 admin/tools.py:75
+#: admin/permanence_done.py:460 admin/permanence_done.py:1809 admin/tools.py:75
 #: admin/tools.py:137
 msgid "Action performed."
 msgstr "Aktion durchgeführt."
 
-#: admin/permanence_done.py:460 admin/permanence_done.py:1809
-#: admin/permanence_done.py:1878 models/permanence.py:1789
+#: admin/permanence_done.py:472 admin/permanence_done.py:1824
+#: admin/permanence_done.py:1893 models/permanence.py:1811
 msgid "Offers in payment"
 msgstr "Angebot in Zahlung"
 
-#: admin/permanence_done.py:462
+#: admin/permanence_done.py:474
 msgid "Please confirm the action: cancel delivery."
 msgstr "Bitte bestätigen Sie die Aktion: Lieferung stornieren."
 
-#: admin/permanence_done.py:512
+#: admin/permanence_done.py:524
 msgid "Accounting adjustment added and totals recalculated."
 msgstr "Buchhaltungsanpassung hinzugefügt und Summen neu berechnet."
 
-#: admin/permanence_done.py:795
+#: admin/permanence_done.py:807
 #: templates/repanier/admin/closing_adjust_deposit_partial.html:40
 msgid "Not returned"
 msgstr "Nicht zurückgegeben"
 
-#: admin/permanence_done.py:1168
-#: templates/repanier/admin/closing_adjust_basket_partial.html:77
-#: templates/repanier/admin/closing_adjust_offer_partial.html:111
+#: admin/permanence_done.py:1180 admin/permanence_done.py:1304
+#: templates/repanier/admin/closing_adjust_basket_partial.html:78
+#: templates/repanier/admin/closing_adjust_offer_partial.html:112
 #: templates/repanier/admin/closing_unforeseen_partial.html:21
 #: templates/repanier/admin/closing_zero_invoiced_block.html:33
 msgid "Not delivered"
 msgstr "Nicht geliefert"
 
-#: admin/permanence_done.py:1220
+#: admin/permanence_done.py:1232
 msgid "Unforeseen purchase saved."
 msgstr "Unvorhergesehener Kauf gespeichert."
 
-#: admin/permanence_done.py:1601
+#: admin/permanence_done.py:1615
 msgid "No permanence to process."
 msgstr "Keine Verteilung zu bearbeiten."
 
-#: admin/permanence_done.py:1640
+#: admin/permanence_done.py:1654
 #, python-format
 msgid ""
-"The payment date must be between %(min_payment_date)s and %(max_payment_date)s."
+"The payment date must be between %(min_payment_date)s and "
+"%(max_payment_date)s."
 msgstr ""
-"Das Zahlungsdatum muss zwischen %(min_payment_date)s und %(max_payment_date)s "
-"liegen."
+"Das Zahlungsdatum muss zwischen %(min_payment_date)s und "
+"%(max_payment_date)s liegen."
 
-#: admin/permanence_done.py:1682
+#: admin/permanence_done.py:1696
 msgid "You must select at least one producer."
 msgstr "Sie müssen mindestens einen Produzenten auswählen."
 
-#: admin/permanence_done.py:1811
+#: admin/permanence_done.py:1826
 msgid "Please confirm the action: generate archive."
 msgstr "Bitte bestätigen Sie die Aktion: Archiv erzeugen."
 
-#: admin/permanence_done.py:1836 admin/permanence_done.py:1854
+#: admin/permanence_done.py:1851 admin/permanence_done.py:1869
 msgid "The selected accounting entry has been cancelled"
 msgstr "Der ausgewählte Buchungseintrag wurde storniert"
 
-#: admin/permanence_done.py:1840
+#: admin/permanence_done.py:1855
 msgid "You must first cancel the invoices of {} whose date is {}."
 msgstr "Sie müssen zuerst die Rechnungen von {} mit Datum {} stornieren."
 
-#: admin/permanence_done.py:1850
+#: admin/permanence_done.py:1865
 msgid "You have not selected the last accounting entry"
 msgstr "Sie haben den letzten Buchungseintrag nicht ausgewählt"
 
-#: admin/permanence_done.py:1868
+#: admin/permanence_done.py:1883
 msgid "Archiving has been cancelled"
 msgstr "Die Archivierung wurde abgebrochen"
 
-#: admin/permanence_done.py:1894
+#: admin/permanence_done.py:1909
 msgid "Please confirm the action: cancel the invoices."
 msgstr "Bitte bestätigen Sie die Aktion: die Rechnungen stornieren."
 
-#: admin/permanence_done.py:1904
+#: admin/permanence_done.py:1919
 msgid "Please confirm the action: cancel the archiving."
 msgstr "Bitte bestätigen Sie die Aktion: die Archivierung aufheben."
 
-#: admin/permanence_done.py:1914
+#: admin/permanence_done.py:1929
 msgid "Please confirm the action: restore the delivery."
 msgstr "Bitte bestätigen Sie die Aktion: die Lieferung wiederherstellen."
 
-#: admin/permanence_done.py:1932
+#: admin/permanence_done.py:1947
 msgid "GSM preparation"
 msgstr "GSM-Vorbereitung"
 
-#: admin/permanence_done.py:1945 admin/permanence_done.py:1959
-#: admin/permanence_in_preparation.py:740 admin/permanence_in_preparation.py:751
+#: admin/permanence_done.py:1960 admin/permanence_done.py:1974
+#: admin/permanence_in_preparation.py:740
+#: admin/permanence_in_preparation.py:751
 msgid "Cancel the delivery"
 msgstr "Lieferung stornieren"
 
-#: admin/permanence_done.py:1963 admin/permanence_in_preparation.py:742
+#: admin/permanence_done.py:1978 admin/permanence_in_preparation.py:742
 msgid "To archive"
 msgstr "Archivieren"
 
-#: admin/permanence_done.py:1979
+#: admin/permanence_done.py:1994
 msgid "Put back in cash desk"
 msgstr "Zurück in die Kasse setzen"
 
-#: admin/permanence_done.py:1999 admin/permanence_done.py:2010
+#: admin/permanence_done.py:2014 admin/permanence_done.py:2025
 msgid "Restore"
 msgstr "Wiederherstellen"
 
@@ -740,8 +756,8 @@ msgid ""
 "Orders will close automatically at %(closing)s on that day. Leave empty to "
 "close manually."
 msgstr ""
-"Die Bestellungen werden an diesem Tag um %(closing)s automatisch geschlossen. "
-"Für eine manuelle Schließung leer lassen."
+"Die Bestellungen werden an diesem Tag um %(closing)s automatisch "
+"geschlossen. Für eine manuelle Schließung leer lassen."
 
 #: admin/permanence_in_preparation.py:151
 msgid ""
@@ -755,12 +771,14 @@ msgstr ""
 msgid "The offers are being generated."
 msgstr "Die Bestellungen werden geöffnet."
 
-#: admin/permanence_in_preparation.py:267 admin/permanence_in_preparation.py:268
-#: admin/permanence_in_preparation.py:410 admin/permanence_in_preparation.py:411
-#: admin/permanence_in_preparation.py:436 admin/permanence_in_preparation.py:437
-#: models/customer.py:64 models/item.py:380 models/offeritem.py:21
-#: models/producer.py:41 models/product.py:25 models/staff.py:48
-#: xlsx/xlsx_product.py:63
+#: admin/permanence_in_preparation.py:267
+#: admin/permanence_in_preparation.py:268
+#: admin/permanence_in_preparation.py:410
+#: admin/permanence_in_preparation.py:411
+#: admin/permanence_in_preparation.py:436
+#: admin/permanence_in_preparation.py:437 models/customer.py:64
+#: models/item.py:380 models/offeritem.py:21 models/producer.py:41
+#: models/product.py:25 models/staff.py:48 xlsx/xlsx_product.py:63
 msgid "Long name"
 msgstr "Vollständiger Name"
 
@@ -791,15 +809,16 @@ msgstr ""
 #: admin/permanence_in_preparation.py:397
 #, python-format
 msgid ""
-"Please pay a prepayment of %(payment)s to the bank account %(name)s %(number)s "
-"with communication %(communication)s."
+"Please pay a prepayment of %(payment)s to the bank account %(name)s "
+"%(number)s with communication %(communication)s."
 msgstr ""
 "Bitte überweisen Sie eine Vorauszahlung von %(payment)s auf das Bankkonto "
 "%(name)s %(number)s mit dem Verwendungszweck %(communication)s."
 
 #: admin/permanence_in_preparation.py:423 admin/purchase.py:290
 #: models/deliveryboard.py:18 models/invoice.py:750 models/lut.py:136
-#: models/purchase.py:252 templates/repanier/bootstrap5_delivery_dropdown.html:11
+#: models/purchase.py:252
+#: templates/repanier/bootstrap5_delivery_dropdown.html:11
 #: templates/repanier/customer_invoice_form.html:149
 #: templates/repanier/customer_invoice_form.html:176
 #: xlsx/xlsx_order_customer.py:68
@@ -810,8 +829,9 @@ msgstr "Lieferpunkt"
 msgid "The permanence is back to \"Scheduled\"."
 msgstr "Die Verteilung ist zurück im Status \"Geplant\"."
 
-#: admin/permanence_in_preparation.py:520 admin/permanence_in_preparation.py:551
-#: cms_toolbar.py:158 models/permanence.py:1782
+#: admin/permanence_in_preparation.py:520
+#: admin/permanence_in_preparation.py:551 cms_toolbar.py:171
+#: models/permanence.py:1804
 #: templates/repanier/admin/confirm_cancel_permanence.html:8
 #: templates/repanier/admin/confirm_close_order.html:8
 #: templates/repanier/admin/confirm_generate_permanence.html:13
@@ -854,8 +874,8 @@ msgstr "Die Verteilung '%(source)s' wurde in '%(target)s' zusammengeführt."
 msgid "Merge"
 msgstr "Zusammenführen"
 
-#: admin/permanence_in_preparation.py:676 admin/product.py:481
-#: admin/product.py:614
+#: admin/permanence_in_preparation.py:676 admin/product.py:587
+#: admin/product.py:795
 msgid "Duplicate"
 msgstr "Duplizieren"
 
@@ -910,7 +930,8 @@ msgstr "Speichern Sie die Umfrage zuerst, um Ergebnisse zu sehen."
 msgid "No invitations sent yet."
 msgstr "Noch keine Einladungen versendet."
 
-#: admin/poll.py:383 admin/poll.py:435 xlsx/xlsx_poll.py:98 xlsx/xlsx_poll.py:143
+#: admin/poll.py:383 admin/poll.py:435 xlsx/xlsx_poll.py:98
+#: xlsx/xlsx_poll.py:143
 msgid "No response yet"
 msgstr "Noch keine Antwort"
 
@@ -987,7 +1008,7 @@ msgid "The short_basket_name {} is already used by another producer."
 msgstr "Dieser Name {} ist bereits einem anderen Produzenten zugewiesen."
 
 #: admin/producer.py:128 templates/repanier/producer_invoice_form.html:84
-#: views/accounting_exports_view.py:778
+#: views/accounting_exports_view.py:777
 msgid "Payment"
 msgstr "Zahlung"
 
@@ -995,8 +1016,9 @@ msgstr "Zahlung"
 msgid "Reference site"
 msgstr "Referenz-Website"
 
-#: admin/producer.py:156 admin/product.py:147 admin/product.py:149
-#: admin/product.py:266 admin/product.py:275
+#: admin/producer.py:156 admin/product.py:150 admin/product.py:152
+#: admin/product.py:155 admin/product.py:353 admin/product.py:360
+#: admin/product.py:367
 msgid "The price must be greater than or equal to zero."
 msgstr "Der Preis muss größer oder gleich null sein."
 
@@ -1008,12 +1030,12 @@ msgstr "Die Referenz-Website darf nicht Ihre eigene Website sein."
 msgid "The given short_profile_name is used by another producer."
 msgstr "Dieser Kurzname ist bereits einem anderen Produzenten zugewiesen."
 
-#: admin/producer.py:234 admin/purchase.py:319
-#: views/accounting_exports_view.py:804
+#: admin/producer.py:235 admin/purchase.py:319
+#: views/accounting_exports_view.py:803
 msgid "Customer rate"
 msgstr "Kundentarif"
 
-#: admin/producer.py:241
+#: admin/producer.py:242
 msgid "Export the customer tariff"
 msgstr "Das Kundentarif exportieren"
 
@@ -1021,83 +1043,84 @@ msgstr "Das Kundentarif exportieren"
 msgid "The order unit must be set."
 msgstr "Die Bestellart muss angegeben werden."
 
-#: admin/product.py:163 admin/product.py:301
+#: admin/product.py:169 admin/product.py:400
 msgid "The minimum order quantity must be an integer."
 msgstr ""
-"Die Mindestbestellmenge muss eine ganze Zahl sein (1, 2, 3, ...), da sie eine "
-"Stückzahl darstellt."
+"Die Mindestbestellmenge muss eine ganze Zahl sein (1, 2, 3, ...), da sie "
+"eine Stückzahl darstellt."
 
-#: admin/product.py:169 admin/product.py:309
+#: admin/product.py:175 admin/product.py:409
 msgid "The increment must be an integer."
 msgstr ""
 "Dieser Wert muss eine ganze Zahl sein (1, 2, 3, ...), da er eine Stückzahl "
 "darstellt."
 
-#: admin/product.py:171 admin/product.py:312
+#: admin/product.py:177 admin/product.py:412
 msgid "The stock must be an integer."
 msgstr ""
 "Der Lagerbestand muss eine ganze Zahl sein (1, 2, 3, ...), da er eine "
 "Stückzahl darstellt."
 
-#: admin/product.py:176 admin/product.py:316
+#: admin/product.py:188 admin/product.py:419
 msgid "The minimum order quantity must be greater than zero."
 msgstr "Die Mindestbestellmenge muss größer als null sein."
 
-#: admin/product.py:180 admin/product.py:322
+#: admin/product.py:192 admin/product.py:428
 msgid "The increment must be greater than zero."
 msgstr "Dieser Wert muss größer als null sein."
 
-#: admin/product.py:189
+#: admin/product.py:201
 #, python-format
 msgid "The reference %(reference)s is already used by %(product)s"
 msgstr "Die Referenz %(reference)s ist bereits %(product)s zugewiesen"
 
-#: admin/product.py:242
+#: admin/product.py:322
 msgid "Please select a producer in the filter of the previous screen..."
 msgstr ""
-"Wählen Sie zuerst einen Produzenten über die Filter im vorherigen Bildschirm …"
+"Wählen Sie zuerst einen Produzenten über die Filter im vorherigen Bildschirm "
+"…"
 
-#: admin/product.py:256
+#: admin/product.py:336
 #, python-format
 msgid "The reference is already used by %(product)s"
 msgstr "Die Referenz ist bereits %(product)s zugewiesen"
 
-#: admin/product.py:412
+#: admin/product.py:518
 msgid "Price and unit"
 msgstr "Preis und Einheit"
 
-#: admin/product.py:416
+#: admin/product.py:522
 msgid "Offer and presentation"
 msgstr "Angebot und Darstellung"
 
-#: admin/product.py:461
+#: admin/product.py:567
 msgid "You must select one and only one producer."
 msgstr "Sie können nur einen einzigen Produzenten auswählen."
 
-#: admin/product.py:516
+#: admin/product.py:622
 msgid "Defines how quantity, weight/volume and deposit fields are interpreted."
 msgstr ""
 "Legt fest, wie Mengen-, Gewichts-/Volumen- und Pfandfelder interpretiert "
 "werden."
 
-#: admin/product.py:523 admin/product.py:576
+#: admin/product.py:629 admin/product.py:682
 msgid "Producer price excluding VAT, as configured for this producer."
 msgstr "Erzeugerpreis ohne MwSt., wie für diesen Erzeuger konfiguriert."
 
-#: admin/product.py:527 admin/product.py:579
+#: admin/product.py:633 admin/product.py:685
 msgid "Producer price including VAT, as configured for this producer."
 msgstr "Erzeugerpreis inklusive MwSt., wie für diesen Erzeuger konfiguriert."
 
-#: admin/product.py:554
+#: admin/product.py:660
 msgid "Select a producer..."
 msgstr "Einen Produzenten auswählen..."
 
-#: admin/product.py:616 models/product.py:34 models/product.py:114
+#: admin/product.py:797 models/product.py:34 models/product.py:114
 msgid "In offer"
 msgstr "Im Angebot"
 
-#: admin/purchase.py:98 cms_toolbar.py:147 models/customer.py:609
-#: models/invoice.py:991 views/accounting_exports_view.py:837
+#: admin/purchase.py:98 cms_toolbar.py:160 models/customer.py:609
+#: models/invoice.py:991 views/accounting_exports_view.py:836
 msgid "Customers"
 msgstr "Kunden"
 
@@ -1121,7 +1144,8 @@ msgstr "Menge"
 #: templates/repanier/admin/closing_products_partial.html:38
 #: templates/repanier/customer_invoice_form.html:217
 #: templates/repanier/customer_invoice_form.html:300
-#: xlsx/xlsx_invoice_export.py:124 xlsx/xlsx_offer.py:131 xlsx/xlsx_product.py:60
+#: xlsx/xlsx_invoice_export.py:124 xlsx/xlsx_offer.py:131
+#: xlsx/xlsx_product.py:60
 msgid "Department"
 msgstr "Abteilung"
 
@@ -1199,7 +1223,8 @@ msgstr "Name des Angebots"
 #: admin/staff.py:35
 msgid "Members of the management team must assure at least one function"
 msgstr ""
-"Die Mitglieder des Verwaltungsteams müssen mindestens eine Funktion übernehmen"
+"Die Mitglieder des Verwaltungsteams müssen mindestens eine Funktion "
+"übernehmen"
 
 #: admin/staff.py:46
 msgid ""
@@ -1230,18 +1255,18 @@ msgstr ""
 msgid ""
 "To perform this action, the status of {permanence} must be '{status.label}.'"
 msgstr ""
-"Um diese Aktion auszuführen, muss der Status von {permanence} „{status.label}“ "
-"sein."
+"Um diese Aktion auszuführen, muss der Status von {permanence} "
+"„{status.label}“ sein."
 
 #: admin/tools.py:144
 msgid "Product not found."
 msgstr "Produkt nicht gefunden."
 
-#: apps.py:39 signals/configuration.py:46
+#: apps.py:40 signals/configuration.py:46
 msgid "Permanences"
 msgstr "Verteilungen"
 
-#: apps.py:40
+#: apps.py:41
 msgid "Permanence on "
 msgstr "Verteilung vom "
 
@@ -1252,14 +1277,14 @@ msgid ""
 "%(minutes)d minutes, or ask for a new password right now."
 msgstr ""
 "Ihr Konto ist nach zu vielen fehlgeschlagenen Versuchen gesperrt : versuchen "
-"Sie es in %(minutes)d Minuten erneut, oder fordern Sie jetzt sofort ein neues "
-"Passwort an."
+"Sie es in %(minutes)d Minuten erneut, oder fordern Sie jetzt sofort ein "
+"neues Passwort an."
 
 #: auth_backend.py:227 auth_backend.py:248
 msgid "Your account is temporarily locked"
 msgstr "Ihr Konto ist vorübergehend gesperrt"
 
-#: cms_toolbar.py:55 cms_toolbar.py:221
+#: cms_toolbar.py:55 cms_toolbar.py:234
 msgid "Page"
 msgstr "Seite"
 
@@ -1299,52 +1324,57 @@ msgstr "Verwalten"
 msgid "Parameters ..."
 msgstr "Parameter ..."
 
-#: cms_toolbar.py:94 models/configuration.py:571
+#: cms_toolbar.py:100 xlsx/xlsx_invoice_bank.py:26
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: cms_toolbar.py:107 models/configuration.py:577
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: cms_toolbar.py:99 models/permanence.py:520
+#: cms_toolbar.py:112 models/permanence.py:520
 msgid "Tasks"
 msgstr "Aufgaben"
 
-#: cms_toolbar.py:104
+#: cms_toolbar.py:117
 msgid "Labels"
 msgstr "Labels"
 
-#: cms_toolbar.py:115 models/lut.py:137
+#: cms_toolbar.py:128 models/lut.py:137
 msgid "Delivery points"
 msgstr "Lieferpunkte"
 
-#: cms_toolbar.py:118
+#: cms_toolbar.py:131
 msgid "Emails logs"
 msgstr "E-Mail-Protokoll"
 
-#: cms_toolbar.py:121
+#: cms_toolbar.py:134
 msgid "\"Flash\" ad"
 msgstr "\"Flash\"-Anzeige"
 
-#: cms_toolbar.py:126 models/poll.py:45
+#: cms_toolbar.py:139 models/poll.py:45
 msgid "Polls / Decisions"
 msgstr "Umfragen / Entscheidungen"
 
-#: cms_toolbar.py:133
+#: cms_toolbar.py:146
 msgid "Management team"
 msgstr "Verwaltungsteam"
 
-#: cms_toolbar.py:141 models/group.py:21
+#: cms_toolbar.py:154 models/group.py:21
 msgid "Groups"
 msgstr "Gruppen"
 
-#: cms_toolbar.py:167 models/bankaccount.py:442
+#: cms_toolbar.py:180 models/bankaccount.py:442
 #: templates/admin/repanier/bankaccount/change_list.html:13
 msgid "Bank account transactions"
 msgstr "Kontobewegungen"
 
-#: cms_toolbar.py:177 templates/repanier/admin/confirm_invoice.html:50
+#: cms_toolbar.py:190 templates/repanier/admin/confirm_invoice.html:50
 msgid "Cash desk"
 msgstr "Kasse"
 
-#: cms_toolbar.py:184 templates/admin/repanier/permanencedone/change_list.html:15
+#: cms_toolbar.py:197
+#: templates/admin/repanier/permanencedone/change_list.html:15
 #: templates/repanier/admin/confirm_bank_movement.html:7
 #: templates/repanier/admin/confirm_send_invoice.html:8
 #: templates/repanier/admin/import_invoice.html:7
@@ -1352,23 +1382,23 @@ msgstr "Kasse"
 msgid "Offers history"
 msgstr "Angebotsverlauf"
 
-#: cms_toolbar.py:191 templates/repanier/admin/accounting_exports.html:43
+#: cms_toolbar.py:204 templates/repanier/admin/accounting_exports.html:43
 msgid "Exports"
 msgstr "Exporte"
 
-#: cms_toolbar.py:201
+#: cms_toolbar.py:214
 msgid "User settings"
 msgstr "Benutzereinstellungen"
 
-#: cms_toolbar.py:232 templates/admin/cms/page/tree/base_PCO.html:46
+#: cms_toolbar.py:245 templates/admin/cms/page/tree/base_PCO.html:46
 msgid "Page Tree"
 msgstr "Seitenbaum"
 
-#: cms_toolbar.py:235
+#: cms_toolbar.py:248
 msgid "Files"
 msgstr "Dateien"
 
-#: cms_toolbar.py:240
+#: cms_toolbar.py:253
 msgid "Help"
 msgstr "Hilfe ❓"
 
@@ -1470,7 +1500,7 @@ msgstr "Lose, außerhalb des Korbs"
 msgid "Into the basket"
 msgstr "In den Korb"
 
-#: const.py:98
+#: const.py:105
 msgid ""
 "Sold by the piece without further details (not recommended if the weight or "
 "the litre is available): bouquet of thyme, ..."
@@ -1478,19 +1508,19 @@ msgstr ""
 "Stückweise verkauft ohne nähere Angaben (nicht empfohlen, wenn Gewicht oder "
 "Litervolumen verfügbar sind): Thymiansträußchen, ..."
 
-#: const.py:101
+#: const.py:108
 msgid ""
-"Sold packaged in pack / bag / ravier / ...: 250 gr. of butter, bag of 5 kg of "
-"potatoes, lasagne of 200 gr., ..."
+"Sold packaged in pack / bag / ravier / ...: 250 gr. of butter, bag of 5 kg "
+"of potatoes, lasagne of 200 gr., ..."
 msgstr ""
 "Verpackt verkauft in Packung/Beutel/Schälchen/...: 250 g Butter, 5-kg-Sack "
 "Kartoffeln, 200-g-Lasagne, ..."
 
-#: const.py:103
+#: const.py:110
 msgid "Sold packaged in box of 3 ℓ, bottle of 75 cℓ, ..."
 msgstr "Verpackt verkauft im Bag-in-Box von 3 ℓ, Flasche von 75 cl, ..."
 
-#: const.py:105
+#: const.py:112
 msgid ""
 "Sold packaged in packs without weight or volume: 6 eggs, 12 coffee pads, 6 "
 "praline ballotin, ..."
@@ -1498,13 +1528,13 @@ msgstr ""
 "In Packungen ohne Gewichts- oder Volumenangabe verkauft: 6 Eier, 12 "
 "Kaffeepads, Schachtel mit 6 Pralinen, ..."
 
-#: const.py:107
+#: const.py:114
 msgid "Sold by weight (in kg): bulk vegetables, cheeses / meat cut, ..."
 msgstr ""
-"Nach Gewicht verkauft (in kg): loses Gemüse, angeschnittener Käse / zerlegtes "
-"Fleisch, ..."
+"Nach Gewicht verkauft (in kg): loses Gemüse, angeschnittener Käse / "
+"zerlegtes Fleisch, ..."
 
-#: const.py:109
+#: const.py:116
 msgid ""
 "Sold by the piece, charged according to the actual weight: hamburgers, "
 "pumpkins, ..."
@@ -1512,56 +1542,43 @@ msgstr ""
 "Stückweise verkauft, nach dem tatsächlichen Gewicht abgerechnet: Hamburger, "
 "Kürbisse, ..."
 
-#: const.py:111
+#: const.py:118
 msgid "Sold in volume (in ℓ): non-conditioned liquids"
 msgstr "Nach Volumen verkauft (in ℓ): unverpackte Flüssigkeiten"
 
-#: const.py:112
+#: const.py:119
 msgid "Deposit taken back at the permanence"
 msgstr "Pfand bei der Verteilung zurückgenommen"
 
-#: const.py:113 const.py:125 const.py:212 const.py:222
-#: models/configuration.py:108 models/producer.py:161
-msgid "Membership fee"
-msgstr "Mitgliedsbeitrag"
-
-#: models/configuration.py:118
-msgid "Forced membership fee on"
-msgstr "Erzwungener Mitgliedsbeitrag am"
-
-#: models/configuration.py:119
-msgid "Force a compulsory membership fee from this date."
-msgstr "Ab diesem Datum einen Pflicht-Mitgliedsbeitrag erzwingen."
-
-#: const.py:117
+#: const.py:124
 msgid "Piece"
 msgstr "Stück"
 
-#: const.py:118
+#: const.py:125
 msgid "Piece, fixed weight"
 msgstr "Stück, festes Gewicht"
 
-#: const.py:119
+#: const.py:126
 msgid "Piece, fixed volume"
 msgstr "Stück, festes Volumen"
 
-#: const.py:120
+#: const.py:127
 msgid "Pack / lot"
 msgstr "Packung / Los"
 
-#: const.py:121
+#: const.py:128
 msgid "Per kg"
 msgstr "Pro kg"
 
-#: const.py:122
+#: const.py:129
 msgid "Piece per kg"
 msgstr "Stück pro kg"
 
-#: const.py:123
+#: const.py:130
 msgid "Per litre"
 msgstr "Pro Liter"
 
-#: const.py:124 models/invoice.py:70 models/item.py:90 models/purchase.py:159
+#: const.py:131 models/invoice.py:70 models/item.py:90 models/purchase.py:159
 #: models/purchase.py:240
 #: templates/repanier/admin/closing_adjust_offer_partial.html:32
 #: templates/repanier/customer_invoice_form.html:162
@@ -1573,46 +1590,46 @@ msgstr "Pro Liter"
 msgid "Deposit"
 msgstr "Pfand"
 
-#: const.py:211
+#: const.py:218
 msgid "This is not the latest total"
 msgstr "Dies ist nicht der letzte Saldo"
 
-#: const.py:213 const.py:223
+#: const.py:220 const.py:230
 msgid "Compensation"
 msgstr "Ausgleich"
 
-#: const.py:214 const.py:224
+#: const.py:221 const.py:231
 msgid "Profit"
 msgstr "Gewinn"
 
-#: const.py:215 const.py:225
+#: const.py:222 const.py:232
 msgid "Tax"
 msgstr "Steuer"
 
-#: const.py:216 const.py:226
+#: const.py:223 const.py:233
 msgid "Calculated invoice"
 msgstr "Berechnete Rechnung"
 
-#: const.py:217
+#: const.py:224
 msgid "This is the latest bank total."
 msgstr "Dies ist der letzte Saldo."
 
-#: const.py:221
+#: const.py:228
 msgid "Not latest total"
 msgstr "Nicht letzter Gesamtbetrag"
 
-#: const.py:227
+#: const.py:234
 msgid "Latest total"
 msgstr "Letzter Gesamtbetrag"
 
-#: const.py:232
+#: const.py:239
 msgid ""
 "Regular bank movement or former total no longer marked as the latest total."
 msgstr ""
 "Normale Bankbewegung oder früherer Gesamtbetrag, der nicht mehr als letzter "
 "Gesamtbetrag markiert ist."
 
-#: const.py:235
+#: const.py:242
 msgid ""
 "Accounting movement related to a membership fee. Included in invoice "
 "cancellation movements."
@@ -1620,13 +1637,13 @@ msgstr ""
 "Buchhalterische Bewegung im Zusammenhang mit einem Mitgliedsbeitrag. In "
 "Rechnungsstornobewegungen enthalten."
 
-#: const.py:238
+#: const.py:245
 msgid ""
 "Accounting compensation movement. Included in invoice cancellation movements."
 msgstr ""
 "Buchhalterische Ausgleichsbewegung. In Rechnungsstornobewegungen enthalten."
 
-#: const.py:241
+#: const.py:248
 msgid ""
 "Generated accounting profit movement. Displayed in italics and included in "
 "losses/profits filters and invoice cancellation movements."
@@ -1634,15 +1651,15 @@ msgstr ""
 "Erzeugte buchhalterische Gewinnbewegung. Kursiv angezeigt und in Gewinn/"
 "Verlust-Filtern sowie Rechnungsstornobewegungen enthalten."
 
-#: const.py:244
+#: const.py:251
 msgid ""
 "Generated tax movement. Displayed in italics and included in losses/profits "
 "filters and invoice cancellation movements."
 msgstr ""
-"Erzeugte Steuerbewegung. Kursiv angezeigt und in Gewinn/Verlust-Filtern sowie "
-"Rechnungsstornobewegungen enthalten."
+"Erzeugte Steuerbewegung. Kursiv angezeigt und in Gewinn/Verlust-Filtern "
+"sowie Rechnungsstornobewegungen enthalten."
 
-#: const.py:247
+#: const.py:254
 msgid ""
 "Calculated invoice movement generated during invoicing/closing. Included in "
 "invoice cancellation movements."
@@ -1650,55 +1667,55 @@ msgstr ""
 "Berechnete Rechnungsbewegung, die bei Abrechnung/Abschluss erzeugt wird. In "
 "Rechnungsstornobewegungen enthalten."
 
-#: const.py:250
+#: const.py:257
 msgid ""
-"Latest bank total anchor. Used as the reference total; new movement dates must "
-"be on or after this total date."
+"Latest bank total anchor. Used as the reference total; new movement dates "
+"must be on or after this total date."
 msgstr ""
-"Anker des letzten Bankgesamtbetrags. Wird als Referenzgesamtbetrag verwendet; "
-"Daten neuer Bewegungen müssen an oder nach diesem Datum liegen."
+"Anker des letzten Bankgesamtbetrags. Wird als Referenzgesamtbetrag "
+"verwendet; Daten neuer Bewegungen müssen an oder nach diesem Datum liegen."
 
-#: const.py:255 const.py:264
+#: const.py:262 const.py:271
 msgid "Customer payment"
 msgstr "Zahlung Mitglied"
 
-#: const.py:256 const.py:265
+#: const.py:263 const.py:272
 msgid "Customer refund"
 msgstr "Erstattung Mitglied"
 
-#: const.py:257 const.py:266
+#: const.py:264 const.py:273
 msgid "Producer waiver"
 msgstr "Produzentenverzicht"
 
-#: const.py:258 const.py:267
+#: const.py:265 const.py:274
 msgid "Producer payment"
 msgstr "Zahlung Produzent"
 
-#: const.py:259 const.py:268
+#: const.py:266 const.py:275
 msgid "Group expense"
 msgstr "Gruppenausgabe"
 
-#: const.py:260 const.py:269
+#: const.py:267 const.py:276
 msgid "Group income"
 msgstr "Gruppeneinnahme"
 
-#: const.py:274
+#: const.py:281
 msgid ""
 "Manual movement: payment received from a customer. Requires a customer and "
 "cash-in only."
 msgstr ""
-"Manuelle Bewegung: Zahlung von einem Mitglied erhalten. Erfordert ein Mitglied "
-"und nur Einzahlung."
+"Manuelle Bewegung: Zahlung von einem Mitglied erhalten. Erfordert ein "
+"Mitglied und nur Einzahlung."
 
-#: const.py:277
+#: const.py:284
 msgid ""
-"Manual movement: refund or payment returned to a customer. Requires a customer "
-"and cash-out only."
+"Manual movement: refund or payment returned to a customer. Requires a "
+"customer and cash-out only."
 msgstr ""
 "Manuelle Bewegung: Erstattung oder an ein Mitglied zurückgezahlte Zahlung. "
 "Erfordert ein Mitglied und nur Auszahlung."
 
-#: const.py:280
+#: const.py:287
 msgid ""
 "Manual movement: producer waiver. Requires a producer; cash-out is normal, "
 "cash-in is unusual and must be confirmed."
@@ -1706,16 +1723,16 @@ msgstr ""
 "Manuelle Bewegung: Produzentenverzicht. Erfordert einen Produzenten; "
 "Auszahlung ist normal, Einzahlung ist ungewöhnlich und muss bestätigt werden."
 
-#: const.py:283
+#: const.py:290
 msgid ""
 "Manual movement: payment or regularization to/from a producer. Requires a "
 "producer; cash-out is normal, cash-in is unusual and must be confirmed."
 msgstr ""
-"Manuelle Bewegung: Zahlung oder Ausgleich an/von einen Produzenten. Erfordert "
-"einen Produzenten; Auszahlung ist normal, Einzahlung ist ungewöhnlich und muss "
-"bestätigt werden."
+"Manuelle Bewegung: Zahlung oder Ausgleich an/von einen Produzenten. "
+"Erfordert einen Produzenten; Auszahlung ist normal, Einzahlung ist "
+"ungewöhnlich und muss bestätigt werden."
 
-#: const.py:286
+#: const.py:293
 msgid ""
 "Manual movement: group expense. No customer/producer, cash-out only, no "
 "business invoice."
@@ -1723,68 +1740,69 @@ msgstr ""
 "Manuelle Bewegung: Gruppenausgabe. Kein Mitglied/Produzent, nur Auszahlung, "
 "keine Geschäftsrechnung."
 
-#: const.py:289
+#: const.py:296
 msgid ""
-"Manual movement: group income. No customer/producer, cash-in only, no business "
-"invoice."
+"Manual movement: group income. No customer/producer, cash-in only, no "
+"business invoice."
 msgstr ""
 "Manuelle Bewegung: Gruppeneinnahme. Kein Mitglied/Produzent, nur Einzahlung, "
 "keine Geschäftsrechnung."
 
-#: const.py:294 models/emaillog.py:41 models/purchase.py:245
+#: const.py:301 models/emaillog.py:41 models/purchase.py:245
 #: templates/repanier/admin/accounting_exports.html:157
 #: templates/repanier/admin/accounting_exports.html:197
 #: templates/repanier/admin/accounting_exports.html:211
-#: views/accounting_exports_view.py:201 views/accounting_exports_view.py:552
-#: views/accounting_exports_view.py:563 views/accounting_exports_view.py:580
-#: views/accounting_exports_view.py:591 views/accounting_exports_view.py:605
-#: views/accounting_exports_view.py:635 views/accounting_exports_view.py:650
-#: views/accounting_exports_view.py:662 views/accounting_exports_view.py:682
-#: views/accounting_exports_view.py:693 views/accounting_exports_view.py:707
-#: xlsx/xlsx_accounting_exports.py:209 xlsx/xlsx_accounting_exports.py:246
-#: xlsx/xlsx_accounting_exports.py:301 xlsx/xlsx_accounting_exports.py:427
-#: xlsx/xlsx_accounting_exports.py:846 xlsx/xlsx_invoice_export.py:103
+#: templates/repanier/dashboard.html:104 views/accounting_exports_view.py:201
+#: views/accounting_exports_view.py:552 views/accounting_exports_view.py:563
+#: views/accounting_exports_view.py:580 views/accounting_exports_view.py:591
+#: views/accounting_exports_view.py:605 views/accounting_exports_view.py:635
+#: views/accounting_exports_view.py:650 views/accounting_exports_view.py:662
+#: views/accounting_exports_view.py:682 views/accounting_exports_view.py:693
+#: views/accounting_exports_view.py:707 xlsx/xlsx_accounting_exports.py:209
+#: xlsx/xlsx_accounting_exports.py:246 xlsx/xlsx_accounting_exports.py:301
+#: xlsx/xlsx_accounting_exports.py:427 xlsx/xlsx_accounting_exports.py:846
+#: xlsx/xlsx_invoice_export.py:103
 msgid "Permanence"
 msgstr "Verteilung"
 
-#: const.py:295
+#: const.py:302
 msgid "Closure"
 msgstr "Abschluss"
 
-#: const.py:296 templates/repanier/admin/confirm_invoice.html:66
+#: const.py:303 templates/repanier/admin/confirm_invoice.html:66
 msgid "Delivery"
 msgstr "Lieferung"
 
-#: const.py:297 email/email_order.py:35 models/poll.py:66
+#: const.py:304 email/email_order.py:35 models/poll.py:66
 #: views/btn_confirm_order_ajax.py:38
 msgid "Order"
 msgstr "Bestellung"
 
-#: const.py:298
+#: const.py:305
 msgid "Opening"
 msgstr "Angebot"
 
-#: const.py:299
+#: const.py:306
 msgid "Distribution"
 msgstr "Ausgabe"
 
-#: const.py:314
+#: const.py:321
 msgid "Offer opening"
 msgstr "Angebotsbeginn"
 
-#: const.py:315
+#: const.py:322
 msgid "Order reminder"
 msgstr "Bestellerinnerung"
 
-#: const.py:316 const.py:317
+#: const.py:323 const.py:324
 msgid "Order confirmation"
 msgstr "Bestellbestätigung"
 
-#: const.py:318
+#: const.py:325
 msgid "Invoice / balance"
 msgstr "Rechnung / Saldo"
 
-#: const.py:319 templates/repanier/registration/login.html:89
+#: const.py:326 templates/repanier/registration/login.html:89
 #: templates/repanier/registration/passport_login.html:52
 #: templates/repanier/registration/password_reset_done.html:2
 #: templates/repanier/registration/password_reset_done.html:10
@@ -1793,51 +1811,51 @@ msgstr "Rechnung / Saldo"
 msgid "Password reset"
 msgstr "Neues Passwort"
 
-#: const.py:320
+#: const.py:327
 msgid "Account locked"
 msgstr "Konto gesperrt"
 
-#: const.py:321
+#: const.py:328
 msgid "Admin notification"
 msgstr "Administrationsbenachrichtigung"
 
-#: const.py:322
+#: const.py:329
 msgid "Other"
 msgstr "Sonstiges"
 
-#: const.py:326
+#: const.py:333
 msgid "Sent"
 msgstr "Gesendet"
 
-#: const.py:327
+#: const.py:334
 msgid "Send error"
 msgstr "Sendefehler"
 
-#: const.py:328 templates/repanier/admin/closing_zero_invoiced_block.html:28
+#: const.py:335 templates/repanier/admin/closing_zero_invoiced_block.html:28
 msgid "Delivered"
 msgstr "Zugestellt"
 
-#: const.py:329
+#: const.py:336
 msgid "Opened"
 msgstr "Geöffnet"
 
-#: const.py:330
+#: const.py:337
 msgid "Soft bounce"
 msgstr "Soft Bounce"
 
-#: const.py:331
+#: const.py:338
 msgid "Hard bounce"
 msgstr "Hard Bounce"
 
-#: const.py:332
+#: const.py:339
 msgid "Blocked"
 msgstr "Blockiert"
 
-#: const.py:333
+#: const.py:340
 msgid "Spam"
 msgstr "Spam"
 
-#: const.py:337
+#: const.py:344
 msgid ""
 "Buying group with shared cash / bank account (member balances & producer "
 "payments)"
@@ -1845,14 +1863,14 @@ msgstr ""
 "Einkaufsgemeinschaft mit gemeinsamer Kasse / Bankkonto (Mitgliederguthaben & "
 "Zahlungen an Erzeuger)"
 
-#: const.py:340
+#: const.py:347
 msgid ""
 "Direct-selling producer (no central cash account, payment collected by "
 "producer)"
 msgstr ""
 "Direktvermarkter (keine zentrale Kasse, Zahlungseinzug durch den Erzeuger)"
 
-#: const.py:343
+#: const.py:350
 msgid "Simple orders without accounting tracking"
 msgstr "Einfache Bestellungen ohne Buchhaltungsnachverfolgung"
 
@@ -1873,12 +1891,13 @@ msgid ""
 "Debug mode with REPANIER_SETTINGS_BCC_ALL_EMAIL_TO. This email will be sent "
 "to: {}"
 msgstr ""
-"Debugmodus mit REPANIER_SETTINGS_BCC_ALL_EMAIL_TO. Diese E-Mail wird gesendet "
-"an: {}"
+"Debugmodus mit REPANIER_SETTINGS_BCC_ALL_EMAIL_TO. Diese E-Mail wird "
+"gesendet an: {}"
 
 #: email/email.py:315
 msgid ""
-"Debug mode without REPANIER_SETTINGS_BCC_ALL_EMAIL_TO : No email will be sent."
+"Debug mode without REPANIER_SETTINGS_BCC_ALL_EMAIL_TO : No email will be "
+"sent."
 msgstr ""
 "Debugmodus ohne REPANIER_SETTINGS_BCC_ALL_EMAIL_TO. Es wird keine E-Mail "
 "gesendet."
@@ -1890,7 +1909,8 @@ msgstr ""
 "Verwaltungsteams gesendet."
 
 #: email/email.py:331
-msgid "This email will be sent to customers or producers depending of the case."
+msgid ""
+"This email will be sent to customers or producers depending of the case."
 msgstr ""
 "Diese E-Mail wird je nach Fall an die Kunden oder die Produzenten gesendet."
 
@@ -1936,8 +1956,8 @@ msgid ""
 "⚠ Mail not sent to our producer {} because the minimum order value has not "
 "been reached."
 msgstr ""
-"⚠ Keine E-Mail an unseren Produzenten {} gesendet, weil der Mindestbestellwert "
-"nicht erreicht wurde."
+"⚠ Keine E-Mail an unseren Produzenten {} gesendet, weil der "
+"Mindestbestellwert nicht erreicht wurde."
 
 #: email/email_order.py:282 templates/repanier/customer_invoice_form.html:27
 #: templates/repanier/order_confirmation_box.html:37
@@ -2062,8 +2082,8 @@ msgstr "Diese ungewöhnliche Betragsrichtung erfordert eine Bestätigung."
 #: models/bankaccount.py:225
 msgid "A group expense must not be assigned to a customer or producer."
 msgstr ""
-"Eine Gruppenausgabe darf weder einem Kunden noch einem Produzenten zugewiesen "
-"werden."
+"Eine Gruppenausgabe darf weder einem Kunden noch einem Produzenten "
+"zugewiesen werden."
 
 #: models/bankaccount.py:229
 msgid "A group expense requires cash-out only."
@@ -2076,8 +2096,8 @@ msgstr "Eine Gruppenausgabe darf keine Geschäftsrechnung verwenden."
 #: models/bankaccount.py:239
 msgid "A group income must not be assigned to a customer or producer."
 msgstr ""
-"Eine Gruppeneinnahme darf weder einem Kunden noch einem Produzenten zugewiesen "
-"werden."
+"Eine Gruppeneinnahme darf weder einem Kunden noch einem Produzenten "
+"zugewiesen werden."
 
 #: models/bankaccount.py:243
 msgid "A group income requires cash-in only."
@@ -2134,7 +2154,8 @@ msgstr "0 bedeutet: nie einen Hinweis anzeigen."
 
 #: models/configuration.py:67
 msgid "Send each customer an email with the orders of the whole group"
-msgstr "Sende jedem Kunden eine E-Mail mit den Bestellungen der gesamten Gruppe"
+msgstr ""
+"Sende jedem Kunden eine E-Mail mit den Bestellungen der gesamten Gruppe"
 
 #: models/configuration.py:70
 msgid "Send an order distribution email to members registered for a task"
@@ -2160,8 +2181,8 @@ msgstr "Uhrzeit für den automatischen Bestellschluss"
 
 #: models/configuration.py:83
 msgid ""
-"Fixed time of day at which orders close when an automatic closing date is set "
-"on an offer."
+"Fixed time of day at which orders close when an automatic closing date is "
+"set on an offer."
 msgstr ""
 "Uhrzeit des Bestellschlusses, wenn für ein Angebot ein automatisches "
 "Schlussdatum festgelegt ist."
@@ -2177,8 +2198,8 @@ msgstr "Der Wert 0 deaktiviert die automatische Erinnerung vor Bestellschluss."
 #: models/configuration.py:95
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
 msgstr ""
-"Die Erinnerung vor Bestellschluss nur an Mitglieder senden, die auf „Erinnern“ "
-"geklickt haben"
+"Die Erinnerung vor Bestellschluss nur an Mitglieder senden, die auf "
+"„Erinnern“ geklickt haben"
 
 #: models/configuration.py:99 models/producer.py:70
 msgid "Bank account"
@@ -2198,104 +2219,115 @@ msgstr ""
 "Anzahl der durch den Mitgliedsbeitrag abgedeckten Monate. 0 bedeutet: kein "
 "Mitgliedsbeitrag."
 
-#: models/configuration.py:129
+#: models/configuration.py:119
+msgid "Forced membership fee on"
+msgstr "Erzwungener Mitgliedsbeitrag am"
+
+#: models/configuration.py:120
+msgid "Force a compulsory membership fee from this date."
+msgstr "Ab diesem Datum einen Pflicht-Mitgliedsbeitrag erzwingen."
+
+#: models/configuration.py:135
 msgid "How to register"
 msgstr "Meldung, die erklärt, wie ein \"Kunden\"-Konto erstellt wird"
 
-#: models/configuration.py:136
+#: models/configuration.py:142
 #: templates/repanier/admin/confirm_open_order.html:34
-msgid "Contents of the order opening email sent to consumers authorized to order"
+msgid ""
+"Contents of the order opening email sent to consumers authorized to order"
 msgstr ""
 "Inhalt der E-Mail zur Öffnung der Bestellungen, gesendet an die "
 "bestellberechtigten Kunden"
 
-#: models/configuration.py:143
+#: models/configuration.py:149
 msgid "Content of the order confirmation email sent to the consumers concerned"
 msgstr ""
 "Inhalt der Bestellbestätigungs-E-Mail, gesendet an die betroffenen Kunden"
 
-#: models/configuration.py:151
+#: models/configuration.py:157
 #: templates/repanier/admin/confirm_open_order.html:69
 msgid ""
 "Content of the email in case of cancellation of the order sent to the "
 "consumers concerned"
 msgstr ""
-"Inhalt der E-Mail bei Stornierung der Bestellung, gesendet an die betroffenen "
-"Kunden"
+"Inhalt der E-Mail bei Stornierung der Bestellung, gesendet an die "
+"betroffenen Kunden"
 
-#: models/configuration.py:160
+#: models/configuration.py:166
 msgid ""
-"Content of the order distribution email sent to the members enrolled to a task"
+"Content of the order distribution email sent to the members enrolled to a "
+"task"
 msgstr ""
 "Inhalt der E-Mail mit der Ausgabe der Bestellungen, gesendet an die für eine "
 "Aufgabe eingeschriebenen Mitglieder"
 
-#: models/configuration.py:168
+#: models/configuration.py:174
 msgid "Content of the order confirmation email sent to the producers concerned"
 msgstr ""
-"Inhalt der Bestellbestätigungs-E-Mail, gesendet an die betroffenen Produzenten"
+"Inhalt der Bestellbestätigungs-E-Mail, gesendet an die betroffenen "
+"Produzenten"
 
-#: models/configuration.py:175
+#: models/configuration.py:181
 msgid "Accounting mode"
 msgstr "Buchhaltungsmodus"
 
-#: models/configuration.py:180
+#: models/configuration.py:186
 msgid ""
 "Adapts the accounting workflow, closing screens and toolbar menus to the "
 "group's organization."
 msgstr ""
-"Passt den Buchhaltungsablauf, Abschlussmasken und Werkzeugleistenmenüs an die "
-"Organisation der Gruppe an."
+"Passt den Buchhaltungsablauf, Abschlussmasken und Werkzeugleistenmenüs an "
+"die Organisation der Gruppe an."
 
-#: models/configuration.py:184
+#: models/configuration.py:190
 msgid "Enable member groups / delivery points"
 msgstr "Mitgliedergruppen / Lieferstellen aktivieren"
 
-#: models/configuration.py:187
+#: models/configuration.py:193
 msgid ""
 "Displays group and delivery point management in the toolbar and order forms."
 msgstr ""
 "Zeigt die Verwaltung von Gruppen und Lieferstellen in der Werkzeugleiste und "
 "den Bestellformularen an."
 
-#: models/configuration.py:191
+#: models/configuration.py:197
 msgid "Enable producers preparation by basket"
 msgstr "Vorbereitung durch Erzeuger nach Korb aktivieren"
 
-#: models/configuration.py:194
+#: models/configuration.py:200
 msgid "Displays the 'preparation by basket' option on producer records."
 msgstr ""
 "Zeigt die Option «Vorbereitung nach Korb» bei den Erzeugerdatensätzen an."
 
-#: models/configuration.py:198
+#: models/configuration.py:204
 msgid "Enable returnable deposits"
 msgstr "Pfand aktivieren"
 
-#: models/configuration.py:201
+#: models/configuration.py:207
 msgid "Displays deposit fields and columns on products, orders and exports."
 msgstr ""
 "Zeigt Pfandfelder und -spalten bei Produkten, Bestellungen und Exporten an."
 
-#: models/configuration.py:205
+#: models/configuration.py:211
 msgid "Enable mobile preparation"
 msgstr "Mobile Vorbereitung aktivieren"
 
-#: models/configuration.py:208
+#: models/configuration.py:214
 msgid "Enables the signed GSM preparation page."
 msgstr "Aktiviert die signierte GSM-Vorbereitungsseite."
 
-#: models/configuration.py:219
+#: models/configuration.py:225
 msgid "Preparation by basket cannot be enabled in simple orders mode."
 msgstr ""
 "Vorbereitung nach Korb kann im einfachen Bestellmodus nicht aktiviert werden."
 
-#: models/configuration.py:223
+#: models/configuration.py:229
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
 msgstr ""
 "Mobile Vorbereitung kann im einfachen Bestellmodus nicht für den Abschluss "
 "verwendet werden."
 
-#: models/configuration.py:369 templates/admin/cms/page/tree/base_PCO.html:23
+#: models/configuration.py:375 templates/admin/cms/page/tree/base_PCO.html:23
 #: templates/admin/delete_confirmation.html:9
 #: templates/admin/delete_selected_confirmation.html:9
 #: templates/repanier/registration/unsubscribe.html:14
@@ -2303,131 +2335,131 @@ msgstr ""
 msgid "Home"
 msgstr "Startseite"
 
-#: models/configuration.py:428
+#: models/configuration.py:434
 msgid "Vegetable"
 msgstr "Gemüse"
 
-#: models/configuration.py:430
+#: models/configuration.py:436
 msgid "Fruit"
 msgstr "Obst"
 
-#: models/configuration.py:431
+#: models/configuration.py:437
 msgid "Bakery"
 msgstr "Bäckerei"
 
-#: models/configuration.py:433
+#: models/configuration.py:439
 msgid "Flour"
 msgstr "Mehl"
 
-#: models/configuration.py:436
+#: models/configuration.py:442
 msgid "Bread"
 msgstr "Brot"
 
-#: models/configuration.py:439
+#: models/configuration.py:445
 msgid "Pastry"
 msgstr "Gebäck"
 
-#: models/configuration.py:442
+#: models/configuration.py:448
 msgid "Butchery"
 msgstr "Fleischerei"
 
-#: models/configuration.py:445
+#: models/configuration.py:451
 msgid "Delicatessen"
 msgstr "Wurstwaren"
 
-#: models/configuration.py:448
+#: models/configuration.py:454
 msgid "Chicken"
 msgstr "Geflügel"
 
-#: models/configuration.py:451
+#: models/configuration.py:457
 msgid "Pork"
 msgstr "Schweinefleisch"
 
-#: models/configuration.py:454
+#: models/configuration.py:460
 msgid "Beef"
 msgstr "Rindfleisch"
 
-#: models/configuration.py:457
+#: models/configuration.py:463
 msgid "Beef and pork"
 msgstr "Schweine- und Rindfleisch"
 
-#: models/configuration.py:460
+#: models/configuration.py:466
 msgid "Lamb"
 msgstr "Lammfleisch"
 
-#: models/configuration.py:463
+#: models/configuration.py:469
 msgid "Grocery"
 msgstr "Lebensmittel"
 
-#: models/configuration.py:466
+#: models/configuration.py:472
 msgid "Cookie"
 msgstr "Keks"
 
-#: models/configuration.py:469
+#: models/configuration.py:475
 msgid "Creamery"
 msgstr "Molkerei"
 
-#: models/configuration.py:472
+#: models/configuration.py:478
 msgid "Dairy"
 msgstr "Milchprodukte"
 
-#: models/configuration.py:475
+#: models/configuration.py:481
 msgid "Cow cheese"
 msgstr "Kuhkäse"
 
-#: models/configuration.py:478
+#: models/configuration.py:484
 msgid "Goat cheese"
 msgstr "Ziegenkäse"
 
-#: models/configuration.py:481
+#: models/configuration.py:487
 msgid "Sheep cheese"
 msgstr "Schafskäse"
 
-#: models/configuration.py:484
+#: models/configuration.py:490
 msgid "Mixed cheese"
 msgstr "Mischkäse"
 
-#: models/configuration.py:487
+#: models/configuration.py:493
 msgid "Icecream"
 msgstr "Speiseeis"
 
-#: models/configuration.py:490
+#: models/configuration.py:496
 msgid "Cup of icecream"
 msgstr "Eis pro Becher"
 
-#: models/configuration.py:493
+#: models/configuration.py:499
 msgid "Icecream per liter"
 msgstr "Eis pro Liter"
 
-#: models/configuration.py:496
+#: models/configuration.py:502
 msgid "Icecream in frisco"
 msgstr "Eis im Frisco"
 
-#: models/configuration.py:498
+#: models/configuration.py:504
 msgid "Drink"
 msgstr "Getränk"
 
-#: models/configuration.py:500
+#: models/configuration.py:506
 msgid "Juice"
 msgstr "Saft"
 
-#: models/configuration.py:503
+#: models/configuration.py:509
 msgid "Coffee"
 msgstr "Kaffee"
 
-#: models/configuration.py:506
+#: models/configuration.py:512
 msgid "Tea"
 msgstr "Tee"
 
-#: models/configuration.py:509
+#: models/configuration.py:515
 msgid "Herbal tea"
 msgstr "Kräutertee"
 
-#: models/configuration.py:512
+#: models/configuration.py:518
 msgid "Wine"
 msgstr "Wein"
 
-#: models/configuration.py:572
+#: models/configuration.py:578
 msgid "Configurations"
 msgstr "Konfiguration"
 
@@ -2484,8 +2516,8 @@ msgstr "Mitgliedsbeitrag zu erneuern am"
 msgid ""
 "Coefficient applied to the producer tariff to calculate the customer tariff"
 msgstr ""
-"Koeffizient, der auf das Produzententarif angewendet wird, um das Kundentarif "
-"zu berechnen"
+"Koeffizient, der auf das Produzententarif angewendet wird, um das "
+"Kundentarif zu berechnen"
 
 #: models/customer.py:107
 msgid "This multiplier is applied to each product ordered by this customer."
@@ -2507,11 +2539,11 @@ msgstr "Mitglieder akzeptieren, die über den Repanier-Pass eintreffen"
 
 #: models/customer.py:133
 msgid ""
-"Only a group which accepts them sees its members arriving from another site of "
-"the family placed here by the passport."
+"Only a group which accepts them sees its members arriving from another site "
+"of the family placed here by the passport."
 msgstr ""
-"Nur eine Gruppe, die sie akzeptiert, sieht ihre Mitglieder, die über den Pass "
-"von einer anderen Website der Familie hierher gelangen."
+"Nur eine Gruppe, die sie akzeptiert, sieht ihre Mitglieder, die über den "
+"Pass von einer anderen Website der Familie hierher gelangen."
 
 #: models/customer.py:140 models/customer.py:155 models/group.py:20
 #: models/invoice.py:198 models/lut.py:96 models/producer.py:432
@@ -2526,7 +2558,8 @@ msgid "Group"
 msgstr "Gruppe"
 
 #: models/customer.py:146 models/item.py:123 models/lut.py:50 models/lut.py:89
-#: models/lut.py:159 models/lut.py:215 models/producer.py:134 models/staff.py:75
+#: models/lut.py:159 models/lut.py:215 models/producer.py:134
+#: models/staff.py:75
 msgid "Active"
 msgstr "Aktiv"
 
@@ -2547,8 +2580,8 @@ msgid ""
 "When enabled, Repanier shows additional guidance to help this user operate "
 "safely."
 msgstr ""
-"Wenn aktiviert, zeigt Repanier zusätzliche Hinweise an, damit dieser Benutzer "
-"sicher arbeiten kann."
+"Wenn aktiviert, zeigt Repanier zusätzliche Hinweise an, damit dieser "
+"Benutzer sicher arbeiten kann."
 
 #: models/customer.py:168
 msgid "Valid email"
@@ -2581,7 +2614,8 @@ msgstr "Einkäufe in den letzten 12 Monaten"
 #: models/customer.py:505
 msgid ""
 "Order confirmed. An email containing this order summary has been sent to {}."
-msgstr "Bestellung bestätigt: eine Zusammenfassungs-E-Mail wurde an {} gesendet."
+msgstr ""
+"Bestellung bestätigt: eine Zusammenfassungs-E-Mail wurde an {} gesendet."
 
 #: models/customer.py:509
 msgid "An email containing this order summary has been sent to {}."
@@ -2685,8 +2719,8 @@ msgid "Date previous balance"
 msgstr "Stichtag des zuletzt abgerechneten Saldos"
 
 #: models/invoice.py:42 templates/repanier/customer_invoice_form.html:12
-#: templates/repanier/producer_invoice_form.html:36 xlsx/xlsx_invoice_bank.py:72
-#: xlsx/xlsx_invoice_bank.py:127
+#: templates/repanier/producer_invoice_form.html:36
+#: xlsx/xlsx_invoice_bank.py:72 xlsx/xlsx_invoice_bank.py:127
 msgid "Previous balance"
 msgstr "Vorheriger Saldo"
 
@@ -2707,9 +2741,9 @@ msgid "Transport to add"
 msgstr "Hinzuzufügender Transport"
 
 #: models/invoice.py:64 models/item.py:84 models/item.py:87
-#: models/purchase.py:153 models/purchase.py:156 xlsx/xlsx_invoice_export.py:180
-#: xlsx/xlsx_invoice_export.py:211 xlsx/xlsx_product.py:64
-#: xlsx/xlsx_purchase_export.py:56
+#: models/purchase.py:153 models/purchase.py:156
+#: xlsx/xlsx_invoice_export.py:180 xlsx/xlsx_invoice_export.py:211
+#: xlsx/xlsx_product.py:64 xlsx/xlsx_purchase_export.py:56
 msgid "VAT"
 msgstr "MwSt"
 
@@ -2738,8 +2772,8 @@ msgid ""
 "Delivery point coefficient applied to the producer tariff to calculate the "
 "customer tariff"
 msgstr ""
-"Koeffizient, der auf das Produzententarif angewendet wird, um das Kundentarif "
-"für diesen Lieferpunkt zu berechnen"
+"Koeffizient, der auf das Produzententarif angewendet wird, um das "
+"Kundentarif für diesen Lieferpunkt zu berechnen"
 
 #: models/invoice.py:192
 msgid "This is the minimum order amount to avoid shipping cost."
@@ -2774,8 +2808,8 @@ msgstr "Sie können nicht bestellen, weil kein Lieferpunkt für Sie offen ist."
 #: models/invoice.py:476
 #, python-format
 msgid ""
-"The shipping costs for this delivery point amount to %(transport)s for orders "
-"of less than %(min_transport)s."
+"The shipping costs for this delivery point amount to %(transport)s for "
+"orders of less than %(min_transport)s."
 msgstr ""
 "Die Versandkosten für diesen Lieferpunkt betragen %(transport)s für "
 "Bestellungen unter %(min_transport)s."
@@ -2814,7 +2848,8 @@ msgstr "Zeilensumme"
 #: templates/repanier/producer_invoice_form.html:115
 #: xlsx/xlsx_accounting_exports.py:308 xlsx/xlsx_invoice_export.py:247
 #: xlsx/xlsx_invoice_import.py:70 xlsx/xlsx_order_producer.py:39
-#: xlsx/xlsx_order_producer.py:398 xlsx/xlsx_product.py:59 xlsx/xlsx_stock.py:61
+#: xlsx/xlsx_order_producer.py:398 xlsx/xlsx_product.py:59
+#: xlsx/xlsx_stock.py:61
 msgid "Reference"
 msgstr "Referenz"
 
@@ -2924,7 +2959,8 @@ msgstr "Die Gruppe zentralisiert die Zahlungen"
 
 #: models/lut.py:209
 msgid "This task constitutes a participation in the activities of the group"
-msgstr "Diese Aufgabe stellt eine Beteiligung an den Aktivitäten der Gruppe dar"
+msgstr ""
+"Diese Aufgabe stellt eine Beteiligung an den Aktivitäten der Gruppe dar"
 
 #: models/lut.py:213
 msgid "Customers can register for this task"
@@ -2984,7 +3020,8 @@ msgstr "Begleitmeldung zum Angebot"
 
 #: models/permanence.py:71
 msgid ""
-"This message is sent by mail to all customers when opening the order or on top."
+"This message is sent by mail to all customers when opening the order or on "
+"top."
 msgstr ""
 "Bei der Öffnung der Bestellungen wird diese Meldung an jeden "
 "bestellberechtigten Kunden der Gruppe gesendet. Sie wird auch oben auf dem "
@@ -2999,8 +3036,8 @@ msgid ""
 "When orders are closed, this e-mail is sent to customers who have placed an "
 "order"
 msgstr ""
-"Beim Schließen der Bestellungen wird diese E-Mail an die Kunden gesendet, die "
-"bestellt haben"
+"Beim Schließen der Bestellungen wird diese E-Mail an die Kunden gesendet, "
+"die bestellt haben"
 
 #: models/permanence.py:94
 msgid "Enable GSM preparation"
@@ -3042,36 +3079,36 @@ msgstr "Einkäufe von"
 msgid "Manage purchases"
 msgstr "Verwaltung der Einkäufe"
 
-#: models/permanence.py:1398
+#: models/permanence.py:1420
 #, python-format
 msgid "Delivery %(current_site)s - %(permanence)s. Thanks!"
 msgstr "Lieferung %(current_site)s - %(permanence)s. Danke!"
 
-#: models/permanence.py:1405
+#: models/permanence.py:1427
 #, python-format
 msgid ""
 "Deliveries %(current_site)s - up to the %(permanence)s (included). Thanks!"
 msgstr ""
 "Lieferungen %(current_site)s - bis einschließlich der %(permanence)s. Danke!"
 
-#: models/permanence.py:1427
+#: models/permanence.py:1449
 #, python-format
 msgid "Correction %(producer)s"
 msgstr "Korrektur %(producer)s"
 
-#: models/permanence.py:1675
+#: models/permanence.py:1697
 msgid "Error, call helpdesk"
 msgstr "Fehler: kontaktieren Sie Ihren Helpdesk"
 
-#: models/permanence.py:1730
+#: models/permanence.py:1752
 msgid "Sales"
 msgstr "Verkäufe"
 
-#: models/permanence.py:1781
+#: models/permanence.py:1803
 msgid "Offer in preparation"
 msgstr "Angebot in Vorbereitung"
 
-#: models/permanence.py:1788
+#: models/permanence.py:1810
 msgid "Offer in payment"
 msgstr "Angebot in Zahlung"
 
@@ -3254,8 +3291,8 @@ msgstr "Die Preise der Produkte dieses Produzenten werden ohne MwSt erfasst"
 
 #: models/producer.py:94
 msgid ""
-"In the lists sent to the producer, classify the products by reference and not "
-"in alphabetical order"
+"In the lists sent to the producer, classify the products by reference and "
+"not in alphabetical order"
 msgstr ""
 "Die Produkte in den an den Produzenten gesendeten Listen nach Referenz und "
 "nicht alphabetisch sortieren"
@@ -3392,7 +3429,7 @@ msgstr "Einkauf"
 #: templates/admin/repanier/purchase/change_list.html:7
 #: templates/repanier/customer_history_form.html:114
 #: templates/repanier/producer_invoice_form.html:45
-#: views/accounting_exports_view.py:817 views/download_customer_invoice.py:43
+#: views/accounting_exports_view.py:816 views/download_customer_invoice.py:43
 msgid "Purchases"
 msgstr "Einkäufe"
 
@@ -3443,14 +3480,14 @@ msgstr "Verantwortliche"
 #: permanence_merge.py:61
 msgid "The target and source permanences must be different."
 msgstr ""
-"Die Zielverteilung muss geplant, geschlossen oder an die Produzenten gesendet "
-"sein."
+"Die Zielverteilung muss geplant, geschlossen oder an die Produzenten "
+"gesendet sein."
 
 #: permanence_merge.py:64
 msgid "The target permanence must be scheduled, closed or sent to producers."
 msgstr ""
-"Die Zielverteilung muss geplant, geschlossen oder an die Produzenten gesendet "
-"sein."
+"Die Zielverteilung muss geplant, geschlossen oder an die Produzenten "
+"gesendet sein."
 
 #: permanence_merge.py:68
 msgid ""
@@ -3483,10 +3520,11 @@ msgstr ""
 #: permanence_merge.py:83
 #, python-format
 msgid ""
-"The %(label)s permanence has child permanences from a split. Merge is blocked."
+"The %(label)s permanence has child permanences from a split. Merge is "
+"blocked."
 msgstr ""
-"Die %(label)s Verteilung hat untergeordnete Verteilungen aus einer Aufteilung. "
-"Die Zusammenführung ist blockiert."
+"Die %(label)s Verteilung hat untergeordnete Verteilungen aus einer "
+"Aufteilung. Die Zusammenführung ist blockiert."
 
 #: permanence_merge.py:88
 msgid "Both permanences must use the same delivery mode."
@@ -3494,20 +3532,21 @@ msgstr "Beide Verteilungen müssen denselben Liefermodus verwenden."
 
 #: permanence_merge.py:92
 msgid "Both permanences must have the same status before merging."
-msgstr "Beide Verteilungen müssen vor dem Zusammenführen denselben Status haben."
+msgstr ""
+"Beide Verteilungen müssen vor dem Zusammenführen denselben Status haben."
 
 #: permanence_merge.py:144
 msgid ""
 "A customer has a different delivery point in the source and target "
 "permanences. Merge is blocked."
 msgstr ""
-"Ein Kunde hat in der Quell- und Zielverteilung einen anderen Abgabepunkt. Die "
-"Zusammenführung ist blockiert."
+"Ein Kunde hat in der Quell- und Zielverteilung einen anderen Abgabepunkt. "
+"Die Zusammenführung ist blockiert."
 
 #: permanence_merge.py:177
 msgid ""
-"A customer is charged differently in the source and target permanences. Merge "
-"is blocked."
+"A customer is charged differently in the source and target permanences. "
+"Merge is blocked."
 msgstr ""
 "Ein Kunde wird in der Quell- und Zielverteilung unterschiedlich abgerechnet. "
 "Die Zusammenführung ist blockiert."
@@ -3530,8 +3569,8 @@ msgid ""
 "Product '%(product)s' has incompatible accounting attributes between "
 "permanences. Merge is blocked."
 msgstr ""
-"Das Produkt „%(product)s“ hat inkompatible Buchhaltungsattribute zwischen den "
-"Verteilungen. Die Zusammenführung ist blockiert."
+"Das Produkt „%(product)s“ hat inkompatible Buchhaltungsattribute zwischen "
+"den Verteilungen. Die Zusammenführung ist blockiert."
 
 #: permanence_merge.py:478
 msgid "Source permanence still contains purchases after merge."
@@ -3557,7 +3596,8 @@ msgstr "Repanier erkennt das Format dieser Datei nicht."
 msgid ""
 "A picture with the same file name already exists. This picture will not "
 "replace it."
-msgstr "Repanier hat ein Foto übernommen, das bereits denselben Dateinamen trug."
+msgstr ""
+"Repanier hat ein Foto übernommen, das bereits denselben Dateinamen trug."
 
 #: picture/views.py:65
 msgid "The file size is too big."
@@ -3655,12 +3695,12 @@ msgstr ""
 
 #: templates/500.html:55
 msgid ""
-"You will eventually be contacted in case further details of the action you are "
-"making would be needed to understand the cause of the error"
+"You will eventually be contacted in case further details of the action you "
+"are making would be needed to understand the cause of the error"
 msgstr ""
 "Sie werden möglicherweise kontaktiert, falls weitere Details zur Aktion, die "
-"Sie gerade ausgeführt haben, erforderlich sind, um die Ursache des Fehlers zu "
-"verstehen"
+"Sie gerade ausgeführt haben, erforderlich sind, um die Ursache des Fehlers "
+"zu verstehen"
 
 #: templates/admin/actions_test.html:13
 msgid "Run the selected action"
@@ -3710,7 +3750,8 @@ msgstr "Seitenliste"
 #: templates/admin/cms/page/tree/base_PCO.html:60
 #: templates/admin/cms/page/tree/base_PCO.html:89
 #: templates/admin/search_form.html:7 templates/cms_order_page.html:90
-#: templates/repanier/order_filter.html:26 templates/repanier/who_is_who.html:13
+#: templates/repanier/order_filter.html:26
+#: templates/repanier/who_is_who.html:13
 msgid "Search"
 msgstr "Suchen"
 
@@ -3903,8 +3944,8 @@ msgid ""
 "Deleting the selected %(objects_name)s would require deleting the following "
 "protected related objects:"
 msgstr ""
-"Das Löschen des ausgewählten %(objects_name)s würde das Löschen der folgenden "
-"geschützten verknüpften Objekte erfordern:"
+"Das Löschen des ausgewählten %(objects_name)s würde das Löschen der "
+"folgenden geschützten verknüpften Objekte erfordern:"
 
 #: templates/admin/delete_selected_confirmation.html:35
 #, python-format
@@ -3937,11 +3978,11 @@ msgstr "Importieren"
 msgid "Show all"
 msgstr "Alle anzeigen"
 
-#: templates/admin/pagination.html:21
+#: templates/admin/pagination.html:18
 #: templates/admin/repanier/purchase/submit_line.html:5
-#: templates/repanier/admin/closing_adjust_basket_partial.html:76
+#: templates/repanier/admin/closing_adjust_basket_partial.html:77
 #: templates/repanier/admin/closing_adjust_deposit_partial.html:39
-#: templates/repanier/admin/closing_adjust_offer_partial.html:110
+#: templates/repanier/admin/closing_adjust_offer_partial.html:111
 #: templates/repanier/admin/closing_unforeseen_partial.html:15
 msgid "Save"
 msgstr "Speichern"
@@ -3998,11 +4039,11 @@ msgstr "Website wechseln"
 
 #: templates/cms_order_page.html:26
 msgid ""
-"The ordering functionality is not activated in your account. <br> If you wish "
-"to order, please contact the managers of your group."
+"The ordering functionality is not activated in your account. <br> If you "
+"wish to order, please contact the managers of your group."
 msgstr ""
-"Die Bestellfunktion ist auf Ihrem Konto nicht aktiviert.<br>Wenn Sie bestellen "
-"möchten, wenden Sie sich an die Verantwortlichen Ihrer Gruppe."
+"Die Bestellfunktion ist auf Ihrem Konto nicht aktiviert.<br>Wenn Sie "
+"bestellen möchten, wenden Sie sich an die Verantwortlichen Ihrer Gruppe."
 
 #: templates/cms_order_page.html:108 templates/repanier/order_filter.html:43
 msgid "All products"
@@ -4139,10 +4180,6 @@ msgstr "Gesamt"
 msgid "Events"
 msgstr "Ereignisse"
 
-#: templates/repanier/admin/accounting_exports.html:195
-msgid "Deposit receipts"
-msgstr "Pfandbelege"
-
 #: templates/repanier/admin/accounting_exports.html:197
 #: xlsx/xlsx_accounting_exports.py:248
 msgid "Operation"
@@ -4178,8 +4215,8 @@ msgid ""
 "Calculator: type a formula like 4*2,20= and the field keeps only the result "
 "(decimal comma, a dot groups thousands)."
 msgstr ""
-"Taschenrechner : geben Sie eine Formel wie 4*2,20= ein und das Feld behält nur "
-"das Ergebnis (Dezimalkomma, ein Punkt gruppiert Tausender)."
+"Taschenrechner : geben Sie eine Formel wie 4*2,20= ein und das Feld behält "
+"nur das Ergebnis (Dezimalkomma, ein Punkt gruppiert Tausender)."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:38
 #: templates/repanier/admin/closing_adjust_offer_partial.html:72
@@ -4209,7 +4246,7 @@ msgstr "Diesen Gesamtbetrag auf die abgerechneten Mengen verteilen."
 msgid "Preview only — changes are not saved yet."
 msgstr "Nur Vorschau — Änderungen sind noch nicht gespeichert."
 
-#: templates/repanier/admin/closing_adjust_basket_partial.html:78
+#: templates/repanier/admin/closing_adjust_basket_partial.html:79
 msgid "Catalogue producer sheet"
 msgstr "Produzentenblatt im Katalog"
 
@@ -4224,7 +4261,8 @@ msgstr "Zurückgegebene Menge"
 
 #: templates/repanier/admin/closing_adjust_deposit_partial.html:32
 msgid "No customers ordered from this producer in this delivery."
-msgstr "Keine Mitglieder haben bei diesem Erzeuger in dieser Lieferung bestellt."
+msgstr ""
+"Keine Mitglieder haben bei diesem Erzeuger in dieser Lieferung bestellt."
 
 #: templates/repanier/admin/closing_adjust_offer_partial.html:7
 msgid "available"
@@ -4234,7 +4272,7 @@ msgstr "verfügbar"
 msgid "Name (this delivery)"
 msgstr "Name (diese Lieferung)"
 
-#: templates/repanier/admin/closing_adjust_offer_partial.html:113
+#: templates/repanier/admin/closing_adjust_offer_partial.html:114
 msgid "Catalogue product sheet"
 msgstr "Produktblatt im Katalog"
 
@@ -4253,11 +4291,11 @@ msgstr "Zurück zum Abschluss"
 
 #: templates/repanier/admin/closing_deposits_partial.html:5
 msgid ""
-"Record deposit returns by member. Only members who ordered from this producer "
-"in this delivery are listed."
+"Record deposit returns by member. Only members who ordered from this "
+"producer in this delivery are listed."
 msgstr ""
-"Erfassen Sie Pfandrückgaben pro Mitglied. Es werden nur Mitglieder angezeigt, "
-"die bei diesem Erzeuger in dieser Lieferung bestellt haben."
+"Erfassen Sie Pfandrückgaben pro Mitglied. Es werden nur Mitglieder "
+"angezeigt, die bei diesem Erzeuger in dieser Lieferung bestellt haben."
 
 #: templates/repanier/admin/closing_deposits_partial.html:21
 #: templates/repanier/admin/closing_products_partial.html:22
@@ -4329,16 +4367,16 @@ msgid ""
 "A permanence created by mistake must not pollute the preparation screen: it "
 "can be cancelled here in one single action."
 msgstr ""
-"Eine versehentlich erstellte Verteilung darf den Vorbereitungsbildschirm nicht "
-"verschmutzen: sie kann hier in einer einzigen Aktion storniert werden."
+"Eine versehentlich erstellte Verteilung darf den Vorbereitungsbildschirm "
+"nicht verschmutzen: sie kann hier in einer einzigen Aktion storniert werden."
 
 #: templates/repanier/admin/confirm_cancel_permanence.html:21
 msgid ""
 "The orders will be opened without sending any email, then closed without "
 "sending any email."
 msgstr ""
-"Die Bestellungen werden ohne E-Mail-Versand geöffnet, dann ohne E-Mail-Versand "
-"geschlossen."
+"Die Bestellungen werden ohne E-Mail-Versand geöffnet, dann ohne E-Mail-"
+"Versand geschlossen."
 
 #: templates/repanier/admin/confirm_cancel_permanence.html:22
 msgid ""
@@ -4347,26 +4385,27 @@ msgid ""
 "delivery)."
 msgstr ""
 "Die Verteilung wird daraufhin storniert. Einkäufe und Rechnungen werden "
-"bewahrt, und die Stornierung selbst kann vom Zahlungsbildschirm aus rückgängig "
-"gemacht werden (die Lieferung wiederherstellen)."
+"bewahrt, und die Stornierung selbst kann vom Zahlungsbildschirm aus "
+"rückgängig gemacht werden (die Lieferung wiederherstellen)."
 
 #: templates/repanier/admin/confirm_cancel_permanence.html:23
 #, python-format
 msgid "This permanence carries %(counter)s order. It will be cancelled."
 msgid_plural ""
 "This permanence carries %(counter)s orders. They will be cancelled."
-msgstr[0] "Diese Verteilung enthält %(counter)s Bestellung. Sie wird storniert."
+msgstr[0] ""
+"Diese Verteilung enthält %(counter)s Bestellung. Sie wird storniert."
 msgstr[1] ""
 "Diese Verteilung enthält %(counter)s Bestellungen. Sie werden storniert."
 
 #: templates/repanier/admin/confirm_cancel_permanence.html:25
 #: tests/test_cancel_prepared.py:193
 msgid ""
-"No order was placed: the permanence is an empty shell, it will be deleted for "
-"good."
+"No order was placed: the permanence is an empty shell, it will be deleted "
+"for good."
 msgstr ""
-"Es wurde keine Bestellung aufgegeben: die Verteilung ist eine leere Hülle, sie "
-"wird endgültig gelöscht."
+"Es wurde keine Bestellung aufgegeben: die Verteilung ist eine leere Hülle, "
+"sie wird endgültig gelöscht."
 
 #: templates/repanier/admin/confirm_close_order.html:18
 msgid "Please confirm your close order request."
@@ -4409,8 +4448,8 @@ msgstr ""
 
 #: templates/repanier/admin/confirm_generate_permanence.html:32
 msgid ""
-"On what dates do you want to generate permanence(s) based on the model of this "
-"one?"
+"On what dates do you want to generate permanence(s) based on the model of "
+"this one?"
 msgstr ""
 "An welchen Daten möchten Sie Verteilungen nach dem Modell dieser erzeugen?"
 
@@ -4425,8 +4464,8 @@ msgstr "Warnungen"
 #: templates/repanier/admin/confirm_invoice.html:117
 msgid "I agree to invoice; member provisions are recorded in the bank account"
 msgstr ""
-"Ich stimme der Abrechnung zu; die Vorauszahlungen der Mitglieder sind auf dem "
-"Bankkonto erfasst."
+"Ich stimme der Abrechnung zu; die Vorauszahlungen der Mitglieder sind auf "
+"dem Bankkonto erfasst."
 
 #: templates/repanier/admin/confirm_invoice.html:118
 msgid "Closing balance: blocking findings."
@@ -4477,12 +4516,13 @@ msgstr ""
 
 #: templates/repanier/admin/confirm_merge_permanence.html:25
 msgid ""
-"The source permanence will be removed after the merge. This action is intended "
-"before effective preparation and is blocked in case of incompatible data."
+"The source permanence will be removed after the merge. This action is "
+"intended before effective preparation and is blocked in case of incompatible "
+"data."
 msgstr ""
 "Die Quellverteilung wird nach der Zusammenführung entfernt. Diese Aktion ist "
-"vor der eigentlichen Vorbereitung vorgesehen und wird bei inkompatiblen Daten "
-"blockiert."
+"vor der eigentlichen Vorbereitung vorgesehen und wird bei inkompatiblen "
+"Daten blockiert."
 
 #: templates/repanier/admin/confirm_open_order.html:18
 msgid "Please confirm your open order request"
@@ -4544,8 +4584,8 @@ msgstr "Kein aktiver Vorbereitungszugriff."
 #: templates/repanier/admin/preparation_link.html:34
 msgid "Open this link on the GSM, or copy it to a QR Code tool."
 msgstr ""
-"Öffnen Sie diesen Link auf dem Smartphone oder kopieren Sie ihn in ein QR-Code-"
-"Tool."
+"Öffnen Sie diesen Link auf dem Smartphone oder kopieren Sie ihn in ein QR-"
+"Code-Tool."
 
 #: templates/repanier/admin/preparation_link.html:43
 msgid "Generate or renew the link"
@@ -4688,6 +4728,89 @@ msgstr "Kein Einkauf gefunden"
 msgid "No order placed"
 msgstr "Keine Bestellung aufgegeben"
 
+#: templates/repanier/dashboard.html:31 views/dashboard_view.py:374
+msgid "Coordinator dashboard"
+msgstr "Koordinator-Dashboard"
+
+#: templates/repanier/dashboard.html:32
+msgid ""
+"A quick overview of financial, member and group dynamics alerts. Each card "
+"links to a targeted list or action."
+msgstr ""
+"Ein schneller Überblick über Finanz-, Mitglieder- und Gruppendynamik-"
+"Warnungen. Jede Karte führt zu einer gezielten Liste oder Aktion."
+
+#: templates/repanier/dashboard.html:35
+msgid "Priority alerts"
+msgstr "Prioritätswarnungen"
+
+#: templates/repanier/dashboard.html:46
+msgid "No priority alerts detected."
+msgstr "Keine Prioritätswarnungen erkannt."
+
+#: templates/repanier/dashboard.html:52
+msgid "Finances"
+msgstr "Finanzen"
+
+#: templates/repanier/dashboard.html:53
+msgid ""
+"Visible to authorized accounting roles. Amounts and balances are indicators; "
+"verify details before taking action."
+msgstr ""
+"Nur für berechtigte Buchhaltungsrollen sichtbar. Beträge und Salden sind "
+"Indikatoren; Details vor Maßnahmen prüfen."
+
+#: templates/repanier/dashboard.html:55
+msgid "How to read these numbers"
+msgstr "So lesen Sie diese Zahlen"
+
+#: templates/repanier/dashboard.html:57
+msgid ""
+"Bank balance (anchor): the last bank total recorded in Repanier. It is a "
+"reference point, not the money the group can spend freely."
+msgstr ""
+"Bank-Saldo (Anker): der zuletzt in Repanier erfasste Bankgesamtbetrag. Er "
+"ist ein Referenzpunkt, nicht das Geld, das die Gruppe frei ausgeben kann."
+
+#: templates/repanier/dashboard.html:58
+msgid ""
+"Group accounting balance: the internal balance of the member representing "
+"the buying group. It helps follow the group's accounting situation, but it "
+"is not the same as the bank balance."
+msgstr ""
+"Buchhalterischer Gruppensaldo: der interne Saldo des Mitglieds, das die "
+"Einkaufsgruppe vertritt. Er hilft, die buchhalterische Situation der Gruppe "
+"zu verfolgen, ist aber nicht dasselbe wie der Bank-Saldo."
+
+#: templates/repanier/dashboard.html:59
+msgid ""
+"These two numbers can be different. This is normal. Before making a "
+"decision, check the bank details and member/producer balances."
+msgstr ""
+"Diese beiden Zahlen können unterschiedlich sein. Das ist normal. Prüfen Sie "
+"vor einer Entscheidung die Bankdetails und die Salden von Mitgliedern/"
+"Produzenten."
+
+#: templates/repanier/dashboard.html:88
+msgid "Group dynamics"
+msgstr "Gruppendynamik"
+
+#: templates/repanier/dashboard.html:100
+msgid "Understaffed upcoming permanences"
+msgstr "Kommende unterbesetzte Permanenzen"
+
+#: templates/repanier/dashboard.html:105
+msgid "Task roles without assignee"
+msgstr "Aufgaben/Rollen ohne Zuweisung"
+
+#: templates/repanier/dashboard.html:106
+msgid "Action"
+msgstr "Aktion"
+
+#: templates/repanier/dashboard.html:118
+msgid "Open permanence"
+msgstr "Permanenz öffnen"
+
 #: templates/repanier/email/poll_invitation.html:4
 msgid "Friendly reminder: we haven't received your response yet."
 msgstr "Freundliche Erinnerung: Wir haben Ihre Antwort noch nicht erhalten."
@@ -4801,8 +4924,8 @@ msgstr "Sie haben vor Schließung der Umfrage keine Antwort abgegeben."
 #, python-format
 msgid ""
 "\n"
-"                                        Thank you %(name)s, your response has "
-"been recorded.\n"
+"                                        Thank you %(name)s, your response "
+"has been recorded.\n"
 "                                    "
 msgstr ""
 "\n"
@@ -4855,8 +4978,8 @@ msgid ""
 "This offer has an uncertain arrival. Check delivery before validating "
 "preparation or closing."
 msgstr ""
-"Diese Lieferung ist ungewiss. Überprüfen Sie die Lieferung vor der Validierung "
-"der Vorbereitung oder des Abschlusses."
+"Diese Lieferung ist ungewiss. Überprüfen Sie die Lieferung vor der "
+"Validierung der Vorbereitung oder des Abschlusses."
 
 #: templates/repanier/preparation/preparation_page.html:30
 msgid "Actions terrain"
@@ -5045,8 +5168,8 @@ msgid ""
 "If these attempts were not yours, someone is probably trying to access your "
 "account: change your password now."
 msgstr ""
-"Wenn diese Versuche nicht von Ihnen kamen, versucht wahrscheinlich jemand, auf "
-"Ihr Konto zuzugreifen : ändern Sie jetzt Ihr Passwort."
+"Wenn diese Versuche nicht von Ihnen kamen, versucht wahrscheinlich jemand, "
+"auf Ihr Konto zuzugreifen : ändern Sie jetzt Ihr Passwort."
 
 #: templates/repanier/registration/login_locked_email.html:15
 msgid "Ask for a new password"
@@ -5065,8 +5188,8 @@ msgstr "Der Pass fragt nach deinem Passwort"
 
 #: templates/repanier/registration/passport_login.html:13
 msgid ""
-"A site of the Repanier family asks you to sign in on your home site: enter the "
-"password of your account here, and you will go straight back to it."
+"A site of the Repanier family asks you to sign in on your home site: enter "
+"the password of your account here, and you will go straight back to it."
 msgstr ""
 "Eine Website der Repanier-Familie bittet Sie, sich auf Ihrer Heimat-Website "
 "anzumelden: Geben Sie hier das Passwort Ihres Kontos ein, und Sie gelangen "
@@ -5078,9 +5201,9 @@ msgid ""
 "your home account, choose your home site, and your password there opens this "
 "one."
 msgstr ""
-"Sie sind Mitglied einer anderen Repanier-Website: Melden Sie sich hier mit der "
-"E-Mail-Adresse Ihres Heimatkontos an, wählen Sie Ihre Heimat-Website aus, und "
-"Ihr dortiges Passwort öffnet diese Website."
+"Sie sind Mitglied einer anderen Repanier-Website: Melden Sie sich hier mit "
+"der E-Mail-Adresse Ihres Heimatkontos an, wählen Sie Ihre Heimat-Website "
+"aus, und Ihr dortiges Passwort öffnet diese Website."
 
 #: templates/repanier/registration/passport_request.html:29
 #: views/passport_door_view.py:91
@@ -5117,13 +5240,13 @@ msgid ""
 "receiving them shortly."
 msgstr ""
 "Wir haben Ihnen per E-Mail die Anweisungen zum Festlegen Ihres Passworts "
-"gesendet, sofern ein Konto mit der angegebenen Adresse existiert. Sie sollten "
-"die Nachricht in Kürze erhalten."
+"gesendet, sofern ein Konto mit der angegebenen Adresse existiert. Sie "
+"sollten die Nachricht in Kürze erhalten."
 
 #: templates/repanier/registration/password_reset_done.html:14
 msgid ""
-"If you don't receive an email, please make sure you've entered the address you "
-"registered with, and check your spam folder."
+"If you don't receive an email, please make sure you've entered the address "
+"you registered with, and check your spam folder."
 msgstr ""
 "Wenn Sie keine Nachricht erhalten, überprüfen Sie, ob Sie die E-Mail-Adresse "
 "eingegeben haben, mit der Sie sich registriert haben, und prüfen Sie Ihren "
@@ -5134,7 +5257,8 @@ msgstr ""
 msgid ""
 "You're receiving this email because you have reset the password of your user "
 "account at %(site_name)s."
-msgstr "Das Passwort Ihres Kontos auf %(site_name)s wurde gerade zurückgesetzt."
+msgstr ""
+"Das Passwort Ihres Kontos auf %(site_name)s wurde gerade zurückgesetzt."
 
 #: templates/repanier/registration/password_reset_done_email.html:6
 #: templates/repanier/registration/password_reset_email.html:18
@@ -5153,8 +5277,8 @@ msgid ""
 "You're receiving this email because you requested a password reset for your "
 "user account at %(site_name)s."
 msgstr ""
-"Sie erhalten diese Nachricht als Antwort auf Ihre Anfrage, das Passwort Ihres "
-"Kontos auf %(site_name)s zurückzusetzen."
+"Sie erhalten diese Nachricht als Antwort auf Ihre Anfrage, das Passwort "
+"Ihres Kontos auf %(site_name)s zurückzusetzen."
 
 #: templates/repanier/registration/password_reset_email.html:7
 msgid "Please go to the following page and choose a new password:"
@@ -5168,7 +5292,8 @@ msgstr "Mein Passwort zurücksetzen"
 
 #: templates/repanier/registration/password_reset_email.html:12
 msgid "If the button above does not work, open this address:"
-msgstr "Wenn die Schaltfläche oben nicht funktioniert, öffnen Sie diese Adresse:"
+msgstr ""
+"Wenn die Schaltfläche oben nicht funktioniert, öffnen Sie diese Adresse:"
 
 #: templates/repanier/registration/password_reset_email.html:15
 msgid "Your username, in case you've forgotten:"
@@ -5177,8 +5302,8 @@ msgstr "Ihr Benutzername, falls Sie ihn vergessen haben:"
 #: templates/repanier/registration/password_reset_email.html:16
 #: tests/test_password_reset_mail.py:70
 msgid ""
-"If you did not ask for a new password, you can ignore this email: your current "
-"password keeps working."
+"If you did not ask for a new password, you can ignore this email: your "
+"current password keeps working."
 msgstr ""
 "Wenn Sie kein neues Passwort angefordert haben, können Sie diese E-Mail "
 "ignorieren: Ihr aktuelles Passwort bleibt gültig."
@@ -5201,8 +5326,8 @@ msgstr "Sie erhalten die E-Mails der Gruppe wieder."
 
 #: templates/repanier/registration/unsubscribe.html:16
 msgid ""
-"You no longer receive the general mails of the group. Your order confirmations "
-"keep arriving: they follow your orders."
+"You no longer receive the general mails of the group. Your order "
+"confirmations keep arriving: they follow your orders."
 msgstr ""
 "Sie erhalten die allgemeinen E-Mails der Gruppe nicht mehr. Ihre "
 "Bestellbestätigungen kommen weiterhin an: Sie folgen Ihren Bestellungen."
@@ -5223,11 +5348,12 @@ msgstr "Guten Tag %(name)s, Ihre Erinnerungsanfrage wurde gespeichert."
 #: templates/repanier/reminder_confirmed.html:19
 #, python-format
 msgid ""
-"For <strong>%(perm)s</strong>, we will only email you a reminder if your order "
-"has not been completed when we send it."
+"For <strong>%(perm)s</strong>, we will only email you a reminder if your "
+"order has not been completed when we send it."
 msgstr ""
-"Für <strong>%(perm)s</strong> senden wir Ihnen nur dann eine Erinnerung per E-"
-"Mail, wenn Ihre Bestellung zum Versandzeitpunkt noch nicht abgeschlossen ist."
+"Für <strong>%(perm)s</strong> senden wir Ihnen nur dann eine Erinnerung per "
+"E-Mail, wenn Ihre Bestellung zum Versandzeitpunkt noch nicht abgeschlossen "
+"ist."
 
 #: templates/repanier/reminder_confirmed.html:27
 msgid "Scheduled reminder"
@@ -5270,8 +5396,8 @@ msgstr "Die Bestellfrist ist bereits abgelaufen"
 #: templates/repanier/reminder_confirmed.html:61
 #, python-format
 msgid ""
-"The order period for <strong>%(perm)s</strong> has ended. No reminder will be "
-"sent."
+"The order period for <strong>%(perm)s</strong> has ended. No reminder will "
+"be sent."
 msgstr ""
 "Die Bestellfrist für <strong>%(perm)s</strong> ist abgelaufen. Es wird keine "
 "Erinnerung versendet."
@@ -5298,7 +5424,8 @@ msgstr "Die Einschreibungen in den Aufgabenplan sind nicht offen"
 
 #: templates/repanier/task_history_form.html:43
 msgid "You are not currently registered for any tasks or permanences."
-msgstr "Sie sind derzeit für keine Verteilung und keine Aufgabe eingeschrieben."
+msgstr ""
+"Sie sind derzeit für keine Verteilung und keine Aufgabe eingeschrieben."
 
 #: templates/repanier/user_menu.html:10
 msgid "Notify"
@@ -5482,11 +5609,11 @@ msgstr ""
 #: tools.py:228
 #, python-brace-format
 msgid ""
-"Please pay a prepayment of {payment} to the bank account {name} {number} with "
-"communication {communication}."
+"Please pay a prepayment of {payment} to the bank account {name} {number} "
+"with communication {communication}."
 msgstr ""
-"Bitte überweisen Sie eine Vorauszahlung von {payment} auf das Bankkonto {name} "
-"{number} mit dem Verwendungszweck {communication}."
+"Bitte überweisen Sie eine Vorauszahlung von {payment} auf das Bankkonto "
+"{name} {number} mit dem Verwendungszweck {communication}."
 
 #: tools.py:236
 msgid "Your account balance is sufficient"
@@ -5504,8 +5631,8 @@ msgstr "Geschlossen"
 #: tools.py:630
 msgid "You can change the order quantities as long as the orders are open."
 msgstr ""
-"Sie können die bestellten Produkte und Mengen ändern, solange die Bestellungen "
-"offen sind."
+"Sie können die bestellten Produkte und Mengen ändern, solange die "
+"Bestellungen offen sind."
 
 #: tools.py:638
 msgid "The orders are closed for your delivery point."
@@ -5569,11 +5696,12 @@ msgstr "Verbraucherpreise"
 #: views/accounting_exports_view.py:551
 msgid ""
 "Customer price list for selected producer(s), or all producers if none "
-"selected; if a permanence is selected, limited to producers of that permanence."
+"selected; if a permanence is selected, limited to producers of that "
+"permanence."
 msgstr ""
-"Mitglieder-Preisliste für ausgewählte(n) Produzent(en) oder alle Produzenten, "
-"wenn keiner ausgewählt ist; wenn eine Verteilung ausgewählt ist, auf "
-"Produzenten dieser Verteilung begrenzt."
+"Mitglieder-Preisliste für ausgewählte(n) Produzent(en) oder alle "
+"Produzenten, wenn keiner ausgewählt ist; wenn eine Verteilung ausgewählt "
+"ist, auf Produzenten dieser Verteilung begrenzt."
 
 #: views/accounting_exports_view.py:561
 msgid "Offer on the order screen"
@@ -5581,7 +5709,8 @@ msgstr "Angebot auf dem Bestellbildschirm"
 
 #: views/accounting_exports_view.py:562
 msgid ""
-"Offer export for the selected permanence (same as the permanence offer export)."
+"Offer export for the selected permanence (same as the permanence offer "
+"export)."
 msgstr ""
 "Angebotsexport für die ausgewählte Verteilung (identisch mit dem Angebots-"
 "Export der Verteilung)."
@@ -5595,8 +5724,8 @@ msgid ""
 "Member order export for the selected permanence (opened or closed orders "
 "depending on permanence status)."
 msgstr ""
-"Export der Mitgliederbestellungen für die ausgewählte Verteilung (offene oder "
-"abgeschlossene Bestellungen je nach Status der Verteilung)."
+"Export der Mitgliederbestellungen für die ausgewählte Verteilung (offene "
+"oder abgeschlossene Bestellungen je nach Status der Verteilung)."
 
 #: views/accounting_exports_view.py:589
 msgid "Producer orders"
@@ -5607,8 +5736,8 @@ msgid ""
 "Producer order export for the selected permanence (opened or closed orders "
 "depending on permanence status)."
 msgstr ""
-"Export der Produzentenbestellungen für die ausgewählte Verteilung (offene oder "
-"abgeschlossene Bestellungen je nach Status der Verteilung)."
+"Export der Produzentenbestellungen für die ausgewählte Verteilung (offene "
+"oder abgeschlossene Bestellungen je nach Status der Verteilung)."
 
 #: views/accounting_exports_view.py:603
 msgid "Purchase list (permanence)"
@@ -5616,8 +5745,8 @@ msgstr "Einkaufsliste (Verteilung)"
 
 #: views/accounting_exports_view.py:604
 msgid ""
-"Purchase/preparation list for the selected permanence. Export, edit in Excel, "
-"then re-import before invoicing."
+"Purchase/preparation list for the selected permanence. Export, edit in "
+"Excel, then re-import before invoicing."
 msgstr ""
 "Einkaufs-/Vorbereitungsliste für die ausgewählte Verteilung. Exportieren, in "
 "Excel bearbeiten und vor der Abrechnung erneut importieren."
@@ -5650,9 +5779,9 @@ msgstr "Produzentenbericht"
 
 #: views/accounting_exports_view.py:648
 msgid ""
-"Full producer history: contact, current balance, accounted invoices with sale "
-"details, and in-progress/not-accounted items on a second sheet. Select exactly "
-"one producer."
+"Full producer history: contact, current balance, accounted invoices with "
+"sale details, and in-progress/not-accounted items on a second sheet. Select "
+"exactly one producer."
 msgstr ""
 "Vollständiger Produzentenverlauf: Kontakt, aktueller Saldo, verbuchte "
 "Rechnungen mit Verkaufsdetails und laufende/nicht verbuchte Posten auf einem "
@@ -5667,8 +5796,8 @@ msgid ""
 "Combined accounting report for the selected invoiced permanence: bank, "
 "invoices, and stock."
 msgstr ""
-"Kombinierter Buchhaltungsbericht für die ausgewählte abgerechnete Verteilung: "
-"Bank, Rechnungen und Bestand."
+"Kombinierter Buchhaltungsbericht für die ausgewählte abgerechnete "
+"Verteilung: Bank, Rechnungen und Bestand."
 
 #: views/accounting_exports_view.py:670
 msgid "Invoicing / Accounting"
@@ -5699,24 +5828,192 @@ msgid "Preparation trace"
 msgstr "Vorbereitungsspur"
 
 #: views/accounting_exports_view.py:706
-msgid "Two sheets: preparation events and deposit receipts."
-msgstr "Zwei Blätter: Vorbereitungsereignisse und Pfandbelege."
+msgid "Preparation events trace for the selected scope."
+msgstr ""
 
-#: views/accounting_exports_view.py:717
+#: views/accounting_exports_view.py:716
 msgid "Analysis / Control"
 msgstr "Analyse / Kontrolle"
 
-#: views/accounting_exports_view.py:811
+#: views/accounting_exports_view.py:810
 msgid "Preview report"
 msgstr "Vorschau"
 
-#: views/accounting_exports_view.py:825
+#: views/accounting_exports_view.py:824
 msgid "Accounting report"
 msgstr "Buchhaltungsbericht"
 
 #: views/customer_invoice_class.py:143
 msgid "No customer associated with this invoice."
 msgstr "Kein Kunde mit dieser Rechnung verbunden."
+
+#: views/dashboard_view.py:135
+msgid "Active members"
+msgstr "Aktive Mitglieder"
+
+#: views/dashboard_view.py:137
+msgid ""
+"Active, non-anonymized customers excluding the buying group representative."
+msgstr "Aktive, nicht anonymisierte Kunden ohne Vertreter der Einkaufsgruppe."
+
+#: views/dashboard_view.py:142
+msgid "Never logged in"
+msgstr "Nie angemeldet"
+
+#: views/dashboard_view.py:144
+msgid "Active members whose user account has never logged in."
+msgstr "Aktive Mitglieder, deren Benutzerkonto sich nie angemeldet hat."
+
+#: views/dashboard_view.py:149
+msgid "No login in 90 days"
+msgstr "Keine Anmeldung seit 90 Tagen"
+
+#: views/dashboard_view.py:151
+msgid "Active members whose last login is older than 90 days."
+msgstr ""
+"Aktive Mitglieder, deren letzte Anmeldung mehr als 90 Tage zurückliegt."
+
+#: views/dashboard_view.py:156
+msgid "Invalid email / bounce"
+msgstr "Ungültige E-Mail / Bounce"
+
+#: views/dashboard_view.py:158
+msgid "Customers marked with an invalid email address."
+msgstr "Kunden, die mit einer ungültigen E-Mail-Adresse markiert sind."
+
+#: views/dashboard_view.py:163
+msgid "No recent order (60 days)"
+msgstr "Keine aktuelle Bestellung (60 Tage)"
+
+#: views/dashboard_view.py:165
+msgid ""
+"Active members who may order but have no confirmed order in the last 60 days."
+msgstr ""
+"Aktive bestellberechtigte Mitglieder ohne bestätigte Bestellung in den "
+"letzten 60 Tagen."
+
+#: views/dashboard_view.py:170
+msgid "Expired membership fee"
+msgstr "Abgelaufener Mitgliedsbeitrag"
+
+#: views/dashboard_view.py:172
+msgid "Members whose membership fee validity date is in the past."
+msgstr "Mitglieder, deren Mitgliedsbeitrags-Gültigkeit abgelaufen ist."
+
+#: views/dashboard_view.py:177 views/dashboard_view.py:352
+msgid "Recent signups (30 days)"
+msgstr "Neue Anmeldungen (30 Tage)"
+
+#: views/dashboard_view.py:179
+msgid "Members whose user account was created in the last 30 days."
+msgstr ""
+"Mitglieder, deren Benutzerkonto in den letzten 30 Tagen erstellt wurde."
+
+#: views/dashboard_view.py:234
+msgid "Bank balance (anchor)"
+msgstr "Bank-Saldo (Anker)"
+
+#: views/dashboard_view.py:237
+msgid ""
+"Date and amount of the last recorded bank total (LATEST_TOTAL). This is a "
+"bank reference point, not the money the group can spend freely."
+msgstr ""
+"Datum und Betrag des zuletzt erfassten Bankgesamtbetrags (LATEST_TOTAL). "
+"Dies ist ein Bankreferenzpunkt, nicht das Geld, das die Gruppe frei ausgeben "
+"kann."
+
+#: views/dashboard_view.py:242
+msgid "Group accounting balance"
+msgstr "Buchhalterischer Gruppensaldo"
+
+#: views/dashboard_view.py:245
+msgid ""
+"Balance of the member representing the buying group in Repanier. This is an "
+"internal accounting indicator, different from the bank anchor and not a "
+"liquidation amount."
+msgstr ""
+"Saldo des Mitglieds, das die Einkaufsgruppe in Repanier vertritt. Dies ist "
+"ein interner buchhalterischer Indikator, verschieden vom Bankanker und kein "
+"Liquidationsbetrag."
+
+#: views/dashboard_view.py:250 views/dashboard_view.py:290
+msgid "Debtor members"
+msgstr "Schuldner-Mitglieder"
+
+#: views/dashboard_view.py:252
+msgid "Active members with a negative balance (they owe the group)."
+msgstr "Aktive Mitglieder mit negativem Saldo (sie schulden der Gruppe)."
+
+#: views/dashboard_view.py:257
+msgid "Producers to pay"
+msgstr "Zu zahlende Erzeuger"
+
+#: views/dashboard_view.py:259
+msgid ""
+"Active producers with a negative recorded balance (amount due to producer)."
+msgstr ""
+"Aktive Erzeuger mit negativem erfasstem Saldo (an den Erzeuger geschuldeter "
+"Betrag)."
+
+#: views/dashboard_view.py:264
+msgid "Membership fees expired"
+msgstr "Abgelaufene Mitgliedsbeiträge"
+
+#: views/dashboard_view.py:266
+msgid "Members whose membership fee validity has expired."
+msgstr "Mitglieder, deren Mitgliedsbeitrag abgelaufen ist."
+
+#: views/dashboard_view.py:271
+msgid "Membership fees expiring (30 days)"
+msgstr "In 30 Tagen ablaufende Mitgliedsbeiträge"
+
+#: views/dashboard_view.py:273
+msgid "Members whose membership fee expires within 30 days."
+msgstr "Mitglieder, deren Mitgliedsbeitrag innerhalb von 30 Tagen abläuft."
+
+#: views/dashboard_view.py:278
+msgid "Permanences to close/invoice"
+msgstr "Zu schließende/abzurechnende Permanenzen"
+
+#: views/dashboard_view.py:280
+msgid "Permanences waiting for send/close/invoice steps."
+msgstr "Permanenzen, die auf Senden/Schließen/Abrechnung warten."
+
+#: views/dashboard_view.py:292
+msgid ""
+"Active members with a negative balance (visible only with accounting access)."
+msgstr ""
+"Aktive Mitglieder mit negativem Saldo (nur mit Buchhaltungszugang sichtbar)."
+
+#: views/dashboard_view.py:338
+msgid "Upcoming task registrations"
+msgstr "Anstehende Aufgabenanmeldungen"
+
+#: views/dashboard_view.py:340
+msgid ""
+"Filled task roles / roles with at least one assignment in the next 5 "
+"upcoming permanences. Roles with no assignee are considered understaffed."
+msgstr ""
+"Besetzte Aufgabenrollen / Rollen mit mindestens einer Zuweisung in den "
+"nächsten 5 Permanenzen. Rollen ohne Zuweisung gelten als unterbesetzt."
+
+#: views/dashboard_view.py:345
+msgid "Next understaffed permanence"
+msgstr "Nächste unterbesetzte Permanenz"
+
+#: views/dashboard_view.py:346 views/dashboard_view.py:362 xlsx/xlsx_poll.py:41
+msgid "None"
+msgstr "Keine"
+
+#: views/dashboard_view.py:347
+msgid ""
+"Next upcoming permanence with at least one task role having no assignee."
+msgstr ""
+"Nächste kommende Permanenz mit mindestens einer Aufgabenrolle ohne Zuweisung."
+
+#: views/dashboard_view.py:354
+msgid "New member accounts created in the last 30 days."
+msgstr "Neue Mitgliederkonten, die in den letzten 30 Tagen erstellt wurden."
 
 #: views/my_profile_view.py:21
 msgid "My name is"
@@ -5803,84 +6100,84 @@ msgstr "Meine E-Mail-Adresse"
 msgid "Subject"
 msgstr "Betreff"
 
-#: widget/select_admin_order_unit.py:23 widget/select_admin_order_unit.py:36
-#: widget/select_admin_order_unit.py:49
+#: widget/select_admin_order_unit.py:25 widget/select_admin_order_unit.py:38
+#: widget/select_admin_order_unit.py:51
 msgid "Producer price for one piece"
 msgstr "Produzententarif für 1 Stück"
 
-#: widget/select_admin_order_unit.py:24 widget/select_admin_order_unit.py:37
-#: widget/select_admin_order_unit.py:50
+#: widget/select_admin_order_unit.py:26 widget/select_admin_order_unit.py:39
+#: widget/select_admin_order_unit.py:52
 msgid "Customer price for one piece"
 msgstr "Verkaufspreis für den Kunden für 1 Stück"
 
-#: widget/select_admin_order_unit.py:25 widget/select_admin_order_unit.py:38
-#: widget/select_admin_order_unit.py:51 widget/select_admin_order_unit.py:86
+#: widget/select_admin_order_unit.py:27 widget/select_admin_order_unit.py:40
+#: widget/select_admin_order_unit.py:53 widget/select_admin_order_unit.py:88
 msgid "Minimum order quantity expressed as number of pieces"
 msgstr "Mindestbestellmenge, ausgedrückt in Stückzahl"
 
-#: widget/select_admin_order_unit.py:28 widget/select_admin_order_unit.py:41
-#: widget/select_admin_order_unit.py:54 widget/select_admin_order_unit.py:67
+#: widget/select_admin_order_unit.py:30 widget/select_admin_order_unit.py:43
+#: widget/select_admin_order_unit.py:56 widget/select_admin_order_unit.py:69
 msgid "In addition"
 msgstr "Zusätzlich"
 
-#: widget/select_admin_order_unit.py:35
+#: widget/select_admin_order_unit.py:37
 msgid "Piece weight in kg (0.125 = 125 g, 0.5 = 500 g)"
 msgstr "Gewicht eines Stücks in kg (0,125 = 125 g, 0,5 = 500 g)"
 
-#: widget/select_admin_order_unit.py:48
+#: widget/select_admin_order_unit.py:50
 msgid "Piece content in l (0.25 = 25 cl, 0.75 = 75 cl)"
 msgstr "Inhalt eines Stücks in l (0,25 = 25 cl, 0,75 = 75 cl)"
 
-#: widget/select_admin_order_unit.py:61
+#: widget/select_admin_order_unit.py:63
 msgid "Number of pieces in a pack"
 msgstr "Anzahl der Stücke in einer Packung"
 
-#: widget/select_admin_order_unit.py:62
+#: widget/select_admin_order_unit.py:64
 msgid "Producer price for one pack"
 msgstr "Produzententarif für 1 Packung"
 
-#: widget/select_admin_order_unit.py:63
+#: widget/select_admin_order_unit.py:65
 msgid "Customer price for one pack"
 msgstr "Verkaufspreis für den Kunden für 1 Packung"
 
-#: widget/select_admin_order_unit.py:64
+#: widget/select_admin_order_unit.py:66
 msgid "Minimum order quantity expressed in number of pack(s)"
 msgstr "Mindestbestellmenge, ausgedrückt in Packung(en)"
 
-#: widget/select_admin_order_unit.py:74 widget/select_admin_order_unit.py:84
+#: widget/select_admin_order_unit.py:76 widget/select_admin_order_unit.py:86
 msgid "Producer price for one kg"
 msgstr "Produzententarif für 1 kg"
 
-#: widget/select_admin_order_unit.py:75 widget/select_admin_order_unit.py:85
+#: widget/select_admin_order_unit.py:77 widget/select_admin_order_unit.py:87
 msgid "Customer price for one kg"
 msgstr "Verkaufspreis für den Kunden für 1 kg"
 
-#: widget/select_admin_order_unit.py:76
+#: widget/select_admin_order_unit.py:78
 msgid "Minimum order quantity in kg (0.05 = 50 grams)"
 msgstr "Mindestbestellmenge in kg (0,05 = 50 Gramm)"
 
-#: widget/select_admin_order_unit.py:83
+#: widget/select_admin_order_unit.py:85
 msgid "Average weight in kg of a piece (0.125 = 125 g, 0.5 = 500 g)"
 msgstr ""
 "Durchschnittliches Gewicht eines Stücks in kg (0,125 = 125 g, 0,5 = 500 g)"
 
-#: widget/select_admin_order_unit.py:93
+#: widget/select_admin_order_unit.py:95
 msgid "Producer price for one l"
 msgstr "Produzententarif für 1 l"
 
-#: widget/select_admin_order_unit.py:94
+#: widget/select_admin_order_unit.py:96
 msgid "Customer price for one l"
 msgstr "Verkaufspreis für den Kunden für 1 l"
 
-#: widget/select_admin_order_unit.py:95
+#: widget/select_admin_order_unit.py:97
 msgid "Minimum order quantity expressed in ℓ (0.75 = 75 cℓ)"
 msgstr "Mindestbestellmenge in ℓ (0,75 = 75 cℓ)"
 
-#: widget/select_admin_order_unit.py:102
+#: widget/select_admin_order_unit.py:104
 msgid "Producer price for one deposit"
 msgstr "Preis des Pfands"
 
-#: widget/select_admin_order_unit.py:109
+#: widget/select_admin_order_unit.py:111
 msgid "Producer price for one subscription"
 msgstr "Betrag eines Abonnements"
 
@@ -5982,18 +6279,19 @@ msgstr "So lesen Sie dieses Dokument"
 
 #: xlsx/xlsx_accounting_exports.py:408
 msgid ""
-"Sheet \"Accounted history\": only accounted invoices, their purchase details, "
-"and bank movements attached to them. Use this sheet to verify that your "
-"account is correct."
+"Sheet \"Accounted history\": only accounted invoices, their purchase "
+"details, and bank movements attached to them. Use this sheet to verify that "
+"your account is correct."
 msgstr ""
-"Blatt \"Verbuchte Historie\": nur verbuchte Rechnungen, deren Einkaufsdetails "
-"und zugeordnete Bankbewegungen. Nutzen Sie dieses Blatt, um zu prüfen, ob Ihr "
-"Konto korrekt ist."
+"Blatt \"Verbuchte Historie\": nur verbuchte Rechnungen, deren "
+"Einkaufsdetails und zugeordnete Bankbewegungen. Nutzen Sie dieses Blatt, um "
+"zu prüfen, ob Ihr Konto korrekt ist."
 
 #: xlsx/xlsx_accounting_exports.py:409 xlsx/xlsx_accounting_exports.py:416
 msgid ""
-"Sheet \"In progress (not accounted)\": orders in progress or not yet invoiced, "
-"and bank movements not yet attached to an invoice. These amounts may change."
+"Sheet \"In progress (not accounted)\": orders in progress or not yet "
+"invoiced, and bank movements not yet attached to an invoice. These amounts "
+"may change."
 msgstr ""
 "Blatt \"In Bearbeitung (nicht verbucht)\": laufende oder noch nicht "
 "abgerechnete Bestellungen und Bankbewegungen, die noch keiner Rechnung "
@@ -6014,8 +6312,8 @@ msgid ""
 "the account is correct."
 msgstr ""
 "Blatt \"Verbuchte Historie\": nur verbuchte Produzentenrechnungen, deren "
-"Verkaufsdetails und zugeordnete Bankbewegungen. Nutzen Sie dieses Blatt, um zu "
-"prüfen, ob das Konto korrekt ist."
+"Verkaufsdetails und zugeordnete Bankbewegungen. Nutzen Sie dieses Blatt, um "
+"zu prüfen, ob das Konto korrekt ist."
 
 #: xlsx/xlsx_accounting_exports.py:417
 msgid ""
@@ -6047,9 +6345,9 @@ msgstr "Gutschrift"
 
 #: xlsx/xlsx_accounting_exports.py:444
 msgid ""
-"This sheet contains only items that are not yet accounted: orders in progress/"
-"not yet invoiced and bank movements not attached to an invoice. These amounts "
-"may change."
+"This sheet contains only items that are not yet accounted: orders in "
+"progress/not yet invoiced and bank movements not attached to an invoice. "
+"These amounts may change."
 msgstr ""
 "Dieses Blatt enthält nur noch nicht verbuchte Elemente: laufende/noch nicht "
 "abgerechnete Bestellungen und Bankbewegungen, die keiner Rechnung zugeordnet "
@@ -6093,11 +6391,12 @@ msgstr "- Nicht abgerechnete Bestellungen"
 
 #: xlsx/xlsx_accounting_exports.py:497 xlsx/xlsx_accounting_exports.py:533
 msgid ""
-"Orders in progress/not yet invoiced (status <= sent). They impact the current "
-"balance but are not yet accounted in invoices."
+"Orders in progress/not yet invoiced (status <= sent). They impact the "
+"current balance but are not yet accounted in invoices."
 msgstr ""
 "Laufende/noch nicht abgerechnete Bestellungen (Status <= gesendet). Sie "
-"beeinflussen den aktuellen Saldo, sind aber noch nicht in Rechnungen verbucht."
+"beeinflussen den aktuellen Saldo, sind aber noch nicht in Rechnungen "
+"verbucht."
 
 #: xlsx/xlsx_accounting_exports.py:500 xlsx/xlsx_accounting_exports.py:536
 msgid "= Calculated balance for verification"
@@ -6108,8 +6407,8 @@ msgid ""
 "Accounted balance + bank movements not attached to an invoice - orders not "
 "invoiced."
 msgstr ""
-"Verbuchter Saldo + Bankbewegungen ohne Rechnungszuordnung - nicht abgerechnete "
-"Bestellungen."
+"Verbuchter Saldo + Bankbewegungen ohne Rechnungszuordnung - nicht "
+"abgerechnete Bestellungen."
 
 #: xlsx/xlsx_accounting_exports.py:505 xlsx/xlsx_accounting_exports.py:541
 msgid "Current Repanier balance (authoritative)"
@@ -6117,7 +6416,8 @@ msgstr "Aktueller Repanier-Saldo (maßgeblich)"
 
 #: xlsx/xlsx_accounting_exports.py:507 xlsx/xlsx_accounting_exports.py:543
 msgid ""
-"Balance returned by Repanier (get_admin_balance). This value is authoritative."
+"Balance returned by Repanier (get_admin_balance). This value is "
+"authoritative."
 msgstr ""
 "Von Repanier zurückgegebener Saldo (get_admin_balance). Dieser Wert ist "
 "maßgeblich."
@@ -6131,8 +6431,8 @@ msgid ""
 "Balance stored on the producer account; includes accounted invoices and "
 "accounting operations."
 msgstr ""
-"Auf dem Produzentenkonto gespeicherter Saldo; enthält verbuchte Rechnungen und "
-"Buchungsvorgänge."
+"Auf dem Produzentenkonto gespeicherter Saldo; enthält verbuchte Rechnungen "
+"und Buchungsvorgänge."
 
 #: xlsx/xlsx_accounting_exports.py:526
 msgid "- Bank movements not attached to an invoice"
@@ -6155,8 +6455,8 @@ msgid ""
 "Accounted balance - bank movements not attached to an invoice + orders not "
 "invoiced."
 msgstr ""
-"Verbuchter Saldo - Bankbewegungen ohne Rechnungszuordnung + nicht abgerechnete "
-"Bestellungen."
+"Verbuchter Saldo - Bankbewegungen ohne Rechnungszuordnung + nicht "
+"abgerechnete Bestellungen."
 
 #: xlsx/xlsx_accounting_exports.py:592
 msgid "Member initial balance recorded in Repanier."
@@ -6204,14 +6504,14 @@ msgid ""
 "Should be 0.00. If not, check the lines below and contact the group "
 "administrator."
 msgstr ""
-"Sollte 0,00 sein. Wenn nicht, prüfen Sie die untenstehenden Zeilen und wenden "
-"Sie sich an den Gruppenadministrator."
+"Sollte 0,00 sein. Wenn nicht, prüfen Sie die untenstehenden Zeilen und "
+"wenden Sie sich an den Gruppenadministrator."
 
 #: xlsx/xlsx_accounting_exports.py:834
 msgid ""
 "Transparency note: all member bank movements are listed below. Movements "
-"linked to an accounted invoice are already reflected in the accounted balance; "
-"they are shown for traceability but must not be added again."
+"linked to an accounted invoice are already reflected in the accounted "
+"balance; they are shown for traceability but must not be added again."
 msgstr ""
 "Transparenzhinweis: Alle Bankbewegungen des Mitglieds sind unten aufgeführt. "
 "Bewegungen, die einer verbuchten Rechnung zugeordnet sind, sind bereits im "
@@ -6221,13 +6521,13 @@ msgstr ""
 #: xlsx/xlsx_accounting_exports.py:836
 msgid ""
 "Transparency note: all producer bank movements are listed below. Movements "
-"linked to an accounted invoice are already reflected in the accounted balance; "
-"they are shown for traceability but must not be added again."
+"linked to an accounted invoice are already reflected in the accounted "
+"balance; they are shown for traceability but must not be added again."
 msgstr ""
-"Transparenzhinweis: Alle Bankbewegungen des Produzenten sind unten aufgeführt. "
-"Bewegungen, die einer verbuchten Rechnung zugeordnet sind, sind bereits im "
-"verbuchten Saldo enthalten; sie werden zur Nachvollziehbarkeit angezeigt, "
-"dürfen aber nicht erneut addiert werden."
+"Transparenzhinweis: Alle Bankbewegungen des Produzenten sind unten "
+"aufgeführt. Bewegungen, die einer verbuchten Rechnung zugeordnet sind, sind "
+"bereits im verbuchten Saldo enthalten; sie werden zur Nachvollziehbarkeit "
+"angezeigt, dürfen aber nicht erneut addiert werden."
 
 #: xlsx/xlsx_accounting_exports.py:847
 msgid "Invoice link"
@@ -6256,10 +6556,6 @@ msgstr "Im verbuchten Saldo enthalten"
 #: xlsx/xlsx_accounting_exports.py:968
 msgid "Accounted invoice"
 msgstr "Verbuchte Rechnung"
-
-#: xlsx/xlsx_invoice_bank.py:26
-msgid "Dashboard"
-msgstr "Dashboard"
 
 #: xlsx/xlsx_invoice_bank.py:71 xlsx/xlsx_invoice_bank.py:77
 #: xlsx/xlsx_invoice_bank.py:126 xlsx/xlsx_invoice_bank.py:132
@@ -6409,10 +6705,6 @@ msgstr "Ergebnisse"
 msgid "Not sent yet"
 msgstr "Noch nicht gesendet"
 
-#: xlsx/xlsx_poll.py:41
-msgid "None"
-msgstr "Keine"
-
 #: xlsx/xlsx_poll.py:49
 msgid "Summary"
 msgstr "Zusammenfassung"
@@ -6462,7 +6754,8 @@ msgstr ""
 
 #: xlsx/xlsx_purchase_import.py:68
 #, python-format
-msgid "Row %(row_num)d : The given permanence doesn't own the given purchase id."
+msgid ""
+"Row %(row_num)d : The given permanence doesn't own the given purchase id."
 msgstr ""
 "Zeile %(row_num)d : der angegebene Einkauf gehört nicht zur angegebenen "
 "Verteilung."
@@ -6486,7 +6779,8 @@ msgstr "Zeile %(row_num)d : Dreisatz in einem unpassenden Kontext."
 #, python-format
 msgid "Row %(row_num)d : A required column is missing %(error_msg)s."
 msgstr ""
-"Zeile %(row_num)d : eine erforderliche Spalte fehlt in der Datei %(error_msg)s."
+"Zeile %(row_num)d : eine erforderliche Spalte fehlt in der Datei "
+"%(error_msg)s."
 
 #: xlsx/xlsx_purchase_import.py:193
 msgid "At least one customer must represent the buying group."

@@ -151,7 +151,6 @@ class MysiteCatalogTest(TestCase):
             "Column 3": "Colonne 3",
             "Content": "Contenu",
             "Footer": "Pied de page",
-            "Repanier guide": "Mode d'emploi de Repanier",
             "django CMS guide": "Mode d'emploi de Django CMS",
         }
         for msgid, msgstr in expected.items():
