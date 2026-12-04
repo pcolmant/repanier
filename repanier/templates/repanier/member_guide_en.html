@@ -1,0 +1,68 @@
+{% extends 'cms_page.html' %}
+{% load i18n %}
+{% block sub_content %}
+<div class="container py-3 repanier-admin-guide">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <h1 class="mb-3">Member help</h1>
+      <p class="lead">This quick guide helps you use Repanier day to day. You don't need to know everything: the essentials are below.</p>
+
+      <div class="alert alert-info">
+        <strong>Don't worry:</strong> you can review and change your orders while the offer is open. If something is unclear, contact the coordinators through <a href="{% url 'repanier:send_mail_to_coordinators_view' %}"><strong>{% translate "Notify" %}</strong></a>.
+      </div>
+
+      <section class="mb-4">
+        <h2>Sign in and find your way</h2>
+        <ul>
+          <li><strong>Sign in:</strong> click {% if not user.is_authenticated %}<a href="{% url 'repanier:login_form' %}"><strong>{% translate "Sign in" %}</strong></a>{% else %}<strong>{% translate "Sign in" %}</strong>{% endif %} and enter your credentials.</li>
+          <li><strong>Your menu:</strong> click your name at the top right to access your information.</li>
+          <li><strong>Logout:</strong> use {% if user.is_authenticated %}<a href="{% url 'repanier:logout' %}"><strong>{% translate "Logout" %}</strong></a>{% else %}<strong>{% translate "Logout" %}</strong>{% endif %} when you're done, especially on a shared computer.</li>
+          <li><a href="{% url 'repanier:password_reset' %}"><strong>Change my password</strong></a></li>
+        </ul>
+      </section>
+
+      <section class="mb-4">
+        <h2>Place an order</h2>
+        <ul>
+          <li><strong>Browse offers:</strong> open the current offer to see the available products.</li>
+          <li><strong>Add to basket:</strong> enter the quantity you want. The quantity format depends on the product (piece, kg, etc.).</li>
+          <li><strong>Check your basket:</strong> the basket button shows what you have ordered.</li>
+          <li><strong>Edit:</strong> while orders are open, you can come back and adjust quantities.</li>
+        </ul>
+      </section>
+
+      <section class="mb-4">
+        <h2>Follow your account</h2>
+        <ul>
+          <li>{% if user.customer_id %}<a href="{% url 'repanier:my_profile_view' %}"><strong>{% translate "My profile" %}</strong></a>{% else %}<strong>{% translate "My profile" %}</strong>{% endif %} : check your contact and personal information.</li>
+          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : view your invoices and balance changes.</li>
+          <li>{% if display_who_is_who %}<a href="{% url 'repanier:who_is_who_view' %}"><strong>{% translate "Who's who" %}</strong></a>{% else %}<strong>{% translate "Who's who" %}</strong>{% endif %} : if enabled, you can find useful group contacts.</li>
+        </ul>
+      </section>
+
+      <section class="mb-4">
+        <h2>Need help?</h2>
+        <p>Use <a href="{% url 'repanier:send_mail_to_coordinators_view' %}"><strong>{% translate "Notify" %}</strong></a> to write to the coordinators. You can choose recipients and, if needed, select an upcoming permanence to contact assigned people. Simply explain your situation: they can guide you.</p>
+      </section>
+
+      <hr>
+      <div class="small">
+        <strong>Language:</strong>&nbsp;
+        <a href="/repanier/member-guide/fr/">FR</a> ·
+        <a href="/repanier/member-guide/nl/">NL</a> ·
+        <a href="/repanier/member-guide/de/">DE</a> ·
+        <a href="/repanier/member-guide/en/"><strong>EN</strong></a> ·
+        <a href="/repanier/member-guide/es/">ES</a> ·
+        <a href="/repanier/member-guide/it/">IT</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.repanier-admin-guide section { scroll-margin-top: 6rem; }
+.repanier-admin-guide h2 { margin-top: 1.5rem; font-size: 1.25rem; }
+.repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
+.repanier-admin-guide ul { margin-bottom: 0; }
+</style>
+{% endblock %}

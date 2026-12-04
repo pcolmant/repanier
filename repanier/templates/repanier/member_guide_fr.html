@@ -1,0 +1,68 @@
+{% extends 'cms_page.html' %}
+{% load i18n %}
+{% block sub_content %}
+<div class="container py-3 repanier-admin-guide">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <h1 class="mb-3">Aide membre</h1>
+      <p class="lead">Ce guide rapide vous aide à utiliser Repanier au quotidien. Pas besoin de tout connaître : les points essentiels sont ci-dessous.</p>
+
+      <div class="alert alert-info">
+        <strong>Rassurez-vous :</strong> vous pouvez consulter, vérifier et modifier vos commandes tant que l'offre est ouverte. En cas de doute, contactez les coordinateurs via <a href="{% url 'repanier:send_mail_to_coordinators_view' %}"><strong>{% translate "Notify" %}</strong></a>.
+      </div>
+
+      <section class="mb-4">
+        <h2>Se connecter et retrouver ses repères</h2>
+        <ul>
+          <li><strong>Connexion :</strong> cliquez sur {% if not user.is_authenticated %}<a href="{% url 'repanier:login_form' %}"><strong>{% translate "Sign in" %}</strong></a>{% else %}<strong>{% translate "Sign in" %}</strong>{% endif %} et saisissez vos identifiants.</li>
+          <li><strong>Votre menu :</strong> cliquez sur votre nom en haut à droite pour accéder à vos informations.</li>
+          <li><strong>Déconnexion :</strong> utilisez {% if user.is_authenticated %}<a href="{% url 'repanier:logout' %}"><strong>{% translate "Logout" %}</strong></a>{% else %}<strong>{% translate "Logout" %}</strong>{% endif %} quand vous avez terminé, surtout sur un ordinateur partagé.</li>
+          <li><a href="{% url 'repanier:password_reset' %}"><strong>Changer mon mot de passe</strong></a></li>
+        </ul>
+      </section>
+
+      <section class="mb-4">
+        <h2>Commander</h2>
+        <ul>
+          <li><strong>Voir les offres :</strong> ouvrez l'offre en cours pour découvrir les produits proposés.</li>
+          <li><strong>Ajouter au panier :</strong> indiquez la quantité souhaitée. La quantité s'adapte au produit (pièce, kg, etc.).</li>
+          <li><strong>Vérifier votre panier :</strong> le bouton panier vous montre ce que vous avez commandé.</li>
+          <li><strong>Modifier :</strong> tant que la commande est ouverte, vous pouvez revenir et ajuster vos quantités.</li>
+        </ul>
+      </section>
+
+      <section class="mb-4">
+        <h2>Suivre son compte</h2>
+        <ul>
+          <li>{% if user.customer_id %}<a href="{% url 'repanier:my_profile_view' %}"><strong>{% translate "My profile" %}</strong></a>{% else %}<strong>{% translate "My profile" %}</strong>{% endif %} : vérifiez vos coordonnées et informations personnelles.</li>
+          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : consultez vos factures et l'évolution de votre solde.</li>
+          <li>{% if display_who_is_who %}<a href="{% url 'repanier:who_is_who_view' %}"><strong>{% translate "Who's who" %}</strong></a>{% else %}<strong>{% translate "Who's who" %}</strong>{% endif %} : si cette fonction est activée, vous pouvez retrouver les contacts utiles du groupe.</li>
+        </ul>
+      </section>
+
+      <section class="mb-4">
+        <h2>Besoin d'aide ?</h2>
+        <p>Utilisez <a href="{% url 'repanier:send_mail_to_coordinators_view' %}"><strong>{% translate "Notify" %}</strong></a> pour écrire aux coordinateurs. Vous pouvez choisir les destinataires, et, si besoin, sélectionner une permanence proche pour contacter les personnes assignées. Expliquez simplement votre situation : ils pourront vous guider.</p>
+      </section>
+
+      <hr>
+      <div class="small">
+        <strong>Langue :</strong>&nbsp;
+        <a href="/repanier/member-guide/fr/"><strong>FR</strong></a> ·
+        <a href="/repanier/member-guide/nl/">NL</a> ·
+        <a href="/repanier/member-guide/de/">DE</a> ·
+        <a href="/repanier/member-guide/en/">EN</a> ·
+        <a href="/repanier/member-guide/es/">ES</a> ·
+        <a href="/repanier/member-guide/it/">IT</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.repanier-admin-guide section { scroll-margin-top: 6rem; }
+.repanier-admin-guide h2 { margin-top: 1.5rem; font-size: 1.25rem; }
+.repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
+.repanier-admin-guide ul { margin-bottom: 0; }
+</style>
+{% endblock %}
