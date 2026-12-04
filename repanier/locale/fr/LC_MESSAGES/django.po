@@ -5823,3 +5823,27 @@ msgstr "Solde bancaire, moins l’argent qui appartient aux membres, moins les f
 
 msgid "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
 msgstr "À vérifier après la facturation, quand tous les mouvements bancaires sont encodés. Les achats non facturés ne sont pas comptés."
+
+msgid "Projection after invoicing (cautious)"
+msgstr "Projection après facturation (prudence)"
+
+msgid "Estimated group amount minus customer purchases not yet invoiced."
+msgstr "Montant groupe estimé moins les achats consommateurs en attente de facturation."
+
+msgid "Bank balance (anchor):"
+msgstr "Solde bancaire (ancre) :"
+
+msgid "money actually in the group's bank account, at the last checked date. This is not the group's available money: part of it belongs to members."
+msgstr "l’argent réellement sur le compte du groupe, à la dernière date vérifiée. Ce n’est pas l’argent disponible du groupe : une partie appartient aux membres."
+
+msgid "Cautious projection after invoicing:"
+msgstr "Projection après facturation (prudence) :"
+
+msgid "what would remain for the group after returning to members the money that belongs to them, and taking into account purchases already ordered but not yet invoiced."
+msgstr "ce qu’il resterait au groupe après avoir rendu aux membres l’argent qui leur appartient, et en tenant compte des achats déjà commandés mais pas encore facturés."
+
+msgid "Limit: this is a management guide, not an exact accounting figure. It is reliable after invoicing, when all bank movements have been recorded. If in doubt, check the bank and member accounts before deciding."
+msgstr "Limite : c’est un repère de gestion, pas un chiffre comptable exact. Il est fiable après la facturation, quand tous les mouvements bancaires ont été encodés. En cas de doute, vérifiez la banque et les comptes membres avant de décider."
+
+msgid "Shared management indicator for group transparency. Check details before taking action."
+msgstr "Repère de gestion partagé pour la transparence du groupe. Vérifiez le détail avant d’agir."

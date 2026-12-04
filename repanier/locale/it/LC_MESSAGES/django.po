@@ -6276,3 +6276,27 @@ msgstr "Saldo bancario, meno il denaro che appartiene ai membri, meno le fatture
 
 msgid "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
 msgstr "Da controllare dopo la fatturazione, quando tutti i movimenti bancari sono registrati. Gli acquisti non fatturati non sono inclusi."
+
+msgid "Projection after invoicing (cautious)"
+msgstr "Proiezione dopo la fatturazione (prudente)"
+
+msgid "Estimated group amount minus customer purchases not yet invoiced."
+msgstr "Importo gruppo stimato meno gli acquisti dei consumatori non ancora fatturati."
+
+msgid "Bank balance (anchor):"
+msgstr "Saldo bancario (ancora):"
+
+msgid "money actually in the group's bank account, at the last checked date. This is not the group's available money: part of it belongs to members."
+msgstr "il denaro realmente presente sul conto bancario del gruppo, all'ultima data verificata. Non è il denaro disponibile del gruppo: una parte appartiene ai membri."
+
+msgid "Cautious projection after invoicing:"
+msgstr "Proiezione prudente dopo la fatturazione:"
+
+msgid "what would remain for the group after returning to members the money that belongs to them, and taking into account purchases already ordered but not yet invoiced."
+msgstr "ciò che resterebbe al gruppo dopo aver restituito ai membri il denaro che appartiene loro e tenendo conto degli acquisti già ordinati ma non ancora fatturati."
+
+msgid "Limit: this is a management guide, not an exact accounting figure. It is reliable after invoicing, when all bank movements have been recorded. If in doubt, check the bank and member accounts before deciding."
+msgstr "Limite: è un riferimento di gestione, non una cifra contabile esatta. È affidabile dopo la fatturazione, quando tutti i movimenti bancari sono stati registrati. In caso di dubbio, verificare la banca e i conti dei membri prima di decidere."
+
+msgid "Shared management indicator for group transparency. Check details before taking action."
+msgstr "Indicatore di gestione condiviso per la trasparenza del gruppo. Verificare i dettagli prima di agire."

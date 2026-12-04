@@ -48,16 +48,18 @@
 
         > **Esempio:** prima di una distribuzione, apri la dashboard per verificare se ci sono soci debitori, quote scadute o una permanenza ancora da fatturare.
 
-        ### Come leggere gli indicatori finanziari
+        ### Come leggere i dati finanziari
 
-        Le cifre finanziarie sono indicatori utili, ma non vanno lette come “il denaro esatto che resta se ci fermiamo oggi”. In caso di dubbio, controlla sempre il dettaglio bancario e i saldi di soci/produttori.
+        L'istantanea più affidabile si fa alla **stessa data di chiusura**: dopo la fatturazione, quando tutti i movimenti bancari fino a quella data sono stati registrati. Gli acquisti non ancora fatturati sono "in attesa" (futuro) e non fanno parte di questa istantanea.
 
-        | Indicatore | Cosa significa | Cosa controllare |
+        | Indicatore | Cosa significa | Cosa verificare |
         | --- | --- | --- |
-        | **Saldo bancario (ancora)** | L'ultimo totale bancario registrato in Repanier. È un punto di riferimento bancario a una data. | Confrontalo con l'estratto conto reale e la data dell'ancora. |
-        | **Saldo contabile del gruppo** | Il saldo interno del socio che rappresenta il gruppo d'acquisto. Aiuta a seguire la situazione contabile del gruppo. | Non è lo stesso del saldo bancario, né un importo di liquidazione. Controlla i saldi di soci e produttori. |
+        | **Saldo bancario (ancora)** | Ultimo totale bancario registrato in Repanier alla data di chiusura. | Punto di riferimento bancario. Tutti i movimenti bancari devono essere registrati fino a questa data. |
+        | **Totale saldi membri** | Somma dei saldi di tutti i membri (escluso il gruppo). | Positivo = il gruppo deve questo importo al membro. Negativo = il membro deve questo importo al gruppo. |
+        | **Importo gruppo stimato (convenzione)** | Saldo bancario (ancora) − totale saldi membri. | Convenzione di riferimento del gruppo, se la stessa regola di chiusura è applicata in modo coerente. Non è un importo da distribuire automaticamente. |
+        | **Proiezione prudente dopo la fatturazione** | Importo gruppo stimato meno gli acquisti dei consumatori non ancora fatturati. | Riferimento prudente: tiene conto degli ordini già fatti ma non ancora fatturati. |
 
-        > **Importante:** questi due numeri possono essere diversi. È normale. Repanier aiuta a seguire la contabilità, ma i responsabili del gruppo devono verificare scritture, saldi e ancore bancarie prima di prendere una decisione.
+        > **Importante:** usare sempre la stessa data di chiusura (dopo fatturazione, banca registrata). Tenere separati gli acquisti non fatturati. In caso di differenza, verificare banca, saldi membri e pagamenti produttori. Questo riferimento indica anche il margine del gruppo per le spese comuni (sito web, locale, imprevisti, eventi, ecc.) e si basa sulla fiducia del gruppo nel tesoriere e in Repanier (discarico).
 
         ## Configurazione
 

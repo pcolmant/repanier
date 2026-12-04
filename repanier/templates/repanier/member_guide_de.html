@@ -35,7 +35,10 @@
         <h2>Konto im Blick behalten</h2>
         <ul>
           <li>{% if user.customer_id %}<a href="{% url 'repanier:my_profile_view' %}"><strong>{% translate "My profile" %}</strong></a>{% else %}<strong>{% translate "My profile" %}</strong>{% endif %} : Prüfen Sie Ihre Kontakt- und persönlichen Daten.</li>
-          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : Sehen Sie Ihre Rechnungen und die Entwicklung Ihres Saldos.</li>
+          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : Sehen Sie Ihre Rechnungen und die Entwicklung Ihres Saldos{% if is_internal_bank %} sowie der Gruppensituation{% endif %}.</li>
+          {% if is_internal_bank %}
+          <li><strong>{% translate "Where do we stand?" %}</strong> (wenn die Gruppe die interne Bankbuchhaltung verwendet): ein einfacher Hinweis zur Lage der Gruppe (Bank-Saldo und vorsichtige Prognose), mit Erklärung. Das ist keine exakte Buchhaltungszahl.</li>
+          {% endif %}
           <li>{% if display_who_is_who %}<a href="{% url 'repanier:who_is_who_view' %}"><strong>{% translate "Who's who" %}</strong></a>{% else %}<strong>{% translate "Who's who" %}</strong>{% endif %} : Wenn diese Funktion aktiviert ist, finden Sie dort nützliche Kontakte der Gruppe.</li>
         </ul>
       </section>

@@ -48,16 +48,18 @@
 
         > **Exemple :** avant une permanence, vous ouvrez le tableau de bord pour voir si des membres sont débiteurs, si des cotisations sont expirées ou si une permanence doit encore être facturée.
 
-        ### Comment lire les indicateurs financiers
+        ### Comment lire les chiffres financiers
 
-        Les chiffres financiers sont des indicateurs utiles, mais ils ne doivent pas être interprétés comme “l’argent exact qu’il reste si on arrête tout aujourd’hui”. En cas de doute, vérifiez toujours le détail bancaire et les soldes membres/producteurs.
+        La photo la plus fiable se prend à une **même date de coupure** : après la facturation, quand tous les mouvements bancaires jusque-là ont été encodés. Les achats non encore facturés sont « en attente » (futur) : ils ne font pas partie de cette photo.
 
         | Indicateur | Ce qu'il signifie | À vérifier |
         | --- | --- | --- |
-        | **Solde bancaire (ancre)** | Dernier total bancaire enregistré dans Repanier. C'est un repère bancaire à une date donnée. | Comparez avec le relevé bancaire réel et la date de l'ancre. |
-        | **Solde comptable du groupe** | Solde interne du membre qui représente le groupe d'achat. Il aide à suivre la situation comptable du groupe. | Ce n'est pas la même chose que le solde bancaire, ni un montant de liquidation. Vérifiez les soldes membres et producteurs. |
+        | **Solde bancaire (ancre)** | Dernier total bancaire enregistré dans Repanier à la date de coupure. | Point de repère bancaire. Tous les mouvements bancaires doivent être encodés jusqu’à cette date. |
+        | **Total des soldes membres** | Somme des soldes de tous les membres (hors groupe). | Positif = le groupe doit ce montant au membre. Négatif = le membre doit ce montant au groupe. |
+        | **Montant groupe estimé (convention)** | Solde bancaire (ancre) − total des soldes membres. | Convention de référence du groupe, si la même règle de coupure est appliquée. Repère de gestion, pas un montant à distribuer automatiquement. |
+        | **Projection après facturation (prudence)** | Montant groupe estimé moins les achats consommateurs en attente de facturation. | Repère prudent : tient compte des commandes déjà passées mais pas encore facturées. |
 
-        > **Important :** ces deux chiffres peuvent être différents. C’est normal. Repanier aide à suivre la comptabilité, mais les responsables du groupe doivent contrôler les écritures, les soldes et les ancrages bancaires avant de prendre une décision.
+        > **Important :** utilisez toujours la même coupure (après facturation, banque encodée). Les achats non facturés restent à part. En cas d’écart, vérifiez banque, soldes membres et paiements producteurs. Ce repère indique aussi la marge du groupe (site web, local, imprévus, fêtes, etc.) et repose sur la confiance du groupe envers le trésorier et envers Repanier (décharge).
 
         ## Configuration
 

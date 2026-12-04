@@ -83,26 +83,15 @@
   <div class="dashboard-section">
     <h2>{% translate "Finances" %}</h2>
     <p class="dashboard-muted">{% translate "Visible to authorized accounting roles. Amounts and balances are indicators; verify details before taking action." %}</p>
-    <div class="dashboard-alerts dashboard-muted" style="margin-top:8px;">
-      <p class="mb-1"><strong>{% translate "Where do we stand?" %}</strong>
-        {% if bank_anchor_date %}
-          {% blocktranslate with d=bank_anchor_date %}Bank balance less the money that belongs to members, as of {{ d }}, without taking into account invoices and payments not yet recorded.{% endblocktranslate %}
-        {% else %}
-          {% translate "Bank balance less the money that belongs to members, without taking into account invoices and payments not yet recorded." %}
-        {% endif %}
-      </p>
-      <p class="mb-1">{% translate "This reference shows the group's margin for common expenses: website, rent, unexpected costs, losses, events, etc." %}</p>
-      <p class="mb-1">{% translate "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included." %}</p>
-      <p class="mb-0">{% translate "This relies on the group's trust in the treasurer and in Repanier (discharge)." %}</p>
-    </div>
+    {% include "repanier/_group_status_block.html" %}
     <div class="dashboard-grid">
-      {% for card in finance_cards %}
+      {% for card in finance_cards %}{% if not card.highlight %}
         {% if card.url %}<a class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" href="{{ card.url }}" title="{{ card.description }}">{% else %}<div class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" title="{{ card.description }}">{% endif %}
           <div class="label">{{ card.label }}</div>
           <div class="value">{{ card.value }}{% if card.value_date %}<span class="value-date">({{ card.value_date }})</span>{% endif %}</div>
           <div class="desc">{{ card.description }}</div>
         {% if card.url %}</a>{% else %}</div>{% endif %}
-      {% endfor %}
+      {% endif %}{% endfor %}
     </div>
   </div>
   {% endif %}

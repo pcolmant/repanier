@@ -1,0 +1,43 @@
+{% load i18n %}
+{% if bank_anchor_date or bank_balance_value %}
+<style>
+  .rg-status-box { margin-top: 8px; margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--hairline-color, #e6e6e6); border-radius: 4px; background: var(--darkened-bg, #f8f8f8); font-size: 0.85rem; color: var(--body-quiet-color, #666); }
+  .rg-status-box p { margin-bottom: .35rem; }
+  .rg-status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+  .rg-status-card { display: block; padding: 14px; border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; background: var(--body-bg, #fff); color: inherit; }
+  .rg-status-card .label { font-size: 0.85rem; color: var(--body-quiet-color, #666); margin-bottom: 6px; font-weight: 700; }
+  .rg-status-card .value { font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+  .rg-status-card .value-date { display: block; font-size: 0.8rem; font-weight: 700; color: var(--body-quiet-color, #666); margin-top: 2px; }
+  .rg-status-card .desc { font-size: 0.78rem; color: var(--body-quiet-color, #666); margin-top: 8px; min-height: 2.4em; }
+  .rg-status-card.level-danger { border-left: 4px solid #ba2121; }
+  .rg-status-card.level-warning { border-left: 4px solid #e0a800; }
+  .rg-status-card.level-ok { border-left: 4px solid #28a745; }
+  .rg-status-card.level-info { border-left: 4px solid #79aec8; }
+  .rg-status-card.rg-highlight { border: 2px solid var(--primary, #79aec8); box-shadow: 0 2px 8px rgba(0,0,0,.10); background: var(--darkened-bg, #f8f8f8); }
+  .rg-status-card.rg-highlight .value { font-size: 2rem; }
+</style>
+<div class="rg-status-box">
+  <p class="mb-1"><strong>{% translate "Where do we stand?" %}</strong></p>
+  {% if not group_status_hide_bank_anchor %}
+  <p class="mb-1"><strong>{% translate "Bank balance (anchor):" %}</strong> {% translate "money actually in the group's bank account, at the last checked date. This is not the group's available money: part of it belongs to members." %}</p>
+  {% endif %}
+  <p class="mb-1"><strong>{% translate "Cautious projection after invoicing:" %}</strong> {% translate "what would remain for the group after returning to members the money that belongs to them, and taking into account purchases already ordered but not yet invoiced." %}</p>
+  <p class="mb-1">{% translate "Limit: this is a management guide, not an exact accounting figure. It is reliable after invoicing, when all bank movements have been recorded. If in doubt, check the bank and member accounts before deciding." %}</p>
+  <p class="mb-1">{% translate "This relies on the group's trust in the treasurer and in Repanier (discharge)." %}</p>
+  <p class="mb-0 text-muted small">{% translate "Shared management indicator for group transparency. Check details before taking action." %}</p>
+  <div class="rg-status-grid">
+    {% if not group_status_hide_bank_anchor %}
+    <div class="rg-status-card level-{{ bank_balance_level|default:'info' }} rg-highlight" title="{% translate 'Last bank total recorded in Repanier.' %}">
+      <div class="label">{% translate "Bank balance (anchor)" %}</div>
+      <div class="value">{{ bank_balance_value|default:"—" }}{% if bank_anchor_date %}<span class="value-date">({{ bank_anchor_date }})</span>{% endif %}</div>
+      <div class="desc">{% translate "Last bank total recorded in Repanier." %}</div>
+    </div>
+    {% endif %}
+    <div class="rg-status-card level-{{ group_projection_level|default:'info' }} rg-highlight" title="{% translate 'Estimated group amount minus customer purchases not yet invoiced.' %}">
+      <div class="label">{% translate "Projection after invoicing (cautious)" %}</div>
+      <div class="value">{{ group_projection_value|default:"—" }}{% if group_projection_date %}<span class="value-date">({{ group_projection_date }})</span>{% endif %}</div>
+      <div class="desc">{% translate "Estimated group amount minus customer purchases not yet invoiced." %}</div>
+    </div>
+  </div>
+</div>
+{% endif %}

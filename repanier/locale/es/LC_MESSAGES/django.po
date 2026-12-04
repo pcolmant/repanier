@@ -6276,3 +6276,27 @@ msgstr "Saldo bancario, menos el dinero que pertenece a los miembros, menos las 
 
 msgid "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
 msgstr "Compruébelo después de la facturación, cuando todos los movimientos bancarios estén registrados. Las compras no facturadas no se incluyen."
+
+msgid "Projection after invoicing (cautious)"
+msgstr "Proyección tras la facturación (prudencia)"
+
+msgid "Estimated group amount minus customer purchases not yet invoiced."
+msgstr "Importe estimado del grupo menos las compras de consumidores aún no facturadas."
+
+msgid "Bank balance (anchor):"
+msgstr "Saldo bancario (ancla):"
+
+msgid "money actually in the group's bank account, at the last checked date. This is not the group's available money: part of it belongs to members."
+msgstr "el dinero realmente presente en la cuenta bancaria del grupo, en la última fecha verificada. No es el dinero disponible del grupo: una parte pertenece a los miembros."
+
+msgid "Cautious projection after invoicing:"
+msgstr "Proyección prudente tras la facturación:"
+
+msgid "what would remain for the group after returning to members the money that belongs to them, and taking into account purchases already ordered but not yet invoiced."
+msgstr "lo que quedaría para el grupo después de devolver a los miembros el dinero que les pertenece y teniendo en cuenta las compras ya pedidas pero aún no facturadas."
+
+msgid "Limit: this is a management guide, not an exact accounting figure. It is reliable after invoicing, when all bank movements have been recorded. If in doubt, check the bank and member accounts before deciding."
+msgstr "Límite: es una referencia de gestión, no una cifra contable exacta. Es fiable después de la facturación, cuando todos los movimientos bancarios se han registrado. En caso de duda, compruebe el banco y las cuentas de los miembros antes de decidir."
+
+msgid "Shared management indicator for group transparency. Check details before taking action."
+msgstr "Indicador de gestión compartido para la transparencia del grupo. Compruebe los detalles antes de actuar."

@@ -75,8 +75,72 @@ def _permanence_in_prep_url(params=None):
     return url
 
 
-@staff_member_required
-@never_cache
+def get_group_status_context(request=None):
+    if not AccountingPolicy.is_internal_bank():
+        return {}
+
+    latest_total = BankAccount.get_latest_total()
+    latest_total_amount = None
+    bank_anchor_date = None
+    bank_balance_value = "—"
+    bank_balance_level = "warning"
+    if latest_total:
+        latest_total_amount = (
+            getattr(latest_total.bank_amount_in, "amount", latest_total.bank_amount_in)
+            or Decimal("0")
+        ) - (
+            getattr(latest_total.bank_amount_out, "amount", latest_total.bank_amount_out)
+            or Decimal("0")
+        )
+        bank_anchor_date = (
+            latest_total.operation_date.strftime(settings.DJANGO_SETTINGS_DATE)
+            if latest_total.operation_date
+            else "—"
+        )
+        bank_balance_value = _format_amount(latest_total_amount)
+        bank_balance_level = "ok"
+
+    member_balances_total = (
+        Customer.objects.filter(represent_this_buyinggroup=False)
+        .aggregate(total=Sum("balance"))
+        .get("total")
+        or Decimal("0")
+    )
+    member_balances_total = getattr(member_balances_total, "amount", member_balances_total) or Decimal("0")
+
+    pending_customer_purchases = (
+        CustomerInvoice.objects.filter(
+            permanence__status__gte=SaleStatus.OPENED,
+            permanence__status__lt=SaleStatus.INVOICED,
+        )
+        .exclude(status=SaleStatus.CANCELLED)
+        .aggregate(total=Sum("total_price_with_tax"))
+        .get("total")
+        or Decimal("0")
+    )
+    pending_customer_purchases = (
+        getattr(pending_customer_purchases, "amount", pending_customer_purchases) or Decimal("0")
+    )
+
+    if latest_total_amount is not None:
+        group_estimated_amount = latest_total_amount - member_balances_total
+        group_projection_amount = group_estimated_amount - pending_customer_purchases
+        group_projection_value = _format_amount(group_projection_amount)
+        group_projection_level = "ok" if group_projection_amount >= 0 else "warning"
+    else:
+        group_projection_value = "—"
+        group_projection_level = "warning"
+
+    return {
+        "bank_anchor_date": bank_anchor_date,
+        "bank_balance_value": bank_balance_value,
+        "bank_balance_level": bank_balance_level,
+        "group_projection_value": group_projection_value,
+        "group_projection_date": bank_anchor_date,
+        "group_projection_level": group_projection_level,
+    }
+
+
 def dashboard_view(request):
     user = request.user
     if not _can_view_dashboard(user):
@@ -186,6 +250,11 @@ def dashboard_view(request):
     finance_cards = []
     finance_explanation = None
     bank_anchor_date = None
+    bank_balance_value = None
+    bank_balance_level = "warning"
+    group_projection_value = None
+    group_projection_date = None
+    group_projection_level = "warning"
     if show_finance:
         latest_total = BankAccount.get_latest_total()
         latest_total_amount = None
@@ -222,15 +291,37 @@ def dashboard_view(request):
         member_balances_value = _format_amount(member_balances_total)
         member_balances_date = timezone.localdate().strftime(settings.DJANGO_SETTINGS_DATE)
 
+        pending_customer_purchases = (
+            CustomerInvoice.objects.filter(
+                permanence__status__gte=SaleStatus.OPENED,
+                permanence__status__lt=SaleStatus.INVOICED,
+            )
+            .exclude(status=SaleStatus.CANCELLED)
+            .aggregate(total=Sum("total_price_with_tax"))
+            .get("total")
+            or Decimal("0")
+        )
+        pending_customer_purchases = (
+            getattr(pending_customer_purchases, "amount", pending_customer_purchases) or Decimal("0")
+        )
+
         if latest_total_amount is not None:
             group_estimated_amount = latest_total_amount - member_balances_total
             group_estimated_value = _format_amount(group_estimated_amount)
             group_estimated_date = bank_balance_date
             group_estimated_level = "ok" if group_estimated_amount >= 0 else "warning"
+
+            group_projection_amount = group_estimated_amount - pending_customer_purchases
+            group_projection_value = _format_amount(group_projection_amount)
+            group_projection_date = bank_balance_date
+            group_projection_level = "ok" if group_projection_amount >= 0 else "warning"
         else:
             group_estimated_value = "—"
             group_estimated_date = None
             group_estimated_level = "warning"
+            group_projection_value = "—"
+            group_projection_date = None
+            group_projection_level = "warning"
 
         bg_customer = Customer.objects.filter(represent_this_buyinggroup=True).first()
         if bg_customer:
@@ -273,14 +364,15 @@ def dashboard_view(request):
                 "description": _("Last bank total recorded in Repanier."),
                 "url": reverse("admin:repanier_bankaccount_changelist") + "?operation_status__exact=400",
                 "level": bank_balance_level,
+                "highlight": True,
             },
             {
-                "label": _("Estimated group amount"),
-                "value": group_estimated_value,
-                "value_date": group_estimated_date,
-                "description": _("Bank balance minus members total. Simple group reference."),
+                "label": _("Projection after invoicing (cautious)"),
+                "value": group_projection_value,
+                "value_date": group_projection_date,
+                "description": _("Estimated group amount minus customer purchases not yet invoiced."),
                 "url": "",
-                "level": group_estimated_level,
+                "level": group_projection_level,
                 "highlight": True,
             },
             {
@@ -412,6 +504,11 @@ def dashboard_view(request):
         "finance_cards": finance_cards,
         "finance_explanation": finance_explanation,
         "bank_anchor_date": bank_anchor_date,
+        "bank_balance_value": bank_balance_value if show_finance else None,
+        "bank_balance_level": bank_balance_level if show_finance else None,
+        "group_projection_value": group_projection_value if show_finance else None,
+        "group_projection_date": group_projection_date if show_finance else None,
+        "group_projection_level": group_projection_level if show_finance else None,
         "member_cards": member_cards,
         "dynamic_cards": dynamic_cards,
         "alerts": deduped_alerts[:8],

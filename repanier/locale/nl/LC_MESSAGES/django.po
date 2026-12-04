@@ -5831,3 +5831,27 @@ msgstr "Banksaldo, min het geld dat aan de leden toebehoort, min producentenfact
 
 msgid "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
 msgstr "Controleer dit na facturatie, wanneer alle bankbewegingen zijn ingevoerd. Niet-gefactureerde aankopen worden niet meegeteld."
+
+msgid "Projection after invoicing (cautious)"
+msgstr "Projectie na facturatie (voorzichtig)"
+
+msgid "Estimated group amount minus customer purchases not yet invoiced."
+msgstr "Geschat groepsbedrag min consumenten aankopen die nog niet gefactureerd zijn."
+
+msgid "Bank balance (anchor):"
+msgstr "Banksaldo (anker):"
+
+msgid "money actually in the group's bank account, at the last checked date. This is not the group's available money: part of it belongs to members."
+msgstr "het geld dat echt op de bankrekening van de groep staat, op de laatst gecontroleerde datum. Dit is niet het beschikbare geld van de groep: een deel hoort toe aan de leden."
+
+msgid "Cautious projection after invoicing:"
+msgstr "Voorzichtige projectie na facturatie:"
+
+msgid "what would remain for the group after returning to members the money that belongs to them, and taking into account purchases already ordered but not yet invoiced."
+msgstr "wat er voor de groep zou overblijven nadat het geld dat aan de leden toebehoort is teruggegeven, en rekening houdend met bestellingen die al geplaatst zijn maar nog niet gefactureerd."
+
+msgid "Limit: this is a management guide, not an exact accounting figure. It is reliable after invoicing, when all bank movements have been recorded. If in doubt, check the bank and member accounts before deciding."
+msgstr "Beperking: dit is een beheerreferentie, geen exact boekhoudcijfer. Het is betrouwbaar na facturatie, wanneer alle bankbewegingen zijn ingevoerd. Bij twijfel: controleer de bank en de ledenrekeningen voor u beslist."
+
+msgid "Shared management indicator for group transparency. Check details before taking action."
+msgstr "Gedeelde beheerindicator voor transparantie in de groep. Controleer de details voordat u actie onderneemt."

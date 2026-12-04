@@ -48,16 +48,18 @@
 
         > **Voorbeeld:** vóór een verdeling open je het dashboard om te zien of leden debet staan, lidgelden vervallen zijn of een permanence nog gefactureerd moet worden.
 
-        ### Hoe financiële indicatoren lezen
+        ### Hoe de financiële cijfers lezen
 
-        Financiële cijfers zijn nuttige indicatoren, maar ze mogen niet gelezen worden als “het exacte geld dat overblijft als we vandaag stoppen”. Controleer bij twijfel altijd het bankdetail en de saldi van leden/productenten.
+        De meest betrouwbare momentopname neem je op hetzelfde **afsluitmoment**: na facturatie, wanneer alle bankbewegingen tot die datum zijn ingevoerd. Nog niet gefactureerde aankopen zijn "in behandeling" (toekomst) en horen niet bij deze momentopname.
 
-        | Indicator | Wat het betekent | Wat controleren |
+        | Indicator | Wat het betekent | Waarop letten |
         | --- | --- | --- |
-        | **Banksaldo (anker)** | Het laatst geregistreerde banktotaal in Repanier. Het is een bankreferentiepunt op een bepaalde datum. | Vergelijk met het echte bankafschrift en de datum van het anker. |
-        | **Boekhoudkundig groepssaldo** | Het interne saldo van het lid dat de aankoopgroep vertegenwoordigt. Het helpt de boekhoudkundige situatie van de groep te volgen. | Het is niet hetzelfde als het banksaldo, noch een liquidatiebedrag. Controleer saldi van leden en producenten. |
+        | **Banksaldo (anker)** | Laatst in Repanier geregistreerde banktotaal op de afsluitdatum. | Bankreferentiepunt. Alle bankbewegingen moeten tot deze datum zijn ingevoerd. |
+        | **Totaal ledensaldo's** | Som van de saldo's van alle leden (zonder de groep). | Positief = de groep is dit bedrag aan het lid verschuldigd. Negatief = het lid is dit bedrag aan de groep verschuldigd. |
+        | **Geschat groepsbedrag (afspraak)** | Banksaldo (anker) − totaal ledensaldo's. | Referentieafspraak van de groep, bij consequente toepassing van dezelfde afsluitregel. Geen bedrag om automatisch te verdelen. |
+        | **Voorzichtige projectie na facturatie** | Geschat groepsbedrag min nog niet gefactureerde consumenten aankopen. | Voorzichtige referentie: houdt rekening met reeds geplaatste maar nog niet gefactureerde bestellingen. |
 
-        > **Belangrijk:** deze twee cijfers kunnen verschillen. Dat is normaal. Repanier helpt de boekhouding te volgen, maar de groepsverantwoordelijken moeten boekingen, saldi en bankankers controleren voor ze een beslissing nemen.
+        > **Belangrijk:** gebruik altijd hetzelfde afsluitmoment (na facturatie, bank ingevoerd). Houd niet-gefactureerde aankopen apart. Bij een verschil: controleer bank, ledensaldo's en producentenbetalingen. Dit referentiecijfer toont ook de marge van de groep voor gemeenschappelijke uitgaven (website, lokaal, onvoorziene kosten, evenementen, enz.) en steunt op het vertrouwen van de groep in de penningmeester en in Repanier (kwijting).
 
         ## Configuratie
 

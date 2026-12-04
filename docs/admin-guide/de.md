@@ -48,16 +48,18 @@
 
         > **Beispiel:** vor einer Verteilung öffnen Sie das Dashboard, um zu prüfen, ob Mitglieder im Minus sind, Mitgliedsbeiträge abgelaufen sind oder eine Permanenz noch abgerechnet werden muss.
 
-        ### Finanzindikatoren richtig lesen
+        ### Finanzzahlen richtig lesen
 
-        Finanzzahlen sind nützliche Indikatoren, aber sie sollten nicht als „das genaue Geld, das übrig bleibt, wenn wir heute aufhören“ gelesen werden. Im Zweifel prüfen Sie immer Bankdetails und Salden von Mitgliedern/Produzenten.
+        Die zuverlässigste Momentaufnahme entsteht zum **gleichen Stichtag**: nach der Abrechnung, wenn alle Bankbewegungen bis zu diesem Datum erfasst sind. Noch nicht abgerechnete Einkäufe sind „offen“ (zukünftig) und gehören nicht zu dieser Momentaufnahme.
 
-        | Indikator | Was er bedeutet | Was prüfen |
+        | Indikator | Was er bedeutet | Was zu prüfen ist |
         | --- | --- | --- |
-        | **Bank-Saldo (Anker)** | Der zuletzt in Repanier erfasste Bankgesamtbetrag. Er ist ein Bankreferenzpunkt zu einem bestimmten Datum. | Mit dem echten Kontoauszug und dem Ankerdatum vergleichen. |
-        | **Buchhalterischer Gruppensaldo** | Der interne Saldo des Mitglieds, das die Einkaufsgruppe vertritt. Er hilft, die buchhalterische Situation der Gruppe zu verfolgen. | Er ist nicht dasselbe wie der Bank-Saldo und kein Liquidationsbetrag. Salden von Mitgliedern und Produzenten prüfen. |
+        | **Bank-Saldo (Anker)** | Zuletzt in Repanier erfasster Bank-Gesamtbetrag zum Stichtag. | Bankreferenzpunkt. Alle Bankbewegungen müssen bis zu diesem Datum erfasst sein. |
+        | **Summe der Mitgliedersalden** | Summe der Salden aller Mitglieder (ohne die Gruppe). | Positiv = die Gruppe schuldet diesen Betrag dem Mitglied. Negativ = das Mitglied schuldet diesen Betrag der Gruppe. |
+        | **Geschätzter Gruppenbetrag (Vereinbarung)** | Bank-Saldo (Anker) − Summe der Mitgliedersalden. | Referenzvereinbarung der Gruppe bei konsequenter Anwendung derselben Stichtagsregel. Kein automatisch zu verteilender Betrag. |
+        | **Vorsichtige Prognose nach Abrechnung** | Geschätzter Gruppenbetrag minus noch nicht abgerechnete Verbrauchereinkäufe. | Vorsichtiger Referenzwert: berücksichtigt bereits bestellte, aber noch nicht abgerechnete Einkäufe. |
 
-        > **Wichtig:** diese beiden Zahlen können unterschiedlich sein. Das ist normal. Repanier hilft bei der Buchhaltung, aber die Gruppenverantwortlichen sollten Buchungen, Salden und Bankanker vor Entscheidungen prüfen.
+        > **Wichtig:** immer denselben Stichtag verwenden (nach Abrechnung, Bank erfasst). Nicht abgerechnete Einkäufe getrennt betrachten. Bei Abweichungen Bank, Mitgliedersalden und Produzentenzahlungen prüfen. Dieser Referenzwert zeigt auch den Spielraum der Gruppe für gemeinsame Ausgaben (Website, Raum, Unvorhergesehenes, Feste usw.) und beruht auf dem Vertrauen der Gruppe in den Schatzmeister und in Repanier (Entlastung).
 
         ## Konfiguration
 

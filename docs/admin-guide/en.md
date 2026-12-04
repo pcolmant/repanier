@@ -48,16 +48,18 @@
 
         > **Example:** before a distribution, open the dashboard to check whether members are in debt, membership fees have expired, or a permanence still needs invoicing.
 
-        ### How to read financial indicators
+        ### How to read the financial figures
 
-        Financial figures are useful indicators, but they should not be read as “the exact cash left if we stop everything today”. When in doubt, always check bank details and member/producer balances.
+        The most reliable snapshot is taken at the **same cut-off**: after invoicing, when all bank movements up to that date have been recorded. Purchases not yet invoiced are pending (future) and are not part of this snapshot.
 
         | Indicator | What it means | What to check |
         | --- | --- | --- |
-        | **Bank balance (anchor)** | The last bank total recorded in Repanier. It is a bank reference point at a given date. | Compare it with the real bank statement and the anchor date. |
-        | **Group accounting balance** | The internal balance of the member representing the buying group. It helps track the group's accounting situation. | It is not the same as the bank balance, nor a liquidation amount. Check member and producer balances. |
+        | **Bank balance (anchor)** | Last bank total recorded in Repanier at the cut-off date. | Bank reference point. All bank movements must be recorded up to this date. |
+        | **Members balance total** | Sum of all member balances (excluding the group). | Positive = the group owes this amount to the member. Negative = the member owes this amount to the group. |
+        | **Estimated group amount (convention)** | Bank balance (anchor) − members balance total. | Group reference convention when the same cut-off rule is applied consistently. Not an amount to distribute automatically. |
+        | **Cautious projection after invoicing** | Estimated group amount minus customer purchases not yet invoiced. | Cautious reference: includes orders already placed but not yet invoiced. |
 
-        > **Important:** these two numbers can be different. This is normal. Repanier helps track accounting, but group managers should check entries, balances and bank anchors before making a decision.
+        > **Important:** always use the same cut-off (after invoicing, bank recorded). Keep non-invoiced purchases separate. If there is a difference, check bank, member balances and producer payments. This reference also shows the group's margin for common expenses (website, venue, unexpected costs, events, etc.) and relies on the group's trust in the treasurer and in Repanier (discharge).
 
         ## Configuration
 

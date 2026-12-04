@@ -9,6 +9,7 @@ from repanier.models import Customer
 from repanier.models.bankaccount import BankAccount
 from repanier.models.invoice import CustomerInvoice
 from repanier.tools import get_repanier_template_name
+from repanier.views.dashboard_view import get_group_status_context
 from repanier.accounting_policy import AccountingPolicy
 
 
@@ -98,6 +99,8 @@ class CustomerHistoryView(DetailView):
             status=SaleStatus.ARCHIVED,
         ).order_by("-id")
         context["archived_customer_invoice_set"] = archived_customer_invoice_set
+        context.update(get_group_status_context())
+        context["group_status_hide_bank_anchor"] = True
         return context
 
     def get_queryset(self):

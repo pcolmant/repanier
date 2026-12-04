@@ -35,7 +35,10 @@
         <h2>Je account opvolgen</h2>
         <ul>
           <li>{% if user.customer_id %}<a href="{% url 'repanier:my_profile_view' %}"><strong>{% translate "My profile" %}</strong></a>{% else %}<strong>{% translate "My profile" %}</strong>{% endif %} : controleer je contact- en persoonlijke gegevens.</li>
-          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : bekijk je facturen en de evolutie van je saldo.</li>
+          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : bekijk je facturen en de evolutie van je saldo{% if is_internal_bank %} en van de groep{% endif %}.</li>
+          {% if is_internal_bank %}
+          <li><strong>{% translate "Where do we stand?" %}</strong> (als de groep interne bankboekhouding gebruikt): een eenvoudige indicator van de gezondheid van de groep (banksaldo en voorzichtige projectie), met uitleg. Dit is geen exact boekhoudcijfer.</li>
+          {% endif %}
           <li>{% if display_who_is_who %}<a href="{% url 'repanier:who_is_who_view' %}"><strong>{% translate "Who's who" %}</strong></a>{% else %}<strong>{% translate "Who's who" %}</strong>{% endif %} : als deze functie actief is, vind je er handige contacten van de groep.</li>
         </ul>
       </section>

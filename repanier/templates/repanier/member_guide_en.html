@@ -35,7 +35,10 @@
         <h2>Follow your account</h2>
         <ul>
           <li>{% if user.customer_id %}<a href="{% url 'repanier:my_profile_view' %}"><strong>{% translate "My profile" %}</strong></a>{% else %}<strong>{% translate "My profile" %}</strong>{% endif %} : check your contact and personal information.</li>
-          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : view your invoices and balance changes.</li>
+          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : view your invoices and your balance changes{% if is_internal_bank %}, and the group's status{% endif %}.</li>
+          {% if is_internal_bank %}
+          <li><strong>{% translate "Where do we stand?" %}</strong> (if the group uses internal bank accounting): a simple indicator of the group's health (bank balance and cautious projection), with explanation. This is not an exact accounting figure.</li>
+          {% endif %}
           <li>{% if display_who_is_who %}<a href="{% url 'repanier:who_is_who_view' %}"><strong>{% translate "Who's who" %}</strong></a>{% else %}<strong>{% translate "Who's who" %}</strong>{% endif %} : if enabled, you can find useful group contacts.</li>
         </ul>
       </section>

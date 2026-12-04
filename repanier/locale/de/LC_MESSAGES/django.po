@@ -5830,3 +5830,27 @@ msgstr "Bank-Saldo, minus das Geld, das den Mitgliedern gehört, minus noch zu z
 
 msgid "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
 msgstr "Nach der Abrechnung prüfen, wenn alle Bankbewegungen erfasst sind. Nicht abgerechnete Einkäufe sind nicht enthalten."
+
+msgid "Projection after invoicing (cautious)"
+msgstr "Prognose nach Abrechnung (vorsichtig)"
+
+msgid "Estimated group amount minus customer purchases not yet invoiced."
+msgstr "Geschätzter Gruppenbetrag minus noch nicht abgerechnete Verbrauchereinkäufe."
+
+msgid "Bank balance (anchor):"
+msgstr "Bank-Saldo (Anker):"
+
+msgid "money actually in the group's bank account, at the last checked date. This is not the group's available money: part of it belongs to members."
+msgstr "das Geld, das tatsächlich auf dem Bankkonto der Gruppe ist, zum zuletzt geprüften Datum. Das ist nicht das verfügbare Geld der Gruppe: ein Teil gehört den Mitgliedern."
+
+msgid "Cautious projection after invoicing:"
+msgstr "Vorsichtige Prognose nach Abrechnung:"
+
+msgid "what would remain for the group after returning to members the money that belongs to them, and taking into account purchases already ordered but not yet invoiced."
+msgstr "was der Gruppe übrig bliebe, nachdem den Mitgliedern das Geld zurückgegeben wurde, das ihnen gehört, und unter Berücksichtigung bereits bestellter, aber noch nicht abgerechneter Einkäufe."
+
+msgid "Limit: this is a management guide, not an exact accounting figure. It is reliable after invoicing, when all bank movements have been recorded. If in doubt, check the bank and member accounts before deciding."
+msgstr "Grenze: Das ist ein Orientierungswert, keine exakte Buchhaltungszahl. Er ist nach der Abrechnung zuverlässig, wenn alle Bankbewegungen erfasst sind. Im Zweifel Bank und Mitgliederkonten prüfen, bevor entschieden wird."
+
+msgid "Shared management indicator for group transparency. Check details before taking action."
+msgstr "Gemeinsamer Orientierungswert für die Transparenz der Gruppe. Details prüfen, bevor gehandelt wird."

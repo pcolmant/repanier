@@ -5,6 +5,7 @@ from django.utils.translation import get_language
 from django.views.decorators.cache import never_cache
 
 from repanier.apps import REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
+from repanier.accounting_policy import AccountingPolicy
 from repanier.tools import get_repanier_template_name
 
 MEMBER_GUIDE_LANGS = ("fr", "nl", "de", "en", "es", "it")
@@ -24,5 +25,6 @@ def member_guide_view(request, lang=None):
             "guide_lang": lang,
             "guide_langs": MEMBER_GUIDE_LANGS,
             "display_who_is_who": REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
+            "is_internal_bank": AccountingPolicy.is_internal_bank(),
         },
     )

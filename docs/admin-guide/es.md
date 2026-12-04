@@ -49,16 +49,18 @@
 
         > **Ejemplo:** antes de una distribución, abre el panel para comprobar si hay socios deudores, cuotas caducadas o una permanencia pendiente de facturar.
 
-        ### Cómo leer los indicadores financieros
+        ### Cómo leer las cifras financieras
 
-        Las cifras financieras son indicadores útiles, pero no deben leerse como “el dinero exacto que queda si paramos todo hoy”. Ante la duda, comprueba siempre el detalle bancario y los saldos de socios/productores.
+        La foto más fiable se toma en la **misma fecha de corte**: después de la facturación, cuando todos los movimientos bancarios hasta esa fecha han sido registrados. Las compras aún no facturadas están "pendientes" (futuro) y no forman parte de esta foto.
 
         | Indicador | Qué significa | Qué comprobar |
         | --- | --- | --- |
-        | **Saldo bancario (ancla)** | El último total bancario registrado en Repanier. Es un punto de referencia bancario en una fecha dada. | Compáralo con el extracto bancario real y la fecha del ancla. |
-        | **Saldo contable del grupo** | El saldo interno del socio que representa el grupo de compra. Ayuda a seguir la situación contable del grupo. | No es lo mismo que el saldo bancario, ni un importe de liquidación. Comprueba los saldos de socios y productores. |
+        | **Saldo bancario (ancla)** | Último total bancario registrado en Repanier en la fecha de corte. | Punto de referencia bancario. Todos los movimientos bancarios deben estar registrados hasta esta fecha. |
+        | **Total de saldos de miembros** | Suma de los saldos de todos los miembros (sin el grupo). | Positivo = el grupo debe este importe al miembro. Negativo = el miembro debe este importe al grupo. |
+        | **Importe estimado del grupo (convención)** | Saldo bancario (ancla) − total de saldos de miembros. | Convención de referencia del grupo cuando se aplica de forma constante la misma regla de corte. No es un importe para distribuir automáticamente. |
+        | **Proyección prudente tras la facturación** | Importe estimado del grupo menos las compras de consumidores aún no facturadas. | Referencia prudente: tiene en cuenta pedidos ya realizados pero aún no facturados. |
 
-        > **Importante:** estos dos números pueden ser diferentes. Es normal. Repanier ayuda a seguir la contabilidad, pero los responsables del grupo deben verificar asientos, saldos y anclas bancarias antes de tomar una decisión.
+        > **Importante:** use siempre la misma fecha de corte (después de facturar, banco registrado). Mantenga separadas las compras no facturadas. Si hay diferencia, compruebe banco, saldos de miembros y pagos a productores. Esta referencia también indica el margen del grupo para gastos comunes (sitio web, local, imprevistos, eventos, etc.) y se basa en la confianza del grupo en el tesorero y en Repanier (descargo).
 
         ## Configuración
 
