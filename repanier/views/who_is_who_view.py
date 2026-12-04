@@ -6,7 +6,6 @@ from django.shortcuts import render
 # from django.views.decorators.csrf import csrf_protect
 
 from repanier.models.customer import Customer
-from repanier.models.staff import Staff
 from repanier.tools import get_repanier_template_name
 
 
@@ -26,10 +25,9 @@ def who_is_who_view(request):
         customer_list = customer_list.filter(
             Q(long_basket_name__icontains=q) | Q(city__icontains=q)
         )
-    staff_list = Staff.objects.filter(is_active=True, can_be_contacted=True)
     template_name = get_repanier_template_name("who_is_who.html")
     return render(
         request,
         template_name,
-        {"staff_list": staff_list, "customer_list": customer_list, "q": q},
+        {"customer_list": customer_list, "q": q},
     )

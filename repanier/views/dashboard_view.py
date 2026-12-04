@@ -18,6 +18,7 @@ from repanier.const import SaleStatus, EMPTY_STRING, BankMovement
 from repanier.models.bankaccount import BankAccount
 from repanier.models.customer import Customer
 from repanier.models.permanence import Permanence
+from repanier.models.invoice import CustomerInvoice
 from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
 from repanier.tools import get_repanier_template_name
@@ -109,12 +110,10 @@ def dashboard_view(request):
 
     # No recent order: no purchase in recent permanences / no customer invoice recently
     recent_order_customer_ids = set(
-        Permanence.objects.filter(
-            permanence_date__gte=no_order_since,
-            status__in=[SaleStatus.SEND, SaleStatus.INVOICED, SaleStatus.ARCHIVED],
+        CustomerInvoice.objects.filter(
+            date_balance__gte=no_order_since,
         )
-        .filter(customerinvoice__is_order_confirm_send=True)
-        .values_list("customerinvoice__customer_id", flat=True)
+        .values_list("customer_id", flat=True)
         .distinct()
     )
     no_recent_order = may_order_customers.exclude(id__in=recent_order_customer_ids)
@@ -142,14 +141,14 @@ def dashboard_view(request):
             "label": _("Never logged in"),
             "value": never_logged_in.count(),
             "description": _("Active members whose user account has never logged in."),
-            "url": _customer_admin_url("is_active__exact=1&is_anonymized__exact=0"),
+            "url": _customer_admin_url("is_active__exact=1&is_anonymized__exact=0&o=-4.0"),
             "level": "warning" if never_logged_in.exists() else "ok",
         },
         {
             "label": _("No login in 90 days"),
             "value": inactive_login.count(),
             "description": _("Active members whose last login is older than 90 days."),
-            "url": _customer_admin_url("is_active__exact=1&is_anonymized__exact=0"),
+            "url": _customer_admin_url("is_active__exact=1&is_anonymized__exact=0&&o=4.0"),
             "level": "warning" if inactive_login.exists() else "ok",
         },
         {
@@ -163,14 +162,14 @@ def dashboard_view(request):
             "label": _("No recent order (60 days)"),
             "value": no_recent_order.count(),
             "description": _("Active members who may order but have no confirmed order in the last 60 days."),
-            "url": _customer_admin_url("is_active__exact=1&may_order__exact=1"),
+            "url": _customer_admin_url("is_active__exact=1&may_order__exact=1&o=2.0"),
             "level": "warning" if no_recent_order.exists() else "ok",
         },
         {
             "label": _("Expired membership fee"),
             "value": membership_expired.count(),
             "description": _("Members whose membership fee validity date is in the past."),
-            "url": _customer_admin_url("is_active__exact=1&may_order__exact=1"),
+            "url": _customer_admin_url("is_active__exact=1&may_order__exact=1&o=3.2.0"),
             "level": "danger" if membership_expired.exists() else "ok",
         },
         {
@@ -234,7 +233,7 @@ def dashboard_view(request):
                 "label": _("Bank balance (anchor)"),
                 "value": bank_balance_value,
                 "value_date": bank_balance_date,
-                "description": _("Date and amount of the last recorded bank total (LATEST_TOTAL). This is a bank reference point, not the money the group can spend freely."),
+                "description": _("Date and amount of the last recorded bank total. This is a bank reference point, not the money the group can spend freely."),
                 "url": reverse("admin:repanier_bankaccount_changelist") + "?operation_status__exact=400",
                 "level": bank_balance_level,
             },
@@ -250,28 +249,28 @@ def dashboard_view(request):
                 "label": _("Debtor members"),
                 "value": debtor_customers.count(),
                 "description": _("Active members with a negative balance (they owe the group)."),
-                "url": _customer_admin_url("is_active__exact=1&may_order__exact=1"),
+                "url": _customer_admin_url("is_active__exact=1&may_order__exact=1&o=1.0"),
                 "level": "danger" if debtor_customers.exists() else "ok",
             },
             {
                 "label": _("Producers to pay"),
                 "value": producers_to_pay.count(),
                 "description": _("Active producers with a negative recorded balance (amount due to producer)."),
-                "url": _producer_admin_url("is_active__exact=1"),
+                "url": _producer_admin_url("is_active__exact=1&o=2.0"),
                 "level": "warning" if producers_to_pay.exists() else "ok",
             },
             {
                 "label": _("Membership fees expired"),
                 "value": membership_expired.count(),
                 "description": _("Members whose membership fee validity has expired."),
-                "url": _customer_admin_url("is_active__exact=1&may_order__exact=1"),
+                "url": _customer_admin_url("is_active__exact=1&may_order__exact=1&o=3.0"),
                 "level": "danger" if membership_expired.exists() else "ok",
             },
             {
                 "label": _("Membership fees expiring (30 days)"),
                 "value": membership_expiring.count(),
                 "description": _("Members whose membership fee expires within 30 days."),
-                "url": _customer_admin_url("is_active__exact=1&may_order__exact=1"),
+                "url": _customer_admin_url("is_active__exact=1&may_order__exact=1&o=3.0"),
                 "level": "warning" if membership_expiring.exists() else "ok",
             },
             {

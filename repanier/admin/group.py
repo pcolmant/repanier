@@ -225,6 +225,7 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
     list_display = (
         "__str__",
         "get_balance",
+        "date_balance",
         "long_basket_name",
         "phone1",
         "get_email",

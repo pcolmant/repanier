@@ -4,32 +4,44 @@
 <div class="container py-3 repanier-admin-guide">
   <div class="row">
     <div class="col-lg-3 mb-4">
-      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:6rem;">
         <h2 class="h5">Sommaire</h2>
         <ul class="list-unstyled mb-0 small">
-          <li><a href="#modes">Trois cas d'usage</a></li>
           <li><a href="#introduction">Introduction</a></li>
+          <li class="mt-2 text-muted"><em>Mots-clés métier</em></li>
+          <li class="ms-3"><a href="#preparation">Caisse</a></li>
+          <li class="ms-3"><a href="#modes">Cas d'usage</a></li>
+          <li class="ms-3"><a href="#consignes">Consigne</a></li>
+          <li class="ms-3"><a href="#configuration">Cotisation</a></li>
+          <li class="ms-3"><a href="#facturation">Facturation / paiement</a></li>
+          <li class="ms-3"><a href="#clients">Membre / client / solde</a></li>
+          <li class="ms-3"><a href="#permanences">Permanence / offre / commande</a></li>
+          <li class="ms-3"><a href="#producteurs">Producteur</a></li>
+          <li class="ms-3"><a href="#produits">Produit</a></li>
+          <li class="ms-3"><a href="#exports">Rapport / listes</a></li>
+          <li class="mt-2"></li>
           <li><a href="#acces">Accès et rôles</a></li>
-          <li><a href="#dashboard">Tableau de bord</a></li>
-          <li><a href="#configuration">Configuration</a></li>
-          <li><a href="#parametres">Paramètres</a></li>
-          <li><a href="#equipe">Équipe de gestion</a></li>
+          <li><a href="#astuces">Astuces et bonnes pratiques</a></li>
+          <li><a href="#preparation">Caisse</a></li>
           <li><a href="#clients">Clients et groupes</a></li>
           <li class="ms-3"><a href="#groupes">Gestion des groupes</a></li>
           <li class="ms-3"><a href="#points-livraison">Points de livraison</a></li>
+          <li><a href="#configuration">Configuration</a></li>
+          <li><a href="#consignes">Consignes / dépôts</a></li>
+          <li><a href="#emails">Emails, modèles et journal</a></li>
+          <li><a href="#equipe">Équipe de gestion</a></li>
+          <li><a href="#facturation">Facturation et clôture</a></li>
+          <li><a href="#fusion">Fusion de permanences</a></li>
+          <li><a href="#banque">Mouvements bancaires</a></li>
+          <li><a href="#parametres">Paramètres</a></li>
           <li><a href="#passeport">Passeport Repanier</a></li>
+          <li><a href="#permanences">Permanences / offres</a></li>
           <li><a href="#producteurs">Producteurs</a></li>
           <li><a href="#produits">Produits et types de produits</a></li>
-          <li><a href="#permanences">Permanences / offres</a></li>
-          <li><a href="#fusion">Fusion de permanences</a></li>
-          <li><a href="#preparation">Préparation et caisse</a></li>
-          <li><a href="#consignes">Consignes / dépôts</a></li>
-          <li><a href="#facturation">Facturation et clôture</a></li>
-          <li><a href="#banque">Mouvements bancaires</a></li>
-          <li><a href="#exports">Exports</a></li>
-          <li><a href="#emails">Emails, modèles et journal</a></li>
+          <li><a href="#exports">Rapport / listes</a></li>
           <li><a href="#sondages">Sondages / décisions</a></li>
-          <li><a href="#astuces">Astuces et bonnes pratiques</a></li>
+          <li><a href="#dashboard">Tableau de bord</a></li>
+          <li><a href="#modes">Trois cas d'usage</a></li>
         </ul>
         <hr>
         <div class="small">
@@ -43,7 +55,15 @@
       <p class="lead">Ce guide explique, avec des exemples concrets, comment utiliser l'interface d'administration Repanier au quotidien : configurer le groupe, gérer les membres et producteurs, préparer les offres, utiliser la caisse, facturer, exporter et communiquer.</p>
 
 
-      <section id="modes" class="mb-5">
+      <section id="introduction" class="mb-5">
+        <h2>Introduction</h2>
+        <p>Repanier aide un groupement d'achat à gérer son fonctionnement : catalogue producteurs, commandes des membres, préparation, distribution, consignes, facturation et communication. L'interface d'administration est accessible via le menu <strong>Gérer</strong> de la barre Django CMS, visible pour les personnes autorisées.</p>
+        <div class="alert alert-info">
+          <strong>Exemple :</strong> avant une distribution, l'équipe prépare l'offre, les membres commandent, puis la caisse permet de corriger les quantités réellement livrées avant facturation.
+        </div>
+      </section>
+
+<section id="modes" class="mb-5">
         <h2>Repanier s'adresse à trois cas d'usage différents</h2>
         <p>Dès le départ, Repanier est conçu pour s'adapter à plusieurs façons de fonctionner. Le choix du <strong>mode comptable</strong> (Configuration &gt; Mode comptable) détermine les fonctionnalités activées : soldes des membres, compte bancaire, paiements aux producteurs, ou simplement gestion des commandes. Choisissez le mode qui correspond à votre réalité.</p>
         <table class="table table-sm table-bordered">
@@ -71,13 +91,6 @@
         </table>
         <div class="alert alert-info">
           <strong>Bon réflexe :</strong> configurez le mode comptable dès la mise en place du groupe dans <strong>Gérer &gt; Paramètres... &gt; Configuration</strong>. Il influence les menus, les champs visibles et les flux de facturation. En cas de doute, demandez conseil avant de changer de mode sur un groupe existant.
-        </div>
-      </section>
-      <section id="introduction" class="mb-5">
-        <h2>Introduction</h2>
-        <p>Repanier aide un groupement d'achat à gérer son fonctionnement : catalogue producteurs, commandes des membres, préparation, distribution, consignes, facturation et communication. L'interface d'administration est accessible via le menu <strong>Gérer</strong> de la barre Django CMS, visible pour les personnes autorisées.</p>
-        <div class="alert alert-info">
-          <strong>Exemple :</strong> avant une distribution, l'équipe prépare l'offre, les membres commandent, puis la caisse permet de corriger les quantités réellement livrées avant facturation.
         </div>
       </section>
 
@@ -109,7 +122,7 @@
           <tbody>
             <tr>
               <td><strong>Solde bancaire (ancre)</strong></td>
-              <td>Dernier total bancaire enregistré dans Repanier (<code>LATEST_TOTAL</code>). C'est un repère bancaire à une date donnée.</td>
+              <td>Dernier total bancaire enregistré dans Repanier. C'est un repère bancaire à une date donnée.</td>
               <td>Comparez avec le relevé bancaire réel et la date de l'ancre.</td>
             </tr>
             <tr>
@@ -359,7 +372,7 @@
         </div>
       </section>
       <section id="preparation" class="mb-5">
-        <h2>Préparation et caisse</h2>
+        <h2>Caisse</h2>
         <p>La caisse est l'écran de travail pour une permanence clôturée. C'est là que l'équipe encode ce qui a réellement été livré, prépare la facturation et gère les consignes.</p>
 
         <h3>Prendre en main la caisse : pas à pas</h3>
@@ -458,8 +471,8 @@
         </div>
       </section>
       <section id="exports" class="mb-5">
-        <h2>Exports</h2>
-        <p>Menu : <strong>Gérer &gt; Exports</strong>. Les exports permettent de récupérer des fichiers Excel pour préparer, contrôler, facturer ou analyser l'activité. Les exports disponibles dépendent du mode comptable et des filtres sélectionnés.</p>
+        <h2>Rapport / listes</h2>
+        <p>Menu : <strong>Gérer &gt; Rapport / listes</strong>. Les rapports / listes permettent de récupérer des fichiers Excel pour préparer, contrôler, facturer ou analyser l'activité. Les rapports / listes disponibles dépendent du mode comptable et des filtres sélectionnés.</p>
 
         <h3>Catalogue / Offre</h3>
         <table class="table table-sm table-bordered">
@@ -625,7 +638,7 @@
           <li><strong>Avant facturation :</strong> contrôler les non livrés, consignes, cotisations, imprévus et totaux.</li>
           <li><strong>Traçabilité :</strong> utilisez "Non livré" ou "Non remise" plutôt que de supprimer une ligne ; cela garde l'historique de ce qui avait été commandé.</li>
           <li><strong>Communication :</strong> testez les modèles d'email et consultez le journal des emails en cas de doute.</li>
-          <li><strong>Exports :</strong> utilisez-les comme outil de contrôle avant facture, pas seulement après.</li>
+          <li><strong>Rapport / listes :</strong> utilisez-les comme outil de contrôle avant facture, pas seulement après.</li>
         </ul>
 
         <div class="alert alert-secondary">
@@ -641,9 +654,13 @@
 .repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
 .repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
 .repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
-.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc { max-height: calc(100vh - 7rem); overflow-y: auto; }
+.cms-toolbar-expanded .admin-guide-toc { max-height: calc(100vh - 7rem - 46px); }
+.admin-guide-toc a { text-decoration: none; }
 .repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
-.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide section { scroll-margin-top: 6rem; }
+.cms-toolbar-expanded .repanier-admin-guide .admin-guide-toc { top: calc(6rem + 46px) !important; }
+.cms-toolbar-expanded .repanier-admin-guide section { scroll-margin-top: calc(6rem + 46px); }
 .repanier-admin-guide code { white-space: nowrap; }
 </style>
 {% endblock %}

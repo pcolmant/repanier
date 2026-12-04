@@ -16,6 +16,12 @@
         <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form">{% csrf_token %}
             <h1>{{ permanence }}</h1>
             <p>{{ sub_title }}</p>
+            {% if warning_title or warning_message %}
+                <div class="errornote" style="margin: 1em 0;">
+                    {% if warning_title %}<strong>{{ warning_title }}</strong><br>{% endif %}
+                    {% if warning_message %}{{ warning_message }}{% endif %}
+                </div>
+            {% endif %}
             <div class="submit-row">
                 <input type="submit" name="apply" value="{% translate "Yes, I'm sure" %}" class="default">
                 <input type="submit" name="cancel" value="{% translate "No, cancel the action" %}">

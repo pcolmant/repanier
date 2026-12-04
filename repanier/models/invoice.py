@@ -271,6 +271,9 @@ class CustomerInvoice(Invoice):
 
     def is_archived(self):
         return self.status == SaleStatus.ARCHIVED
+
+    def is_cancelled(self):
+        return self.status == SaleStatus.CANCELLED
     @classmethod
     def get_or_create_invoice(cls, permanence_id, customer_id, status):
         customer_invoice = CustomerInvoice.objects.filter(

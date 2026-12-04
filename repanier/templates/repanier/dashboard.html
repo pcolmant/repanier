@@ -48,6 +48,34 @@
   </div>
 
   {% if finance_cards %}
+  {% if understaffed %}
+  <div class="dashboard-section">
+    <h2>{% translate "Understaffed upcoming permanences" %}</h2>
+    <table class="dashboard-table">
+      <thead>
+        <tr>
+          <th>{% translate "Permanence" %}</th>
+          <th>{% translate "Task roles without assignee" %}</th>
+          <th>{% translate "Action" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in understaffed %}
+          <tr>
+            <td>{{ item.permanence.get_permanence_display }}</td>
+            <td>
+              {% for role in item.missing %}
+                <span class="dashboard-pill">{{ role }}</span>
+              {% endfor %}
+            </td>
+            <td><a href="{% url 'admin:repanier_permanenceinpreparation_change' item.permanence.id %}">{% translate "Go to management screen" %}</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
   <div class="dashboard-section">
     <h2>{% translate "Finances" %}</h2>
     <p class="dashboard-muted">{% translate "Visible to authorized accounting roles. Amounts and balances are indicators; verify details before taking action." %}</p>
@@ -96,31 +124,6 @@
       {% endfor %}
     </div>
 
-    {% if understaffed %}
-      <h3 style="margin-top:16px;">{% translate "Understaffed upcoming permanences" %}</h3>
-      <table class="dashboard-table">
-        <thead>
-          <tr>
-            <th>{% translate "Permanence" %}</th>
-            <th>{% translate "Task roles without assignee" %}</th>
-            <th>{% translate "Action" %}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for item in understaffed %}
-            <tr>
-              <td>{{ item.permanence.get_permanence_display }}</td>
-              <td>
-                {% for role in item.missing %}
-                  <span class="dashboard-pill">{{ role }}</span>
-                {% endfor %}
-              </td>
-              <td><a href="{% url 'admin:repanier_permanenceinpreparation_change' item.permanence.id %}">{% translate "Open permanence" %}</a></td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% endif %}
   </div>
 </div>
 {% endblock %}

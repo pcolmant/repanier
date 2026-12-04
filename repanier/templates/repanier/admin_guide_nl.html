@@ -4,32 +4,44 @@
 <div class="container py-3 repanier-admin-guide">
   <div class="row">
     <div class="col-lg-3 mb-4">
-      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:6rem;">
         <h2 class="h5">Inhoud</h2>
-        <ul class="list-unstyled mb-0 small">
-          <li><a href="#modes">Drie gebruiksscenario's</a></li>
+                <ul class="list-unstyled mb-0 small">
           <li><a href="#introduction">Inleiding</a></li>
-          <li><a href="#acces">Toegang en rollen</a></li>
-          <li><a href="#dashboard">Dashboard</a></li>
-          <li><a href="#configuration">Configuratie</a></li>
-          <li><a href="#parametres">Parameters</a></li>
+          <li class="mt-2 text-muted"><em>Zakelijke trefwoorden</em></li>
+          <li class="ms-3"><a href="#facturation">Facturatie / betaling</a></li>
+          <li class="ms-3"><a href="#modes">Gebruiksscenario's</a></li>
+          <li class="ms-3"><a href="#preparation">Kassa</a></li>
+          <li class="ms-3"><a href="#clients">Lid / klant / saldo</a></li>
+          <li class="ms-3"><a href="#configuration">Lidgeld</a></li>
+          <li class="ms-3"><a href="#permanences">Permanence / aanbod / bestelling</a></li>
+          <li class="ms-3"><a href="#producteurs">Producent</a></li>
+          <li class="ms-3"><a href="#produits">Product</a></li>
+          <li class="ms-3"><a href="#exports">Rapporten / lijsten</a></li>
+          <li class="ms-3"><a href="#consignes">Statiegeld</a></li>
+          <li class="mt-2"></li>
+          <li><a href="#banque">Bankbewegingen</a></li>
           <li><a href="#equipe">Beheerteam</a></li>
+          <li><a href="#configuration">Configuratie</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#modes">Drie gebruiksscenario's</a></li>
+          <li><a href="#emails">E-mails, sjablonen en logboek</a></li>
+          <li><a href="#facturation">Facturatie en afsluiting</a></li>
+          <li><a href="#preparation">Kassa</a></li>
           <li><a href="#clients">Klanten en groepen</a></li>
           <li class="ms-3"><a href="#groupes">Groepenbeheer</a></li>
           <li class="ms-3"><a href="#points-livraison">Leveringspunten</a></li>
-          <li><a href="#passeport">Repanier-paspoort</a></li>
-          <li><a href="#producteurs">Producenten</a></li>
-          <li><a href="#produits">Producten en producttypes</a></li>
+          <li><a href="#parametres">Parameters</a></li>
+          <li><a href="#sondages">Peilingen / beslissingen</a></li>
           <li><a href="#permanences">Permanences / aanbiedingen</a></li>
           <li><a href="#fusion">Permanences samenvoegen</a></li>
-          <li><a href="#preparation">Voorbereiding en kassa</a></li>
+          <li><a href="#producteurs">Producenten</a></li>
+          <li><a href="#produits">Producten en producttypes</a></li>
+          <li><a href="#exports">Rapporten / lijsten</a></li>
+          <li><a href="#passeport">Repanier-paspoort</a></li>
           <li><a href="#consignes">Statiegeld / retouren</a></li>
-          <li><a href="#facturation">Facturatie en afsluiting</a></li>
-          <li><a href="#banque">Bankbewegingen</a></li>
-          <li><a href="#exports">Exports</a></li>
-          <li><a href="#emails">E-mails, sjablonen en logboek</a></li>
-          <li><a href="#sondages">Peilingen / beslissingen</a></li>
           <li><a href="#astuces">Tips en best practices</a></li>
+          <li><a href="#acces">Toegang en rollen</a></li>
         </ul>
         <hr>
         <div class="small"><strong>Taal:</strong><br>
@@ -103,7 +115,7 @@
           <tbody>
             <tr>
               <td><strong>Banksaldo (anker)</strong></td>
-              <td>Het laatst geregistreerde banktotaal in Repanier (<code>LATEST_TOTAL</code>). Het is een bankreferentiepunt op een bepaalde datum.</td>
+              <td>Het laatst geregistreerde banktotaal in Repanier. Het is een bankreferentiepunt op een bepaalde datum.</td>
               <td>Vergelijk met het echte bankafschrift en de datum van het anker.</td>
             </tr>
             <tr>
@@ -305,7 +317,7 @@
       </section>
 
       <section id="preparation" class="mb-5">
-        <h2>Voorbereiding en kassa</h2>
+        <h2>Kassa</h2>
         <p>De kassa is het werkscherm voor een gesloten permanence. Hier encodeert het team wat werkelijk geleverd werd, bereidt de facturatie voor en beheert statiegeld.</p>
         <h3>De kassa leren gebruiken: stap voor stap</h3>
         <ol>
@@ -384,8 +396,8 @@
       </section>
 
       <section id="exports" class="mb-5">
-        <h2>Exports</h2>
-        <p>Menu: <strong>Beheren &gt; Exports</strong>. Exports leveren Excel-bestanden om activiteit voor te bereiden, te controleren, te factureren of te analyseren. Beschikbare exports hangen af van boekhoudmodus en gekozen filters.</p>
+        <h2>Rapporten / lijsten</h2>
+        <p>Menu: <strong>Beheren &gt; Rapporten / lijsten</strong>. Rapporten / lijsten leveren Excel-bestanden om activiteit voor te bereiden, te controleren, te factureren of te analyseren. Beschikbare rapporten / lijsten hangen af van boekhoudmodus en gekozen filters.</p>
         <h3>Catalogus / Aanbieding</h3>
         <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Waarvoor</th><th>Voorbeeld</th></tr></thead><tbody>
           <tr><td>Klantentarieven</td><td>Prijslijst klanten voor één of meerdere producenten, eventueel beperkt tot een permanence.</td><td>De coördinator de prijslijst van de bakker voor de week sturen.</td></tr>
@@ -509,7 +521,7 @@
           <li><strong>Vóór facturatie:</strong> niet geleverd, statiegeld, lidgelden, onvoorziene items en totalen controleren.</li>
           <li><strong>Traceerbaarheid:</strong> gebruik "Niet geleverd" of "Niet teruggebracht" in plaats van een lijn te verwijderen; zo blijft de historiek van wat besteld werd behouden.</li>
           <li><strong>Communicatie:</strong> test e-mailsjablonen en raadpleeg het e-maillogboek bij twijfel.</li>
-          <li><strong>Exports:</strong> gebruik ze als controlemiddel vóór facturatie, niet alleen erna.</li>
+          <li><strong>Rapporten / lijsten:</strong> gebruik ze als controlemiddel vóór facturatie, niet alleen erna.</li>
         </ul>
         <div class="alert alert-secondary"><strong>Hulp nodig?</strong> Zoek hulp bij andere leden van je groep en doe aanbevelingen voor verbetering aan Patrick Colmant (<a href="mailto:pcolmant@repanier.be">pcolmant@repanier.be</a>).</div>
       </section>
@@ -522,9 +534,13 @@
 .repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
 .repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
 .repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
-.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc { max-height: calc(100vh - 7rem); overflow-y: auto; }
+.cms-toolbar-expanded .admin-guide-toc { max-height: calc(100vh - 7rem - 46px); }
+.admin-guide-toc a { text-decoration: none; }
 .repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
-.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide section { scroll-margin-top: 6rem; }
+.cms-toolbar-expanded .repanier-admin-guide .admin-guide-toc { top: calc(6rem + 46px) !important; }
+.cms-toolbar-expanded .repanier-admin-guide section { scroll-margin-top: calc(6rem + 46px); }
 .repanier-admin-guide code { white-space: nowrap; }
 </style>
 {% endblock %}

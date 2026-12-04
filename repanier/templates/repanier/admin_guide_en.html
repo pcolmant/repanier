@@ -4,31 +4,43 @@
 <div class="container py-3 repanier-admin-guide">
   <div class="row">
     <div class="col-lg-3 mb-4">
-      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:6rem;">
         <h2 class="h5">Contents</h2>
-        <ul class="list-unstyled mb-0 small">
-          <li><a href="#modes">Three use cases</a></li>
+                <ul class="list-unstyled mb-0 small">
           <li><a href="#introduction">Introduction</a></li>
+          <li class="mt-2 text-muted"><em>Business keywords</em></li>
+          <li class="ms-3"><a href="#preparation">Cash desk</a></li>
+          <li class="ms-3"><a href="#consignes">Deposit</a></li>
+          <li class="ms-3"><a href="#facturation">Invoicing / payment</a></li>
+          <li class="ms-3"><a href="#clients">Member / customer / balance</a></li>
+          <li class="ms-3"><a href="#configuration">Membership fee</a></li>
+          <li class="ms-3"><a href="#permanences">Permanence / offer / order</a></li>
+          <li class="ms-3"><a href="#producteurs">Producer</a></li>
+          <li class="ms-3"><a href="#produits">Product</a></li>
+          <li class="ms-3"><a href="#exports">Reports / lists</a></li>
+          <li class="ms-3"><a href="#modes">Use cases</a></li>
+          <li class="mt-2"></li>
           <li><a href="#acces">Access and roles</a></li>
-          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#banque">Bank movements</a></li>
+          <li><a href="#preparation">Cash desk</a></li>
           <li><a href="#configuration">Configuration</a></li>
-          <li><a href="#parametres">Parameters</a></li>
-          <li><a href="#equipe">Management team</a></li>
           <li><a href="#clients">Customers and groups</a></li>
           <li class="ms-3"><a href="#groupes">Group management</a></li>
           <li class="ms-3"><a href="#points-livraison">Delivery points</a></li>
-          <li><a href="#passeport">Repanier Passport</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#consignes">Deposits / returns</a></li>
+          <li><a href="#emails">Emails, templates and log</a></li>
+          <li><a href="#facturation">Invoicing and closing</a></li>
+          <li><a href="#equipe">Management team</a></li>
+          <li><a href="#fusion">Merging permanences</a></li>
+          <li><a href="#parametres">Parameters</a></li>
+          <li><a href="#permanences">Permanences / offers</a></li>
+          <li><a href="#sondages">Polls / decisions</a></li>
           <li><a href="#producteurs">Producers</a></li>
           <li><a href="#produits">Products and product types</a></li>
-          <li><a href="#permanences">Permanences / offers</a></li>
-          <li><a href="#fusion">Merging permanences</a></li>
-          <li><a href="#preparation">Preparation and cash desk</a></li>
-          <li><a href="#consignes">Deposits / returns</a></li>
-          <li><a href="#facturation">Invoicing and closing</a></li>
-          <li><a href="#banque">Bank movements</a></li>
-          <li><a href="#exports">Exports</a></li>
-          <li><a href="#emails">Emails, templates and log</a></li>
-          <li><a href="#sondages">Polls / decisions</a></li>
+          <li><a href="#passeport">Repanier Passport</a></li>
+          <li><a href="#exports">Reports / lists</a></li>
+          <li><a href="#modes">Three use cases</a></li>
           <li><a href="#astuces">Tips and best practices</a></li>
         </ul>
         <hr>
@@ -107,7 +119,7 @@
           <tbody>
             <tr>
               <td><strong>Bank balance (anchor)</strong></td>
-              <td>The last bank total recorded in Repanier (<code>LATEST_TOTAL</code>). It is a bank reference point at a given date.</td>
+              <td>The last bank total recorded in Repanier. It is a bank reference point at a given date.</td>
               <td>Compare it with the real bank statement and the anchor date.</td>
             </tr>
             <tr>
@@ -333,7 +345,7 @@
       </section>
 
       <section id="preparation" class="mb-5">
-        <h2>Preparation and cash desk</h2>
+        <h2>Cash desk</h2>
         <p>The cash desk is the working screen for a closed permanence. This is where the team records what was actually delivered, prepares invoicing and manages deposits.</p>
         <h3>Getting started with the cash desk: step by step</h3>
         <ol>
@@ -418,8 +430,8 @@
       </section>
 
       <section id="exports" class="mb-5">
-        <h2>Exports</h2>
-        <p>Menu: <strong>Manage &gt; Exports</strong>. Exports provide Excel files to prepare, control, invoice or analyse activity. Available exports depend on accounting mode and selected filters.</p>
+        <h2>Reports / lists</h2>
+        <p>Menu: <strong>Manage &gt; Reports / lists</strong>. Reports / lists provide Excel files to prepare, control, invoice or analyse activity. Available reports / lists depend on accounting mode and selected filters.</p>
         <h3>Catalogue / Offer</h3>
         <table class="table table-sm table-bordered">
           <thead><tr><th>Export</th><th>What it is for</th><th>Example</th></tr></thead>
@@ -573,7 +585,7 @@
           <li><strong>Before invoicing:</strong> check not delivered, deposits, membership fees, unforeseen items and totals.</li>
           <li><strong>Traceability:</strong> use "Not delivered" or "Not returned" rather than deleting a line; it keeps the history of what was ordered.</li>
           <li><strong>Communication:</strong> test email templates and check the email log when in doubt.</li>
-          <li><strong>Exports:</strong> use them as a control tool before invoicing, not only after.</li>
+          <li><strong>Reports / lists:</strong> use them as a control tool before invoicing, not only after.</li>
         </ul>
         <div class="alert alert-secondary"><strong>Need help?</strong> Seek help from other members of your group and make improvement recommendations to Patrick Colmant (<a href="mailto:pcolmant@repanier.be">pcolmant@repanier.be</a>).</div>
       </section>
@@ -586,9 +598,13 @@
 .repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
 .repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
 .repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
-.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc { max-height: calc(100vh - 7rem); overflow-y: auto; }
+.cms-toolbar-expanded .admin-guide-toc { max-height: calc(100vh - 7rem - 46px); }
+.admin-guide-toc a { text-decoration: none; }
 .repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
-.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide section { scroll-margin-top: 6rem; }
+.cms-toolbar-expanded .repanier-admin-guide .admin-guide-toc { top: calc(6rem + 46px) !important; }
+.cms-toolbar-expanded .repanier-admin-guide section { scroll-margin-top: calc(6rem + 46px); }
 .repanier-admin-guide code { white-space: nowrap; }
 </style>
 {% endblock %}

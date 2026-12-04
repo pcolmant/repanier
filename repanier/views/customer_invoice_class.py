@@ -38,12 +38,16 @@ class CustomerInvoiceView(DetailView):
         context["previous_customer_invoice_id"] = None
         context["next_customer_invoice_id"] = None
         context["not_invoiced_array"] = None
-        context["not_invoiced_bank_account_set"] = None
+        context["not_invoiced_bank_account_set"] = BankAccount.objects.none()
         context["display_admin_balance"] = False
         context["fast_forward"] = True
         if customer_invoice is None:
             # This customer has never been invoiced
             context["bank_account_set"] = BankAccount.objects.none()
+            context["not_invoiced_bank_account_set"] = BankAccount.objects.filter(
+                customer_id=self.customer_id,
+                customer_invoice__isnull=True,
+            ).order_by("-operation_date")
             purchase_set = Purchase.objects.none()
             context["purchase_set"] = purchase_set
             purchase_by_other_set = Purchase.objects.none()
@@ -51,12 +55,28 @@ class CustomerInvoiceView(DetailView):
             context["download_invoice"] = False
 
         else:
+            if customer_invoice.is_pending():
+                context["not_invoiced_bank_account_set"] = BankAccount.objects.filter(
+                    customer_id=self.customer_id,
+                    customer_invoice__isnull=True,
+                ).order_by("-operation_date")
             bank_account_set = BankAccount.objects.filter(
                 customer_invoice=customer_invoice
             ).order_by("operation_date").select_related(
                 'customer_invoice'
             )
             context["bank_account_set"] = bank_account_set
+            if customer_invoice.is_pending():
+                from repanier.const import DECIMAL_ZERO
+                from repanier.fields.RepanierMoneyField import RepanierMoney
+                prev = customer_invoice.previous_balance
+                prev_amount = prev.amount if hasattr(prev, "amount") else (prev or DECIMAL_ZERO)
+                purchases = customer_invoice.get_total_price_with_tax()
+                purchases_amount = purchases.amount if hasattr(purchases, "amount") else (purchases or DECIMAL_ZERO)
+                bank_in = sum((b.bank_amount_in.amount for b in bank_account_set), DECIMAL_ZERO)
+                bank_out = sum((b.bank_amount_out.amount for b in bank_account_set), DECIMAL_ZERO)
+                context["projected_balance_after"] = RepanierMoney(prev_amount - purchases_amount + bank_in - bank_out)
+                context["projected_balance_delta"] = RepanierMoney(-purchases_amount + bank_in - bank_out)
             purchase_set = Purchase.objects.filter(
                 customer_invoice=customer_invoice,
             ).order_by("producer", "offer_item").select_related(
@@ -79,7 +99,10 @@ class CustomerInvoiceView(DetailView):
             ).exists()
             previous_customer_invoice = None
             next_customer_invoice = None
-            if customer_invoice.status == SaleStatus.INVOICED:
+            if (
+                customer_invoice.status == SaleStatus.INVOICED
+                and customer_invoice.invoice_sort_order is not None
+            ):
                 previous_customer_invoice = (
                     CustomerInvoice.objects.filter(
                         customer_id=self.customer_id,

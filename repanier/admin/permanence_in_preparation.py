@@ -138,10 +138,10 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                         "Orders will close automatically at %(closing)s on that day "
                         "(reminder sent %(hours)s h before, at %(reminder)s). Leave empty to close manually."
                     ) % {
-                                                                               "closing": closing_str,
-                                                                               "hours": reminder_hours,
-                                                                               "reminder": reminder_str,
-                                                                           }
+                        "closing": closing_str,
+                        "hours": reminder_hours,
+                        "reminder": reminder_str,
+                    }
                 else:
                     form.base_fields["automatic_closing_date"].help_text = _(
                         "Orders will close automatically at %(closing)s on that day. Leave empty to close manually."
@@ -150,6 +150,19 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 form.base_fields["automatic_closing_date"].help_text = _(
                     "Configure the fixed closing time in Configuration before using automatic closing."
                 )
+        if obj is not None and obj.highest_status >= SaleStatus.CLOSED.value:
+            base_clean = form.clean
+
+            def clean(self_form):
+                cleaned = base_clean(self_form)
+                if cleaned.get("automatic_closing_date"):
+                    self_form.add_error(
+                        "automatic_closing_date",
+                        _("Automatic closing cannot be reactivated because this permanence was already closed or sent."),
+                    )
+                return cleaned
+
+            form.clean = clean
         return form
 
     def get_urls(self):
@@ -174,6 +187,11 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 "<int:permanence_id>/back-to-scheduled/",
                 self.admin_site.admin_view(self.back_to_scheduled),
                 name="permanence-back-to-scheduled",
+            ),
+            path(
+                "<int:permanence_id>/reopen-to-scheduled/",
+                self.admin_site.admin_view(self.reopen_to_scheduled),
+                name="permanence-reopen-to-scheduled",
             ),
             path(
                 "<int:permanence_id>/cancel-prepared/",
@@ -527,6 +545,46 @@ class PermanenceInPreparationAdmin(SaleAdmin):
         )
 
     @check_cancel_in_post
+    @check_permanence((SaleStatus.CLOSED, SaleStatus.SEND))
+    def reopen_to_scheduled(self, request, permanence_id, permanence=None):
+        if "apply" in request.POST:
+            old_status = permanence.status
+            permanence.back_to_scheduled()
+            permanence.set_status(
+                old_status=old_status, new_status=SaleStatus.PLANNED, everything=True
+            )
+            DeliveryBoard.objects.filter(
+                permanence_id=permanence.id
+            ).update(status=SaleStatus.PLANNED, is_updated_on=timezone.now())
+            Permanence.objects.filter(id=permanence.id).update(
+                automatic_closing_date=None,
+                reminder_sent_at=None,
+            )
+            user_message = _('The permanence is back to "Scheduled".')
+            user_message_level = messages.INFO
+            self.message_user(request, user_message, user_message_level)
+            return HttpResponseRedirect(self.get_redirect_to_change_list_url())
+        template_name = get_repanier_template_name("admin/confirm_action.html")
+        return render(
+            request,
+            template_name,
+            {
+                **self.admin_site.each_context(request),
+                "model_verbose_name_plural": _("Offers in preparation"),
+                "breadcrumb_url": self.change_list_url,
+                "sub_title": _("Please confirm the action: back to scheduled"),
+                "action": "reopen_to_scheduled",
+                "permanence": permanence,
+                "action_checkbox_name": ACTION_CHECKBOX_NAME,
+                "warning_title": _("This operation is not usual."),
+                "warning_message": _(
+                    "The intention is to resume orders where they were for an offer that can be extended. "
+                    "Automatic closing will be disabled for this offer. It must be closed manually."
+                ),
+            },
+        )
+
+    @check_cancel_in_post
     @check_permanence(SaleStatus.PLANNED)
     def cancel_prepared(self, request, permanence_id, permanence=None):
         if "apply" in request.POST:
@@ -701,9 +759,17 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 _("Close orders"),
             )
         elif permanence.status == SaleStatus.CLOSED.value:
+            reopen_url = add_filter(
+                reverse("admin:permanence-reopen-to-scheduled", args=[permanence.pk])
+            )
             return format_html(
-                '<div class="repanier-button-row">{}</div>',
+                '<div class="repanier-button-row">'
+                "{}"
+                '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-fast-backward"></i></a>'
+                "</div>",
                 merge_button,
+                reopen_url,
+                _("Resume orders"),
             )
         elif permanence.status == SaleStatus.SEND.value:
             # Same action as the payment screen: cancel_delivery of
@@ -718,6 +784,9 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             )
             cancel_delivery_url += ("&" if "?" in cancel_delivery_url else "?")
             cancel_delivery_url += "back=" + quote(back_url, safe="")
+            reopen_url = add_filter(
+                reverse("admin:permanence-reopen-to-scheduled", args=[permanence.pk])
+            )
             if not AccountingPolicy.manage_accounting():
                 # Without accounting management, a closed permanence
                 # has nothing left to book: the archive button of the
@@ -731,11 +800,14 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 archive_url += "back=" + quote(back_url, safe="")
                 return format_html(
                     '<div class="repanier-button-row">'
-                    '{}'
+                    "{}"
+                    '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-fast-backward"></i></a> '
                     '<a class="repanier-a-tooltip repanier-a-cancel repanier-a-cancel-prepared" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
                     '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-archive" style="color: #32CD32;"></i></a>'
                     "</div>",
                     merge_button,
+                    reopen_url,
+                    _("Resume orders"),
                     cancel_delivery_url,
                     _("Cancel the delivery"),
                     archive_url,
@@ -743,10 +815,13 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 )
             return format_html(
                 '<div class="repanier-button-row">'
-                '{}'
+                "{}"
+                '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-fast-backward"></i></a> '
                 '<a class="repanier-a-tooltip repanier-a-cancel repanier-a-cancel-prepared" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
                 "</div>",
                 merge_button,
+                reopen_url,
+                _("Resume orders"),
                 cancel_delivery_url,
                 _("Cancel the delivery"),
             )

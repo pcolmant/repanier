@@ -54,7 +54,7 @@
 
         | Indicateur | Ce qu'il signifie | À vérifier |
         | --- | --- | --- |
-        | **Solde bancaire (ancre)** | Dernier total bancaire enregistré dans Repanier (`LATEST_TOTAL`). C'est un repère bancaire à une date donnée. | Comparez avec le relevé bancaire réel et la date de l'ancre. |
+        | **Solde bancaire (ancre)** | Dernier total bancaire enregistré dans Repanier. C'est un repère bancaire à une date donnée. | Comparez avec le relevé bancaire réel et la date de l'ancre. |
         | **Solde comptable du groupe** | Solde interne du membre qui représente le groupe d'achat. Il aide à suivre la situation comptable du groupe. | Ce n'est pas la même chose que le solde bancaire, ni un montant de liquidation. Vérifiez les soldes membres et producteurs. |
 
         > **Important :** ces deux chiffres peuvent être différents. C’est normal. Repanier aide à suivre la comptabilité, mais les responsables du groupe doivent contrôler les écritures, les soldes et les ancrages bancaires avant de prendre une décision.

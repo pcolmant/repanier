@@ -1,34 +1,37 @@
 {% extends 'cms_page.html' %}
 {% load static cms_tags sekizai_tags i18n l10n crispy_forms_tags %}
 {% block sub_content %}
-    <div class="container">
-        <div class="row">
-            <div class="col">
+    <div class="container py-3">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="mb-3">{% translate "My profile" %}</h1>
+
                 {% if update %}
                     <div class="alert alert-success" role="alert">{% translate "Update done." %}</div>
                 {% endif %}
 
-                {% if display_who_is_who %}
-                    <div class="alert alert-info" role="alert">
-                        {% translate "All the information below is visible in the &quot;who&#39;s who&quot;." %}
+                {% if membership_fee_valid_until %}
+                    <div class="alert alert-light border" role="alert">
+                        {% translate "Your membership fee is valid until" %} : <strong>{{ membership_fee_valid_until }}</strong>
                     </div>
                 {% endif %}
 
-                {% if membership_fee_valid_until %}
-                    <p class="fst-italic">
-                        {% translate "Your membership fee is valid until" %} : <u>{{ membership_fee_valid_until }}</u>
-                    </p>
+                {% if display_who_is_who %}
+                    <p class="text-muted small">{% translate "All the information below is visible in the &quot;who&#39;s who&quot;." %}</p>
                 {% endif %}
 
-                <form name="{{ form.form_name }}" method="post" action="">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-                    {% if not update %}
-                        <div class="mb-3 form-sticky-update-button clearfix">
-                            <button type="submit" class="btn btn-success float-end">{% translate "Update" %}</button>
-                        </div>
-                    {% endif %}
-                </form>
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form name="{{ form.form_name }}" method="post" action="">
+                            {% csrf_token %}
+                            {{ form|crispy }}
+                            <div class="d-flex justify-content-between align-items-center gap-2 mt-4 flex-wrap">
+                                <a href="{% url 'repanier:password_reset' %}" class="btn btn-outline-secondary">{% translate "Change my password" %}</a>
+                                <button type="submit" class="btn btn-success">{% translate "Update" %}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
                 {% addtoblock "css" %}{{ form.media.css }}{% endaddtoblock %}
                 {% addtoblock "jshead" %}{{ form.media.js }}{% endaddtoblock %}

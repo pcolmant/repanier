@@ -4,7 +4,7 @@
 <div class="container py-3 repanier-admin-guide">
   <div class="row">
     <div class="col-lg-3 mb-4">
-      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:6rem;">
         <h2 class="h5">Sommaire</h2>
         <ul class="list-unstyled mb-0 small">
           <li><a href="#introduction">Introduction</a></li>
@@ -579,9 +579,13 @@
 .repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
 .repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
 .repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
-.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc { max-height: calc(100vh - 7rem); overflow-y: auto; }
+.cms-toolbar-expanded .admin-guide-toc { max-height: calc(100vh - 7rem - 46px); }
+.admin-guide-toc a { text-decoration: none; }
 .repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
-.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide section { scroll-margin-top: 6rem; }
+.cms-toolbar-expanded .repanier-admin-guide .admin-guide-toc { top: calc(6rem + 46px) !important; }
+.cms-toolbar-expanded .repanier-admin-guide section { scroll-margin-top: calc(6rem + 46px); }
 .repanier-admin-guide code { white-space: nowrap; }
 </style>
 {% endblock %}

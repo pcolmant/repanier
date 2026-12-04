@@ -54,7 +54,7 @@
 
         | Indicatore | Cosa significa | Cosa controllare |
         | --- | --- | --- |
-        | **Saldo bancario (ancora)** | L'ultimo totale bancario registrato in Repanier (`LATEST_TOTAL`). È un punto di riferimento bancario a una data. | Confrontalo con l'estratto conto reale e la data dell'ancora. |
+        | **Saldo bancario (ancora)** | L'ultimo totale bancario registrato in Repanier. È un punto di riferimento bancario a una data. | Confrontalo con l'estratto conto reale e la data dell'ancora. |
         | **Saldo contabile del gruppo** | Il saldo interno del socio che rappresenta il gruppo d'acquisto. Aiuta a seguire la situazione contabile del gruppo. | Non è lo stesso del saldo bancario, né un importo di liquidazione. Controlla i saldi di soci e produttori. |
 
         > **Importante:** questi due numeri possono essere diversi. È normale. Repanier aiuta a seguire la contabilità, ma i responsabili del gruppo devono verificare scritture, saldi e ancore bancarie prima di prendere una decisione.

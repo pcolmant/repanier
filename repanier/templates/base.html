@@ -103,6 +103,11 @@
                         {% show_menu 0 3 1 1 %}
                     </ul>
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                        <li class="nav-item" style="margin-right:1cm;">
+                            <a class="nav-link" href="{% url 'repanier:member_guide' %}" title="{% translate 'Help' %}" aria-label="{% translate 'Help' %}">
+                                <span class="bi bi-question-circle fw-bold" aria-hidden="true"></span>
+                            </a>
+                        </li>
                         {% repanier_user permanence_id=permanence_id %}
                         {% if REPANIER_DISPLAY_LANGUAGE %}
                             {% language_chooser %}
@@ -158,6 +163,11 @@
                 <!-- Utilisateur et Sélecteur de langue -->
                 <div class="mt-auto pt-2">
                     <ul class="nav flex-column">
+                        <li class="nav-item mb-2">
+                            <a class="nav-link" href="{% url 'repanier:member_guide' %}">
+                                <span class="bi bi-question-circle fw-bold" aria-hidden="true"></span> {% translate "Help" %}
+                            </a>
+                        </li>
                         {% repanier_user permanence_id=permanence_id %}
                         {% if REPANIER_DISPLAY_LANGUAGE %}
                             <li class="nav-item mt-2">

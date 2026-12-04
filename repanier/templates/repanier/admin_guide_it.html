@@ -4,32 +4,44 @@
 <div class="container py-3 repanier-admin-guide">
   <div class="row">
     <div class="col-lg-3 mb-4">
-      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:6rem;">
         <h2 class="h5">Indice</h2>
-        <ul class="list-unstyled mb-0 small">
-          <li><a href="#modes">Tre casi d'uso</a></li>
+                <ul class="list-unstyled mb-0 small">
           <li><a href="#introduction">Introduzione</a></li>
+          <li class="mt-2 text-muted"><em>Parole chiave</em></li>
+          <li class="ms-3"><a href="#modes">Casi d'uso</a></li>
+          <li class="ms-3"><a href="#preparation">Cassa</a></li>
+          <li class="ms-3"><a href="#facturation">Fatturazione / pagamento</a></li>
+          <li class="ms-3"><a href="#clients">Membro / cliente / saldo</a></li>
+          <li class="ms-3"><a href="#permanences">Permanenza / offerta / ordine</a></li>
+          <li class="ms-3"><a href="#produits">Prodotto</a></li>
+          <li class="ms-3"><a href="#producteurs">Produttore</a></li>
+          <li class="ms-3"><a href="#configuration">Quota associativa</a></li>
+          <li class="ms-3"><a href="#exports">Report / elenchi</a></li>
+          <li class="ms-3"><a href="#consignes">Vuoto a rendere</a></li>
+          <li class="mt-2"></li>
           <li><a href="#acces">Accesso e ruoli</a></li>
-          <li><a href="#dashboard">Dashboard</a></li>
-          <li><a href="#configuration">Configurazione</a></li>
-          <li><a href="#parametres">Parametri</a></li>
-          <li><a href="#equipe">Team di gestione</a></li>
+          <li><a href="#preparation">Cassa</a></li>
           <li><a href="#clients">Clienti e gruppi</a></li>
           <li class="ms-3"><a href="#groupes">Gestione dei gruppi</a></li>
           <li class="ms-3"><a href="#points-livraison">Punti di consegna</a></li>
-          <li><a href="#passeport">Passaporto Repanier</a></li>
-          <li><a href="#producteurs">Produttori</a></li>
-          <li><a href="#produits">Prodotti e tipi di prodotto</a></li>
-          <li><a href="#permanences">Permanenze / offerte</a></li>
-          <li><a href="#fusion">Unire le permanenze</a></li>
-          <li><a href="#preparation">Preparazione e cassa</a></li>
-          <li><a href="#consignes">Vuoti a rendere / resi</a></li>
+          <li><a href="#configuration">Configurazione</a></li>
+          <li><a href="#astuces">Consigli e buone pratiche</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#emails">Email, modelli e registro</a></li>
           <li><a href="#facturation">Fatturazione e chiusura</a></li>
           <li><a href="#banque">Movimenti bancari</a></li>
-          <li><a href="#exports">Esportazioni</a></li>
-          <li><a href="#emails">Email, modelli e registro</a></li>
+          <li><a href="#parametres">Parametri</a></li>
+          <li><a href="#passeport">Passaporto Repanier</a></li>
+          <li><a href="#permanences">Permanenze / offerte</a></li>
+          <li><a href="#produits">Prodotti e tipi di prodotto</a></li>
+          <li><a href="#producteurs">Produttori</a></li>
+          <li><a href="#exports">Report / elenchi</a></li>
           <li><a href="#sondages">Sondaggi / decisioni</a></li>
-          <li><a href="#astuces">Consigli e buone pratiche</a></li>
+          <li><a href="#equipe">Team di gestione</a></li>
+          <li><a href="#modes">Tre casi d'uso</a></li>
+          <li><a href="#fusion">Unire le permanenze</a></li>
+          <li><a href="#consignes">Vuoti a rendere / resi</a></li>
         </ul>
         <hr>
         <div class="small"><strong>Lingua:</strong><br>
@@ -103,7 +115,7 @@
           <tbody>
             <tr>
               <td><strong>Saldo bancario (ancora)</strong></td>
-              <td>L'ultimo totale bancario registrato in Repanier (<code>LATEST_TOTAL</code>). È un punto di riferimento bancario a una data.</td>
+              <td>L'ultimo totale bancario registrato in Repanier. È un punto di riferimento bancario a una data.</td>
               <td>Confrontalo con l'estratto conto reale e la data dell'ancora.</td>
             </tr>
             <tr>
@@ -304,7 +316,7 @@
       </section>
 
       <section id="preparation" class="mb-5">
-        <h2>Preparazione e cassa</h2>
+        <h2>Cassa</h2>
         <p>La cassa è lo schermo di lavoro per una permanenza chiusa. Qui il team registra ciò che è stato realmente consegnato, prepara la fatturazione e gestisce i vuoti a rendere.</p>
         <h3>Prendere in mano la cassa: passo dopo passo</h3>
         <ol>
@@ -383,7 +395,7 @@
       </section>
 
       <section id="exports" class="mb-5">
-        <h2>Esportazioni</h2>
+        <h2>Report / elenchi</h2>
         <p>Menu: <strong>Gestione &gt; Esportazioni</strong>. Le esportazioni forniscono file Excel per preparare, controllare, fatturare o analizzare l'attività. Le esportazioni disponibili dipendono dalla modalità contabile e dai filtri selezionati.</p>
         <h3>Catalogo / Offerta</h3>
         <table class="table table-sm table-bordered"><thead><tr><th>Esportazione</th><th>A cosa serve</th><th>Esempio</th></tr></thead><tbody>
@@ -508,7 +520,7 @@
           <li><strong>Prima della fatturazione:</strong> controllare non consegnati, vuoti, quote associative, imprevisti e totali.</li>
           <li><strong>Tracciabilità:</strong> usare "Non consegnato" o "Non reso" invece di eliminare una riga; conserva lo storico di ciò che è stato ordinato.</li>
           <li><strong>Comunicazione:</strong> testare i modelli email e consultare il registro email in caso di dubbio.</li>
-          <li><strong>Esportazioni:</strong> usarle come strumento di controllo prima della fatturazione, non solo dopo.</li>
+          <li><strong>Report / elenchi:</strong> usarle come strumento di controllo prima della fatturazione, non solo dopo.</li>
         </ul>
         <div class="alert alert-secondary"><strong>Avete bisogno di aiuto?</strong> Cercate aiuto presso altri membri del vostro gruppo e fate raccomandazioni di miglioramento a Patrick Colmant (<a href="mailto:pcolmant@repanier.be">pcolmant@repanier.be</a>).</div>
       </section>
@@ -521,9 +533,13 @@
 .repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
 .repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
 .repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
-.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc { max-height: calc(100vh - 7rem); overflow-y: auto; }
+.cms-toolbar-expanded .admin-guide-toc { max-height: calc(100vh - 7rem - 46px); }
+.admin-guide-toc a { text-decoration: none; }
 .repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
-.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide section { scroll-margin-top: 6rem; }
+.cms-toolbar-expanded .repanier-admin-guide .admin-guide-toc { top: calc(6rem + 46px) !important; }
+.cms-toolbar-expanded .repanier-admin-guide section { scroll-margin-top: calc(6rem + 46px); }
 .repanier-admin-guide code { white-space: nowrap; }
 </style>
 {% endblock %}

@@ -392,7 +392,8 @@ class Customer(models.Model):
             status__in=[SaleStatus.INVOICED, SaleStatus.ARCHIVED],
         )
 
-        balance = self.get_admin_balance()
+        # balance = self.get_admin_balance()
+        balance = self.balance
 
         if balance.amount >= 30:
             color = "#32CD32"

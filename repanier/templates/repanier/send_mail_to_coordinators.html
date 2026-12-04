@@ -1,21 +1,153 @@
 {% extends 'cms_page.html' %}
 {% load cms_tags sekizai_tags i18n l10n crispy_forms_tags %}
 {% block sub_content %}
-    <div class="container">
-        <div class="row">
-            <div class="col">
+    <div class="container py-3">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="mb-3">{% translate "Notify" %}</h1>
+                <p class="text-muted">{% translate "Send a message to the coordinators. They will receive your email and can reply to you directly." %}</p>
+
                 {% if send %}
-                    <div class="alert alert-success" role="alert">{% translate "The mail has been sent" %}</div>
-                {% endif %}
-                <form name="{{ form.form_name }}" method="post" action="">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-                    {% if not send %}
-                        <div class="mb-3 form-sticky-update-button clearfix">
-                            <button type="submit" class="btn btn-success float-end">{% translate "Send email" %}</button>
+                    <div class="alert alert-success" role="alert">
+                        <strong>{% translate "The mail has been sent" %}</strong>
+                        <p class="mb-0 mt-2">{% translate "Your message has been sent to the selected coordinators. A copy has also been sent to your email address." %}</p>
+                    </div>
+                    <a href="{% url 'repanier:send_mail_to_coordinators_view' %}" class="btn btn-outline-primary">{% translate "Send another message" %}</a>
+                    <a href="/" class="btn btn-link">{% translate "Back to home" %}</a>
+                {% else %}
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <form name="{{ form.form_name }}" method="post" action="">
+                                {% csrf_token %}
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                                {% endif %}
+
+                                {% if near_permanences %}
+                                    <div class="mb-4">
+                                        <label class="form-label fw-semibold">{% translate "Upcoming permanences" %}</label>
+                                        <div class="text-muted small mb-2">{% translate "Select a permanence to check its assigned people. You can still adjust the selection manually below." %}</div>
+                                        <div class="d-flex flex-wrap gap-2" id="near-permanences">
+                                            {% for perm in near_permanences %}
+                                                <button type="button"
+                                                        class="btn btn-outline-info btn-sm permanence-toggle"
+                                                        data-permanence-id="{{ perm.id }}"
+                                                        data-staff-ids="{{ perm.staff_ids|join:',' }}"
+                                                        data-extra-ids="{{ perm.extra_ids|join:',' }}">
+                                                    {{ perm.label }}
+                                                </button>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold">{{ form.staff.label }}</label>
+                                    {% if form.staff.help_text %}<div class="text-muted small mb-2">{{ form.staff.help_text }}</div>{% endif %}
+                                    <div class="d-flex flex-wrap gap-2" role="group" aria-label="{{ form.staff.label }}">
+                                        {% for checkbox in form.staff %}
+                                            {% with val=checkbox.data.value|stringformat:"s" %}
+                                            <span class="staff-pill-wrapper{% if val in extra_customer_ids %} d-none extra-customer-pill{% endif %}" data-staff-id="{{ val }}">
+                                                {{ checkbox.tag }}
+                                                <label class="btn btn-outline-primary rounded-pill text-start position-relative" for="{{ checkbox.id_for_label }}">
+                                                    {{ checkbox.choice_label|safe }}
+                                                    {% if val in suggested_staff_ids or val in extra_customer_ids %}
+                                                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-info border border-light rounded-circle" title="{% translate 'Upcoming permanence' %}">
+                                                            <span class="visually-hidden">{% translate "Upcoming permanence" %}</span>
+                                                        </span>
+                                                    {% endif %}
+                                                </label>
+                                            </span>
+                                            {% endwith %}
+                                        {% endfor %}
+                                    </div>
+                                    {% if form.staff.errors %}<div class="text-danger small mt-2">{{ form.staff.errors }}</div>{% endif %}
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label fw-semibold" for="{{ form.your_email.id_for_label }}">{{ form.your_email.label }}</label>
+                                    {{ form.your_email }}
+                                    {% if form.your_email.errors %}<div class="text-danger small">{{ form.your_email.errors }}</div>{% endif %}
+                                </div>
+                                <div class="d-flex justify-content-start gap-2 mt-2 mb-4">
+                                    <a href="/" class="btn btn-outline-secondary">{% translate "Cancel" %}</a>
+                                    <button type="submit" class="btn btn-success">{% translate "Send email" %}</button>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+                                    {{ form.subject }}
+                                    {% if form.subject.errors %}<div class="text-danger small">{{ form.subject.errors }}</div>{% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+                                    {{ form.message }}
+                                    {% if form.message.errors %}<div class="text-danger small">{{ form.message.errors }}</div>{% endif %}
+                                </div>
+
+                            </form>
                         </div>
-                    {% endif %}
-                </form>
+                    </div>
+                    <script>
+                        (function () {
+                            const ta = document.getElementById("{{ form.message.id_for_label }}");
+                            if (ta) {
+                                ta.style.overflowY = "hidden";
+                                function resize() {
+                                    ta.style.height = "auto";
+                                    ta.style.height = ta.scrollHeight + "px";
+                                }
+                                ta.addEventListener("input", resize);
+                                resize();
+                            }
+
+                            const permButtons = Array.from(document.querySelectorAll(".permanence-toggle"));
+                            const extraCustomerIds = new Set({{ extra_customer_ids_json|default:"[]"|safe }});
+                            if (!permButtons.length) return;
+
+                            function allIds(btn) {
+                                return (btn.dataset.staffIds || "").split(",").filter(Boolean)
+                                    .concat((btn.dataset.extraIds || "").split(",").filter(Boolean));
+                            }
+                            function syncPermanenceButtons() {
+                                const activeButtons = permButtons.filter(btn => btn.classList.contains("active"));
+                                const activeIds = new Set();
+                                activeButtons.forEach(btn => allIds(btn).forEach(id => activeIds.add(id)));
+
+                                document.querySelectorAll('input[name="staff"]').forEach(i => {
+                                    const inActive = activeIds.has(i.value);
+                                    if (extraCustomerIds.has(i.value)) {
+                                        const wrapper = i.closest(".staff-pill-wrapper");
+                                        if (wrapper) wrapper.classList.toggle("d-none", !inActive);
+                                        i.checked = inActive;
+                                    } else {
+                                        i.checked = activeButtons.length ? inActive : false;
+                                    }
+                                });
+
+                                permButtons.forEach(btn => {
+                                    const active = btn.classList.contains("active");
+                                    btn.classList.toggle("btn-info", active);
+                                    btn.classList.toggle("btn-outline-info", !active);
+                                    btn.setAttribute("aria-pressed", active ? "true" : "false");
+                                });
+                            }
+                            permButtons.forEach(btn => {
+                                btn.setAttribute("aria-pressed", "false");
+                                btn.addEventListener("click", function () {
+                                    btn.classList.toggle("active");
+                                    syncPermanenceButtons();
+                                });
+                            });
+                            document.querySelectorAll('input[name="staff"]').forEach(i => i.addEventListener("change", function () {
+                                // Manual changes do not toggle permanence buttons; keep explicit permanence selection.
+                            }));
+                            syncPermanenceButtons();
+                        })();
+                    </script>
+                {% endif %}
+
                 {% addtoblock "css" %}{{ form.media.css }}{% endaddtoblock %}
                 {% addtoblock "jshead" %}{{ form.media.js }}{% endaddtoblock %}
             </div>

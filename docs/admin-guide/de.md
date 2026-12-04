@@ -54,7 +54,7 @@
 
         | Indikator | Was er bedeutet | Was prüfen |
         | --- | --- | --- |
-        | **Bank-Saldo (Anker)** | Der zuletzt in Repanier erfasste Bankgesamtbetrag (`LATEST_TOTAL`). Er ist ein Bankreferenzpunkt zu einem bestimmten Datum. | Mit dem echten Kontoauszug und dem Ankerdatum vergleichen. |
+        | **Bank-Saldo (Anker)** | Der zuletzt in Repanier erfasste Bankgesamtbetrag. Er ist ein Bankreferenzpunkt zu einem bestimmten Datum. | Mit dem echten Kontoauszug und dem Ankerdatum vergleichen. |
         | **Buchhalterischer Gruppensaldo** | Der interne Saldo des Mitglieds, das die Einkaufsgruppe vertritt. Er hilft, die buchhalterische Situation der Gruppe zu verfolgen. | Er ist nicht dasselbe wie der Bank-Saldo und kein Liquidationsbetrag. Salden von Mitgliedern und Produzenten prüfen. |
 
         > **Wichtig:** diese beiden Zahlen können unterschiedlich sein. Das ist normal. Repanier hilft bei der Buchhaltung, aber die Gruppenverantwortlichen sollten Buchungen, Salden und Bankanker vor Entscheidungen prüfen.

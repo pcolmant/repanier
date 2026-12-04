@@ -205,8 +205,12 @@ class SaleAdmin(admin.ModelAdmin):
                 # for a newly added producer. Tools.update_offer_item requires that the producer is present
                 # into the sale to update the offer item required to add a product.
                 readonly_fields.append("producers")
-            elif permanence.status >= SaleStatus.CLOSED.value:
-                readonly_fields.append("automatic_closing_date")
+            if (
+                permanence.status >= SaleStatus.CLOSED.value
+                or permanence.highest_status >= SaleStatus.CLOSED.value
+            ):
+                if "automatic_closing_date" not in readonly_fields:
+                    readonly_fields.append("automatic_closing_date")
         return readonly_fields
 
     def get_formsets_with_inlines(self, request, obj=None):

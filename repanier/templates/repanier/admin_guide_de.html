@@ -4,32 +4,44 @@
 <div class="container py-3 repanier-admin-guide">
   <div class="row">
     <div class="col-lg-3 mb-4">
-      <nav class="admin-guide-toc card card-body position-sticky" style="top:1rem;">
+      <nav class="admin-guide-toc card card-body position-sticky" style="top:6rem;">
         <h2 class="h5">Inhalt</h2>
-        <ul class="list-unstyled mb-0 small">
-          <li><a href="#modes">Drei Anwendungsfälle</a></li>
+                <ul class="list-unstyled mb-0 small">
           <li><a href="#introduction">Einleitung</a></li>
-          <li><a href="#acces">Zugang und Rollen</a></li>
+          <li class="mt-2 text-muted"><em>Fachbegriffe</em></li>
+          <li class="ms-3"><a href="#facturation">Abrechnung / Zahlung</a></li>
+          <li class="ms-3"><a href="#modes">Anwendungsfälle</a></li>
+          <li class="ms-3"><a href="#exports">Berichte / Listen</a></li>
+          <li class="ms-3"><a href="#producteurs">Erzeuger</a></li>
+          <li class="ms-3"><a href="#preparation">Kasse</a></li>
+          <li class="ms-3"><a href="#clients">Mitglied / Kunde / Saldo</a></li>
+          <li class="ms-3"><a href="#configuration">Mitgliedsbeitrag</a></li>
+          <li class="ms-3"><a href="#permanences">Permanenz / Angebot / Bestellung</a></li>
+          <li class="ms-3"><a href="#consignes">Pfand</a></li>
+          <li class="ms-3"><a href="#produits">Produkt</a></li>
+          <li class="mt-2"></li>
+          <li><a href="#facturation">Abrechnung und Abschluss</a></li>
+          <li><a href="#banque">Bankbewegungen</a></li>
+          <li><a href="#exports">Berichte / Listen</a></li>
           <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#modes">Drei Anwendungsfälle</a></li>
+          <li><a href="#emails">E-Mails, Vorlagen und Protokoll</a></li>
+          <li><a href="#producteurs">Erzeuger</a></li>
+          <li><a href="#preparation">Kasse</a></li>
           <li><a href="#configuration">Konfiguration</a></li>
-          <li><a href="#parametres">Parameter</a></li>
-          <li><a href="#equipe">Verwaltungsteam</a></li>
           <li><a href="#clients">Kunden und Gruppen</a></li>
           <li class="ms-3"><a href="#groupes">Gruppenverwaltung</a></li>
           <li class="ms-3"><a href="#points-livraison">Lieferpunkte</a></li>
-          <li><a href="#passeport">Repanier-Pass</a></li>
-          <li><a href="#producteurs">Erzeuger</a></li>
-          <li><a href="#produits">Produkte und Produkttypen</a></li>
+          <li><a href="#parametres">Parameter</a></li>
           <li><a href="#permanences">Permanenzen / Angebote</a></li>
           <li><a href="#fusion">Permanenzen zusammenführen</a></li>
-          <li><a href="#preparation">Vorbereitung und Kasse</a></li>
           <li><a href="#consignes">Pfand / Rückgaben</a></li>
-          <li><a href="#facturation">Abrechnung und Abschluss</a></li>
-          <li><a href="#banque">Bankbewegungen</a></li>
-          <li><a href="#exports">Exporte</a></li>
-          <li><a href="#emails">E-Mails, Vorlagen und Protokoll</a></li>
-          <li><a href="#sondages">Umfragen / Entscheidungen</a></li>
+          <li><a href="#produits">Produkte und Produkttypen</a></li>
+          <li><a href="#passeport">Repanier-Pass</a></li>
           <li><a href="#astuces">Tipps und bewährte Vorgehensweisen</a></li>
+          <li><a href="#sondages">Umfragen / Entscheidungen</a></li>
+          <li><a href="#equipe">Verwaltungsteam</a></li>
+          <li><a href="#acces">Zugang und Rollen</a></li>
         </ul>
         <hr>
         <div class="small"><strong>Sprache:</strong><br>
@@ -103,7 +115,7 @@
           <tbody>
             <tr>
               <td><strong>Bank-Saldo (Anker)</strong></td>
-              <td>Der zuletzt in Repanier erfasste Bankgesamtbetrag (<code>LATEST_TOTAL</code>). Er ist ein Bankreferenzpunkt zu einem bestimmten Datum.</td>
+              <td>Der zuletzt in Repanier erfasste Bankgesamtbetrag. Er ist ein Bankreferenzpunkt zu einem bestimmten Datum.</td>
               <td>Mit dem echten Kontoauszug und dem Ankerdatum vergleichen.</td>
             </tr>
             <tr>
@@ -304,7 +316,7 @@
       </section>
 
       <section id="preparation" class="mb-5">
-        <h2>Vorbereitung und Kasse</h2>
+        <h2>Kasse</h2>
         <p>Die Kasse ist der Arbeitsbildschirm für eine geschlossene Permanenz. Hier erfasst das Team, was tatsächlich geliefert wurde, bereitet die Abrechnung vor und verwaltet Pfand.</p>
         <h3>Kasse kennenlernen: Schritt für Schritt</h3>
         <ol>
@@ -383,8 +395,8 @@
       </section>
 
       <section id="exports" class="mb-5">
-        <h2>Exporte</h2>
-        <p>Menü: <strong>Verwalten &gt; Exporte</strong>. Exporte liefern Excel-Dateien zur Vorbereitung, Kontrolle, Abrechnung oder Analyse. Verfügbare Exporte hängen von Buchhaltungsmodus und gewählten Filtern ab.</p>
+        <h2>Berichte / Listen</h2>
+        <p>Menü: <strong>Verwalten &gt; Berichte / Listen</strong>. Exporte liefern Excel-Dateien zur Vorbereitung, Kontrolle, Abrechnung oder Analyse. Verfügbare Exporte hängen von Buchhaltungsmodus und gewählten Filtern ab.</p>
         <h3>Katalog / Angebot</h3>
         <table class="table table-sm table-bordered"><thead><tr><th>Export</th><th>Wozu</th><th>Beispiel</th></tr></thead><tbody>
           <tr><td>Kundenpreise</td><td>Preisliste für Kunden für einen oder mehrere Erzeuger, optional auf eine Permanenz begrenzt.</td><td>Dem Koordinator die Preisliste des Bäckers für die Woche senden.</td></tr>
@@ -508,7 +520,7 @@
           <li><strong>Vor Abrechnung:</strong> nicht geliefert, Pfand, Mitgliedsbeiträge, unvorhergesehene Posten und Summen prüfen.</li>
           <li><strong>Nachverfolgbarkeit:</strong> "Nicht geliefert" oder "Nicht zurückgegeben" verwenden statt Zeile zu löschen; so bleibt die Historie des Bestellten erhalten.</li>
           <li><strong>Kommunikation:</strong> E-Mail-Vorlagen testen und bei Zweifel das E-Mail-Protokoll prüfen.</li>
-          <li><strong>Exporte:</strong> als Kontrollmittel vor der Abrechnung nutzen, nicht nur danach.</li>
+          <li><strong>Berichte / Listen:</strong> als Kontrollmittel vor der Abrechnung nutzen, nicht nur danach.</li>
         </ul>
         <div class="alert alert-secondary"><strong>Brauchen Sie Hilfe?</strong> Suchen Sie Hilfe bei anderen Mitgliedern Ihrer Gruppe und machen Sie Verbesserungsvorschläge an Patrick Colmant (<a href="mailto:pcolmant@repanier.be">pcolmant@repanier.be</a>).</div>
       </section>
@@ -521,9 +533,13 @@
 .repanier-admin-guide h2 { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dee2e6; }
 .repanier-admin-guide h3 { margin-top: 1rem; font-size: 1.1rem; }
 .repanier-admin-guide h4 { margin-top: .75rem; font-size: 1rem; }
-.repanier-admin-guide .admin-guide-toc a { text-decoration: none; }
+.repanier-admin-guide .admin-guide-toc { max-height: calc(100vh - 7rem); overflow-y: auto; }
+.cms-toolbar-expanded .admin-guide-toc { max-height: calc(100vh - 7rem - 46px); }
+.admin-guide-toc a { text-decoration: none; }
 .repanier-admin-guide .admin-guide-toc li { margin-bottom: .35rem; }
-.repanier-admin-guide section { scroll-margin-top: 5rem; }
+.repanier-admin-guide section { scroll-margin-top: 6rem; }
+.cms-toolbar-expanded .repanier-admin-guide .admin-guide-toc { top: calc(6rem + 46px) !important; }
+.cms-toolbar-expanded .repanier-admin-guide section { scroll-margin-top: calc(6rem + 46px); }
 .repanier-admin-guide code { white-space: nowrap; }
 </style>
 {% endblock %}

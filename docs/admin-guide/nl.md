@@ -54,7 +54,7 @@
 
         | Indicator | Wat het betekent | Wat controleren |
         | --- | --- | --- |
-        | **Banksaldo (anker)** | Het laatst geregistreerde banktotaal in Repanier (`LATEST_TOTAL`). Het is een bankreferentiepunt op een bepaalde datum. | Vergelijk met het echte bankafschrift en de datum van het anker. |
+        | **Banksaldo (anker)** | Het laatst geregistreerde banktotaal in Repanier. Het is een bankreferentiepunt op een bepaalde datum. | Vergelijk met het echte bankafschrift en de datum van het anker. |
         | **Boekhoudkundig groepssaldo** | Het interne saldo van het lid dat de aankoopgroep vertegenwoordigt. Het helpt de boekhoudkundige situatie van de groep te volgen. | Het is niet hetzelfde als het banksaldo, noch een liquidatiebedrag. Controleer saldi van leden en producenten. |
 
         > **Belangrijk:** deze twee cijfers kunnen verschillen. Dat is normaal. Repanier helpt de boekhouding te volgen, maar de groepsverantwoordelijken moeten boekingen, saldi en bankankers controleren voor ze een beslissing nemen.

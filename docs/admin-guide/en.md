@@ -54,7 +54,7 @@
 
         | Indicator | What it means | What to check |
         | --- | --- | --- |
-        | **Bank balance (anchor)** | The last bank total recorded in Repanier (`LATEST_TOTAL`). It is a bank reference point at a given date. | Compare it with the real bank statement and the anchor date. |
+        | **Bank balance (anchor)** | The last bank total recorded in Repanier. It is a bank reference point at a given date. | Compare it with the real bank statement and the anchor date. |
         | **Group accounting balance** | The internal balance of the member representing the buying group. It helps track the group's accounting situation. | It is not the same as the bank balance, nor a liquidation amount. Check member and producer balances. |
 
         > **Important:** these two numbers can be different. This is normal. Repanier helps track accounting, but group managers should check entries, balances and bank anchors before making a decision.

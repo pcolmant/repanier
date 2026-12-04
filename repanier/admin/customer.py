@@ -466,8 +466,9 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
             return (
                 "get_member",
                 "get_balance",
-                "get_admin_date_balance",
+                "date_balance",
                 "membership_fee_valid_until",
+                "get_last_login",
                 "get_customer_cockpit",
             )
         fields = [

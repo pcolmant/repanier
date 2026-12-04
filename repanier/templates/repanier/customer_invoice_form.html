@@ -2,380 +2,255 @@
 {% load cms_tags sekizai_tags i18n l10n repanier_tags cache %}
 {% block base_content %}
     <div class="container-repanier">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="btn-group" role="group">
-                        {% if previous_customer_invoice_id %}
-                            <a href="{% url 'repanier:customer_invoice_view' previous_customer_invoice_id customer.id %}"
-                               class="btn btn-success">
-                                {% translate "Previous balance" %} <i class="bi bi-arrow-left"></i>
+        <div class="container py-3">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                <div>
+                    <h1 class="h3 mb-1">
+                        {% if object and object.is_cancelled %}{% translate "Cancelled delivery" %}
+                        {% elif object and object.is_invoiced %}{% translate "Invoice" %}
+                        {% elif object and object.is_archived %}{% translate "Archived purchases" %}
+                        {% else %}{% translate "Pending purchase" %}{% endif %}
+                    </h1>
+                    {% if my_invoices %}{% else %}
+                        <div class="text-muted small">
+                            {{ customer.long_basket_name }}
+                            {% if customer.phone1 %} · <i class="bi bi-telephone"></i> {{ customer.phone1 }}{% endif %}
+                            {% if customer.user.email %} · <i class="bi bi-envelope"></i> {{ customer.user.email }}{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if previous_customer_invoice_id and object and not object.is_pending %}
+                        <a href="{% url 'repanier:customer_invoice_view' previous_customer_invoice_id customer.id %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-left"></i> {% translate "Previous balance" %}
+                        </a>
+                    {% endif %}
+                    {% if next_customer_invoice_id %}
+                        <a href="{% url 'repanier:customer_invoice_view' next_customer_invoice_id customer.id %}" class="btn btn-outline-secondary btn-sm">
+                            {% translate "Next balance" %} <i class="bi bi-arrow-right"></i>
+                        </a>
+                        {% if fast_forward %}
+                            <a href="{% url 'repanier:customer_invoice_view' 0 customer.id %}" class="btn btn-outline-success btn-sm">
+                                {% translate "Current balance" %} <i class="bi bi-skip-forward"></i>
                             </a>
                         {% endif %}
-                        {% if next_customer_invoice_id %}
-                            <a href="{% url 'repanier:customer_invoice_view' next_customer_invoice_id customer.id %}"
-                               class="btn btn-success"> {% translate "Next balance" %} <i
-                                    class="bi bi-arrow-right"></i></a>
-                            {% if fast_forward %}
-                                <a href="{% url 'repanier:customer_invoice_view' 0 customer.id %}"
-                                   class="btn btn-success"> {% translate "Current balance" %} <i
-                                        class="bi bi-arrow-right"></i>
-                                    <i class="bi bi-arrow-right"></i> </a>
-                            {% endif %}
-                        {% endif %}
-                        <a href="{% url 'repanier:customer_history_view' customer.id %}"
-                           class="btn btn-success"> {% translate "History" %} <i
-                                class="bi bi-film"></i> </a>
-                        {% if download_invoice %}
-                            <a href="{% url 'repanier:download_customer_invoice' object.id %}"
-                               class="btn btn-success"> {% translate "Export" %} <i
-                                    class="bi bi-download"></i> </a>
-                        {% endif %}
-                    </div>
+                    {% endif %}
+                    <a href="{% url 'repanier:customer_history_view' customer.id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-clock-history"></i> {% translate "History" %}
+                    </a>
+                    {% if download_invoice %}
+                        <a href="{% url 'repanier:download_customer_invoice' object.id %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-download"></i> {% translate "Export" %}
+                        </a>
+                    {% endif %}
                 </div>
             </div>
-            <div class="row mt-3">
+            <div class="row">
                 <div class="col-12">
-                    {% if my_invoices %}{% else %}
-                        <h4>{{ customer.long_basket_name }}, <i class="bi bi-telephone"></i> {{ customer.phone1 }}, <i
-                                class="bi bi-envelope"></i> {{ customer.user.email }}</h4>{% endif %}
-                    {% if REPANIER_MANAGE_MEMBER_BALANCES %}{% for bank_account in not_invoiced_bank_account_set %}
-                        <div class="row">
-                            <div class="col-12">
-                                {% if bank_account.bank_amount_in != 0 %}
-                                    <span class="btn btn-outline-secondary btn-sm">{% translate "Pending prepayment" %}</span>
-                                    &nbsp;: {{ bank_account.bank_amount_in }}
-                                    <small>(
-                                        {% if bank_account.operation_comment %}
-                                            {{ bank_account.operation_comment }},
+                    {% if REPANIER_MANAGE_MEMBER_BALANCES and not_invoiced_bank_account_set %}
+                        <div class="card shadow-sm bg-white text-body mb-4">
+                            <div class="card-header"><h2 class="h6 mb-0">{% translate "Pending" %}</h2></div>
+                            <div class="list-group list-group-flush">
+                                {% for bank_account in not_invoiced_bank_account_set %}
+                                    <div class="list-group-item bg-white">
+                                        {% if bank_account.bank_amount_in.amount > 0 or bank_account.bank_amount_in > 0 %}
+                                            <div class="text-body"><span class="fw-semibold">{% translate "Pending prepayment" %}</span> : <strong class="{% if bank_account.bank_amount_in < 0 %}text-danger{% else %}text-success{% endif %}">{{ bank_account.bank_amount_in }}</strong></div>
                                         {% endif %}
-                                        {{ bank_account.operation_date | date:"DATE_FORMAT" }}
-                                        )</small>
-                                    <div class="mb-2"></div>
-                                {% endif %}
-                                {% if bank_account.bank_amount_out != 0 %}
-                                    <span class="btn btn-outline-secondary btn-sm">{% translate "Pending refund" %}</span>
-                                    &nbsp;: {{ bank_account.bank_amount_out }}
-                                    <small>(
-                                        {% if bank_account.operation_comment %}
-                                            {{ bank_account.operation_comment }},
+                                        {% if bank_account.bank_amount_out.amount > 0 or bank_account.bank_amount_out > 0 %}
+                                            <div class="text-body"><span class="fw-semibold">{% translate "Pending refund" %}</span> : <strong class="{% if bank_account.bank_amount_out < 0 %}text-success{% else %}text-danger{% endif %}">{{ bank_account.bank_amount_out }}</strong></div>
                                         {% endif %}
-                                        {{ bank_account.operation_date | date:"DATE_FORMAT" }}
-                                        )</small>
-                                    <div class="mb-2"></div>
-                                {% endif %}
+                                        <div class="small text-muted">{% if bank_account.operation_comment %}{{ bank_account.operation_comment }} · {% endif %}{{ bank_account.operation_date | date:"DATE_FORMAT" }}</div>
+                                    </div>
+                                {% endfor %}
                             </div>
                         </div>
-                    {% endfor %}{% endif %}
+                    {% endif %}
                 </div>
             </div>
-            {% if object %}
-                <div class="row">
-                    <div class="col-12">
-                        {% if object.is_pending %}
-                            {% with balance=customer.get_customer_balance %}
-                                {% if balance is not None %}
-                                    <span class="btn btn-{% if balance < 0 %}primary{% else %}success{% endif %}">
-                                    {% translate "My current balance" %}
-                                       &nbsp;: {{ balance }}
-                                    </span>
-                                    <div class="mb-3"></div>
-                                {% endif %}
-                            {% endwith %}
 
-                        {% else %}
+            {% if object %}
+                <div class="card shadow-sm bg-white text-body mb-4">
+                    <div class="card-body">
+                        {% if object.is_cancelled %}
+                        {% elif object.is_invoiced or object.is_archived %}
                             {% with balance=object.balance %}
                                 {% if balance is not None %}
-                                    <span class="btn btn-{% if balance < 0 %}primary{% else %}success{% endif %}">
-                                        {% translate "My balance at" %} {{ object.date_balance | date:"DATE_FORMAT" }}
-                                        &nbsp;: {{ balance }}</span>
-                                    <div class="mb-3"></div>
+                                    <div class="mb-2">
+                                        <span class="badge text-bg-{% if balance < 0 %}primary{% else %}success{% endif %} fs-6">
+                                            {% translate "My balance at" %} {{ object.date_balance | date:"DATE_FORMAT" }} : {{ balance }}
+                                        </span>
+                                    </div>
                                 {% endif %}
                             {% endwith %}
+                        {% else %}
+                            {% with balance=customer.get_customer_balance %}
+                                {% if balance is not None %}
+                                    <div class="mb-2">
+                                        <span class="badge text-bg-{% if balance < 0 %}primary{% else %}success{% endif %} fs-6">
+                                            {% translate "Estimated balance after this purchase" %} : {{ balance }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        {% endif %}
 
-                        {% endif %}
-                    </div>
-                </div>
-            {% endif %}
-            {% if REPANIER_MANAGE_MEMBER_BALANCES %}{% for bank_account in bank_account_set %}
-                <div class="row">
-                    <div class="col-12">
-                        {% if bank_account.bank_amount_in != 0 %}
-                            <span class="btn btn-outline-secondary btn-sm">{% translate "Prepayment" %}</span>
-                            &nbsp;: {{ bank_account.bank_amount_in }}
-                            <small>(
-                                {% if bank_account.operation_comment %}
-                                    {{ bank_account.operation_comment }},
+                        {% if purchase_set or purchase_by_other_set %}
+                            <div class="mb-2">
+                                <span class="fw-semibold">
+                                    {% if object.is_cancelled %}
+                                        {% translate "Cancelled delivery" %}
+                                    {% elif object.is_invoiced %}
+                                        {% translate "Invoiced purchases" %}
+                                    {% elif object.is_archived %}
+                                        {% translate "Archived purchases" %}
+                                    {% else %}
+                                        {% translate "Pending purchase" %}
+                                    {% endif %}
+                                </span>
+                                {% if object.is_cancelled %}
+                                    : <span class="text-muted">{{ object.permanence }}</span>
+                                {% else %}
+                                    : <span class="fw-semibold {% if object.get_total_price_with_tax < 0 %}text-success{% else %}text-danger{% endif %}">{{ object.get_total_price_with_tax }}</span>
+                                    <span class="text-muted">({{ object.permanence }})</span>
                                 {% endif %}
-                                {{ bank_account.operation_date | date:"DATE_FORMAT" }}
-                                )</small>
-                            <div class="mb-2"></div>
+                            </div>
                         {% endif %}
-                        {% if bank_account.bank_amount_out != 0 %}
-                            <span class="btn btn-outline-secondary btn-sm">{% translate "Refund" %}</span>
-                            &nbsp;: {{ bank_account.bank_amount_out }}
-                            <small>(
-                                {% if bank_account.operation_comment %}
-                                    {{ bank_account.operation_comment }},
-                                {% endif %}
-                                {{ bank_account.operation_date | date:"DATE_FORMAT" }}
-                                )</small>
-                            <div class="mb-2"></div>
-                        {% endif %}
-                    </div>
-                </div>
-            {% endfor %}{% endif %}
-            {% if purchase_set or purchase_by_other_set %}
-                <div class="row">
-                    <div class="col-12">
-                        <span class="btn btn-outline-secondary btn-sm">
-                            {% if object.is_invoiced %}
-                                {% translate "Invoiced purchases" %}
-                            {% elif object.is_archived %}
-                                {% translate "Archived purchases" %}
+
+                        <div class="small text-muted">
+                            {% if customer.id != object.customer_charged_id %}
+                                {% if object.delivery %}<div>{% translate "Delivery point" %} : {{ object.delivery }}</div>{% endif %}
+                                <div>{% translate "Payment centralized by" %} : {{ object.customer_charged }}</div>
                             {% else %}
-                                {% translate "Pending purchase" %}
+                                {% if REPANIER_USE_DEPOSITS and object.total_deposit != 0 %}<div>{% translate "Deposit" %} : {{ object.total_deposit }}</div>{% endif %}
+                                {% if object.transport != 0 %}<div>{% translate "Shipping cost" %} : {{ object.delta_transport }}</div>{% endif %}
+                                {% if object.delivery %}<div>{% translate "Delivery point" %} : {{ object.delivery }}</div>{% endif %}
+                                {% if object.price_list_multiplier != 1 %}
+                                    <div>{% translate "Coefficient applied to the producer tariff to calculate the customer tariff" %} : {{ object.price_list_multiplier }}</div>
+                                {% endif %}
+                                {% if object.get_delta_price_with_tax != 0 or object.delta_vat != 0 %}
+                                    <div>
+                                        {% if object.get_delta_price_with_tax < 0 %}{% translate "Reduction granted" %}{% else %}{% translate "Surcharge" %}{% endif %}
+                                        : {{ object.get_abs_delta_price_with_tax }}
+                                    </div>
+                                {% endif %}
                             {% endif %}
-                        </span>
-                        &nbsp;: {{ object.get_total_price_with_tax }}
-                        <small>({{ object.permanence }})</small>
-                        <div class="mb-2"></div>
+                        </div>
                     </div>
                 </div>
-                {% if customer.id != object.customer_charged_id %}
-                    {% if object.delivery %}
-                        <div class="row">
-                            <div class="col-12">
-                                <small>{% translate "Delivery point" %} : {{ object.delivery }}.</small>
+            {% endif %}
+
+            {% if REPANIER_MANAGE_MEMBER_BALANCES and bank_account_set %}
+                <div class="card shadow-sm bg-white text-body mb-4">
+                    <div class="card-header"><h2 class="h6 mb-0">{% translate "Payments" %}</h2></div>
+                    <div class="list-group list-group-flush">
+                        {% for bank_account in bank_account_set %}
+                            <div class="list-group-item bg-white">
+                                {% if bank_account.bank_amount_in.amount > 0 or bank_account.bank_amount_in > 0 %}
+                                    <div class="text-body"><span class="fw-semibold">{% translate "Prepayment" %}</span> : <strong class="{% if bank_account.bank_amount_in < 0 %}text-danger{% else %}text-success{% endif %}">{{ bank_account.bank_amount_in }}</strong></div>
+                                {% endif %}
+                                {% if bank_account.bank_amount_out.amount > 0 or bank_account.bank_amount_out > 0 %}
+                                    <div class="text-body"><span class="fw-semibold">{% translate "Refund" %}</span> : <strong class="{% if bank_account.bank_amount_out < 0 %}text-success{% else %}text-danger{% endif %}">{{ bank_account.bank_amount_out }}</strong></div>
+                                {% endif %}
+                                <div class="small text-muted">{% if bank_account.operation_comment %}{{ bank_account.operation_comment }} · {% endif %}{{ bank_account.operation_date | date:"DATE_FORMAT" }}</div>
                             </div>
-                        </div>
-                    {% endif %}
-                    <div class="row">
-                        <div class="col-12">
-                            <small>{% translate "Payment centralized by" %} : {{ object.customer_charged }}.</small>
-                        </div>
+                        {% endfor %}
                     </div>
-                {% else %}
-                    {% if REPANIER_USE_DEPOSITS and object.total_deposit != 0 %}
-                        <div class="row">
-                            <div class="col-12">
-                                {% translate "Deposit" %} : {{ object.total_deposit }}.
-                            </div>
-                        </div>
-                    {% endif %}
-                    {% if object.transport != 0 %}
-                        <div class="row">
-                            <div class="col-12">
-                                {% translate "Shipping cost" %} : {{ object.delta_transport }}.
-                            </div>
-                        </div>
-                    {% endif %}
-                    {% if object.delivery %}
-                        <div class="row">
-                            <div class="col-12">
-                                {% translate "Delivery point" %} : {{ object.delivery }}.
-                            </div>
-                        </div>
-                    {% endif %}
-                    {% if object.price_list_multiplier != 1 %}
-                        <div class="row">
-                            <div class="col-12">
-                                <small>{% translate "Coefficient applied to the producer tariff to calculate the customer tariff" %}
-                                    :
-                                    {{ object.price_list_multiplier }}. </small>
-                            </div>
-                        </div>
-                    {% endif %}
-                    {% if object.get_delta_price_with_tax != 0 or object.delta_vat != 0 %}
-                        <div class="row">
-                            <div class="col-12">
-                                <small>{% if object.get_delta_price_with_tax < 0 %}
-                                    {% translate "Reduction granted" %}{% else %}
-                                    {% translate "Surcharge" %}{% endif %}
-                                    : {{ object.get_abs_delta_price_with_tax }}. </small>
-                            </div>
-                        </div>
-                    {% endif %}
-                {% endif %}
-                {% if purchase_set %}
-                    <div class="container-fluid px-0">
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="table-responsive">
-                                    <table class="table table-hover table-bordered">
-                                        <thead>
+                </div>
+            {% endif %}
+
+            {% if purchase_set %}
+                <div class="card shadow-sm bg-white text-body mb-4">
+                    <div class="card-header"><h2 class="h6 mb-0">{% translate "Purchases" %}</h2></div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        {% if purchase_by_other_set %}<th>{% translate "Customer" %}</th>{% endif %}
+                                        <th>{% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}{% translate "Producer" %}{% else %}{% translate "Department" %}{% endif %}</th>
+                                        <th>{% translate "Product" %}</th>
+                                        <th class="text-end">{% translate "Qty" %}</th>
+                                        <th class="text-end">{% translate "Unit price" %}</th>
+                                        <th class="text-end">{% translate "Total price" %}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for purchase in purchase_set %}
                                         <tr>
-                                            {% if purchase_by_other_set %}
-                                                <th>
-                                                    {% translate "Customer" %}
-                                                </th>
-                                            {% endif %}
-                                            <th>
-                                                {% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}
-                                                    {% translate "Producer" %}
-                                                {% else %}
-                                                    {% translate "Department" %}
-                                                {% endif %}
-                                            </th>
-                                            <th>
-                                                {% translate "Product" %}
-                                            </th>
-                                            <th class="text-end">
-                                                {% translate "Qty" %}
-                                            </th>
-                                            <th class="text-end">
-                                                {% translate "Unit price" %}
-                                            </th>
-                                            <th class="text-end">
-                                                {% translate "Total price" %}
-                                            </th>
+                                            {% if purchase_by_other_set %}<td>{{ purchase.customer.short_basket_name }}</td>{% endif %}
+                                            <td>{% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}{{ purchase.offer_item.producer.short_profile_name | truncatechars:15 }}{% else %}{{ purchase.offer_item.department_for_customer.short_name_v2 | truncatechars:15 }}{% endif %}</td>
+                                            <td>{{ purchase.get_long_name_with_customer_price }}</td>
+                                            <td class="text-end">{{ purchase.get_quantity | floatformat:3 }}</td>
+                                            <td class="text-end">
+                                                {{ purchase.get_customer_unit_price }}
+                                                {% if REPANIER_USE_DEPOSITS and purchase.offer_item.unit_deposit != 0 %} + ♻ {{ purchase.offer_item.unit_deposit }}{% endif %}
+                                            </td>
+                                            <td class="text-end">{% if purchase.selling_price.amount != 0 %}{{ purchase.selling_price }}{% else %}--{% endif %}</td>
                                         </tr>
-                                        </thead>
-                                        <tbody>
-                                        {% for purchase in purchase_set %}
-                                            <tr>
-                                                {% if purchase_by_other_set %}
-                                                    <td>
-                                                        {{ purchase.customer.short_basket_name }}
-                                                    </td>
-                                                {% endif %}
-                                                <td>
-                                                    {% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}
-                                                        {{ purchase.offer_item.producer.short_profile_name | truncatechars:15 }}
-                                                    {% else %}
-                                                        {{ purchase.offer_item.department_for_customer.short_name_v2 | truncatechars:15 }}
-                                                    {% endif %}
-                                                </td>
-                                                <td>
-                                                    {{ purchase.get_long_name_with_customer_price }}
-                                                </td>
-                                                <td class="text-end">
-                                                    {{ purchase.get_quantity | floatformat:3 }}
-                                                </td>
-                                                <td class="text-end">
-                                                    {{ purchase.get_customer_unit_price }}
-                                                    {% if REPANIER_USE_DEPOSITS and purchase.offer_item.unit_deposit != 0 %}
-                                                        + ♻ {{ purchase.offer_item.unit_deposit }}
-                                                    {% endif %}
-                                                </td>
-                                                <td class="text-end">
-                                                    {% if purchase.selling_price.amount != 0 %}
-                                                        {{ purchase.selling_price }}
-                                                    {% else %}
-                                                        --
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                {% else %}
-                    {% if not purchase_by_other_set %}
-                        <div class="container">
-                            <div class="row">
-                                <h4>{{ object.permanence }} - {% translate "No purchase found" %}</h4>
-                            </div>
-                        </div>
-                    {% endif %}
-                {% endif %}
-                {% if purchase_by_other_set %}
-                    <div class="container-fluid px-0">
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="table-responsive mt-3">
-                                    <table class="table table-hover table-bordered">
-                                        <thead>
-                                        <tr>
-                                            <th>
-                                                {% translate "Customer" %}
-                                            </th>
-                                            <th>
-                                                {% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}
-                                                    {% translate "Producer" %}
-                                                {% else %}
-                                                    {% translate "Department" %}
-                                                {% endif %}
-                                            </th>
-                                            <th>
-                                                {% translate "Product" %}
-                                            </th>
-                                            <th class="text-end">
-                                                {% translate "Qty" %}
-                                            </th>
-                                            <th class="text-end">
-                                                {% translate "Unit price" %}
-                                            </th>
-                                            <th class="text-end">
-                                                {% translate "Total price" %}
-                                            </th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        {% for purchase in purchase_by_other_set %}
-                                            <tr>
-                                                <td>
-                                                    {{ purchase.customer.short_basket_name }}
-                                                </td>
-                                                <td>
-                                                    {% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}
-                                                        {{ purchase.offer_item.producer.short_profile_name | truncatechars:15 }}
-                                                    {% else %}
-                                                        {{ purchase.offer_item.department_for_customer.short_name_v2 | truncatechars:15 }}
-                                                    {% endif %}
-                                                </td>
-                                                <td>
-                                                    {{ purchase.get_long_name_with_customer_price }}
-                                                </td>
-                                                <td class="text-end">
-                                                    {{ purchase.get_quantity | floatformat:3 }}
-                                                </td>
-                                                <td class="text-end">
-                                                    {{ purchase.get_customer_unit_price }}
-                                                    {% if REPANIER_USE_DEPOSITS and purchase.offer_item.unit_deposit != 0 %}, ♻
-                                                        {{ purchase.offer_item.unit_deposit }}
-                                                    {% endif %}
-                                                </td>
-                                                <td class="text-end">
-                                                    {% if purchase.selling_price.amount != 0 %}
-                                                        {{ purchase.selling_price }}
-                                                    {% else %}
-                                                        --
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                {% endif %}
+                </div>
             {% else %}
-                {% if object %}
-                    <div class="row">
-                        <div class="col-12">
-                            <p>{% translate "No order placed" %} ({{ object.permanence }})</p>
+                {% if not purchase_by_other_set %}
+                    <div class="card shadow-sm bg-white text-body mb-4">
+                        <div class="card-body">
+                            <p class="mb-0 text-muted">{{ object.permanence }} — {% translate "No purchase found" %}</p>
                         </div>
                     </div>
                 {% endif %}
             {% endif %}
-            {% if object %}
-                <div class="row">
-                    <div class="col-12">
-                        {% with balance=object.previous_balance %}
-                            <span class="btn btn-{% if balance < 0 %}primary{% else %}success{% endif %}">
-                                {% translate "My balance at" %} {{ object.date_previous_balance | date:"DATE_FORMAT" }}
-                                &nbsp;: {{ balance }}</span>
-                        {% endwith %}
-                        <div class="mb-3"></div>
+
+            {% if purchase_by_other_set %}
+                <div class="card shadow-sm bg-white text-body mb-4">
+                    <div class="card-header"><h2 class="h6 mb-0">{% translate "Purchases by other members" %}</h2></div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>{% translate "Customer" %}</th>
+                                        <th>{% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}{% translate "Producer" %}{% else %}{% translate "Department" %}{% endif %}</th>
+                                        <th>{% translate "Product" %}</th>
+                                        <th class="text-end">{% translate "Qty" %}</th>
+                                        <th class="text-end">{% translate "Unit price" %}</th>
+                                        <th class="text-end">{% translate "Total price" %}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for purchase in purchase_by_other_set %}
+                                        <tr>
+                                            <td>{{ purchase.customer.short_basket_name }}</td>
+                                            <td>{% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}{{ purchase.offer_item.producer.short_profile_name | truncatechars:15 }}{% else %}{{ purchase.offer_item.department_for_customer.short_name_v2 | truncatechars:15 }}{% endif %}</td>
+                                            <td>{{ purchase.get_long_name_with_customer_price }}</td>
+                                            <td class="text-end">{{ purchase.get_quantity | floatformat:3 }}</td>
+                                            <td class="text-end">
+                                                {{ purchase.get_customer_unit_price }}
+                                                {% if REPANIER_USE_DEPOSITS and purchase.offer_item.unit_deposit != 0 %}, ♻ {{ purchase.offer_item.unit_deposit }}{% endif %}
+                                            </td>
+                                            <td class="text-end">{% if purchase.selling_price.amount != 0 %}{{ purchase.selling_price }}{% else %}--{% endif %}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             {% endif %}
+
+            {% if object %}{% if object.is_invoiced or object.is_archived %}
+                <div class="card shadow-sm bg-white text-body mb-4">
+                    <div class="card-body py-2">
+                        {% with balance=object.previous_balance %}
+                            <span class="badge text-bg-{% if balance < 0 %}primary{% else %}success{% endif %}">
+                                {% translate "Previous balance on" %} {{ object.date_previous_balance | date:"DATE_FORMAT" }} : {{ balance }}
+                            </span>
+                        {% endwith %}
+                    </div>
+                </div>
+            {% endif %}{% endif %}
         </div>
     </div>
 {% endblock %}

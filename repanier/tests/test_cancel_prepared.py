@@ -340,11 +340,12 @@ class CancelPreparedRowActionsTest(TestCase):
         self.build_and_login(status=SaleStatus.SEND)
         row = self.row_actions(self.permanence)
         # The very same action as the payment screen, reversible from
-        # there with restore_delivery
+        # there with restore_delivery. A reopen-to-scheduled action is also offered.
         self.assertIn("/merge-permanence/", row)
         self.assertIn("/cancel-delivery/", row)
+        self.assertIn("/reopen-to-scheduled/", row)
         self.assertNotIn("/cancel-prepared/", row)
-        self.assertEqual(row.count("data-repanier-tooltip="), 2)
+        self.assertEqual(row.count("data-repanier-tooltip="), 3)
         self.assertNotIn("data-repanier-help=", row)
         for tooltip in re.findall(r'data-repanier-tooltip="([^"]*)"', row):
             self.assertLessEqual(len(tooltip.split()), 2)
@@ -364,14 +365,14 @@ class CancelPreparedRowActionsTest(TestCase):
             row = self.row_actions(self.permanence)
             self.assertIn("/archive/", row)
             self.assertIn("fa-archive", row)
-            self.assertEqual(row.count("data-repanier-tooltip="), 3)
+            self.assertIn("/reopen-to-scheduled/", row)
+            self.assertEqual(row.count("data-repanier-tooltip="), 4)
             # The archive button sits to the right of the cancel one
             self.assertLess(
                 row.index("/cancel-delivery/"), row.index("/archive/")
             )
-            # Both carry the back parameter of the preparation list:
-            # the actions come from the payment screen, the user
-            # stays on the list he started from.
+            # Actions carrying back parameter of the preparation list:
+            # cancel-delivery and archive keep the user on the list.
             self.assertEqual(row.count("back="), 2)
             # The back value is the preparation changelist, url encoded
             self.assertIn(

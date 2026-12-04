@@ -301,6 +301,12 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
 
     get_producer_cockpit.short_description = _("Actions")
 
+    def get_balance(self, producer):
+        return producer.get_balance()
+
+    get_balance.short_description = _("Balance")
+    get_balance.admin_order_field = "balance"
+
     def get_list_display(self, request):
         self._current_request = request
         view = request.GET.get("view")
@@ -312,7 +318,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
                 "__str__",
                 "get_products",
                 "get_balance",
-                "get_admin_date_balance",
+                "date_balance",
                 "get_last_invoice",
                 "get_producer_cockpit",
             ]

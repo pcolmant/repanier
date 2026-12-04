@@ -343,7 +343,8 @@ class Producer(models.Model):
             status__lte=SaleStatus.INVOICED,
         )
 
-        balance = self.get_admin_balance()
+        # balance = self.get_admin_balance()
+        balance = self.balance
 
         if balance.amount < 0:
             color = "#298A08"

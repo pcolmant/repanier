@@ -45,6 +45,7 @@ from repanier.views.task_form_ajax import task_form_ajax
 from repanier.views.task_history_class import TaskHistoryView
 from repanier.views.test_mail_config_ajax import test_mail_config_ajax
 from repanier.views.admin_guide_view import admin_guide_view
+from repanier.views.member_guide_view import member_guide_view
 from repanier.views.unsubscribe_view import unsubscribe_view
 from repanier.views.who_is_who_view import who_is_who_view
 from repanier.views.accounting_exports_view import (
@@ -302,4 +303,6 @@ urlpatterns = [
     path("poll/<uuid:token>/", poll_vote, name="poll_vote"),
     path("admin-guide/", admin_guide_view, name="admin_guide"),
     path("admin-guide/<str:lang>/", admin_guide_view, name="admin_guide_lang"),
+    path("member-guide/", member_guide_view, name="member_guide"),
+    path("member-guide/<str:lang>/", member_guide_view, name="member_guide_lang"),
 ]

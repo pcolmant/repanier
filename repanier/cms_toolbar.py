@@ -201,7 +201,7 @@ class RepanierToolbar(BasicToolbar):
         position += 1
 
         repanier_menu.add_sideframe_item(
-            _("Exports"),
+            _("Rapport / listes"),
             url=reverse("repanier:accounting_exports"),
             position=position,
         )
