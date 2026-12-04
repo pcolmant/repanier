@@ -6165,3 +6165,114 @@ msgstr "Saldo anterior al"
 
 msgid "Go to management screen"
 msgstr "Acceder a la pantalla de gestión"
+
+msgid "Take the snapshot at the same cut-off: after invoicing, when all bank movements up to that date have been recorded."
+msgstr "Tome la foto en la misma fecha de corte: después de la facturación, cuando todos los movimientos bancarios hasta esa fecha estén registrados."
+
+msgid "Bank balance (anchor): last recorded bank total at that cut-off date."
+msgstr "Saldo bancario (ancla): último total bancario registrado en esa fecha de corte."
+
+msgid "Members balance total: sum of all member balances (positive = the group owes the member; negative = the member owes the group)."
+msgstr "Total de saldos de miembros: suma de los saldos de todos los miembros (positivo = el grupo debe al miembro; negativo = el miembro debe al grupo)."
+
+msgid "Estimated group amount = bank balance (anchor) - members balance total. This is the group's reference convention when the same cut-off rule is applied consistently."
+msgstr "Importe estimado del grupo = saldo bancario (ancla) - total de saldos de miembros. Es la convención de referencia del grupo cuando se aplica de forma constante la misma regla de corte."
+
+msgid "Purchases not yet invoiced are pending/future and are not included in this snapshot."
+msgstr "Las compras aún no facturadas están pendientes/son futuras y no se incluyen en esta foto."
+
+msgid "Members balance total"
+msgstr "Total de saldos de miembros"
+
+msgid "Estimated group amount"
+msgstr "Importe estimado del grupo"
+
+msgid "Last recorded bank total. Use it as the bank reference at the cut-off date, after recording all bank movements."
+msgstr "Último total bancario registrado. Úselo como referencia bancaria en la fecha de corte, después de registrar todos los movimientos bancarios."
+
+msgid "Sum of all non-group customer balances. Positive total means the group owes money to members overall; negative means members owe money to the group."
+msgstr "Suma de los saldos de todos los clientes que no son el grupo. Un total positivo significa que el grupo debe dinero a los miembros; un total negativo significa que los miembros deben dinero al grupo."
+
+msgid "Convention: bank balance (anchor) minus members balance total, at the same cut-off. Use this as the group reference amount."
+msgstr "Convención: saldo bancario (ancla) menos total de saldos de miembros, en la misma fecha de corte. Úselo como importe de referencia del grupo."
+
+msgid "Internal balance of the buying-group member in Repanier. Useful for accounting checks, different from the bank anchor."
+msgstr "Saldo interno del miembro grupo de compra en Repanier. Útil para controles contables, diferente del ancla bancaria."
+
+msgid "Reliable snapshot: after invoicing, once all bank movements have been recorded."
+msgstr "Foto fiable: después de la facturación, cuando todos los movimientos bancarios están registrados."
+
+msgid "Bank balance = last recorded bank total."
+msgstr "Saldo banco = último total bancario registrado."
+
+msgid "Members total = what the group owes members (positive) or what members owe the group (negative)."
+msgstr "Total miembros = lo que el grupo debe a los miembros (positivo) o lo que los miembros deben al grupo (negativo)."
+
+msgid "Estimated group amount = bank balance - members total. This is the group's reference number."
+msgstr "Importe estimado del grupo = saldo banco - total miembros. Es la referencia del grupo."
+
+msgid "Purchases not yet invoiced are not included."
+msgstr "Las compras no facturadas no se incluyen."
+
+msgid "Last bank total recorded in Repanier."
+msgstr "Último total bancario registrado en Repanier."
+
+msgid "Total of member balances (excluding the group). Positive = group owes members."
+msgstr "Total de saldos de miembros (sin el grupo). Positivo = el grupo debe a los miembros."
+
+msgid "Bank balance minus members total. Simple group reference."
+msgstr "Saldo banco menos total miembros. Referencia simple para el grupo."
+
+msgid "Internal group account in Repanier. For checks only."
+msgstr "Cuenta interna del grupo en Repanier. Solo para control."
+
+msgid "Is the group doing well?"
+msgstr "¿Va bien el grupo?"
+
+msgid "Estimated group amount = bank balance - members total."
+msgstr "Importe estimado del grupo = saldo banco - total miembros."
+
+msgid "Check this after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "Compruébelo después de la facturación, cuando todos los movimientos bancarios estén registrados. Las compras no facturadas no se incluyen."
+
+msgid "Are we losing money?"
+msgstr "¿Estamos perdiendo dinero?"
+
+msgid "This is the reference number for the group. Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "Es la referencia del grupo (todos estamos comprometidos). Compruébelo después de la facturación, cuando todos los movimientos bancarios estén registrados. Las compras no facturadas no se incluyen."
+
+msgid "This reference shows the group's margin for common expenses: website, rent, unexpected costs, losses, events, etc."
+msgstr "Esta referencia indica el margen del grupo para gastos comunes: sitio web, local, imprevistos, pérdidas, fiestas, bebidas, etc."
+
+msgid "Where do we stand?"
+msgstr "¿Dónde estamos?"
+
+msgid "This relies on the group's trust in the treasurer and in Repanier (discharge)."
+msgstr "Esto se basa en la confianza del grupo en el tesorero y en Repanier (descargo)."
+
+msgid "Estimated group amount = bank balance minus the money that belongs to members."
+msgstr "Importe estimado del grupo = saldo bancario menos el dinero que pertenece a los miembros."
+
+msgid "Bank balance minus the money that belongs to members, as of %(d)s, without taking into account invoices and payments not yet recorded."
+msgstr "Saldo bancario menos el dinero que pertenece a los miembros, a fecha de %(d)s, sin tener en cuenta las facturas y los pagos aún no contabilizados."
+
+msgid "Bank balance minus the money that belongs to members, without taking into account invoices and payments not yet recorded."
+msgstr "Saldo bancario menos el dinero que pertenece a los miembros, sin tener en cuenta las facturas y los pagos aún no contabilizados."
+
+msgid "Bank balance less the money that belongs to members, as of %(d)s, without taking into account invoices and payments not yet recorded."
+msgstr "Saldo bancario menos el dinero que pertenece a los miembros, a fecha de %(d)s, sin tener en cuenta las facturas y los pagos aún no contabilizados."
+
+msgid "Bank balance less the money that belongs to members, without taking into account invoices and payments not yet recorded."
+msgstr "Saldo bancario menos el dinero que pertenece a los miembros, sin tener en cuenta las facturas y los pagos aún no contabilizados."
+
+msgid "Bank balance minus members total minus producer invoices waiting to be paid. Simple group reference."
+msgstr "Saldo bancario menos total de miembros menos facturas de productores pendientes de pago. Referencia simple del grupo."
+
+msgid "Bank balance, minus the money that belongs to members, minus producer invoices waiting to be paid, as of %(d)s."
+msgstr "Saldo bancario, menos el dinero que pertenece a los miembros, menos las facturas de productores pendientes de pago, a fecha de %(d)s."
+
+msgid "Bank balance, minus the money that belongs to members, minus producer invoices waiting to be paid."
+msgstr "Saldo bancario, menos el dinero que pertenece a los miembros, menos las facturas de productores pendientes de pago."
+
+msgid "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "Compruébelo después de la facturación, cuando todos los movimientos bancarios estén registrados. Las compras no facturadas no se incluyen."

@@ -1,6 +1,8 @@
 import datetime
 from decimal import Decimal
 
+from django.db.models import Sum
+
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Q
@@ -182,8 +184,11 @@ def dashboard_view(request):
     ]
 
     finance_cards = []
+    finance_explanation = None
+    bank_anchor_date = None
     if show_finance:
         latest_total = BankAccount.get_latest_total()
+        latest_total_amount = None
         if latest_total:
             latest_total_amount = (
                 getattr(latest_total.bank_amount_in, "amount", latest_total.bank_amount_in)
@@ -199,12 +204,33 @@ def dashboard_view(request):
             )
             bank_balance_value = _format_amount(latest_total_amount)
             bank_balance_date = formatted_date
+            bank_anchor_date = formatted_date
             bank_balance_level = "ok"
         else:
-            latest_total_amount = None
             bank_balance_value = "—"
             bank_balance_date = None
+            bank_anchor_date = None
             bank_balance_level = "warning"
+
+        member_balances_total = (
+            Customer.objects.filter(represent_this_buyinggroup=False)
+            .aggregate(total=Sum("balance"))
+            .get("total")
+            or Decimal("0")
+        )
+        member_balances_total = getattr(member_balances_total, "amount", member_balances_total) or Decimal("0")
+        member_balances_value = _format_amount(member_balances_total)
+        member_balances_date = timezone.localdate().strftime(settings.DJANGO_SETTINGS_DATE)
+
+        if latest_total_amount is not None:
+            group_estimated_amount = latest_total_amount - member_balances_total
+            group_estimated_value = _format_amount(group_estimated_amount)
+            group_estimated_date = bank_balance_date
+            group_estimated_level = "ok" if group_estimated_amount >= 0 else "warning"
+        else:
+            group_estimated_value = "—"
+            group_estimated_date = None
+            group_estimated_level = "warning"
 
         bg_customer = Customer.objects.filter(represent_this_buyinggroup=True).first()
         if bg_customer:
@@ -228,22 +254,34 @@ def dashboard_view(request):
             status=SaleStatus.SEND
         ).order_by("permanence_date")
 
+        finance_explanation = {
+            "title": _("How to read these numbers"),
+            "items": [
+                _("The only reliable snapshot is taken at the same cut-off: after invoicing, when all bank movements up to that date are recorded."),
+                _("Bank balance (anchor) = last recorded bank total at the cut-off date."),
+                _("Members balance total = sum of member balances (positive: the group owes the member; negative: the member owes the group)."),
+                _("Estimated group amount = bank balance (anchor) - members balance total. This is a management convention for the group, valid when the same cut-off rule is applied consistently."),
+                _("Purchases not yet invoiced are pending and are not included in this snapshot."),
+            ],
+        }
+
         finance_cards = [
             {
                 "label": _("Bank balance (anchor)"),
                 "value": bank_balance_value,
                 "value_date": bank_balance_date,
-                "description": _("Date and amount of the last recorded bank total. This is a bank reference point, not the money the group can spend freely."),
+                "description": _("Last bank total recorded in Repanier."),
                 "url": reverse("admin:repanier_bankaccount_changelist") + "?operation_status__exact=400",
                 "level": bank_balance_level,
             },
             {
-                "label": _("Group accounting balance"),
-                "value": bg_balance_value,
-                "value_date": bg_balance_date,
-                "description": _("Balance of the member representing the buying group in Repanier. This is an internal accounting indicator, different from the bank anchor and not a liquidation amount."),
-                "url": _customer_admin_url("represent_this_buyinggroup__exact=1"),
-                "level": bg_balance_level,
+                "label": _("Estimated group amount"),
+                "value": group_estimated_value,
+                "value_date": group_estimated_date,
+                "description": _("Bank balance minus members total. Simple group reference."),
+                "url": "",
+                "level": group_estimated_level,
+                "highlight": True,
             },
             {
                 "label": _("Debtor members"),
@@ -372,6 +410,8 @@ def dashboard_view(request):
     context = {
         "title": _("Coordinator dashboard"),
         "finance_cards": finance_cards,
+        "finance_explanation": finance_explanation,
+        "bank_anchor_date": bank_anchor_date,
         "member_cards": member_cards,
         "dynamic_cards": dynamic_cards,
         "alerts": deduped_alerts[:8],

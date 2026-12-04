@@ -115,31 +115,37 @@
           <strong>Exemple :</strong> avant une permanence, vous ouvrez le tableau de bord pour voir si des membres sont débiteurs, si des cotisations sont expirées ou si une permanence doit encore être facturée.
         </div>
 
-        <h3>Comment lire les indicateurs financiers</h3>
-        <p>Les chiffres financiers sont des indicateurs utiles, mais ils ne doivent pas être interprétés comme “l’argent exact qu’il reste si on arrête tout aujourd’hui”. En cas de doute, vérifiez toujours le détail bancaire et les soldes membres/producteurs.</p>
-        <table class="table table-sm table-bordered">
-          <thead><tr><th>Indicateur</th><th>Ce qu'il signifie</th><th>À vérifier</th></tr></thead>
-          <tbody>
+                <h3>Comment lire les chiffres financiers</h3>
+        <p>La photo la plus fiable se prend à une <strong>même date de coupure</strong> : après la facturation, quand tous les mouvements bancaires jusque-là ont été encodés. Les achats non encore facturés sont « en attente » (futur) : ils ne font pas partie de cette photo.</p>
+        <table class="table table-sm table-bordered align-middle">
+            <tbody>
             <tr>
-              <td><strong>Solde bancaire (ancre)</strong></td>
-              <td>Dernier total bancaire enregistré dans Repanier. C'est un repère bancaire à une date donnée.</td>
-              <td>Comparez avec le relevé bancaire réel et la date de l'ancre.</td>
+                <td><strong>Solde bancaire (ancre)</strong></td>
+                <td>Dernier total bancaire enregistré dans Repanier à la date de coupure.</td>
+                <td>Point de repère bancaire. Il faut que tous les mouvements bancaires soient encodés jusqu’à cette date.</td>
             </tr>
             <tr>
-              <td><strong>Solde comptable du groupe</strong></td>
-              <td>Solde interne du membre qui représente le groupe d'achat. Il aide à suivre la situation comptable du groupe.</td>
-              <td>Ce n'est pas la même chose que le solde bancaire, ni un montant de liquidation. Vérifiez les soldes membres et producteurs.</td>
+                <td><strong>Total des soldes membres</strong></td>
+                <td>Somme des soldes de tous les membres (hors groupe).</td>
+                <td>Un solde positif = le groupe doit ce montant au membre. Un solde négatif = le membre doit ce montant au groupe.</td>
             </tr>
-          </tbody>
+            <tr>
+                <td><strong>Montant groupe estimé (convention)</strong></td>
+                <td>Solde bancaire (ancre) − total des soldes membres.</td>
+                <td>Convention de référence du groupe, valable si la même règle de coupure est appliquée de façon constante. Ce n’est pas un montant à distribuer automatiquement.</td>
+            </tr>
+            <tr>
+                <td><strong>Solde comptable du groupe</strong></td>
+                <td>Solde interne du membre représentant le groupe d’achat dans Repanier.</td>
+                <td>Indicateur comptable interne, utile pour contrôle, différent de l’ancre bancaire.</td>
+            </tr>
+            </tbody>
         </table>
-        <div class="alert alert-warning">
-          <strong>Important :</strong> ces deux chiffres peuvent être différents. C’est normal. Repanier aide à suivre la comptabilité, mais les responsables du groupe doivent contrôler les écritures, les soldes et les ancrages bancaires avant de prendre une décision.
-        </div>
-      </section>
-
-      <section id="configuration" class="mb-5">
-        <h2>Configuration</h2>
-        <p>Menu : <strong>Gérer &gt; Paramètres... &gt; Configuration</strong>. C'est le centre de réglage du groupement.</p>
+        <p class="small text-muted mb-1">Ce repère indique aussi la marge du groupe pour les dépenses communes : site web, local, imprévus, pertes, fêtes, apéros, etc.</p>
+        <p class="small text-muted mb-1">Cela repose sur la confiance du groupe envers le trésorier et envers Repanier (décharge).</p>
+        <p class="small text-muted mb-0">
+            <strong>Important :</strong> utilisez toujours la même coupure (après facturation, banque encodée). Les achats non facturés restent à part. En cas d’écart, vérifiez banque, soldes membres et paiements producteurs.
+        </p>
         <h3>Sections à connaître</h3>
         <table class="table table-sm table-bordered">
           <thead><tr><th>Section</th><th>Ce qu'on y règle</th><th>Exemple concret</th></tr></thead>

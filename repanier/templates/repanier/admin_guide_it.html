@@ -108,25 +108,37 @@
           <strong>Esempio:</strong> prima di una distribuzione, apri la dashboard per verificare se ci sono soci debitori, quote scadute o una permanenza ancora da fatturare.
         </div>
 
-        <h3>Come leggere gli indicatori finanziari</h3>
-        <p>Le cifre finanziarie sono indicatori utili, ma non vanno lette come “il denaro esatto che resta se ci fermiamo oggi”. In caso di dubbio, controlla sempre il dettaglio bancario e i saldi di soci/produttori.</p>
+        <h3>Come leggere i dati finanziari</h3>
+        <p>L'istantanea più affidabile si fa alla <strong>stessa data di chiusura</strong>: dopo la fatturazione, quando tutti i movimenti bancari fino a quella data sono stati registrati. Gli acquisti non ancora fatturati sono "in attesa" (futuro) e non fanno parte di questa istantanea.</p>
         <table class="table table-sm table-bordered">
-          <thead><tr><th>Indicatore</th><th>Cosa significa</th><th>Cosa controllare</th></tr></thead>
+          <thead><tr><th>Indicatore</th><th>Cosa significa</th><th>Cosa verificare</th></tr></thead>
           <tbody>
             <tr>
               <td><strong>Saldo bancario (ancora)</strong></td>
-              <td>L'ultimo totale bancario registrato in Repanier. È un punto di riferimento bancario a una data.</td>
-              <td>Confrontalo con l'estratto conto reale e la data dell'ancora.</td>
+              <td>Ultimo totale bancario registrato in Repanier alla data di chiusura.</td>
+              <td>Punto di riferimento bancario. Tutti i movimenti bancari devono essere registrati fino a questa data.</td>
+            </tr>
+            <tr>
+              <td><strong>Totale saldi membri</strong></td>
+              <td>Somma dei saldi di tutti i membri (escluso il gruppo).</td>
+              <td>Positivo = il gruppo deve questo importo al membro. Negativo = il membro deve questo importo al gruppo.</td>
+            </tr>
+            <tr>
+              <td><strong>Importo gruppo stimato (convenzione)</strong></td>
+              <td>Saldo bancario (ancora) − totale saldi membri.</td>
+              <td>Convenzione di riferimento del gruppo, valida quando la stessa regola di chiusura è applicata in modo coerente. Non è un importo da distribuire automaticamente.</td>
             </tr>
             <tr>
               <td><strong>Saldo contabile del gruppo</strong></td>
-              <td>Il saldo interno del socio che rappresenta il gruppo d'acquisto. Aiuta a seguire la situazione contabile del gruppo.</td>
-              <td>Non è lo stesso del saldo bancario, né un importo di liquidazione. Controlla i saldi di soci e produttori.</td>
+              <td>Saldo interno del membro che rappresenta il gruppo d'acquisto in Repanier.</td>
+              <td>Indicatore contabile interno, utile per controlli, diverso dall'ancora bancaria.</td>
             </tr>
           </tbody>
         </table>
+        <p class="small text-muted mb-1">Questo riferimento indica anche il margine del gruppo per le spese comuni: sito web, locale, imprevisti, perdite, feste, aperitivi, ecc.</p>
+        <p class="small text-muted mb-1">Questo si basa sulla fiducia del gruppo nel tesoriere e in Repanier (discarico).</p>
         <div class="alert alert-warning">
-          <strong>Importante:</strong> questi due numeri possono essere diversi. È normale. Repanier aiuta a seguire la contabilità, ma i responsabili del gruppo devono verificare scritture, saldi e ancore bancarie prima di prendere una decisione.
+          <strong>Importante:</strong> usare sempre la stessa data di chiusura (dopo fatturazione, banca registrata). Tenere separati gli acquisti non fatturati. In caso di differenza, verificare banca, saldi membri e pagamenti produttori.
         </div>
       </section>
 

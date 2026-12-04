@@ -5720,3 +5720,114 @@ msgstr "Vorig saldo op"
 
 msgid "Go to management screen"
 msgstr "Naar het beheerscherm gaan"
+
+msgid "Take the snapshot at the same cut-off: after invoicing, when all bank movements up to that date have been recorded."
+msgstr "Neem de momentopname op hetzelfde afsluitmoment: na facturatie, wanneer alle bankbewegingen tot die datum zijn ingevoerd."
+
+msgid "Bank balance (anchor): last recorded bank total at that cut-off date."
+msgstr "Banksaldo (anker): laatst geregistreerd banktotaal op die afsluitdatum."
+
+msgid "Members balance total: sum of all member balances (positive = the group owes the member; negative = the member owes the group)."
+msgstr "Totaal ledensaldo's: som van alle ledensaldo's (positief = de groep is de leden iets verschuldigd; negatief = de leden zijn de groep iets verschuldigd)."
+
+msgid "Estimated group amount = bank balance (anchor) - members balance total. This is the group's reference convention when the same cut-off rule is applied consistently."
+msgstr "Geschat groepsbedrag = banksaldo (anker) - totaal ledensaldo's. Dit is de referentieafspraak van de groep wanneer dezelfde afsluitregel consequent wordt toegepast."
+
+msgid "Purchases not yet invoiced are pending/future and are not included in this snapshot."
+msgstr "Nog niet gefactureerde aankopen zijn in behandeling/toekomstig en zitten niet in deze momentopname."
+
+msgid "Members balance total"
+msgstr "Totaal ledensaldo's"
+
+msgid "Estimated group amount"
+msgstr "Geschat groepsbedrag"
+
+msgid "Last recorded bank total. Use it as the bank reference at the cut-off date, after recording all bank movements."
+msgstr "Laatst geregistreerd banktotaal. Gebruik dit als bankreferentie op de afsluitdatum, nadat alle bankbewegingen zijn ingevoerd."
+
+msgid "Sum of all non-group customer balances. Positive total means the group owes money to members overall; negative means members owe money to the group."
+msgstr "Som van alle klantsaldo's buiten de groep. Een positief totaal betekent dat de groep geld verschuldigd is aan de leden; een negatief totaal betekent dat de leden geld verschuldigd zijn aan de groep."
+
+msgid "Convention: bank balance (anchor) minus members balance total, at the same cut-off. Use this as the group reference amount."
+msgstr "Afspraak: banksaldo (anker) min totaal ledensaldo's, op hetzelfde afsluitmoment. Gebruik dit als referentiebedrag voor de groep."
+
+msgid "Internal balance of the buying-group member in Repanier. Useful for accounting checks, different from the bank anchor."
+msgstr "Intern saldo van het aankoopgroeplid in Repanier. Nuttig voor boekhoudkundige controles, verschillend van het bankanker."
+
+msgid "Reliable snapshot: after invoicing, once all bank movements have been recorded."
+msgstr "Betrouwbare momentopname: na facturatie, wanneer alle bankbewegingen zijn ingevoerd."
+
+msgid "Bank balance = last recorded bank total."
+msgstr "Banksaldo = laatst geregistreerd banktotaal."
+
+msgid "Members total = what the group owes members (positive) or what members owe the group (negative)."
+msgstr "Totaal leden = wat de groep de leden verschuldigd is (positief) of wat de leden de groep verschuldigd zijn (negatief)."
+
+msgid "Estimated group amount = bank balance - members total. This is the group's reference number."
+msgstr "Geschat groepsbedrag = banksaldo - totaal leden. Dit is het referentiebedrag van de groep."
+
+msgid "Purchases not yet invoiced are not included."
+msgstr "Niet-gefactureerde aankopen worden niet meegeteld."
+
+msgid "Last bank total recorded in Repanier."
+msgstr "Laatst geregistreerd banktotaal in Repanier."
+
+msgid "Total of member balances (excluding the group). Positive = group owes members."
+msgstr "Totaal ledensaldo's (zonder de groep). Positief = de groep is de leden iets verschuldigd."
+
+msgid "Bank balance minus members total. Simple group reference."
+msgstr "Banksaldo min totaal leden. Eenvoudige groepsreferentie."
+
+msgid "Internal group account in Repanier. For checks only."
+msgstr "Interne groepsrekening in Repanier. Alleen voor controle."
+
+msgid "Is the group doing well?"
+msgstr "Gaat de groep goed?"
+
+msgid "Estimated group amount = bank balance - members total."
+msgstr "Geschat groepsbedrag = banksaldo - totaal leden."
+
+msgid "Check this after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "Controleer dit na facturatie, wanneer alle bankbewegingen zijn ingevoerd. Niet-gefactureerde aankopen worden niet meegeteld."
+
+msgid "Are we losing money?"
+msgstr "Verliezen we geld?"
+
+msgid "This is the reference number for the group. Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "Dit is het referentiecijfer van de groep (we zijn er allemaal bij betrokken). Controleer dit na facturatie, wanneer alle bankbewegingen zijn ingevoerd. Niet-gefactureerde aankopen worden niet meegeteld."
+
+msgid "This reference shows the group's margin for common expenses: website, rent, unexpected costs, losses, events, etc."
+msgstr "Dit referentiecijfer toont de marge van de groep voor gemeenschappelijke uitgaven: website, lokaal, onvoorziene kosten, verliezen, feestjes, drankjes, enz."
+
+msgid "Where do we stand?"
+msgstr "Waar staan we?"
+
+msgid "This relies on the group's trust in the treasurer and in Repanier (discharge)."
+msgstr "Dit steunt op het vertrouwen van de groep in de penningmeester en in Repanier (kwijting)."
+
+msgid "Estimated group amount = bank balance minus the money that belongs to members."
+msgstr "Geschat groepsbedrag = banksaldo min het geld dat aan de leden toebehoort."
+
+msgid "Bank balance minus the money that belongs to members, as of %(d)s, without taking into account invoices and payments not yet recorded."
+msgstr "Banksaldo min het geld dat aan de leden toebehoort, op datum van %(d)s, zonder rekening te houden met nog niet geboekte facturen en betalingen."
+
+msgid "Bank balance minus the money that belongs to members, without taking into account invoices and payments not yet recorded."
+msgstr "Banksaldo min het geld dat aan de leden toebehoort, zonder rekening te houden met nog niet geboekte facturen en betalingen."
+
+msgid "Bank balance less the money that belongs to members, as of %(d)s, without taking into account invoices and payments not yet recorded."
+msgstr "Banksaldo min het geld dat aan de leden toebehoort, op datum van %(d)s, zonder rekening te houden met nog niet geboekte facturen en betalingen."
+
+msgid "Bank balance less the money that belongs to members, without taking into account invoices and payments not yet recorded."
+msgstr "Banksaldo min het geld dat aan de leden toebehoort, zonder rekening te houden met nog niet geboekte facturen en betalingen."
+
+msgid "Bank balance minus members total minus producer invoices waiting to be paid. Simple group reference."
+msgstr "Banksaldo min totaal leden min producentenfacturen die nog moeten worden betaald. Eenvoudige groepsreferentie."
+
+msgid "Bank balance, minus the money that belongs to members, minus producer invoices waiting to be paid, as of %(d)s."
+msgstr "Banksaldo, min het geld dat aan de leden toebehoort, min producentenfacturen die nog moeten worden betaald, op datum van %(d)s."
+
+msgid "Bank balance, minus the money that belongs to members, minus producer invoices waiting to be paid."
+msgstr "Banksaldo, min het geld dat aan de leden toebehoort, min producentenfacturen die nog moeten worden betaald."
+
+msgid "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "Controleer dit na facturatie, wanneer alle bankbewegingen zijn ingevoerd. Niet-gefactureerde aankopen worden niet meegeteld."

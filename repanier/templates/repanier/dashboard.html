@@ -6,7 +6,8 @@
 <style>
   .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 24px; }
   .dashboard-card { display: block; padding: 14px; border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; background: var(--body-bg, #fff); text-decoration: none; color: inherit; }
-  .dashboard-card:hover { border-color: var(--primary, #79aec8); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  a.dashboard-card:hover { border-color: var(--primary, #79aec8); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  div.dashboard-card { cursor: default; }
   .dashboard-card .label { font-size: 0.85rem; color: var(--body-quiet-color, #666); margin-bottom: 6px; }
   .dashboard-card .value { font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
   .dashboard-card .value-date { display: block; font-size: 0.8rem; font-weight: 700; color: var(--body-quiet-color, #666); margin-top: 2px; }
@@ -15,6 +16,9 @@
   .dashboard-card.level-warning { border-left: 4px solid #e0a800; }
   .dashboard-card.level-ok { border-left: 4px solid #28a745; }
   .dashboard-card.level-info { border-left: 4px solid #79aec8; }
+  .dashboard-card.dashboard-card-highlight { border: 2px solid var(--primary, #79aec8); box-shadow: 0 2px 8px rgba(0,0,0,.10); background: var(--darkened-bg, #f8f8f8); }
+  .dashboard-card.dashboard-card-highlight .label { font-weight: 700; color: var(--body-fg, #333); }
+  .dashboard-card.dashboard-card-highlight .value { font-size: 2rem; }
   .dashboard-section { margin-top: 24px; }
   .dashboard-alerts { margin: 12px 0 24px; padding: 12px 16px; border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; background: var(--darkened-bg, #f8f8f8); }
   .dashboard-alerts ul { margin: 8px 0 0 18px; }
@@ -79,21 +83,25 @@
   <div class="dashboard-section">
     <h2>{% translate "Finances" %}</h2>
     <p class="dashboard-muted">{% translate "Visible to authorized accounting roles. Amounts and balances are indicators; verify details before taking action." %}</p>
-    <div class="dashboard-alerts" style="margin-top:8px;">
-      <strong>{% translate "How to read these numbers" %}</strong>
-      <ul>
-        <li>{% translate "Bank balance (anchor): the last bank total recorded in Repanier. It is a reference point, not the money the group can spend freely." %}</li>
-        <li>{% translate "Group accounting balance: the internal balance of the member representing the buying group. It helps follow the group's accounting situation, but it is not the same as the bank balance." %}</li>
-        <li>{% translate "These two numbers can be different. This is normal. Before making a decision, check the bank details and member/producer balances." %}</li>
-      </ul>
+    <div class="dashboard-alerts dashboard-muted" style="margin-top:8px;">
+      <p class="mb-1"><strong>{% translate "Where do we stand?" %}</strong>
+        {% if bank_anchor_date %}
+          {% blocktranslate with d=bank_anchor_date %}Bank balance less the money that belongs to members, as of {{ d }}, without taking into account invoices and payments not yet recorded.{% endblocktranslate %}
+        {% else %}
+          {% translate "Bank balance less the money that belongs to members, without taking into account invoices and payments not yet recorded." %}
+        {% endif %}
+      </p>
+      <p class="mb-1">{% translate "This reference shows the group's margin for common expenses: website, rent, unexpected costs, losses, events, etc." %}</p>
+      <p class="mb-1">{% translate "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included." %}</p>
+      <p class="mb-0">{% translate "This relies on the group's trust in the treasurer and in Repanier (discharge)." %}</p>
     </div>
     <div class="dashboard-grid">
       {% for card in finance_cards %}
-        <a class="dashboard-card level-{{ card.level }}" href="{{ card.url }}" title="{{ card.description }}">
+        {% if card.url %}<a class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" href="{{ card.url }}" title="{{ card.description }}">{% else %}<div class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" title="{{ card.description }}">{% endif %}
           <div class="label">{{ card.label }}</div>
           <div class="value">{{ card.value }}{% if card.value_date %}<span class="value-date">({{ card.value_date }})</span>{% endif %}</div>
           <div class="desc">{{ card.description }}</div>
-        </a>
+        {% if card.url %}</a>{% else %}</div>{% endif %}
       {% endfor %}
     </div>
   </div>
@@ -103,11 +111,11 @@
     <h2>{% translate "Members" %}</h2>
     <div class="dashboard-grid">
       {% for card in member_cards %}
-        <a class="dashboard-card level-{{ card.level }}" href="{{ card.url }}" title="{{ card.description }}">
+        {% if card.url %}<a class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" href="{{ card.url }}" title="{{ card.description }}">{% else %}<div class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" title="{{ card.description }}">{% endif %}
           <div class="label">{{ card.label }}</div>
           <div class="value">{{ card.value }}{% if card.value_date %}<span class="value-date">({{ card.value_date }})</span>{% endif %}</div>
           <div class="desc">{{ card.description }}</div>
-        </a>
+        {% if card.url %}</a>{% else %}</div>{% endif %}
       {% endfor %}
     </div>
   </div>
@@ -116,11 +124,11 @@
     <h2>{% translate "Group dynamics" %}</h2>
     <div class="dashboard-grid">
       {% for card in dynamic_cards %}
-        <a class="dashboard-card level-{{ card.level }}" href="{{ card.url }}" title="{{ card.description }}">
+        {% if card.url %}<a class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" href="{{ card.url }}" title="{{ card.description }}">{% else %}<div class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" title="{{ card.description }}">{% endif %}
           <div class="label">{{ card.label }}</div>
           <div class="value">{{ card.value }}{% if card.value_date %}<span class="value-date">({{ card.value_date }})</span>{% endif %}</div>
           <div class="desc">{{ card.description }}</div>
-        </a>
+        {% if card.url %}</a>{% else %}</div>{% endif %}
       {% endfor %}
     </div>
 

@@ -108,25 +108,37 @@
           <strong>Voorbeeld:</strong> vóór een verdeling open je het dashboard om te zien of leden debet staan, lidgelden vervallen zijn of een permanence nog gefactureerd moet worden.
         </div>
 
-        <h3>Hoe financiële indicatoren lezen</h3>
-        <p>Financiële cijfers zijn nuttige indicatoren, maar ze mogen niet gelezen worden als “het exacte geld dat overblijft als we vandaag stoppen”. Controleer bij twijfel altijd het bankdetail en de saldi van leden/productenten.</p>
+        <h3>Hoe de financiële cijfers lezen</h3>
+        <p>De meest betrouwbare momentopname neem je op hetzelfde <strong>afsluitmoment</strong>: na facturatie, wanneer alle bankbewegingen tot die datum zijn ingevoerd. Nog niet gefactureerde aankopen zijn "in behandeling" (toekomst) en horen niet bij deze momentopname.</p>
         <table class="table table-sm table-bordered">
-          <thead><tr><th>Indicator</th><th>Wat het betekent</th><th>Wat controleren</th></tr></thead>
+          <thead><tr><th>Indicator</th><th>Wat het betekent</th><th>Waarop letten</th></tr></thead>
           <tbody>
             <tr>
               <td><strong>Banksaldo (anker)</strong></td>
-              <td>Het laatst geregistreerde banktotaal in Repanier. Het is een bankreferentiepunt op een bepaalde datum.</td>
-              <td>Vergelijk met het echte bankafschrift en de datum van het anker.</td>
+              <td>Laatste in Repanier geregistreerde banktotaal op de afsluitdatum.</td>
+              <td>Bankreferentiepunt. Alle bankbewegingen moeten tot deze datum zijn ingevoerd.</td>
+            </tr>
+            <tr>
+              <td><strong>Totaal ledensaldo's</strong></td>
+              <td>Som van de saldo's van alle leden (zonder de groep).</td>
+              <td>Positief = de groep is dit bedrag aan het lid verschuldigd. Negatief = het lid is dit bedrag aan de groep verschuldigd.</td>
+            </tr>
+            <tr>
+              <td><strong>Geschat groepsbedrag (afspraak)</strong></td>
+              <td>Banksaldo (anker) − totaal ledensaldo's.</td>
+              <td>Referentieafspraak van de groep, geldig wanneer dezelfde afsluitregel consequent wordt toegepast. Geen bedrag om automatisch te verdelen.</td>
             </tr>
             <tr>
               <td><strong>Boekhoudkundig groepssaldo</strong></td>
-              <td>Het interne saldo van het lid dat de aankoopgroep vertegenwoordigt. Het helpt de boekhoudkundige situatie van de groep te volgen.</td>
-              <td>Het is niet hetzelfde als het banksaldo, noch een liquidatiebedrag. Controleer saldi van leden en producenten.</td>
+              <td>Intern saldo van het lid dat de aankoopgroep vertegenwoordigt in Repanier.</td>
+              <td>Interne boekhoudkundige indicator, nuttig voor controle, verschillend van het bankanker.</td>
             </tr>
           </tbody>
         </table>
+        <p class="small text-muted mb-1">Dit referentiecijfer toont ook de marge van de groep voor gemeenschappelijke uitgaven: website, lokaal, onvoorziene kosten, verliezen, feestjes, drankjes, enz.</p>
+        <p class="small text-muted mb-1">Dit steunt op het vertrouwen van de groep in de penningmeester en in Repanier (kwijting).</p>
         <div class="alert alert-warning">
-          <strong>Belangrijk:</strong> deze twee cijfers kunnen verschillen. Dat is normaal. Repanier helpt de boekhouding te volgen, maar de groepsverantwoordelijken moeten boekingen, saldi en bankankers controleren voor ze een beslissing nemen.
+          <strong>Belangrijk:</strong> gebruik altijd hetzelfde afsluitmoment (na facturatie, bank ingevoerd). Houd niet-gefactureerde aankopen apart. Bij een verschil: controleer bank, ledensaldo's en producentenbetalingen.
         </div>
       </section>
 

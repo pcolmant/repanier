@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 23:02+0100\n"
-"PO-Revision-Date: 2026-12-04 11:23+0100\n"
+"PO-Revision-Date: 2026-12-04 21:00+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language: fr\n"
@@ -5712,3 +5712,114 @@ msgstr "Solde précédent au"
 
 msgid "Go to management screen"
 msgstr "Accéder à l'écran de gestion"
+
+msgid "Take the snapshot at the same cut-off: after invoicing, when all bank movements up to that date have been recorded."
+msgstr "Prenez la photo à une même date de coupure : après la facturation, lorsque tous les mouvements bancaires jusque-là ont été encodés."
+
+msgid "Bank balance (anchor): last recorded bank total at that cut-off date."
+msgstr "Solde bancaire (ancre) : dernier total bancaire enregistré à cette date de coupure."
+
+msgid "Members balance total: sum of all member balances (positive = the group owes the member; negative = the member owes the group)."
+msgstr "Total des soldes membres : somme des soldes de tous les membres (positif = le groupe doit au membre ; négatif = le membre doit au groupe)."
+
+msgid "Estimated group amount = bank balance (anchor) - members balance total. This is the group's reference convention when the same cut-off rule is applied consistently."
+msgstr "Montant groupe estimé = solde bancaire (ancre) - total des soldes membres. C’est la convention de référence du groupe, valable si la même règle de coupure est appliquée de façon constante."
+
+msgid "Purchases not yet invoiced are pending/future and are not included in this snapshot."
+msgstr "Les achats non encore facturés sont en attente / à venir et ne sont pas inclus dans cette photo."
+
+msgid "Members balance total"
+msgstr "Total des soldes membres"
+
+msgid "Estimated group amount"
+msgstr "Montant groupe estimé"
+
+msgid "Last recorded bank total. Use it as the bank reference at the cut-off date, after recording all bank movements."
+msgstr "Dernier total bancaire enregistré. À utiliser comme référence bancaire à la date de coupure, après encodage de tous les mouvements bancaires."
+
+msgid "Sum of all non-group customer balances. Positive total means the group owes money to members overall; negative means members owe money to the group."
+msgstr "Somme des soldes de tous les clients hors groupe. Un total positif signifie que le groupe doit de l’argent aux membres ; un total négatif signifie que les membres doivent de l’argent au groupe."
+
+msgid "Convention: bank balance (anchor) minus members balance total, at the same cut-off. Use this as the group reference amount."
+msgstr "Convention : solde bancaire (ancre) moins total des soldes membres, à la même coupure. À utiliser comme montant de référence du groupe."
+
+msgid "Internal balance of the buying-group member in Repanier. Useful for accounting checks, different from the bank anchor."
+msgstr "Solde interne du membre « groupe d’achat » dans Repanier. Utile pour les contrôles comptables, différent de l’ancre bancaire."
+
+msgid "Reliable snapshot: after invoicing, once all bank movements have been recorded."
+msgstr "Photo fiable : après la facturation, quand tous les mouvements bancaires sont encodés."
+
+msgid "Bank balance = last recorded bank total."
+msgstr "Solde banque = dernier total bancaire enregistré."
+
+msgid "Members total = what the group owes members (positive) or what members owe the group (negative)."
+msgstr "Total membres = ce que le groupe doit aux membres (positif) ou ce que les membres doivent au groupe (négatif)."
+
+msgid "Estimated group amount = bank balance - members total. This is the group's reference number."
+msgstr "Montant groupe estimé = solde banque - total membres. C’est le repère du groupe."
+
+msgid "Purchases not yet invoiced are not included."
+msgstr "Les achats non facturés ne sont pas comptés."
+
+msgid "Last bank total recorded in Repanier."
+msgstr "Dernier total bancaire enregistré dans Repanier."
+
+msgid "Total of member balances (excluding the group). Positive = group owes members."
+msgstr "Total des soldes membres (hors groupe). Positif = le groupe doit aux membres."
+
+msgid "Bank balance minus members total. Simple group reference."
+msgstr "Solde banque moins total membres. Repère simple pour le groupe."
+
+msgid "Internal group account in Repanier. For checks only."
+msgstr "Compte interne du groupe dans Repanier. Pour contrôle seulement."
+
+msgid "Is the group doing well?"
+msgstr "Est-ce que le groupe va bien ?"
+
+msgid "Estimated group amount = bank balance - members total."
+msgstr "Montant groupe estimé = solde banque - total membres."
+
+msgid "Check this after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "À vérifier après la facturation, quand tous les mouvements bancaires sont encodés. Les achats non facturés ne sont pas comptés."
+
+msgid "Are we losing money?"
+msgstr "Est-ce qu’on perd de l’argent ?"
+
+msgid "This is the reference number for the group. Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "C’est le repère du groupe (nous sommes tous engagés). À vérifier après la facturation, quand tous les mouvements bancaires sont encodés. Les achats non facturés ne sont pas comptés."
+
+msgid "This reference shows the group's margin for common expenses: website, rent, unexpected costs, losses, events, etc."
+msgstr "Ce repère indique la marge du groupe pour les dépenses communes : site web, local, imprévus, pertes, fêtes, apéros, etc."
+
+msgid "Where do we stand?"
+msgstr "Où en est-on ?"
+
+msgid "This relies on the group's trust in the treasurer and in Repanier (discharge)."
+msgstr "Cela repose sur la confiance du groupe envers le trésorier et envers Repanier (décharge)."
+
+msgid "Estimated group amount = bank balance minus the money that belongs to members."
+msgstr "Montant du groupe estimé = solde banque − l’argent qui appartient aux membres."
+
+msgid "Bank balance minus the money that belongs to members, as of %(d)s, without taking into account invoices and payments not yet recorded."
+msgstr "Solde bancaire moins l’argent qui appartient aux membres, en date du %(d)s, sans tenir compte des factures et des paiements pas encore comptabilisés." 
+
+msgid "Bank balance minus the money that belongs to members, without taking into account invoices and payments not yet recorded."
+msgstr "Solde bancaire moins l’argent qui appartient aux membres, sans tenir compte des factures et des paiements pas encore comptabilisés." 
+
+msgid "Bank balance less the money that belongs to members, as of %(d)s, without taking into account invoices and payments not yet recorded."
+msgstr "Solde bancaire moins l’argent qui appartient aux membres, en date du %(d)s, sans tenir compte des factures et des paiements pas encore comptabilisés."
+
+msgid "Bank balance less the money that belongs to members, without taking into account invoices and payments not yet recorded."
+msgstr "Solde bancaire moins l’argent qui appartient aux membres, sans tenir compte des factures et des paiements pas encore comptabilisés."
+
+msgid "Bank balance minus members total minus producer invoices waiting to be paid. Simple group reference."
+msgstr "Solde bancaire moins le total membres moins les factures producteurs en attente de paiement. Repère simple du groupe."
+
+msgid "Bank balance, minus the money that belongs to members, minus producer invoices waiting to be paid, as of %(d)s."
+msgstr "Solde bancaire, moins l’argent qui appartient aux membres, moins les factures producteurs en attente de paiement, en date du %(d)s."
+
+msgid "Bank balance, minus the money that belongs to members, minus producer invoices waiting to be paid."
+msgstr "Solde bancaire, moins l’argent qui appartient aux membres, moins les factures producteurs en attente de paiement."
+
+msgid "Check it after invoicing, when all bank movements are recorded. Purchases not yet invoiced are not included."
+msgstr "À vérifier après la facturation, quand tous les mouvements bancaires sont encodés. Les achats non facturés ne sont pas comptés."
