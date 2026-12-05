@@ -5854,3 +5854,15 @@ msgstr "Grenze: Das ist ein Orientierungswert, keine exakte Buchhaltungszahl. Er
 
 msgid "Shared management indicator for group transparency. Check details before taking action."
 msgstr "Gemeinsamer Orientierungswert für die Transparenz der Gruppe. Details prüfen, bevor gehandelt wird."
+
+msgid "Send the order opening email only to members who read their emails"
+msgstr "Eröffnungs-E-Mail nur an Mitglieder senden, die ihre E-Mails lesen"
+
+msgid "Members who opened an email within the reader window, who signed in recently, new members, and members registered for a task still receive the opening email. Modifiable only by a Django superuser."
+msgstr "Mitglieder, die innerhalb des Lesefensters eine E-Mail geöffnet haben, sich kürzlich angemeldet haben, neue Mitglieder und Mitglieder, die für eine Aufgabe eingetragen sind, erhalten die Eröffnungs-E-Mail immer. Nur durch einen Django-Superuser änderbar."
+
+msgid "Reader window (days) for the order opening email"
+msgstr "Lesefenster (Tage) für die Eröffnungs-E-Mail"
+
+msgid "A member who opened an email within this number of days is considered a reader."
+msgstr "Ein Mitglied, das innerhalb dieser Anzahl Tage eine E-Mail geöffnet hat, gilt als Leser."

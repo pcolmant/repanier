@@ -1,5 +1,7 @@
 from collections import defaultdict
+from datetime import timedelta
 from email.mime.image import MIMEImage
+import logging
 
 from django.conf import settings
 from django.template import Context as TemplateContext, Template
@@ -10,14 +12,17 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
 from repanier import apps
-from repanier.const import EmailNature, OrderUnit
+from repanier.const import EmailDeliveryStatus, EmailNature, OrderUnit
 from repanier.email.email import RepanierEmail
 from repanier.models.customer import Customer
+from repanier.models.emaillog import EmailLog
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.permanence import Permanence
 from repanier.models.permanence_reminder import PermanenceReminder
 from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.staff import Staff
+
+logger = logging.getLogger(__name__)
 
 
 def _attach_permanence_picture(email, permanence):
@@ -65,6 +70,34 @@ def _build_board_task_notice(roles):
     )
 
 
+def _filter_reader_customers(customers, roles_by_customer, config):
+    """Keep only members likely to read the opening email.
+
+    A member is kept if he opened an email within the reader window (fed by
+    the Brevo webhook), or as a safeguard: recent web sign-in, new account,
+    or registered for a task on this permanence.
+    """
+    window_days = config.opening_mail_reader_window_days or 180
+    reader_since = timezone.now() - timedelta(days=window_days)
+    reader_ids = set(
+        EmailLog.objects.filter(
+            status=EmailDeliveryStatus.OPENED, created_at__gte=reader_since
+        ).values_list("customer_id", flat=True)
+    )
+    active_since = timezone.now() - timedelta(days=60)
+    new_since = timezone.now() - timedelta(days=90)
+    kept = []
+    for customer in customers:
+        if (
+            customer.id in reader_ids
+            or roles_by_customer.get(customer.id)
+            or (customer.user.last_login and customer.user.last_login >= active_since)
+            or customer.user.date_joined >= new_since
+        ):
+            kept.append(customer)
+    return kept
+
+
 def send_open_order(permanence_id):
     permanence = Permanence.objects.get(id=permanence_id)
     config = apps.REPANIER_SETTINGS_CONFIG
@@ -77,6 +110,15 @@ def send_open_order(permanence_id):
         ).select_related("user")
     )
     roles_by_customer = _get_roles_by_customer(permanence_id)
+    if config.opening_mail_only_to_readers:
+        before = len(customers)
+        customers = _filter_reader_customers(customers, roles_by_customer, config)
+        logger.info(
+            "send_open_order permanence=%s: %s/%s destinataires après filtre lecteurs",
+            permanence_id,
+            len(customers),
+            before,
+        )
 
     offer_description = permanence.offer_description_v2
     offer_customer_mail = config.offer_customer_mail_v2

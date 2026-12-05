@@ -6300,3 +6300,15 @@ msgstr "Limite: è un riferimento di gestione, non una cifra contabile esatta. �
 
 msgid "Shared management indicator for group transparency. Check details before taking action."
 msgstr "Indicatore di gestione condiviso per la trasparenza del gruppo. Verificare i dettagli prima di agire."
+
+msgid "Send the order opening email only to members who read their emails"
+msgstr "Invia l’email di apertura dell’ordine solo ai membri che leggono le loro email"
+
+msgid "Members who opened an email within the reader window, who signed in recently, new members, and members registered for a task still receive the opening email. Modifiable only by a Django superuser."
+msgstr "I membri che hanno aperto un’email entro la finestra di lettura, che hanno effettuato l’accesso di recente, i nuovi membri e i membri iscritti a un’attività ricevono sempre l’email di apertura. Modificabile solo da un superutente Django."
+
+msgid "Reader window (days) for the order opening email"
+msgstr "Finestra di lettura (giorni) per l’email di apertura dell’ordine"
+
+msgid "A member who opened an email within this number of days is considered a reader."
+msgstr "Un membro che ha aperto un’email entro questo numero di giorni è considerato un lettore."

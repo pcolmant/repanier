@@ -5855,3 +5855,15 @@ msgstr "Beperking: dit is een beheerreferentie, geen exact boekhoudcijfer. Het i
 
 msgid "Shared management indicator for group transparency. Check details before taking action."
 msgstr "Gedeelde beheerindicator voor transparantie in de groep. Controleer de details voordat u actie onderneemt."
+
+msgid "Send the order opening email only to members who read their emails"
+msgstr "De openingsmail enkel naar leden sturen die hun e-mails lezen"
+
+msgid "Members who opened an email within the reader window, who signed in recently, new members, and members registered for a task still receive the opening email. Modifiable only by a Django superuser."
+msgstr "Leden die binnen het leesvenster een e-mail hebben geopend, recent hebben ingelogd, nieuwe leden en leden die voor een taak zijn ingeschreven, ontvangen de openingsmail altijd. Alleen te wijzigen door een Django-supergebruiker."
+
+msgid "Reader window (days) for the order opening email"
+msgstr "Leesvenster (dagen) voor de openingsmail"
+
+msgid "A member who opened an email within this number of days is considered a reader."
+msgstr "Een lid dat binnen dit aantal dagen een e-mail heeft geopend, wordt als lezer beschouwd."

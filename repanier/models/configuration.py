@@ -145,6 +145,23 @@ class Configuration(models.Model):
         default=EMPTY_STRING,
         blank=True,
     )
+    opening_mail_only_to_readers = models.BooleanField(
+        _("Send the order opening email only to members who read their emails"),
+        default=True,
+        help_text=_(
+            "Members who opened an email within the reader window, who signed in "
+            "recently, new members, and members registered for a task still receive "
+            "the opening email. Modifiable only by a Django superuser."
+        ),
+    )
+    opening_mail_reader_window_days = models.PositiveSmallIntegerField(
+        _("Reader window (days) for the order opening email"),
+        default=180,
+        validators=[MinValueValidator(1)],
+        help_text=_(
+            "A member who opened an email within this number of days is considered a reader."
+        ),
+    )
     order_customer_mail_v2 = HTMLField(
         _("Content of the order confirmation email sent to the consumers concerned"),
         help_text=EMPTY_STRING,

@@ -59,6 +59,16 @@ class ConfigurationAdmin(admin.ModelAdmin):
         # Only a repanier_admin has this permission
         return request.user.is_repanier_admin
 
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if not request.user.is_superuser:
+            # Quota-protection settings are reserved to the Django superuser
+            fields += [
+                "opening_mail_only_to_readers",
+                "opening_mail_reader_window_days",
+            ]
+        return fields
+
     def get_fieldsets(self, *args, **kwargs):
         fieldsets = [
             (
@@ -123,7 +133,11 @@ class ConfigurationAdmin(admin.ModelAdmin):
                 _("Opening mails"),
                 {
                     "classes": ("collapse",),
-                    "fields": ("offer_customer_mail_v2",),
+                    "fields": (
+                        "offer_customer_mail_v2",
+                        "opening_mail_only_to_readers",
+                        "opening_mail_reader_window_days",
+                    ),
                 },
             )
         )
