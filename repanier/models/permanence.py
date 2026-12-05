@@ -298,7 +298,7 @@ class Permanence(models.Model):
     def get_customers(self):
         button_add = EMPTY_STRING
         button_download = EMPTY_STRING
-        if self.status == SaleStatus.OPENED:
+        if self.status in [SaleStatus.OPENED, SaleStatus.SEND]:
             changelist_url = reverse("admin:repanier_purchase_changelist")
             add_url = "{}?permanence={}".format(
                 reverse("admin:repanier_purchase_add"), self.id

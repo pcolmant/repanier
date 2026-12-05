@@ -110,6 +110,46 @@ class CustomersBlockTest(TestCase):
         self.assertIn(str(gettext("No purchase")), html)
         self.assertNotIn("repanier-button-row", html)
 
+    def _html_for_status(self, status):
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(), status=status
+        )
+        CustomerInvoice.get_or_create_invoice(
+            permanence_id=permanence.id,
+            customer_id=self.customer.id,
+            status=status,
+        )
+        return permanence, permanence.get_customers()
+
+    def test_send_still_links_to_purchases_and_shows_edit_button(self):
+        permanence, html = self._html_for_status(SaleStatus.SEND)
+        # Every customer keeps a link to the purchase changelist
+        self.assertIn(
+            "{}?permanence={}&customer={}".format(
+                reverse("admin:repanier_purchase_changelist"),
+                permanence.id,
+                self.customer.id,
+            ),
+            html,
+        )
+        self.assertIn("ClientTest", html)
+        # SEND permanences still allow editing purchases
+        self.assertIn(reverse("admin:repanier_purchase_add"), html)
+
+    def test_other_statuses_show_names_without_purchase_links(self):
+        for status in (SaleStatus.CLOSED, SaleStatus.WAIT_FOR_SEND, SaleStatus.CANCELLED):
+            with self.subTest(status=status):
+                permanence, html = self._html_for_status(status)
+                self.assertNotIn(
+                    "{}?permanence={}&customer={}".format(
+                        reverse("admin:repanier_purchase_changelist"),
+                        permanence.id,
+                        self.customer.id,
+                    ),
+                    html,
+                )
+                self.assertNotIn(reverse("admin:repanier_purchase_add"), html)
+
 
 class BoardBlockTest(TestCase):
     @classmethod
