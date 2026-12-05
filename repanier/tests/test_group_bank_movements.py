@@ -237,3 +237,38 @@ class GroupMovementInAnchorTest(TestCase):
         anchor = BankAccount.get_latest_total()
         net = anchor.bank_amount_in.amount - anchor.bank_amount_out.amount
         self.assertEqual(net, D("70"))
+
+
+class MembershipFeeBankMovementBlockedTest(TestCase):
+    """Membership fee bank movements (status 150) cannot be created manually
+    or imported: the membership fee is managed via the Configuration screen
+    and applied automatically at order closing."""
+
+    def _movement(self):
+        customer = Customer.objects.create(
+            user=User.objects.create_user(
+                username="dana@example.com", email="dana@example.com", password="x"
+            ),
+            short_basket_name="Dana",
+            may_order=True,
+        )
+        return BankAccount(
+            operation_date=datetime.date(2026, 12, 5),
+            operation_status=BankMovement.MEMBERSHIP_FEE,
+            customer=customer,
+            bank_amount_in=D("15"),
+            bank_amount_out=D("0"),
+            operation_comment="cotisation manuelle",
+        )
+
+    def test_save_rejects_membership_fee_status(self):
+        with self.assertRaises(ValidationError):
+            self._movement().save()
+
+    def test_save_rejects_even_with_skip_explicit_validation(self):
+        with self.assertRaises(ValidationError):
+            self._movement().save(skip_explicit_validation=True)
+
+    def test_clean_rejects_membership_fee_status(self):
+        with self.assertRaises(ValidationError):
+            self._movement().clean()

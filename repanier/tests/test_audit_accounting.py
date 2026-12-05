@@ -595,14 +595,20 @@ class AuditMembershipFeeRowTest(AuditAccountingTestCaseMixin, TestCase):
         alice_invoice = CustomerInvoice.objects.get(
             permanence_id=self.permanence.id, customer_id=self.alice.id
         )
-        BankAccount.objects.create(
-            permanence_id=self.permanence.id,
-            customer_id=self.alice.id,
-            customer_invoice=alice_invoice,
-            operation_date=PAYMENT_DATE,
-            operation_status=BankMovement.MEMBERSHIP_FEE,
-            operation_comment="Cotisation",
-            bank_amount_in=D("10.00"),
+        # Legacy row: bulk_create bypasses save()/clean(), which now reject
+        # manually entered membership fee movements (status 150).
+        BankAccount.objects.bulk_create(
+            [
+                BankAccount(
+                    permanence_id=self.permanence.id,
+                    customer_id=self.alice.id,
+                    customer_invoice=alice_invoice,
+                    operation_date=PAYMENT_DATE,
+                    operation_status=BankMovement.MEMBERSHIP_FEE,
+                    operation_comment="Cotisation",
+                    bank_amount_in=D("10.00"),
+                )
+            ]
         )
         # Nothing moved: every replay stays square.
         self.assertEqual(self.run_audit(audit_customer_accounts), [])

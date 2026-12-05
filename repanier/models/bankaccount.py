@@ -265,6 +265,14 @@ class BankAccount(models.Model):
 
     def clean(self):
         super().clean()
+        if self.operation_status == BankMovement.MEMBERSHIP_FEE:
+            raise ValidationError(
+                _(
+                    "Membership fee bank movements cannot be entered manually or "
+                    "imported. The membership fee is managed via the Configuration "
+                    "screen and applied automatically at order closing."
+                )
+            )
         confirmed_unusual_direction = (
             self.UNUSUAL_DIRECTION_CONFIRMED_MARKER in (self.operation_comment or "")
         )
@@ -281,6 +289,14 @@ class BankAccount(models.Model):
         )
 
     def save(self, *args, allow_unusual_amount_direction=False, skip_explicit_validation=False, **kwargs):
+        if self.operation_status == BankMovement.MEMBERSHIP_FEE:
+            raise ValidationError(
+                _(
+                    "Membership fee bank movements cannot be entered manually or "
+                    "imported. The membership fee is managed via the Configuration "
+                    "screen and applied automatically at order closing."
+                )
+            )
         if self.UNUSUAL_DIRECTION_CONFIRMED_MARKER in (self.operation_comment or ""):
             allow_unusual_amount_direction = True
         if not skip_explicit_validation:
