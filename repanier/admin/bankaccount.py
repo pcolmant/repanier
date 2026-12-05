@@ -79,6 +79,14 @@ class BankAccountResource(resources.ModelResource):
                 instance.bank_amount_out = DECIMAL_ZERO
             if instance.bank_amount_in is None:
                 instance.bank_amount_in = DECIMAL_ZERO
+            if instance.business_reason in (
+                BankAccountBusinessReason.GROUP_EXPENSE,
+                BankAccountBusinessReason.GROUP_INCOME,
+            ):
+                # Group income/expense movements are booked on the group account
+                # so that they are included in the bank anchor at invoicing.
+                instance.customer = Customer.get_or_create_group()
+                instance.producer = None
             explicit_statuses = (
                 BankAccountBusinessReason.CUSTOMER_PAYMENT,
                 BankAccountBusinessReason.CUSTOMER_REFUND,
@@ -223,6 +231,9 @@ class CustomerAutocomplete(autocomplete.Select2QuerySetView):
 
         qs = super().get_queryset()
         qs = qs.filter(is_active=True)
+        # The buying group account is only used by GROUP_INCOME / GROUP_EXPENSE,
+        # never proposed for customer payments/refunds.
+        qs = qs.exclude(represent_this_buyinggroup=True)
 
         return qs
 
@@ -254,6 +265,9 @@ class ProducerAutocomplete(autocomplete.Select2QuerySetView):
 
         qs = super().get_queryset()
         qs = qs.filter(is_active=True)
+        # The buying group producer account is reserved for the group itself,
+        # never proposed for producer waivers/payments.
+        qs = qs.exclude(represent_this_buyinggroup=True)
 
         return qs
 
@@ -358,6 +372,16 @@ class BankAccountDataForm(forms.ModelForm):
                     self.fields["business_reason"].initial = (
                         BankAccountBusinessReason.PRODUCER_PAYMENT
                     )
+            if (
+                bank_account.id is None
+                and self.initial.get("business_reason")
+                in (
+                    BankAccountBusinessReason.GROUP_EXPENSE,
+                    BankAccountBusinessReason.GROUP_INCOME,
+                )
+                and "customer" in self.fields
+            ):
+                self.fields["customer"].initial = Customer.get_or_create_group().pk
         # Keep operation_status as accounting role; default manual entries to NOT_LATEST_TOTAL.
         if "operation_status" in self.fields:
             if bank_account.id is None and not self.initial.get("operation_status"):
@@ -451,10 +475,10 @@ class BankAccountDataForm(forms.ModelForm):
             BankAccountBusinessReason.GROUP_EXPENSE,
             BankAccountBusinessReason.GROUP_INCOME,
         ):
-            customer = None
             producer = None
-            self.cleaned_data["customer"] = None
             self.cleaned_data["producer"] = None
+            customer = Customer.get_or_create_group()
+            self.cleaned_data["customer"] = customer
         hidden_amount_field = None
         if reason in (BankAccountBusinessReason.CUSTOMER_PAYMENT, BankAccountBusinessReason.GROUP_INCOME):
             hidden_amount_field = "bank_amount_out"

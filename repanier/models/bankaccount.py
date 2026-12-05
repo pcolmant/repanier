@@ -220,9 +220,15 @@ class BankAccount(models.Model):
                 )
 
         elif reason == BankAccountBusinessReason.GROUP_EXPENSE:
-            if customer is not None or producer is not None:
+            if producer is not None:
                 raise ValidationError(
-                    _("A group expense must not be assigned to a customer or producer.")
+                    _("A group expense must not be assigned to a producer.")
+                )
+            if customer is None or not getattr(
+                customer, "represent_this_buyinggroup", False
+            ):
+                raise ValidationError(
+                    _("A group expense must be assigned to the group account.")
                 )
             if amount_out <= DECIMAL_ZERO or amount_in != DECIMAL_ZERO:
                 raise ValidationError(
@@ -234,9 +240,15 @@ class BankAccount(models.Model):
                 )
 
         elif reason == BankAccountBusinessReason.GROUP_INCOME:
-            if customer is not None or producer is not None:
+            if producer is not None:
                 raise ValidationError(
-                    _("A group income must not be assigned to a customer or producer.")
+                    _("A group income must not be assigned to a producer.")
+                )
+            if customer is None or not getattr(
+                customer, "represent_this_buyinggroup", False
+            ):
+                raise ValidationError(
+                    _("A group income must be assigned to the group account.")
                 )
             if amount_in <= DECIMAL_ZERO or amount_out != DECIMAL_ZERO:
                 raise ValidationError(

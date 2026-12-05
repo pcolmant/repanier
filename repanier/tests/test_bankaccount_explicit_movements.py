@@ -106,15 +106,22 @@ class ExplicitBankMovementTest(TestCase):
             bank_amount_in=D("10.00"),
         )
 
-    def test_group_expense_rejects_customers_and_producers(self):
+    def test_group_expense_requires_the_group_account(self):
         with self.assertRaises(ValidationError):
             BankAccount.validate_explicit_movement(
                 operation_status=BankAccountBusinessReason.GROUP_EXPENSE,
                 customer=self.customer,
                 bank_amount_out=D("10.00"),
             )
+        with self.assertRaises(ValidationError):
+            BankAccount.validate_explicit_movement(
+                operation_status=BankAccountBusinessReason.GROUP_EXPENSE,
+                bank_amount_out=D("10.00"),
+            )
+        # Accepted only on the group account (represent_this_buyinggroup)
         BankAccount.validate_explicit_movement(
             operation_status=BankAccountBusinessReason.GROUP_EXPENSE,
+            customer=Customer.get_or_create_group(),
             bank_amount_out=D("10.00"),
         )
 
@@ -251,6 +258,7 @@ class ExplicitBankMovementTest(TestCase):
         independent_expense = self.create_movement(
             permanence=None,
             operation_status=BankAccountBusinessReason.GROUP_EXPENSE,
+            customer=Customer.get_or_create_group(),
             bank_amount_out=D("5.00"),
         )
         other_permanence = Permanence.objects.create(

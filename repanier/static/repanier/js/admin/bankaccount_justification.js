@@ -173,6 +173,8 @@
     setRowVisible("id_confirm_unusual_direction", mayNeedConfirm);
 
     if (isGroupExpense || isGroupIncome) {
+      // Group income/expense are booked on the group account server-side:
+      // hide the member/producer pickers to avoid picking another counterparty.
       setRowVisible("id_customer", false);
       setRowVisible("id_producer", false);
     }
