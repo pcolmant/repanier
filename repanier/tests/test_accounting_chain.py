@@ -19,7 +19,7 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from repanier.const import BankMovement, SaleStatus, Vat
+from repanier.const import AccountingMode, BankMovement, SaleStatus, Vat
 from repanier.models.bankaccount import BankAccount
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
@@ -355,6 +355,7 @@ class ArchiveStampTest(TestCase):
             group_name="Test Group",
             name="100",
             bank_account="BE99 9999 9999 9999",
+            accounting_mode=AccountingMode.SIMPLE_ORDERS,
             currency="100",
         )
         cls.anchor = BankAccount.objects.create(

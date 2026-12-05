@@ -588,11 +588,18 @@ class ArchiveFromPreparationScreenTest(TestCase):
     the user must land back on the preparation list."""
 
     def build_and_login(self):
+        from django.core.cache import cache
+
+        self._prev_accounting_mode = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        self._prev_accounting_mode_cache = cache.get("repanier_accounting_mode")
+        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
         Configuration.objects.create(
             group_name="Test Group",
             name="100",
             bank_account="BE99 9999 9999 9999",
             currency="100",
+            accounting_mode=AccountingMode.SIMPLE_ORDERS,
         )
         self.user = User.objects.create_superuser(
             username="staff@example.com", email="staff@example.com", password="x"
@@ -607,6 +614,17 @@ class ArchiveFromPreparationScreenTest(TestCase):
             + "?back="
             + quote(self.back, safe="")
         )
+
+    def tearDown(self):
+        from django.core.cache import cache
+
+        if hasattr(self, "_prev_accounting_mode"):
+            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = self._prev_accounting_mode
+            if self._prev_accounting_mode_cache is None:
+                cache.delete("repanier_accounting_mode")
+            else:
+                cache.set("repanier_accounting_mode", self._prev_accounting_mode_cache, None)
+        super().tearDown()
 
     def test_applying_returns_to_the_preparation_list(self):
         self.build_and_login()
