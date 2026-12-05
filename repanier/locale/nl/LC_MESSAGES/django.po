@@ -429,13 +429,13 @@ msgid "Short name"
 msgstr "Korte naam"
 
 #: admin/forms.py:155 models/invoice.py:773 templates/repanier/admin/confirm_invoice.html:106 templates/repanier/admin/confirm_invoice.html:187
-msgid "Amount due to the producer as calculated by Repanier"
-msgstr "Aan de producent verschuldigd bedrag zoals berekend door Repanier"
+msgid "Amount due as calculated by Repanier"
+msgstr "Verschuldigd bedrag zoals berekend door Repanier"
 
 #: admin/forms.py:162 models/invoice.py:779 templates/repanier/admin/closing_adjust_basket_partial.html:47 templates/repanier/admin/closing_adjust_offer_partial.html:81
 #: templates/repanier/admin/confirm_invoice.html:110 templates/repanier/admin/confirm_invoice.html:191
-msgid "Amount claimed by the producer"
-msgstr "Door de producent geclaimd bedrag"
+msgid "Amount claimed by the producers"
+msgstr "Door de producenten geclaimd bedrag"
 
 #: admin/group.py:160 admin/group.py:161 templates/repanier/admin/closing_adjust_oob.html:9 templates/repanier/admin/confirm_invoice.html:211 templates/repanier/dashboard.html:75
 msgid "Members"

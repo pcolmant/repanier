@@ -14,7 +14,7 @@
     </thead>
     <tbody>
     {% for row in basket_rows %}
-        <tr id="basket-row-{{ row.customer.id|unlocalize }}">
+        <tr id="basket-row-{{ row.customer.id|unlocalize }}"{% if selected_customer_id == row.customer.id|unlocalize|stringformat:"s" or selected_customer_id == row.customer.id|stringformat:"s" %} class="caisse-row-selected"{% endif %}>
             <td>{{ row.customer.short_basket_name }}</td>
             <td id="basket-total-{{ row.customer.id|unlocalize }}">{{ row.total|floatformat:2 }}</td>
             <td>
@@ -29,6 +29,13 @@
         <tr><td colspan="3">{% translate "No purchases for this producer in this delivery." %}</td></tr>
     {% endfor %}
     </tbody>
+    <tfoot>
+        <tr>
+            <th>{% translate "Total" %}</th>
+            <th>{{ total_invoiced|floatformat:2 }}</th>
+            <th></th>
+        </tr>
+    </tfoot>
 </table>
 {% else %}
 <p class="ae-muted">{% translate "Products and total amount invoiced to the producer." %}</p>
@@ -43,7 +50,7 @@
     </thead>
     <tbody>
     {% for row in product_rows %}
-        <tr id="product-row-{{ row.offer.pk|unlocalize }}">
+        <tr id="product-row-{{ row.offer.pk|unlocalize }}"{% if selected_offer_id == row.offer.pk|unlocalize|stringformat:"s" or selected_offer_id == row.offer.pk|stringformat:"s" %} class="caisse-row-selected"{% endif %}>
             <td>{% if row.offer.department_for_customer %}{{ row.offer.department_for_customer.short_name_v2 }}{% endif %}</td>
             <td>{% if not producer %}{{ row.offer.producer }} — {% endif %}{{ row.offer.long_name_v2 }}</td>
             <td id="product-total-{{ row.offer.pk|unlocalize }}">{{ row.total|floatformat:2 }}</td>
@@ -59,5 +66,12 @@
         <tr><td colspan="4">{% translate "No products in this delivery." %}</td></tr>
     {% endfor %}
     </tbody>
+    <tfoot>
+        <tr>
+            <th colspan="2">{% translate "Total" %}</th>
+            <th>{{ total_invoiced|floatformat:2 }}</th>
+            <th></th>
+        </tr>
+    </tfoot>
 </table>
 {% endif %}

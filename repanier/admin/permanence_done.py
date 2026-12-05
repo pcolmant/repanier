@@ -601,15 +601,14 @@ class PermanenceDoneAdmin(SaleAdmin):
         else:
             offer_rows = offers
             for offer in offer_rows:
-                total = (
-                    Purchase.objects.filter(
-                        permanence_id=permanence.id,
-                        offer_item_id=offer.id,
-                        is_box_content=False,
-                    ).aggregate(total=Sum("purchase_price"))["total"]
-                    or DECIMAL_ZERO
-                )
-                if total != DECIMAL_ZERO:
+                agg = Purchase.objects.filter(
+                    permanence_id=permanence.id,
+                    offer_item_id=offer.id,
+                    is_box_content=False,
+                ).aggregate(total=Sum("purchase_price"), qty=Sum("quantity_invoiced"))
+                total = agg["total"] or DECIMAL_ZERO
+                qty = agg["qty"] or DECIMAL_ZERO
+                if qty != DECIMAL_ZERO:
                     product_rows.append(
                         {
                             "offer": offer,
@@ -617,6 +616,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                         }
                     )
 
+        total_invoiced = sum((row["total"] for row in (basket_rows or product_rows)), DECIMAL_ZERO)
         context = {
             **self.admin_site.each_context(request),
             "permanence": permanence,
@@ -625,6 +625,9 @@ class PermanenceDoneAdmin(SaleAdmin):
             "invoice_by_basket": bool(producer and producer.invoice_by_basket),
             "basket_rows": basket_rows,
             "product_rows": product_rows,
+            "total_invoiced": total_invoiced,
+            "selected_offer_id": str(request.GET.get("selected_offer") or ""),
+            "selected_customer_id": str(request.GET.get("selected_customer") or ""),
         }
         template = (
             "repanier/admin/closing_products_partial.html"
@@ -686,6 +689,7 @@ class PermanenceDoneAdmin(SaleAdmin):
             "permanence": permanence,
             "producer": producer,
             "deposit_rows": deposit_rows,
+            "selected_product_id": str(request.GET.get("selected_product") or ""),
         }
         template = (
             "repanier/admin/closing_deposits_partial.html"
@@ -809,6 +813,8 @@ class PermanenceDoneAdmin(SaleAdmin):
                 permanence.calculate_order_amount()
 
             producer_invoice = _update_producer_invoice_calculated(permanence, producer)
+            request.GET = request.GET.copy()
+            request.GET["selected_product"] = str(product.id)
             return self._closing_deposits_response(
                 request, permanence_id, permanence, producer, producer_invoice, str(producer.id)
             )
@@ -975,6 +981,8 @@ class PermanenceDoneAdmin(SaleAdmin):
                 permanence.calculate_order_amount()
 
             producer_invoice = _update_producer_invoice_calculated(permanence, producer)
+            request.GET = request.GET.copy()
+            request.GET["selected_offer"] = str(offer_item.id)
             return self._closing_products_response(
                 request, permanence_id, permanence, producer, producer_invoice, str(producer.id)
             )
@@ -1071,6 +1079,8 @@ class PermanenceDoneAdmin(SaleAdmin):
             producer_invoice = ProducerInvoice.objects.filter(
                 permanence_id=permanence.id, producer_id=producer.id, invoice_sort_order__isnull=True
             ).first()
+            request.GET = request.GET.copy()
+            request.GET["selected_customer"] = str(customer.id)
             return self._closing_products_response(
                 request, permanence_id, permanence, producer, producer_invoice, producer.id
             )
@@ -1093,11 +1103,16 @@ class PermanenceDoneAdmin(SaleAdmin):
 
         total_calculated, total_to_be_invoiced = self._get_caisse_totals(permanence)
         original_method = request.method
+        original_get = request.GET
         request.method = "GET"
         request.GET = request.GET.copy()
         request.GET["producer"] = str(producer.id)
+        for k in ("selected_offer", "selected_customer"):
+            if original_get.get(k):
+                request.GET[k] = original_get.get(k)
         response = self.closing_products(request, permanence_id=permanence_id)
         request.method = original_method
+        request.GET = original_get
         if not request.headers.get("HX-Request"):
             return HttpResponseRedirect(reverse("admin:permanence-invoice", args=(permanence_id,)))
 
@@ -1129,11 +1144,15 @@ class PermanenceDoneAdmin(SaleAdmin):
 
         total_calculated, total_to_be_invoiced = self._get_caisse_totals(permanence)
         original_method = request.method
+        original_get = request.GET
         request.method = "GET"
         request.GET = request.GET.copy()
         request.GET["producer"] = str(producer.id)
+        if original_get.get("selected_product"):
+            request.GET["selected_product"] = original_get.get("selected_product")
         response = self.closing_deposits(request, permanence_id=permanence_id)
         request.method = original_method
+        request.GET = original_get
         if not request.headers.get("HX-Request"):
             return HttpResponseRedirect(reverse("admin:permanence-invoice", args=(permanence_id,)))
 
@@ -1477,10 +1496,8 @@ class PermanenceDoneAdmin(SaleAdmin):
                 has_closing_products = producer.id in basket_producer_ids
                 closing_count = basket_producer_customer_counts.get(producer.id, 0)
             else:
-                has_closing_products = (
-                    product_producer_totals.get(producer.id, DECIMAL_ZERO) != DECIMAL_ZERO
-                )
                 closing_count = product_producer_item_counts.get(producer.id, 0)
+                has_closing_products = closing_count > 0
             producers_invoiced.append(
                 {
                     "id": producer_invoice.producer_id,

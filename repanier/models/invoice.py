@@ -773,13 +773,13 @@ class ProducerInvoice(Invoice):
         _("To be booked"), choices=LUT_BANK_NOTE, default=False
     )
     calculated_invoiced_balance = ModelRepanierMoneyField(
-        _("Amount due to the producer as calculated by Repanier"),
+        _("Amount due as calculated by Repanier"),
         max_digits=8,
         decimal_places=2,
         default=DECIMAL_ZERO,
     )
     to_be_invoiced_balance = ModelRepanierMoneyField(
-        _("Amount claimed by the producer"),
+        _("Amount claimed by the producers"),
         max_digits=8,
         decimal_places=2,
         default=DECIMAL_ZERO,

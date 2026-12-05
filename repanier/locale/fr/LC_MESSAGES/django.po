@@ -433,13 +433,13 @@ msgid "Short name"
 msgstr "Nom abrégé"
 
 #: admin/forms.py:155 models/invoice.py:773 templates/repanier/admin/confirm_invoice.html:106 templates/repanier/admin/confirm_invoice.html:187
-msgid "Amount due to the producer as calculated by Repanier"
-msgstr "Montant dû au producteur tel que calculé par Repanier"
+msgid "Amount due as calculated by Repanier"
+msgstr "Montant dû calculé par Repanier"
 
 #: admin/forms.py:162 models/invoice.py:779 templates/repanier/admin/closing_adjust_basket_partial.html:47 templates/repanier/admin/closing_adjust_offer_partial.html:81 templates/repanier/admin/confirm_invoice.html:110
 #: templates/repanier/admin/confirm_invoice.html:191
-msgid "Amount claimed by the producer"
-msgstr "Montant réclamé par le producteur"
+msgid "Amount claimed by the producers"
+msgstr "Montant réclamé par les producteurs"
 
 #: admin/group.py:160 admin/group.py:161 templates/repanier/admin/closing_adjust_oob.html:9 templates/repanier/admin/confirm_invoice.html:211 templates/repanier/dashboard.html:75
 msgid "Members"

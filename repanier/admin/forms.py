@@ -152,14 +152,14 @@ class ProducerInvoicedForm(forms.Form):
         label=_("Short name"), max_length=25, required=False
     )
     calculated_invoiced_balance = FormRepanierMoneyField(
-        label=_("Amount due to the producer as calculated by Repanier"),
+        label=_("Amount due as calculated by Repanier"),
         max_digits=8,
         decimal_places=2,
         required=False,
         initial=REPANIER_MONEY_ZERO,
     )
     to_be_invoiced_balance = FormRepanierMoneyField(
-        label=_("Amount claimed by the producer"),
+        label=_("Amount claimed by the producers"),
         max_digits=8,
         decimal_places=2,
         required=False,

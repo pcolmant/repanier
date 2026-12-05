@@ -13,7 +13,7 @@
     </thead>
     <tbody>
     {% for row in deposit_rows %}
-        <tr id="deposit-row-{{ row.product.pk|unlocalize }}">
+        <tr id="deposit-row-{{ row.product.pk|unlocalize }}"{% if selected_product_id == row.product.pk|unlocalize|stringformat:"s" or selected_product_id == row.product.pk|stringformat:"s" %} class="caisse-row-selected"{% endif %}>
             <td>{{ row.product.long_name_v2 }}</td>
             <td id="deposit-total-{{ row.product.pk|unlocalize }}">{{ row.display_total }}</td>
             <td>

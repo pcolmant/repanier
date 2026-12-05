@@ -31,6 +31,9 @@
     .caisse-detail-empty { color: #666; padding: 24px; text-align: center; }
     #unforeseen-panel table, #unforeseen-panel .select2-container { width: 100% !important; }
     #unforeseen-panel td input[type="text"], #unforeseen-panel td input[type="number"] { width: 100%; box-sizing: border-box; text-align: left; }
+    .caisse-row-selected td { background: #f3f9fb !important; box-shadow: inset 0 2px 0 #79aec8, inset 0 -2px 0 #79aec8; }
+    .caisse-row-selected td:first-child { box-shadow: inset 3px 0 0 #79aec8, inset 0 2px 0 #79aec8, inset 0 -2px 0 #79aec8; }
+    .caisse-row-selected td:last-child { box-shadow: inset -3px 0 0 #79aec8, inset 0 2px 0 #79aec8, inset 0 -2px 0 #79aec8; }
     .caisse-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
     .caisse-badge-danger { background: #f8d7da; color: #842029; }
     .caisse-badge-warning { background: #fff3cd; color: #664d03; }
@@ -103,11 +106,11 @@
                 </div>
                 {% endif %}
                 <div class="caisse-metric">
-                    <span class="label">{% translate "Amount due to the producer as calculated by Repanier" %}</span>
+                    <span class="label">{% translate "Amount due as calculated by Repanier" %}</span>
                     <div class="value" id="caisse-total-calculated">{{ total_calculated }}</div>
                 </div>
                 <div class="caisse-metric">
-                    <span class="label">{% translate "Amount claimed by the producer" %}</span>
+                    <span class="label">{% translate "Amount claimed by the producers" %}</span>
                     <div class="value" id="caisse-total-to-be-invoiced">{{ total_to_be_invoiced }}</div>
                 </div>
             </div>
@@ -184,11 +187,11 @@
                     </div>
                     <div class="caisse-producer-edit">
                         <div class="caisse-producer-edit-row">
-                            <span>{% translate "Amount due to the producer as calculated by Repanier" %}: <strong id="producer-calculated-{{ f_form.id.value|unlocalize }}">{{ f_form.calculated_invoiced_balance.value }}</strong></span>
+                            <span>{% translate "Amount due as calculated by Repanier" %}: <strong id="producer-calculated-{{ f_form.id.value|unlocalize }}">{{ f_form.calculated_invoiced_balance.value }}</strong></span>
                         </div>
                         {% if not f_form.represent_this_buyinggroup.value %}
                         <div class="caisse-producer-edit-row">
-                            <span>{% translate "Amount claimed by the producer" %}:</span>
+                            <span>{% translate "Amount claimed by the producers" %}:</span>
                             {{ f_form.to_be_invoiced_balance }}
                             <span>{% if f_form.producer_price_are_wo_vat.value %}{% translate "excl. VAT" %}{% else %}{% translate "incl. VAT" %}{% endif %}</span>
                         </div>
@@ -309,15 +312,19 @@ document.body.addEventListener('htmx:afterSettle', function(evt) {
 function toggleAdjustRow(rowId, cellId, url) {
     var row = document.getElementById(rowId);
     if (!row) return;
+    var mainRowId = rowId.replace(/^adjust-offer-/, 'product-row-').replace(/^adjust-basket-/, 'basket-row-').replace(/^adjust-deposit-/, 'deposit-row-');
+    var mainRow = document.getElementById(mainRowId);
     var isHidden = row.style.display === 'none' || getComputedStyle(row).display === 'none';
+    document.querySelectorAll('tr.caisse-row-selected').forEach(function(r){ r.classList.remove('caisse-row-selected'); });
     if (isHidden) {
-        document.querySelectorAll('tr[id^="adjust-offer-"], tr[id^="adjust-basket-"]').forEach(function(other) {
+        document.querySelectorAll('tr[id^="adjust-offer-"], tr[id^="adjust-basket-"], tr[id^="adjust-deposit-"]').forEach(function(other) {
             if (other.id === rowId) return;
             other.style.display = 'none';
             var c = other.querySelector('td');
             if (c) { c.innerHTML = ''; }
         });
         row.style.display = 'table-row';
+        if (mainRow) { mainRow.classList.add('caisse-row-selected'); }
         htmx.ajax('GET', url, {target: '#' + cellId, swap: 'innerHTML'});
     } else {
         row.style.display = 'none';
