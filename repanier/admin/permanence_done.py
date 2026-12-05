@@ -1804,6 +1804,8 @@ class PermanenceDoneAdmin(SaleAdmin):
     @check_cancel_in_post
     @check_permanence(SaleStatus.SEND)
     def archive(self, request, permanence_id, permanence=None):
+        if AccountingPolicy.manage_permanence_accounting():
+            raise PermissionDenied
         if "apply" in request.POST:
             permanence.archive()
             user_message = _("Action performed.")
@@ -1961,6 +1963,18 @@ class PermanenceDoneAdmin(SaleAdmin):
                 )
 
             else:
+                if AccountingPolicy.manage_permanence_accounting():
+                    return format_html(
+                        '<div class="repanier-button-row">'
+                        '<a class="repanier-a-tooltip repanier-a-cancel" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
+                        "</div>",
+                        add_filter(
+                            reverse(
+                                "admin:permanence-cancel-delivery", args=[permanence.pk]
+                            )
+                        ),
+                        _("Cancel the delivery"),
+                    )
                 return format_html(
                     '<div class="repanier-button-row">'
                     '<a class="repanier-a-tooltip repanier-a-cancel" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a> '

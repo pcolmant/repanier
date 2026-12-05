@@ -321,7 +321,7 @@ class EmailNature(models.TextChoices):
     OPENING = "100", _("Offer opening")
     REMINDER = "200", _("Order reminder")
     ORDER_CONFIRM = "300", _("Order confirmation")
-    ORDER = "400", _("Order confirmation")
+    ORDER = "400", _("Order closing")
     INVOICE = "500", _("Invoice / balance")
     PASSWORD_RESET = "600", _("Password reset")
     LOGIN_LOCK = "700", _("Account locked")

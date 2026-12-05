@@ -774,6 +774,8 @@ class Permanence(models.Model):
     @transaction.atomic
     @debug_parameters
     def invoice(self, payment_date):
+        if not AccountingPolicy.manage_accounting():
+            return
         from repanier.models.purchase import PurchaseWoReceiver
 
         bank_account_latest_total = BankAccount.get_latest_total()
@@ -1117,14 +1119,9 @@ class Permanence(models.Model):
             invoice_sort_order=bank_account.id, canceled_invoice_sort_order=None
         )
 
-        new_status = (
-            SaleStatus.INVOICED
-            if AccountingPolicy.manage_accounting()
-            else SaleStatus.ARCHIVED
-        )
         self.set_status(
             old_status=SaleStatus.WAIT_FOR_INVOICED,
-            new_status=new_status,
+            new_status=SaleStatus.INVOICED,
             update_payment_date=True,
             payment_date=payment_date,
         )
@@ -1299,6 +1296,8 @@ class Permanence(models.Model):
 
     @transaction.atomic
     def archive(self):
+        if AccountingPolicy.manage_accounting():
+            return
         self.set_status(old_status=SaleStatus.SEND, new_status=SaleStatus.ARCHIVED)
         bank_account = BankAccount.get_closest_to(self.permanence_date)
         if bank_account is not None:
