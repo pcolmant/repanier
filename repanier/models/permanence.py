@@ -21,8 +21,8 @@ from menus.menu_pool import menu_pool
 from repanier import apps
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
-    BankMovement, DECIMAL_ZERO, EMPTY_STRING, OrderUnit, REPANIER_MONEY_ZERO,
-    RoundUpTo, SaleStatus
+    BankAccountBusinessReason, BankMovement, DECIMAL_ZERO, EMPTY_STRING, OrderUnit,
+    REPANIER_MONEY_ZERO, RoundUpTo, SaleStatus
 )
 from repanier.fields.RepanierMoneyField import RepanierMoney
 from repanier.middleware import add_filter
@@ -1434,6 +1434,7 @@ class Permanence(models.Model):
                         customer=None,
                         operation_date=payment_date,
                         operation_status=BankMovement.CALCULATED_INVOICE,
+                        business_reason=BankAccountBusinessReason.PRODUCER_PAYMENT,
                         operation_comment=cap(operation_comment, 100),
                         bank_amount_out=delta,
                         customer_invoice=None,

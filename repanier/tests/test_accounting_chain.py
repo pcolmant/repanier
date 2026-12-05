@@ -19,7 +19,13 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from repanier.const import AccountingMode, BankMovement, SaleStatus, Vat
+from repanier.const import (
+    AccountingMode,
+    BankAccountBusinessReason,
+    BankMovement,
+    SaleStatus,
+    Vat,
+)
 from repanier.models.bankaccount import BankAccount
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
@@ -325,6 +331,21 @@ class SquareBankTest(AccountingJourneyMixin, TestCase):
         )
         self.assertEqual(latest_total.bank_amount_in.amount, D("0"))
         self.assertEqual(latest_total.bank_amount_out.amount, D("13.70"))
+
+    def test_automatic_producer_payments_are_classified_producer_payment(self):
+        # The invoicing generates CALCULATED_INVOICE movements for the
+        # producers: they must carry PRODUCER_PAYMENT so they are counted
+        # in the classified net (dashboard group balance) from now on.
+        movements = BankAccount.objects.filter(
+            operation_status=BankMovement.CALCULATED_INVOICE,
+            producer__isnull=False,
+        )
+        self.assertTrue(movements.exists())
+        for movement in movements:
+            self.assertEqual(
+                movement.business_reason,
+                BankAccountBusinessReason.PRODUCER_PAYMENT,
+            )
 
     def test_every_invoice_is_stamped_with_the_anchor(self):
         latest_total = BankAccount.objects.get(
