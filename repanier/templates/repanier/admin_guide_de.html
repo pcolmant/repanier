@@ -458,6 +458,7 @@
 
         <h3>Tags in E-Mail-Vorlagen</h3>
         <p>E-Mail-Vorlagen werden in <strong>Konfiguration</strong> konfiguriert. Tags zwischen <code>&#123;&#123; ... &#125;&#125;</code> werden beim Versand automatisch von Repanier ersetzt. Sie können sie im Text platzieren, um die Nachricht zu personalisieren. Für fortgeschrittene Fälle können Sie auch Bedingungen verwenden, z. B. <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+        <p><strong>Optionale Tags:</strong> fehlt ein Tag in der Vorlage, wird der zugehörige Block automatisch an der Standardposition in der Öffnungs-E-Mail eingefügt, in dieser Reihenfolge: Schaltfläche „Jetzt bestellen“, Erinnerungsblock, Signatur (der Aufgabenblock steht oben in der E-Mail). Um einen Block zu verschieben, platzieren Sie den Tag einfach an der gewünschten Stelle in der Vorlage.</p>
 
         <h4>Bestellöffnungs-E-Mail</h4>
         <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Was es anzeigt</th><th>Anwendungsbeispiel</th></tr></thead><tbody>
@@ -467,7 +468,8 @@
           <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Detail der angebotenen Produkte.</td><td>Produktliste unter der Öffnungsnachricht hinzufügen.</td></tr>
           <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>Neue Produkte oder aktuelle Elemente.</td><td>"Neu: &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
           <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Automatisches Schlussdatum und -zeit, falls konfiguriert.</td><td>"Bestellen vor &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
-          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Link zur Aktivierung einer Erinnerung, wenn Erinnerungsfunktion aktiv ist.</td><td>"Erinnerung nötig? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Schaltfläche „Jetzt bestellen“ (Link zur Bestellseite der Permanenz).</td><td>Wird standardmäßig vor dem Erinnerungsblock und der Signatur platziert.</td></tr>
+          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Erinnerungsblock: Schlussdatum und Schaltfläche „Vor dem Schluss erinnern“. Hat die Permanence keinen automatischen Schluss, wird dieser Block durch „Jetzt bestellen“ ersetzt.</td><td>Wird standardmäßig vor der Signatur platziert.</td></tr>
           <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Erinnerung an Aufgaben/Permanenzen, für die das Mitglied eingetragen ist.</td><td>Automatisch anzeigen "Sie sind für Empfang eingetragen".</td></tr>
           <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Konfigurierte Team-/Koordinator-Signatur.</td><td>E-Mail mit &#123;&#123; signature &#125;&#125; beenden.</td></tr>
         </tbody></table>
@@ -499,6 +501,7 @@
 
         <h4>E-Mail an Vorbereitungsteam</h4>
         <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Was es anzeigt</th><th>Anwendungsbeispiel</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Schaltfläche „Bestelllisten (xlsx)“: signierter Link zur Seite mit den Vorbereitungslisten (läuft 30 Tage nach Bereitstellung der Liste ab). Die E-Mail enthält keinen Anhang mehr.</td><td>"Vorbereitungsliste: &#123;&#123; exports_link &#125;&#125;"</td></tr>
           <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link zur betreffenden Permanenz.</td><td>"Vorbereitung für &#123;&#123; permanence_link &#125;&#125;."</td></tr>
           <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Zusammensetzung des eingetragenen Teams.</td><td>"Team: &#123;&#123; board_composition &#125;&#125;."</td></tr>
           <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Teamzusammensetzung mit Beschreibungen/Details.</td><td>Aufgaben und Vorbereitungsanweisungen anzeigen.</td></tr>

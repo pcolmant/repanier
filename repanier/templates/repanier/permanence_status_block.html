@@ -6,17 +6,16 @@
                 cache: false,
                 async: true,
                 success: function (result) {
-                    django.jQuery("#id_get_status_{{ permanence_id }}").html(result);
+                    if (result.indexOf('id_get_status_') === -1) {
+                        // Statut stable : la tâche de fond est terminée, on rafraîchit la page.
+                        window.location.reload();
+                    } else {
+                        django.jQuery("#id_get_status_{{ permanence_id }}").html(result);
+                    }
                 }
             });
         }, {{ delay }});
     </script>
     {{ progress|safe }}{{ message }}</div>
 {% else %}<div class="wrap-text">{{ message }}</div>
-    <script type="text/javascript">
-        if (sessionStorage.getItem('repanier_trigger_reload_{{ permanence_id }}') === 'true') {
-            sessionStorage.removeItem('repanier_trigger_reload_{{ permanence_id }}');
-            window.location.reload();
-        }
-    </script>
 {% endif %}

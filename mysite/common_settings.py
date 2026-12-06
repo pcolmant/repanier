@@ -749,19 +749,48 @@ DATE_INPUT_FORMATS = (DJANGO_SETTINGS_DATE, "%d/%m/%Y", "%Y-%m-%d")
 DATETIME_INPUT_FORMATS = (DJANGO_SETTINGS_DATETIME,)
 
 ##################### LOGGING
-if DJANGO_SETTINGS_LOGGING:
-    LOGGING = {
-        "version": 1,
-        "disable_existing_loggers": False,
-        "formatters": {"console": {"format": "%(levelname)s %(name)s %(message)s"}},
-        "handlers": {
-            "console": {
-                "level": "DEBUG",  # DEBUG INFO WARNING ERROR CRITICAL
-                "class": "logging.StreamHandler",
-                "formatter": "console",
-            }
+# Always defined (even when DJANGO_SETTINGS_LOGGING is False, where Django
+# would otherwise fall back to DEFAULT_LOGGING with an unthrottled
+# mail_admins handler): django.request errors are mailed to the admins at
+# most once per error signature per hour, to protect the shared Brevo quota.
+# The throttle dir must be writable by both repaad and www-data:
+#   sudo install -d -o www-data -g www-data -m 2775 /var/tmp/repanier-error-throttle
+REPANIER_ERROR_THROTTLE_DIR = "/var/tmp/repanier-error-throttle"
+REPANIER_ERROR_THROTTLE_TTL = 3600  # seconds
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "require_debug_false": {"()": "django.utils.log.RequireDebugFalse"},
+    },
+    "handlers": {
+        "throttled_mail_admins": {
+            "level": "ERROR",
+            "filters": ["require_debug_false"],
+            "class": "repanier.logging_handlers.ThrottledAdminEmailHandler",
         },
-        "loggers": {
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["throttled_mail_admins"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
+if DJANGO_SETTINGS_LOGGING:
+    LOGGING["formatters"] = {
+        "console": {"format": "%(levelname)s %(name)s %(message)s"}
+    }
+    LOGGING["handlers"]["console"] = {
+        "level": "DEBUG",  # DEBUG INFO WARNING ERROR CRITICAL
+        "class": "logging.StreamHandler",
+        "formatter": "console",
+    }
+    LOGGING["loggers"]["django.request"]["handlers"].append("console")
+    LOGGING["loggers"]["django.request"]["level"] = "DEBUG"
+    LOGGING["loggers"].update(
+        {
             # "django.db.backends": {"level": "DEBUG", "handlers": ["console"]},
             REPANIER_SETTINGS_VERSION: {"level": "DEBUG", "handlers": ["console"]},
             # "django.template": {"level": "DEBUG", "handlers": ["console"]},
@@ -769,8 +798,8 @@ if DJANGO_SETTINGS_LOGGING:
                 "handlers": ["console"],
                 "level": "DEBUG",
             },
-        },
-    }
+        }
+    )
 
 ####################### LANGUAGE
 

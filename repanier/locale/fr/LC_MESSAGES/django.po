@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 23:02+0100\n"
-"PO-Revision-Date: 2026-12-04 21:00+0100\n"
+"PO-Revision-Date: 2026-12-05 23:57+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language: fr\n"
@@ -83,8 +83,8 @@ msgstr "Les totaux d'achat producteur diffèrent des livres comptables producteu
 msgid "Customer purchase totals differ from the pending customer books."
 msgstr "Les totaux d'achat client diffèrent des livres clients en attente."
 
-#: admin/admin_filter.py:14 admin/purchase.py:63 admin/rule_of_3_per_customer.py:114 admin/rule_of_3_per_product.py:83 cms_toolbar.py:166 models/permanence.py:101 models/producer.py:465
-#: templates/admin/repanier/product/change_list.html:20 views/accounting_exports_view.py:845 xlsx/xlsx_order_customer.py:317
+#: admin/admin_filter.py:14 admin/purchase.py:63 admin/rule_of_3_per_customer.py:114 admin/rule_of_3_per_product.py:83 cms_toolbar.py:166 models/permanence.py:101 models/producer.py:465 templates/admin/repanier/product/change_list.html:20
+#: views/accounting_exports_view.py:845 xlsx/xlsx_order_customer.py:317
 msgid "Producers"
 msgstr "Producteurs"
 
@@ -100,9 +100,8 @@ msgstr "Comptabilisé"
 msgid "Only recorded"
 msgstr "Seulement enregistré"
 
-#: admin/admin_filter.py:40 admin/admin_filter.py:74 admin/admin_filter.py:102 models/deliveryboard.py:32 models/invoice.py:36 models/permanence.py:87 models/permanence.py:1734
-#: templates/repanier/admin/accounting_exports.html:157 templates/repanier/admin/accounting_exports.html:197 xlsx/xlsx_accounting_exports.py:253 xlsx/xlsx_accounting_exports.py:304 xlsx/xlsx_accounting_exports.py:434
-#: xlsx/xlsx_accounting_exports.py:850
+#: admin/admin_filter.py:40 admin/admin_filter.py:74 admin/admin_filter.py:102 models/deliveryboard.py:32 models/invoice.py:36 models/permanence.py:87 models/permanence.py:1734 templates/repanier/admin/accounting_exports.html:157
+#: templates/repanier/admin/accounting_exports.html:197 xlsx/xlsx_accounting_exports.py:253 xlsx/xlsx_accounting_exports.py:304 xlsx/xlsx_accounting_exports.py:434 xlsx/xlsx_accounting_exports.py:850
 msgid "Status"
 msgstr "Statut"
 
@@ -110,8 +109,8 @@ msgstr "Statut"
 msgid "Not booked"
 msgstr "Non comptabilisé"
 
-#: admin/admin_filter.py:46 admin/customer.py:456 models/customer.py:121 models/customer.py:272 models/customer.py:282 models/customer.py:417 models/invoice.py:92 models/producer.py:126 models/producer.py:212
-#: models/producer.py:337 models/producer.py:367 templates/repanier/admin/accounting_exports.html:171 templates/repanier/admin/accounting_exports.html:184
+#: admin/admin_filter.py:46 admin/customer.py:456 models/customer.py:121 models/customer.py:272 models/customer.py:282 models/customer.py:417 models/invoice.py:92 models/producer.py:126 models/producer.py:212 models/producer.py:337
+#: models/producer.py:367 templates/repanier/admin/accounting_exports.html:171 templates/repanier/admin/accounting_exports.html:184
 msgid "Balance"
 msgstr "Solde"
 
@@ -143,22 +142,20 @@ msgstr "Confirmer le sens inhabituel du montant"
 msgid "Required only for an unusual cash-in direction on a producer waiver or producer claimed amount."
 msgstr "Requis uniquement pour une entrée d'argent inhabituelle sur un abandon producteur ou un montant réclamé par le producteur."
 
-#: admin/bankaccount.py:279 admin/permanence_done.py:64 admin/purchase.py:277 admin/rule_of_3_per_product.py:130 models/bankaccount.py:38 models/bankaccount.py:434 models/customer.py:608 models/emaillog.py:29
-#: models/invoice.py:141 models/invoice.py:145 models/invoice.py:889 models/invoice.py:990 models/permanence_reminder.py:17 models/permanenceboard.py:10 models/purchase.py:68
-#: templates/admin/repanier/customersend/change_form.html:7 templates/admin/repanier/offeritemsend/change_form.html:7 templates/admin/repanier/purchase/change_form.html:7 templates/repanier/customer_invoice_form.html:210
-#: templates/repanier/customer_invoice_form.html:294 xlsx/xlsx_accounting_exports.py:603 xlsx/xlsx_invoice_export.py:240 xlsx/xlsx_invoice_import.py:59 xlsx/xlsx_order_customer.py:488 xlsx/xlsx_purchase_export.py:51
-#: xlsx/xlsx_purchase_import.py:83
+#: admin/bankaccount.py:279 admin/permanence_done.py:64 admin/purchase.py:277 admin/rule_of_3_per_product.py:130 models/bankaccount.py:38 models/bankaccount.py:434 models/customer.py:608 models/emaillog.py:29 models/invoice.py:141 models/invoice.py:145
+#: models/invoice.py:889 models/invoice.py:990 models/permanence_reminder.py:17 models/permanenceboard.py:10 models/purchase.py:68 templates/admin/repanier/customersend/change_form.html:7 templates/admin/repanier/offeritemsend/change_form.html:7
+#: templates/admin/repanier/purchase/change_form.html:7 templates/repanier/customer_invoice_form.html:210 templates/repanier/customer_invoice_form.html:294 xlsx/xlsx_accounting_exports.py:603 xlsx/xlsx_invoice_export.py:240
+#: xlsx/xlsx_invoice_import.py:59 xlsx/xlsx_order_customer.py:488 xlsx/xlsx_purchase_export.py:51 xlsx/xlsx_purchase_import.py:83
 msgid "Customer"
 msgstr "Membre"
 
-#: admin/bankaccount.py:292 admin/forms.py:138 admin/permanence_done.py:69 admin/purchase.py:306 models/bankaccount.py:31 models/bankaccount.py:406 models/invoice.py:764 models/invoice.py:892 models/item.py:24
-#: models/producer.py:435 models/producer.py:464 models/purchase.py:65 templates/admin/repanier/product/change_list.html:34 templates/repanier/admin/accounting_exports.html:157
-#: templates/repanier/admin/accounting_exports.html:184 templates/repanier/admin/accounting_exports.html:211 templates/repanier/admin/accounting_exports.html:226 templates/repanier/admin/closing_zero_invoiced_block.html:9
-#: templates/repanier/customer_invoice_form.html:215 templates/repanier/customer_invoice_form.html:298 views/accounting_exports_view.py:222 views/accounting_exports_view.py:552 views/accounting_exports_view.py:564
-#: views/accounting_exports_view.py:581 views/accounting_exports_view.py:592 views/accounting_exports_view.py:606 views/accounting_exports_view.py:635 views/accounting_exports_view.py:649 views/accounting_exports_view.py:663
-#: views/accounting_exports_view.py:682 views/accounting_exports_view.py:693 views/accounting_exports_view.py:707 xlsx/xlsx_accounting_exports.py:212 xlsx/xlsx_accounting_exports.py:303 xlsx/xlsx_accounting_exports.py:565
-#: xlsx/xlsx_accounting_exports.py:600 xlsx/xlsx_invoice_export.py:110 xlsx/xlsx_offer.py:129 xlsx/xlsx_order_customer.py:485 xlsx/xlsx_order_customer.py:941 xlsx/xlsx_product.py:62 xlsx/xlsx_purchase_export.py:49
-#: xlsx/xlsx_purchase_import.py:77
+#: admin/bankaccount.py:292 admin/forms.py:138 admin/permanence_done.py:69 admin/purchase.py:306 models/bankaccount.py:31 models/bankaccount.py:406 models/invoice.py:764 models/invoice.py:892 models/item.py:24 models/producer.py:435
+#: models/producer.py:464 models/purchase.py:65 templates/admin/repanier/product/change_list.html:34 templates/repanier/admin/accounting_exports.html:157 templates/repanier/admin/accounting_exports.html:184
+#: templates/repanier/admin/accounting_exports.html:211 templates/repanier/admin/accounting_exports.html:226 templates/repanier/admin/closing_zero_invoiced_block.html:9 templates/repanier/customer_invoice_form.html:215
+#: templates/repanier/customer_invoice_form.html:298 views/accounting_exports_view.py:222 views/accounting_exports_view.py:552 views/accounting_exports_view.py:564 views/accounting_exports_view.py:581 views/accounting_exports_view.py:592
+#: views/accounting_exports_view.py:606 views/accounting_exports_view.py:635 views/accounting_exports_view.py:649 views/accounting_exports_view.py:663 views/accounting_exports_view.py:682 views/accounting_exports_view.py:693
+#: views/accounting_exports_view.py:707 xlsx/xlsx_accounting_exports.py:212 xlsx/xlsx_accounting_exports.py:303 xlsx/xlsx_accounting_exports.py:565 xlsx/xlsx_accounting_exports.py:600 xlsx/xlsx_invoice_export.py:110 xlsx/xlsx_offer.py:129
+#: xlsx/xlsx_order_customer.py:485 xlsx/xlsx_order_customer.py:941 xlsx/xlsx_product.py:62 xlsx/xlsx_purchase_export.py:49 xlsx/xlsx_purchase_import.py:77
 msgid "Producer"
 msgstr "Producteur"
 
@@ -250,14 +247,12 @@ msgstr "Rattachement comptable"
 msgid "Last 5 bank movements"
 msgstr "5 derniers mouvements de compte"
 
-#: admin/bankaccount.py:770 models/permanence.py:92 signals/auth.py:48 xlsx/xlsx_accounting_exports.py:210 xlsx/xlsx_accounting_exports.py:302 xlsx/xlsx_accounting_exports.py:424 xlsx/xlsx_accounting_exports.py:843
-#: xlsx/xlsx_purchase_export.py:48
+#: admin/bankaccount.py:770 models/permanence.py:92 signals/auth.py:48 xlsx/xlsx_accounting_exports.py:210 xlsx/xlsx_accounting_exports.py:302 xlsx/xlsx_accounting_exports.py:424 xlsx/xlsx_accounting_exports.py:843 xlsx/xlsx_purchase_export.py:48
 msgid "Date"
 msgstr "Date"
 
-#: admin/bankaccount.py:774 admin/permanence_done.py:86 models/deliveryboard.py:13 models/poll.py:105 models/purchase.py:184 templates/repanier/admin/closing_adjust_basket_partial.html:19
-#: templates/repanier/admin/closing_adjust_offer_partial.html:47 xlsx/xlsx_accounting_exports.py:436 xlsx/xlsx_accounting_exports.py:852 xlsx/xlsx_invoice_export.py:231 xlsx/xlsx_invoice_import.py:105 xlsx/xlsx_poll.py:116
-#: xlsx/xlsx_purchase_export.py:58 xlsx/xlsx_purchase_import.py:90
+#: admin/bankaccount.py:774 admin/permanence_done.py:86 models/deliveryboard.py:13 models/poll.py:105 models/purchase.py:184 templates/repanier/admin/closing_adjust_basket_partial.html:19 templates/repanier/admin/closing_adjust_offer_partial.html:47
+#: xlsx/xlsx_accounting_exports.py:436 xlsx/xlsx_accounting_exports.py:852 xlsx/xlsx_invoice_export.py:231 xlsx/xlsx_invoice_import.py:105 xlsx/xlsx_poll.py:116 xlsx/xlsx_purchase_export.py:58 xlsx/xlsx_purchase_import.py:90
 msgid "Comment"
 msgstr "Commentaire"
 
@@ -269,8 +264,8 @@ msgstr "Adresse (URL) associée au bouton \"Home\" du site de commande"
 msgid "Name of the group"
 msgstr "Dénomination du groupe"
 
-#: admin/configuration.py:22 admin/customer.py:48 admin/customer.py:51 admin/group.py:26 admin/group.py:29 admin/group.py:269 models/producer.py:43 templates/repanier/who_is_who.html:62 xlsx/xlsx_accounting_exports.py:399
-#: xlsx/xlsx_order_customer.py:73 xlsx/xlsx_order_customer.py:144 xlsx/xlsx_poll.py:114
+#: admin/configuration.py:22 admin/customer.py:48 admin/customer.py:51 admin/group.py:26 admin/group.py:29 admin/group.py:269 models/producer.py:43 templates/repanier/who_is_who.html:62 xlsx/xlsx_accounting_exports.py:399 xlsx/xlsx_order_customer.py:73
+#: xlsx/xlsx_order_customer.py:144 xlsx/xlsx_poll.py:114
 msgid "Email"
 msgstr "Email principal"
 
@@ -339,11 +334,10 @@ msgid "Export the list of products purchased in {}"
 msgstr "Exporter la liste des produits achetés en {}"
 
 #: admin/customer.py:374 models/poll.py:88 templates/repanier/admin/accounting_exports.html:171 templates/repanier/admin/accounting_exports.html:211 templates/repanier/admin/closing_adjust_deposit_partial.html:19
-#: templates/repanier/admin/closing_adjust_offer_partial.html:44 templates/repanier/admin/closing_products_partial.html:10 templates/repanier/admin/closing_zero_invoiced_block.html:11
-#: templates/repanier/preparation/preparation_page.html:109 templates/repanier/preparation/preparation_page.html:136 views/accounting_exports_view.py:240 views/accounting_exports_view.py:553
-#: views/accounting_exports_view.py:564 views/accounting_exports_view.py:581 views/accounting_exports_view.py:592 views/accounting_exports_view.py:606 views/accounting_exports_view.py:634 views/accounting_exports_view.py:650
-#: views/accounting_exports_view.py:663 views/accounting_exports_view.py:682 views/accounting_exports_view.py:693 views/accounting_exports_view.py:707 xlsx/xlsx_accounting_exports.py:213 xlsx/xlsx_accounting_exports.py:562
-#: xlsx/xlsx_poll.py:113
+#: templates/repanier/admin/closing_adjust_offer_partial.html:44 templates/repanier/admin/closing_products_partial.html:10 templates/repanier/admin/closing_zero_invoiced_block.html:11 templates/repanier/preparation/preparation_page.html:109
+#: templates/repanier/preparation/preparation_page.html:136 views/accounting_exports_view.py:240 views/accounting_exports_view.py:553 views/accounting_exports_view.py:564 views/accounting_exports_view.py:581 views/accounting_exports_view.py:592
+#: views/accounting_exports_view.py:606 views/accounting_exports_view.py:634 views/accounting_exports_view.py:650 views/accounting_exports_view.py:663 views/accounting_exports_view.py:682 views/accounting_exports_view.py:693
+#: views/accounting_exports_view.py:707 xlsx/xlsx_accounting_exports.py:213 xlsx/xlsx_accounting_exports.py:562 xlsx/xlsx_poll.py:113
 msgid "Member"
 msgstr "Membre"
 
@@ -449,8 +443,7 @@ msgstr "Membres"
 msgid "Inform the group of orders placed by its members"
 msgstr "Informer le groupe des commandes passées par ses membres"
 
-#: admin/group.py:168 models/invoice.py:56 models/invoice.py:184 models/lut.py:111 templates/repanier/customer_invoice_form.html:169 templates/repanier/producer_invoice_form.html:51 xlsx/xlsx_invoice_export.py:371
-#: xlsx/xlsx_order_customer.py:1267
+#: admin/group.py:168 models/invoice.py:56 models/invoice.py:184 models/lut.py:111 templates/repanier/customer_invoice_form.html:169 templates/repanier/producer_invoice_form.html:51 xlsx/xlsx_invoice_export.py:371 xlsx/xlsx_order_customer.py:1267
 msgid "Shipping cost"
 msgstr "Frais"
 
@@ -474,10 +467,10 @@ msgstr "# passeports"
 msgid "---------"
 msgstr "---------"
 
-#: admin/permanence_done.py:74 models/offeritem.py:33 models/product.py:157 templates/repanier/admin/accounting_exports.html:226 templates/repanier/admin/closing_adjust_basket_partial.html:16
-#: templates/repanier/admin/closing_deposits_partial.html:9 templates/repanier/admin/closing_products_partial.html:39 templates/repanier/admin/closing_zero_invoiced_block.html:10
-#: templates/repanier/customer_invoice_form.html:221 templates/repanier/customer_invoice_form.html:304 templates/repanier/producer_invoice_form.html:116 xlsx/xlsx_invoice_export.py:133 xlsx/xlsx_invoice_import.py:85
-#: xlsx/xlsx_offer.py:139 xlsx/xlsx_order_customer.py:487 xlsx/xlsx_order_customer.py:942 xlsx/xlsx_order_producer.py:40 xlsx/xlsx_order_producer.py:399 xlsx/xlsx_purchase_export.py:50 xlsx/xlsx_stock.py:62
+#: admin/permanence_done.py:74 models/offeritem.py:33 models/product.py:157 templates/repanier/admin/accounting_exports.html:226 templates/repanier/admin/closing_adjust_basket_partial.html:16 templates/repanier/admin/closing_deposits_partial.html:9
+#: templates/repanier/admin/closing_products_partial.html:39 templates/repanier/admin/closing_zero_invoiced_block.html:10 templates/repanier/customer_invoice_form.html:221 templates/repanier/customer_invoice_form.html:304
+#: templates/repanier/producer_invoice_form.html:116 xlsx/xlsx_invoice_export.py:133 xlsx/xlsx_invoice_import.py:85 xlsx/xlsx_offer.py:139 xlsx/xlsx_order_customer.py:487 xlsx/xlsx_order_customer.py:942 xlsx/xlsx_order_producer.py:40
+#: xlsx/xlsx_order_producer.py:399 xlsx/xlsx_purchase_export.py:50 xlsx/xlsx_stock.py:62
 msgid "Product"
 msgstr "Produit"
 
@@ -513,8 +506,8 @@ msgstr "Ajustement comptable ajouté et totaux recalculés."
 msgid "Not returned"
 msgstr "Non remise"
 
-#: admin/permanence_done.py:1180 admin/permanence_done.py:1304 templates/repanier/admin/closing_adjust_basket_partial.html:78 templates/repanier/admin/closing_adjust_offer_partial.html:112
-#: templates/repanier/admin/closing_unforeseen_partial.html:21 templates/repanier/admin/closing_zero_invoiced_block.html:33
+#: admin/permanence_done.py:1180 admin/permanence_done.py:1304 templates/repanier/admin/closing_adjust_basket_partial.html:78 templates/repanier/admin/closing_adjust_offer_partial.html:112 templates/repanier/admin/closing_unforeseen_partial.html:21
+#: templates/repanier/admin/closing_zero_invoiced_block.html:33
 msgid "Not delivered"
 msgstr "Non livré"
 
@@ -605,8 +598,8 @@ msgstr "Définissez l’heure de clôture dans la configuration avant d’utilis
 msgid "The offers are being generated."
 msgstr "Les commandes sont en train d'être ouvertes."
 
-#: admin/permanence_in_preparation.py:267 admin/permanence_in_preparation.py:268 admin/permanence_in_preparation.py:410 admin/permanence_in_preparation.py:411 admin/permanence_in_preparation.py:436
-#: admin/permanence_in_preparation.py:437 models/customer.py:64 models/item.py:380 models/offeritem.py:21 models/producer.py:41 models/product.py:25 models/staff.py:48 xlsx/xlsx_product.py:63
+#: admin/permanence_in_preparation.py:267 admin/permanence_in_preparation.py:268 admin/permanence_in_preparation.py:410 admin/permanence_in_preparation.py:411 admin/permanence_in_preparation.py:436 admin/permanence_in_preparation.py:437
+#: models/customer.py:64 models/item.py:380 models/offeritem.py:21 models/producer.py:41 models/product.py:25 models/staff.py:48 xlsx/xlsx_product.py:63
 msgid "Long name"
 msgstr "Nom étendu"
 
@@ -642,8 +635,8 @@ msgstr "Point de livraison"
 msgid "The permanence is back to \"Scheduled\"."
 msgstr "La permanence est de retour au statut \"Planifié\"."
 
-#: admin/permanence_in_preparation.py:520 admin/permanence_in_preparation.py:551 cms_toolbar.py:171 models/permanence.py:1804 templates/repanier/admin/confirm_cancel_permanence.html:8
-#: templates/repanier/admin/confirm_close_order.html:8 templates/repanier/admin/confirm_generate_permanence.html:13 templates/repanier/admin/confirm_merge_permanence.html:14 templates/repanier/admin/confirm_open_order.html:8
+#: admin/permanence_in_preparation.py:520 admin/permanence_in_preparation.py:551 cms_toolbar.py:171 models/permanence.py:1804 templates/repanier/admin/confirm_cancel_permanence.html:8 templates/repanier/admin/confirm_close_order.html:8
+#: templates/repanier/admin/confirm_generate_permanence.html:13 templates/repanier/admin/confirm_merge_permanence.html:14 templates/repanier/admin/confirm_open_order.html:8
 msgid "Offers in preparation"
 msgstr "Offres en préparation"
 
@@ -1050,12 +1043,11 @@ msgid "Aliases"
 msgstr "Aliases"
 
 #: cms_toolbar.py:84 templates/admin/base_site.html:33 templates/admin/change_form.html:19 templates/admin/change_list.html:30 templates/admin/import_export/base.html:12 templates/admin/repanier/bankaccount/change_list.html:12
-#: templates/admin/repanier/customersend/change_form.html:6 templates/admin/repanier/customersend/change_list.html:6 templates/admin/repanier/offeritemsend/change_form.html:6
-#: templates/admin/repanier/offeritemsend/change_list.html:6 templates/admin/repanier/permanencedone/change_list.html:14 templates/admin/repanier/product/change_list.html:19 templates/admin/repanier/purchase/change_form.html:6
-#: templates/admin/repanier/purchase/change_list.html:6 templates/repanier/admin/confirm_action.html:6 templates/repanier/admin/confirm_bank_movement.html:6 templates/repanier/admin/confirm_cancel_permanence.html:6
-#: templates/repanier/admin/confirm_close_order.html:6 templates/repanier/admin/confirm_duplicate_product.html:6 templates/repanier/admin/confirm_generate_permanence.html:11 templates/repanier/admin/confirm_invoice.html:49
-#: templates/repanier/admin/confirm_merge_permanence.html:13 templates/repanier/admin/confirm_open_order.html:6 templates/repanier/admin/confirm_send_invoice.html:6 templates/repanier/admin/import_invoice.html:6
-#: templates/repanier/admin/import_purchases.html:6 templates/repanier/admin/import_stock.html:6
+#: templates/admin/repanier/customersend/change_form.html:6 templates/admin/repanier/customersend/change_list.html:6 templates/admin/repanier/offeritemsend/change_form.html:6 templates/admin/repanier/offeritemsend/change_list.html:6
+#: templates/admin/repanier/permanencedone/change_list.html:14 templates/admin/repanier/product/change_list.html:19 templates/admin/repanier/purchase/change_form.html:6 templates/admin/repanier/purchase/change_list.html:6
+#: templates/repanier/admin/confirm_action.html:6 templates/repanier/admin/confirm_bank_movement.html:6 templates/repanier/admin/confirm_cancel_permanence.html:6 templates/repanier/admin/confirm_close_order.html:6
+#: templates/repanier/admin/confirm_duplicate_product.html:6 templates/repanier/admin/confirm_generate_permanence.html:11 templates/repanier/admin/confirm_invoice.html:49 templates/repanier/admin/confirm_merge_permanence.html:13
+#: templates/repanier/admin/confirm_open_order.html:6 templates/repanier/admin/confirm_send_invoice.html:6 templates/repanier/admin/import_invoice.html:6 templates/repanier/admin/import_purchases.html:6 templates/repanier/admin/import_stock.html:6
 msgid "Manage"
 msgstr "Gérer"
 
@@ -1111,8 +1103,8 @@ msgstr "Mouvements de compte"
 msgid "Cash desk"
 msgstr "Caisse"
 
-#: cms_toolbar.py:197 templates/admin/repanier/permanencedone/change_list.html:15 templates/repanier/admin/confirm_bank_movement.html:7 templates/repanier/admin/confirm_send_invoice.html:8
-#: templates/repanier/admin/import_invoice.html:7 templates/repanier/admin/import_purchases.html:7
+#: cms_toolbar.py:197 templates/admin/repanier/permanencedone/change_list.html:15 templates/repanier/admin/confirm_bank_movement.html:7 templates/repanier/admin/confirm_send_invoice.html:8 templates/repanier/admin/import_invoice.html:7
+#: templates/repanier/admin/import_purchases.html:7
 msgid "Offers history"
 msgstr "Historique des offres"
 
@@ -1293,8 +1285,8 @@ msgid "Per litre"
 msgstr "Au litre"
 
 #: const.py:131 models/invoice.py:70 models/item.py:90 models/purchase.py:159 models/purchase.py:240 templates/repanier/admin/closing_adjust_offer_partial.html:32 templates/repanier/customer_invoice_form.html:162
-#: templates/repanier/preparation/preparation_page.html:138 xlsx/xlsx_invoice_export.py:150 xlsx/xlsx_invoice_import.py:89 xlsx/xlsx_offer.py:159 xlsx/xlsx_order_customer.py:946 xlsx/xlsx_order_producer.py:42
-#: xlsx/xlsx_order_producer.py:401 xlsx/xlsx_purchase_export.py:54 xlsx/xlsx_stock.py:64
+#: templates/repanier/preparation/preparation_page.html:138 xlsx/xlsx_invoice_export.py:150 xlsx/xlsx_invoice_import.py:89 xlsx/xlsx_offer.py:159 xlsx/xlsx_order_customer.py:946 xlsx/xlsx_order_producer.py:42 xlsx/xlsx_order_producer.py:401
+#: xlsx/xlsx_purchase_export.py:54 xlsx/xlsx_stock.py:64
 msgid "Deposit"
 msgstr "Consigne"
 
@@ -1409,8 +1401,7 @@ msgstr "Mouvement manuel : recette du groupe. Ni membre ni producteur, entrée u
 #: const.py:301 models/emaillog.py:41 models/purchase.py:245 templates/repanier/admin/accounting_exports.html:157 templates/repanier/admin/accounting_exports.html:197 templates/repanier/admin/accounting_exports.html:211
 #: templates/repanier/dashboard.html:104 views/accounting_exports_view.py:201 views/accounting_exports_view.py:552 views/accounting_exports_view.py:563 views/accounting_exports_view.py:580 views/accounting_exports_view.py:591
 #: views/accounting_exports_view.py:605 views/accounting_exports_view.py:635 views/accounting_exports_view.py:650 views/accounting_exports_view.py:662 views/accounting_exports_view.py:682 views/accounting_exports_view.py:693
-#: views/accounting_exports_view.py:707 xlsx/xlsx_accounting_exports.py:209 xlsx/xlsx_accounting_exports.py:246 xlsx/xlsx_accounting_exports.py:301 xlsx/xlsx_accounting_exports.py:427 xlsx/xlsx_accounting_exports.py:846
-#: xlsx/xlsx_invoice_export.py:103
+#: views/accounting_exports_view.py:707 xlsx/xlsx_accounting_exports.py:209 xlsx/xlsx_accounting_exports.py:246 xlsx/xlsx_accounting_exports.py:301 xlsx/xlsx_accounting_exports.py:427 xlsx/xlsx_accounting_exports.py:846 xlsx/xlsx_invoice_export.py:103
 msgid "Permanence"
 msgstr "Permanence"
 
@@ -1450,8 +1441,8 @@ msgstr "Confirmation de commande"
 msgid "Invoice / balance"
 msgstr "Facture / solde"
 
-#: const.py:326 templates/repanier/registration/login.html:89 templates/repanier/registration/passport_login.html:52 templates/repanier/registration/password_reset_done.html:2
-#: templates/repanier/registration/password_reset_done.html:10 templates/repanier/registration/password_reset_form.html:2 templates/repanier/registration/password_reset_form.html:10
+#: const.py:326 templates/repanier/registration/login.html:89 templates/repanier/registration/passport_login.html:52 templates/repanier/registration/password_reset_done.html:2 templates/repanier/registration/password_reset_done.html:10
+#: templates/repanier/registration/password_reset_form.html:2 templates/repanier/registration/password_reset_form.html:10
 msgid "Password reset"
 msgstr "Nouveau mot de passe"
 
@@ -1572,8 +1563,7 @@ msgstr "Me rappeler avant la clôture (si je n'ai pas commandé)"
 msgid "⚠ Mail not sent to our producer {} because the minimum order value has not been reached."
 msgstr "⚠ Mail non transmis au producteur {} car le minimum de commande n'a pas été atteint."
 
-#: email/email_order.py:282 templates/repanier/customer_invoice_form.html:27 templates/repanier/order_confirmation_box.html:37 templatetags/repanier_tags.py:99 templatetags/repanier_tags.py:131 tests/test_ajax_views.py:93
-#: tests/test_user_menu.py:74
+#: email/email_order.py:282 templates/repanier/customer_invoice_form.html:27 templates/repanier/order_confirmation_box.html:37 templatetags/repanier_tags.py:99 templatetags/repanier_tags.py:131 tests/test_ajax_views.py:93 tests/test_user_menu.py:74
 msgid "History"
 msgstr "Historique"
 
@@ -2296,8 +2286,8 @@ msgstr "Coefficient appliqué au tarif producteur pour calculer le tarif membre 
 #: models/invoice.py:192
 msgid "This is the minimum order amount to avoid shipping cost."
 msgstr ""
-"Minimum à commander pour éviter des frais (0 = les frais s'appliquent toujours). Ce minimum porte sur le total de la facture du groupe uniquement dans le cas où le groupe possède un membre responsable. Sinon il est porte "
-"sur le total de chaque facture individuelle."
+"Minimum à commander pour éviter des frais (0 = les frais s'appliquent toujours). Ce minimum porte sur le total de la facture du groupe uniquement dans le cas où le groupe possède un membre responsable. Sinon il est porte sur le total de chaque "
+"facture individuelle."
 
 #: models/invoice.py:204
 msgid "Membership fee valid until, before this permanence"
@@ -2353,8 +2343,8 @@ msgstr "Facturé au membre à la pièce ou au kg TVA incluse"
 msgid "Line amount"
 msgstr "Total de la ligne"
 
-#: models/item.py:42 models/item.py:60 templates/repanier/admin/accounting_exports.html:226 templates/repanier/producer_invoice_form.html:115 xlsx/xlsx_accounting_exports.py:308 xlsx/xlsx_invoice_export.py:247
-#: xlsx/xlsx_invoice_import.py:70 xlsx/xlsx_order_producer.py:39 xlsx/xlsx_order_producer.py:398 xlsx/xlsx_product.py:59 xlsx/xlsx_stock.py:61
+#: models/item.py:42 models/item.py:60 templates/repanier/admin/accounting_exports.html:226 templates/repanier/producer_invoice_form.html:115 xlsx/xlsx_accounting_exports.py:308 xlsx/xlsx_invoice_export.py:247 xlsx/xlsx_invoice_import.py:70
+#: xlsx/xlsx_order_producer.py:39 xlsx/xlsx_order_producer.py:398 xlsx/xlsx_product.py:59 xlsx/xlsx_stock.py:61
 msgid "Reference"
 msgstr "Référence"
 
@@ -2362,8 +2352,8 @@ msgstr "Référence"
 msgid "Average weight / capacity"
 msgstr "Poids/contenance moyen(ne)"
 
-#: models/item.py:78 models/purchase.py:224 models/purchase.py:231 templates/repanier/admin/closing_adjust_offer_partial.html:6 templates/repanier/admin/closing_adjust_offer_partial.html:23 xlsx/xlsx_invoice_export.py:166
-#: xlsx/xlsx_offer.py:145 xlsx/xlsx_purchase_export.py:53 xlsx/xlsx_purchase_import.py:120 xlsx/xlsx_stock.py:63
+#: models/item.py:78 models/purchase.py:224 models/purchase.py:231 templates/repanier/admin/closing_adjust_offer_partial.html:6 templates/repanier/admin/closing_adjust_offer_partial.html:23 xlsx/xlsx_invoice_export.py:166 xlsx/xlsx_offer.py:145
+#: xlsx/xlsx_purchase_export.py:53 xlsx/xlsx_purchase_import.py:120 xlsx/xlsx_stock.py:63
 msgid "Producer unit price"
 msgstr "Tarif producteur à l'unité"
 
@@ -2592,9 +2582,9 @@ msgstr "Offre en préparation"
 msgid "Offer in payment"
 msgstr "Offre en paiement"
 
-#: models/permanence_reminder.py:11 templates/repanier/admin/accounting_exports.html:211 views/accounting_exports_view.py:211 views/accounting_exports_view.py:553 views/accounting_exports_view.py:564
-#: views/accounting_exports_view.py:581 views/accounting_exports_view.py:592 views/accounting_exports_view.py:606 views/accounting_exports_view.py:635 views/accounting_exports_view.py:650 views/accounting_exports_view.py:663
-#: views/accounting_exports_view.py:682 views/accounting_exports_view.py:693 views/accounting_exports_view.py:708 xlsx/xlsx_accounting_exports.py:211
+#: models/permanence_reminder.py:11 templates/repanier/admin/accounting_exports.html:211 views/accounting_exports_view.py:211 views/accounting_exports_view.py:553 views/accounting_exports_view.py:564 views/accounting_exports_view.py:581
+#: views/accounting_exports_view.py:592 views/accounting_exports_view.py:606 views/accounting_exports_view.py:635 views/accounting_exports_view.py:650 views/accounting_exports_view.py:663 views/accounting_exports_view.py:682
+#: views/accounting_exports_view.py:693 views/accounting_exports_view.py:708 xlsx/xlsx_accounting_exports.py:211
 msgid "Offer"
 msgstr "Offre"
 
@@ -2786,8 +2776,7 @@ msgstr "0 signifie : pas de montant minimum à commander."
 msgid "Represent this buying group"
 msgstr "Représente ce groupement d'achats"
 
-#: models/producer.py:191 models/product.py:158 templates/repanier/admin/closing_adjust_oob.html:9 templates/repanier/admin/confirm_duplicate_product.html:7 templates/repanier/admin/confirm_invoice.html:211
-#: templates/repanier/admin/import_stock.html:7
+#: models/producer.py:191 models/product.py:158 templates/repanier/admin/closing_adjust_oob.html:9 templates/repanier/admin/confirm_duplicate_product.html:7 templates/repanier/admin/confirm_invoice.html:211 templates/repanier/admin/import_stock.html:7
 msgid "Products"
 msgstr "Produits"
 
@@ -3281,8 +3270,8 @@ msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\
 msgstr "Êtes-vous sûr de vouloir supprimer %(object_name)s '%(escaped_object)s' ? Tous les objets liés suivants seront aussi supprimés en cascade :"
 
 #: templates/admin/delete_confirmation.html:41 templates/admin/delete_selected_confirmation.html:46 templates/repanier/admin/confirm_action.html:20 templates/repanier/admin/confirm_cancel_permanence.html:28
-#: templates/repanier/admin/confirm_close_order.html:20 templates/repanier/admin/confirm_duplicate_product.html:27 templates/repanier/admin/confirm_generate_permanence.html:34
-#: templates/repanier/admin/confirm_open_order.html:21 templates/repanier/admin/confirm_send_invoice.html:20
+#: templates/repanier/admin/confirm_close_order.html:20 templates/repanier/admin/confirm_duplicate_product.html:27 templates/repanier/admin/confirm_generate_permanence.html:34 templates/repanier/admin/confirm_open_order.html:21
+#: templates/repanier/admin/confirm_send_invoice.html:20
 msgid "Yes, I'm sure"
 msgstr "Oui, je confirme cette action"
 
@@ -3338,8 +3327,8 @@ msgstr "Vue comptabilité"
 msgid "Management view"
 msgstr "Vue gestion"
 
-#: templates/admin/repanier/customer_filter.html:9 templates/admin/repanier/department_filter.html:10 templates/admin/repanier/dropdown_filter.html:3 templates/admin/repanier/placement_filter.html:9
-#: templates/admin/repanier/producer_filter.html:9 templates/admin/repanier/production_mode_filter.html:9 templates/admin/repanier/tax_level_filter.html:9
+#: templates/admin/repanier/customer_filter.html:9 templates/admin/repanier/department_filter.html:10 templates/admin/repanier/dropdown_filter.html:3 templates/admin/repanier/placement_filter.html:9 templates/admin/repanier/producer_filter.html:9
+#: templates/admin/repanier/production_mode_filter.html:9 templates/admin/repanier/tax_level_filter.html:9
 #, python-format
 msgid " By %(filter_title)s "
 msgstr " Par %(filter_title)s "
@@ -3389,8 +3378,8 @@ msgstr "Mon panier"
 msgid "My"
 msgstr "Mes"
 
-#: templates/cms_order_page.html:119 templates/repanier/order_filter.html:55 templates/repanier/preparation/preparation_page.html:39 views/accounting_exports_view.py:123 views/accounting_exports_view.py:225
-#: views/accounting_exports_view.py:291 views/accounting_exports_view.py:320
+#: templates/cms_order_page.html:119 templates/repanier/order_filter.html:55 templates/repanier/preparation/preparation_page.html:39 views/accounting_exports_view.py:123 views/accounting_exports_view.py:225 views/accounting_exports_view.py:291
+#: views/accounting_exports_view.py:320
 msgid "All producers"
 msgstr "Tous les producteurs"
 
@@ -3507,14 +3496,13 @@ msgstr "Validé le"
 msgid "Invoiced"
 msgstr "Facturé"
 
-#: templates/repanier/admin/closing_adjust_basket_partial.html:18 templates/repanier/admin/closing_adjust_offer_partial.html:46 templates/repanier/admin/closing_deposits_partial.html:10
-#: templates/repanier/admin/closing_products_partial.html:11 templates/repanier/admin/closing_products_partial.html:40 xlsx/xlsx_accounting_exports.py:454
+#: templates/repanier/admin/closing_adjust_basket_partial.html:18 templates/repanier/admin/closing_adjust_offer_partial.html:46 templates/repanier/admin/closing_deposits_partial.html:10 templates/repanier/admin/closing_products_partial.html:11
+#: templates/repanier/admin/closing_products_partial.html:40 xlsx/xlsx_accounting_exports.py:454
 msgid "Amount"
 msgstr "Montant"
 
-#: templates/repanier/admin/closing_adjust_basket_partial.html:30 templates/repanier/admin/closing_adjust_basket_partial.html:50 templates/repanier/admin/closing_adjust_offer_partial.html:26
-#: templates/repanier/admin/closing_adjust_offer_partial.html:35 templates/repanier/admin/closing_adjust_offer_partial.html:61 templates/repanier/admin/closing_adjust_offer_partial.html:84
-#: templates/repanier/widgets/money.html:5
+#: templates/repanier/admin/closing_adjust_basket_partial.html:30 templates/repanier/admin/closing_adjust_basket_partial.html:50 templates/repanier/admin/closing_adjust_offer_partial.html:26 templates/repanier/admin/closing_adjust_offer_partial.html:35
+#: templates/repanier/admin/closing_adjust_offer_partial.html:61 templates/repanier/admin/closing_adjust_offer_partial.html:84 templates/repanier/widgets/money.html:5
 msgid "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)."
 msgstr "Calculatrice : tapez une formule comme 4*2,20= et le champ ne garde que le résultat (virgule décimale, le point sépare les milliers)."
 
@@ -3567,8 +3555,8 @@ msgstr "Nom (cette livraison)"
 msgid "Catalogue product sheet"
 msgstr "Fiche produit catalogue"
 
-#: templates/repanier/admin/closing_adjust_oob.html:12 templates/repanier/admin/closing_deposits.html:4 templates/repanier/admin/closing_deposits_partial.html:3 templates/repanier/admin/confirm_invoice.html:220
-#: xlsx/xlsx_order_customer.py:1078 xlsx/xlsx_order_customer.py:1080
+#: templates/repanier/admin/closing_adjust_oob.html:12 templates/repanier/admin/closing_deposits.html:4 templates/repanier/admin/closing_deposits_partial.html:3 templates/repanier/admin/confirm_invoice.html:220 xlsx/xlsx_order_customer.py:1078
+#: xlsx/xlsx_order_customer.py:1080
 msgid "Deposits"
 msgstr "Consignes"
 
@@ -3613,8 +3601,8 @@ msgid "Ordered lines with zero invoiced quantity"
 msgstr "Lignes commandées avec quantité facturée à zéro"
 
 #: templates/repanier/admin/confirm_action.html:21 templates/repanier/admin/confirm_cancel_permanence.html:29 templates/repanier/admin/confirm_close_order.html:25 templates/repanier/admin/confirm_duplicate_product.html:28
-#: templates/repanier/admin/confirm_generate_permanence.html:35 templates/repanier/admin/confirm_merge_permanence.html:42 templates/repanier/admin/confirm_open_order.html:28
-#: templates/repanier/admin/confirm_send_invoice.html:21 templates/repanier/admin/import_invoice.html:44 templates/repanier/admin/import_purchases.html:30 templates/repanier/admin/import_stock.html:25
+#: templates/repanier/admin/confirm_generate_permanence.html:35 templates/repanier/admin/confirm_merge_permanence.html:42 templates/repanier/admin/confirm_open_order.html:28 templates/repanier/admin/confirm_send_invoice.html:21
+#: templates/repanier/admin/import_invoice.html:44 templates/repanier/admin/import_purchases.html:30 templates/repanier/admin/import_stock.html:25
 msgid "No, cancel the action"
 msgstr "Non, je veux annuler cette action"
 
@@ -3901,8 +3889,8 @@ msgstr "Achats comptabilisés"
 msgid "Reduction granted"
 msgstr "Réduction accordée"
 
-#: templates/repanier/customer_invoice_form.html:227 templates/repanier/customer_invoice_form.html:310 templates/repanier/producer_invoice_form.html:118 xlsx/xlsx_accounting_exports.py:431 xlsx/xlsx_order_customer.py:945
-#: xlsx/xlsx_order_producer.py:41 xlsx/xlsx_order_producer.py:400
+#: templates/repanier/customer_invoice_form.html:227 templates/repanier/customer_invoice_form.html:310 templates/repanier/producer_invoice_form.html:118 xlsx/xlsx_accounting_exports.py:431 xlsx/xlsx_order_customer.py:945 xlsx/xlsx_order_producer.py:41
+#: xlsx/xlsx_order_producer.py:400
 msgid "Unit price"
 msgstr "Prix unitaire"
 
@@ -4168,8 +4156,8 @@ msgstr "Ligne A"
 msgid "Replacement B"
 msgstr "Remplacement B"
 
-#: templates/repanier/preparation/preparation_page.html:88 templates/repanier/preparation/preparation_page.html:113 xlsx/xlsx_invoice_export.py:140 xlsx/xlsx_invoice_import.py:103 xlsx/xlsx_order_customer.py:943
-#: xlsx/xlsx_order_producer.py:37 xlsx/xlsx_order_producer.py:396
+#: templates/repanier/preparation/preparation_page.html:88 templates/repanier/preparation/preparation_page.html:113 xlsx/xlsx_invoice_export.py:140 xlsx/xlsx_invoice_import.py:103 xlsx/xlsx_order_customer.py:943 xlsx/xlsx_order_producer.py:37
+#: xlsx/xlsx_order_producer.py:396
 msgid "Quantity"
 msgstr "Quantité"
 
@@ -4518,18 +4506,15 @@ msgstr "Le fichier n&quot;est pas une image"
 msgid "Processing this image takes too much time"
 msgstr "Le traitement de cette image prend trop de temps"
 
-#: templates/repanier/widgets/select_producer_order_unit.html:44 templates/repanier/widgets/select_producer_order_unit.html:54 templates/repanier/widgets/select_producer_order_unit.html:64
-#: templates/repanier/widgets/select_producer_order_unit.html:74
+#: templates/repanier/widgets/select_producer_order_unit.html:44 templates/repanier/widgets/select_producer_order_unit.html:54 templates/repanier/widgets/select_producer_order_unit.html:64 templates/repanier/widgets/select_producer_order_unit.html:74
 msgid "Packaged in"
 msgstr "Conditionné par"
 
-#: templates/repanier/widgets/select_producer_order_unit.html:45 templates/repanier/widgets/select_producer_order_unit.html:47 templates/repanier/widgets/select_producer_order_unit.html:75
-#: templates/repanier/widgets/select_producer_order_unit.html:77
+#: templates/repanier/widgets/select_producer_order_unit.html:45 templates/repanier/widgets/select_producer_order_unit.html:47 templates/repanier/widgets/select_producer_order_unit.html:75 templates/repanier/widgets/select_producer_order_unit.html:77
 msgid "pc(s)"
 msgstr "pc(s)"
 
-#: templates/repanier/widgets/select_producer_order_unit.html:46 templates/repanier/widgets/select_producer_order_unit.html:56 templates/repanier/widgets/select_producer_order_unit.html:66
-#: templates/repanier/widgets/select_producer_order_unit.html:76
+#: templates/repanier/widgets/select_producer_order_unit.html:46 templates/repanier/widgets/select_producer_order_unit.html:56 templates/repanier/widgets/select_producer_order_unit.html:66 templates/repanier/widgets/select_producer_order_unit.html:76
 msgid "Stock"
 msgstr "Stock"
 
@@ -5364,14 +5349,14 @@ msgstr "Doit être 0,00. Sinon, vérifiez les lignes ci-dessous et contactez l�
 #: xlsx/xlsx_accounting_exports.py:834
 msgid "Transparency note: all member bank movements are listed below. Movements linked to an accounted invoice are already reflected in the accounted balance; they are shown for traceability but must not be added again."
 msgstr ""
-"Note de transparence : tous les mouvements bancaires du membre sont listés ci-dessous. Les mouvements liés à une facture comptabilisée sont déjà reflétés dans le solde comptabilisé ; ils sont affichés pour la traçabilité "
-"mais ne doivent pas être additionnés à nouveau."
+"Note de transparence : tous les mouvements bancaires du membre sont listés ci-dessous. Les mouvements liés à une facture comptabilisée sont déjà reflétés dans le solde comptabilisé ; ils sont affichés pour la traçabilité mais ne doivent pas être "
+"additionnés à nouveau."
 
 #: xlsx/xlsx_accounting_exports.py:836
 msgid "Transparency note: all producer bank movements are listed below. Movements linked to an accounted invoice are already reflected in the accounted balance; they are shown for traceability but must not be added again."
 msgstr ""
-"Note de transparence : tous les mouvements bancaires du producteur sont listés ci-dessous. Les mouvements liés à une facture comptabilisée sont déjà reflétés dans le solde comptabilisé ; ils sont affichés pour la "
-"traçabilité mais ne doivent pas être additionnés à nouveau."
+"Note de transparence : tous les mouvements bancaires du producteur sont listés ci-dessous. Les mouvements liés à une facture comptabilisée sont déjà reflétés dans le solde comptabilisé ; ils sont affichés pour la traçabilité mais ne doivent pas être "
+"additionnés à nouveau."
 
 #: xlsx/xlsx_accounting_exports.py:847
 msgid "Invoice link"
@@ -5801,10 +5786,10 @@ msgid "Estimated group amount = bank balance minus the money that belongs to mem
 msgstr "Montant du groupe estimé = solde banque − l’argent qui appartient aux membres."
 
 msgid "Bank balance minus the money that belongs to members, as of %(d)s, without taking into account invoices and payments not yet recorded."
-msgstr "Solde bancaire moins l’argent qui appartient aux membres, en date du %(d)s, sans tenir compte des factures et des paiements pas encore comptabilisés." 
+msgstr "Solde bancaire moins l’argent qui appartient aux membres, en date du %(d)s, sans tenir compte des factures et des paiements pas encore comptabilisés."
 
 msgid "Bank balance minus the money that belongs to members, without taking into account invoices and payments not yet recorded."
-msgstr "Solde bancaire moins l’argent qui appartient aux membres, sans tenir compte des factures et des paiements pas encore comptabilisés." 
+msgstr "Solde bancaire moins l’argent qui appartient aux membres, sans tenir compte des factures et des paiements pas encore comptabilisés."
 
 msgid "Bank balance less the money that belongs to members, as of %(d)s, without taking into account invoices and payments not yet recorded."
 msgstr "Solde bancaire moins l’argent qui appartient aux membres, en date du %(d)s, sans tenir compte des factures et des paiements pas encore comptabilisés."
@@ -5859,3 +5844,39 @@ msgstr "Fenêtre de lecture (jours) pour l’e-mail d’ouverture de commande"
 
 msgid "A member who opened an email within this number of days is considered a reader."
 msgstr "Un membre ayant ouvert un e-mail dans ce nombre de jours est considéré comme lecteur."
+
+msgid "Order list export (xlsx)"
+msgstr "Export de la liste de commandes (xlsx)"
+
+msgid "Path relative to MEDIA_ROOT, generated once at closing."
+msgstr "Chemin relatif à MEDIA_ROOT, généré une fois à la clôture."
+
+msgid "Export generated on"
+msgstr "Export généré le"
+
+msgid "Order lists"
+msgstr "Listes de commandes"
+
+msgid "Download the order list (xlsx)"
+msgstr "Télécharger la liste de commandes (xlsx)"
+
+msgid "This link expires 30 days after the order list was made available."
+msgstr "Ce lien expire 30 jours après la mise à disposition de la liste de commandes."
+
+msgid "The order list is generated at order closing and will be available here."
+msgstr "La liste de commandes est générée à la clôture et sera disponible ici."
+
+msgid "Invalid or expired export link."
+msgstr "Lien d’export invalide ou expiré."
+
+msgid "No export available for this order."
+msgstr "Aucun export disponible pour cette commande."
+
+msgid "Export file not found."
+msgstr "Fichier d’export introuvable."
+
+msgid "Order lists (xlsx)"
+msgstr "Listes de commandes (xlsx)"
+
+msgid "Access the preparation lists to do my task"
+msgstr "Accéder aux listes de préparation pour faire ma tâche"

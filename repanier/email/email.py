@@ -27,6 +27,62 @@ from repanier.models.emaillog import EmailLog
 
 logger = logging.getLogger(__name__)
 
+REPANIER_LOGO_CID = "repanier-logo"
+
+
+def attach_repanier_logo(email):
+    """Attach the Repanier logo (shipped inside the app package) as a related
+    image, referenced from the mail header band via cid:repanier-logo."""
+    from pathlib import Path
+
+    logo_path = (
+        Path(__file__).resolve().parent.parent
+        / "static"
+        / "repanier"
+        / "img"
+        / "logo-repanier.png"
+    )
+    try:
+        with open(logo_path, "rb") as fp:
+            msg_image = MIMEImage(fp.read(), name="logo-repanier.png")
+        msg_image.add_header("Content-ID", f"<{REPANIER_LOGO_CID}>")
+        email.attach(msg_image)
+    except OSError:
+        logger.warning("Repanier logo not found at %s", logo_path)
+
+
+def wrap_email_html(html_body):
+    """Wrap a mail body in a simple email-safe HTML shell (inline styles,
+    table layout, 600px card with a header band showing the group name)."""
+    from django.utils.html import escape
+
+    group_name = escape(settings.REPANIER_SETTINGS_GROUP_NAME)
+    return (
+        '<!DOCTYPE html><html><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1"></head>'
+        '<body style="margin:0;padding:0;background-color:#f4f6f8;">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="background-color:#f4f6f8;padding:24px 0;">'
+        "<tr><td align=\"center\">"
+        '<table role="presentation" width="600" cellpadding="0" cellspacing="0" '
+        'style="max-width:600px;width:100%;background-color:#ffffff;'
+        'border-radius:8px;overflow:hidden;">'
+        '<tr><td style="background-color:#198754;padding:12px 24px;">'
+        '<table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+        '<td style="vertical-align:middle;">'
+        f'<img src="cid:{REPANIER_LOGO_CID}" width="36" height="36" alt="Repanier" '
+        'style="display:block;border-radius:8px;">'
+        "</td>"
+        '<td style="vertical-align:middle;padding-left:12px;color:#ffffff;'
+        'font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;">'
+        + group_name +
+        "</td></tr></table></td></tr>"
+        '<tr><td style="padding:24px;font-family:Arial,Helvetica,sans-serif;'
+        'font-size:15px;line-height:1.5;color:#212529;">'
+        + html_body +
+        "</td></tr></table></td></tr></table></body></html>"
+    )
+
 
 def in_customer_language(function):
     """Speak the language of the customer during the whole build and
@@ -68,19 +124,11 @@ class RepanierEmail(EmailMultiAlternatives):
         recipients = dict.fromkeys(
             address.strip() for address in self.to + self.cc + self.bcc if address.strip()
         )
-        if settings.DEBUG and not settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO:
-            logger.debug(
-                "email not send (DEBUG and no REPANIER_SETTINGS_BCC_ALL_EMAIL_TO)"
-            )
-            return set()
-
         sent = set()
         for address in recipients:
             result = self._send_email_with_unsubscribe(email_to=address)
             if result:
                 sent.add(address)
-            if settings.DEBUG and result is not None:
-                break
         return sent
 
     def _ensure_email_log(self, customer, email_to):
@@ -110,13 +158,17 @@ class RepanierEmail(EmailMultiAlternatives):
         self.reply_to = [settings.REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO]
         self.alternatives = []
 
+        attach_repanier_logo(self)
         customer = Customer.get_customer_from_valid_email(email_to)
         if customer is not None:
             if self.send_even_if_unsubscribed or customer.subscribe_to_email:
                 if self.show_customer_may_unsubscribe:
                     self.attach_alternative(
-                        "{}{}".format(
-                            self.html_body, customer.get_html_unsubscribe_mail_footer()
+                        wrap_email_html(
+                            "{}{}".format(
+                                self.html_body,
+                                customer.get_html_unsubscribe_mail_footer(),
+                            )
                         ),
                         "text/html",
                     )
@@ -124,11 +176,11 @@ class RepanierEmail(EmailMultiAlternatives):
                         "List-Unsubscribe"
                     ] = customer.get_html_list_unsubscribe()
                 else:
-                    self.attach_alternative(self.html_body, "text/html")
+                    self.attach_alternative(wrap_email_html(self.html_body), "text/html")
             else:
                 return
         else:
-            self.attach_alternative(self.html_body, "text/html")
+            self.attach_alternative(wrap_email_html(self.html_body), "text/html")
 
         email_send = False
         # Email subject *must not* contain newlines
@@ -145,28 +197,11 @@ class RepanierEmail(EmailMultiAlternatives):
                 time.sleep(1 + int(random() * 3))
             attempt_counter += 1
             try:
-                if settings.DEBUG:
-                    if settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO:
-                        self.to = [settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO]
-                        subject_save = self.subject
-                        self.subject = "<{}>, subject : <{}>".format(
-                            email_to, self.subject
-                        )
-                        if email_log is None:
-                            email_log = self._ensure_email_log(customer, email_to)
-                        email_send = bool(self.send())
-                        self.subject = subject_save
-                        logger.debug(
-                            "email send only to REPANIER_SETTINGS_BCC_ALL_EMAIL_TO (DEBUG)"
-                        )
-                    else:
-                        pass
-                else:
-                    if settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO:
-                        self.bcc = [settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO]
-                    if email_log is None:
-                        email_log = self._ensure_email_log(customer, email_to)
-                    email_send = bool(self.send())
+                if settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO:
+                    self.bcc = [settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO]
+                if email_log is None:
+                    email_log = self._ensure_email_log(customer, email_to)
+                email_send = bool(self.send())
             except Exception as error_str:
                 last_error = error_str
                 logger.error("################################## send_email error")
@@ -300,40 +335,24 @@ class RepanierEmail(EmailMultiAlternatives):
     @classmethod
     def send_email_to_who(cls, is_email_send=True, board=False):
         if is_email_send or board:
-            if settings.DEBUG:
-                if settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO:
+            if is_email_send:
+                if board:
                     return (
                         True,
                         _(
-                            "Debug mode with REPANIER_SETTINGS_BCC_ALL_EMAIL_TO. This email will be sent to: {}"
-                        ).format(settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO),
+                            "This email will be sent to the preparation team and the staff."
+                        ),
                     )
                 else:
                     return (
-                        False,
+                        True,
                         _(
-                            "Debug mode without REPANIER_SETTINGS_BCC_ALL_EMAIL_TO : No email will be sent."
+                            "This email will be sent to customers or producers depending of the case."
                         ),
                     )
             else:
-                if is_email_send:
-                    if board:
-                        return (
-                            True,
-                            _(
-                                "This email will be sent to the preparation team and the staff."
-                            ),
-                        )
-                    else:
-                        return (
-                            True,
-                            _(
-                                "This email will be sent to customers or producers depending of the case."
-                            ),
-                        )
-                else:
-                    if board:
-                        return True, _("This email will be sent to the staff.")
+                if board:
+                    return True, _("This email will be sent to the staff.")
         return False, _("No email will be sent.")
 
     def _send_error(self, subject, error_str):

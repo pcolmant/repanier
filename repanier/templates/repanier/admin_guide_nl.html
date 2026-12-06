@@ -459,6 +459,7 @@
 
         <h3>Tags in e-mailsjablonen</h3>
         <p>E-mailsjablonen worden geconfigureerd in <strong>Configuratie</strong>. Tags tussen <code>&#123;&#123; ... &#125;&#125;</code> worden automatisch door Repanier vervangen bij verzending. Je kan ze in de tekst plaatsen om het bericht te personaliseren. Voor gevorderde gevallen kan je ook voorwaarden gebruiken, bijvoorbeeld <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+        <p><strong>Optionele tags:</strong> als een tag ontbreekt in het sjabloon, wordt het bijbehorende blok automatisch op de standaardplaats in de openingsmail ingevoegd, in deze volgorde: knop "Bestel nu", herinneringsblok, handtekening (het taakblok staat bovenaan de mail). Om een blok te verplaatsen, plaats je de tag gewoon op de gewenste plek in het sjabloon.</p>
 
         <h4>Openingsmail van bestellingen</h4>
         <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Wat het toont</th><th>Gebruiksvoorbeeld</th></tr></thead><tbody>
@@ -468,7 +469,8 @@
           <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Detail van aangeboden producten.</td><td>De productlijst onder het openingsbericht toevoegen.</td></tr>
           <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>Nieuwe producten of recente items.</td><td>"Nieuw: &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
           <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Automatische sluitingsdatum en -tijd, indien geconfigureerd.</td><td>"Bestel vóór &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
-          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Link om een herinnering te activeren, als de herinneringsfunctie actief is.</td><td>"Herinnering nodig? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Knop "Bestel nu" (link naar de bestelpagina van de permanence).</td><td>Standaard vóór het herinneringsblok en de handtekening geplaatst.</td></tr>
+          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Herinneringsblok: sluitingsdatum en knop "Herinner me vóór de sluiting". Heeft de permanence geen automatische sluiting, dan wordt dit blok vervangen door de knop "Bestel nu".</td><td>Standaard vóór de handtekening geplaatst.</td></tr>
           <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Herinnering aan taken/permanences waarvoor het lid ingeschreven is.</td><td>Automatisch tonen "Je bent ingeschreven voor onthaal".</td></tr>
           <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Geconfigureerde team-/coördinatorhandtekening.</td><td>De mail afsluiten met &#123;&#123; signature &#125;&#125;.</td></tr>
         </tbody></table>
@@ -500,6 +502,7 @@
 
         <h4>Mail aan voorbereidingsteam</h4>
         <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Wat het toont</th><th>Gebruiksvoorbeeld</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Knop "Bestellijsten (xlsx)": ondertekende link naar de pagina met de voorbereidingslijsten (verloopt 30 dagen nadat de lijst beschikbaar is gesteld). De mail bevat geen bijlage meer.</td><td>"Voorbereidingslijst: &#123;&#123; exports_link &#125;&#125;"</td></tr>
           <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link naar de betrokken permanence.</td><td>"Voorbereiding voor &#123;&#123; permanence_link &#125;&#125;."</td></tr>
           <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Samenstelling van het ingeschreven team.</td><td>"Team: &#123;&#123; board_composition &#125;&#125;."</td></tr>
           <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Teamsamenstelling met beschrijvingen/details.</td><td>Taken en voorbereidingsinstructies tonen.</td></tr>

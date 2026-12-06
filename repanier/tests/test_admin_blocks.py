@@ -202,11 +202,13 @@ class StatusBlockTest(TestCase):
     def test_stable_status_polls_nothing(self):
         html = self.stable.get_html_status_display()
         self.assertIn("wrap-text", html)
-        # Only the page-reload check for the staff member who launched the task
-        self.assertIn(
-            "repanier_trigger_reload_{}".format(self.stable.id), html
-        )
+        # Stable status: no polling div and no sessionStorage marker anymore.
+        # The page reload is now handled by the polling loop itself (see
+        # permanence_status_block.html): when the polled result no longer
+        # contains the polling div, the page reloads.
         self.assertNotIn("id_get_status_", html)
+        self.assertNotIn("repanier_trigger_reload_", html)
+        self.assertNotIn("sessionStorage", html)
 
     def test_status_under_refresh_polls_the_ajax_endpoint(self):
         html = self.refreshing.get_html_status_display()
@@ -216,3 +218,6 @@ class StatusBlockTest(TestCase):
             html,
         )
         self.assertIn("django.jQuery", html)
+        # The polling loop reloads the page once the job is done (polled
+        # result without the polling div).
+        self.assertIn("window.location.reload()", html)

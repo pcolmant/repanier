@@ -554,6 +554,7 @@
 
         <h3>Balises dans les modèles de mails</h3>
         <p>Les modèles de mails se configurent dans <strong>Configuration</strong>. Les balises entre <code>&#123;&#123; ... &#125;&#125;</code> sont remplacées automatiquement par Repanier au moment de l'envoi. Vous pouvez les placer dans le texte pour personnaliser le message. Pour les cas avancés, vous pouvez aussi utiliser des conditions, par exemple <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+        <p><strong>Balises optionnelles :</strong> si une balise est absente du modèle, le bloc correspondant est placé automatiquement par défaut dans le mail d'ouverture, dans l'ordre : bouton « Passer ma commande maintenant », bloc de rappel, signature (le bloc des tâches est placé en haut du mail). Pour déplacer un bloc, placez simplement sa balise à l'endroit voulu dans le modèle.</p>
 
         <h4>Mail d'ouverture des commandes</h4>
         <table class="table table-sm table-bordered">
@@ -565,7 +566,8 @@
             <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Détail des produits proposés.</td><td>Ajouter la liste des produits sous le message d'ouverture.</td></tr>
             <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>Nouveaux produits ou éléments récents.</td><td>"Nouveautés : &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
             <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Date et heure de clôture automatique, si configurée.</td><td>"Commandez avant &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
-            <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Lien pour activer un rappel, si la fonction de rappel est active.</td><td>"Besoin d'un rappel ? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+            <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Bouton « Passer ma commande maintenant » (lien vers la page de commande de la permanence).</td><td>Placé par défaut avant le bloc de rappel et la signature.</td></tr>
+            <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Bloc de rappel : date de clôture et bouton « Me rappeler avant la clôture ». Si la permanence n'a pas de clôture automatique, ce bloc est remplacé par le bouton « Passer ma commande maintenant ».</td><td>Placé par défaut avant la signature.</td></tr>
             <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Rappel des tâches/permanences auxquelles le membre est inscrit.</td><td>Afficher automatiquement "Vous êtes inscrit à l'accueil".</td></tr>
             <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Signature configurée de l'équipe/coordinateur.</td><td>Terminer le mail par &#123;&#123; signature &#125;&#125;.</td></tr>
           </tbody>
@@ -606,6 +608,7 @@
         <table class="table table-sm table-bordered">
           <thead><tr><th>Balise</th><th>Ce qu'elle affiche</th><th>Exemple d'usage</th></tr></thead>
           <tbody>
+            <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Bouton « Listes de commandes (xlsx) » : lien signé vers la page des listes de préparation (expire 30 jours après la mise à disposition). Le mail ne contient plus de pièce jointe.</td><td>"Liste de préparation : &#123;&#123; exports_link &#125;&#125;"</td></tr>
             <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Lien vers la permanence concernée.</td><td>"Préparation pour &#123;&#123; permanence_link &#125;&#125;."</td></tr>
             <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Composition de l'équipe inscrite.</td><td>"Équipe : &#123;&#123; board_composition &#125;&#125;."</td></tr>
             <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Composition de l'équipe avec descriptions/détails.</td><td>Afficher les tâches et consignes de préparation.</td></tr>

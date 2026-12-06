@@ -508,6 +508,7 @@
 
         <h3>Etiquetas en las plantillas de correo</h3>
         <p>Las plantillas de correo se configuran en <strong>Configuración</strong>. Las etiquetas entre <code>&#123;&#123; ... &#125;&#125;</code> son reemplazadas automáticamente por Repanier en el momento del envío. Puede colocarlas en el texto para personalizar el mensaje. Para casos avanzados, también puede usar condiciones, por ejemplo <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+        <p><strong>Etiquetas opcionales:</strong> si falta una etiqueta en la plantilla, el bloque correspondiente se coloca automáticamente en la posición por defecto del correo de apertura, en este orden: botón «Pedir ahora», bloque de recordatorio, firma (el bloque de tareas se coloca al principio del correo). Para mover un bloque, basta con poner su etiqueta donde quieras en la plantilla.</p>
 
         <h4>Correo de apertura de pedidos</h4>
         <table class="table table-sm table-bordered">
@@ -519,7 +520,8 @@
             <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Detalle de los productos ofrecidos.</td><td>Añadir la lista de productos bajo el mensaje de apertura.</td></tr>
             <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>Nuevos productos o elementos recientes.</td><td>"Novedades: &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
             <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Fecha y hora de cierre automático, si está configurado.</td><td>"Pida antes de &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
-            <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Enlace para activar un recordatorio, si la función está activa.</td><td>"¿Necesita un recordatorio? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+            <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Botón «Pedir ahora» (enlace a la página de pedido de la permanencia).</td><td>Se coloca por defecto antes del bloque de recordatorio y la firma.</td></tr>
+            <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Bloque de recordatorio: fecha de cierre y botón «Recordarme antes del cierre». Si la permanencia no tiene cierre automático, este bloque se sustituye por el botón «Pedir ahora».</td><td>Se coloca por defecto antes de la firma.</td></tr>
             <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Recordatorio de tareas/permanencias en las que el socio está inscrito.</td><td>Mostrar automáticamente "Está inscrito en la recepción".</td></tr>
             <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Firma del equipo/coordinador configurada.</td><td>Terminar el correo con &#123;&#123; signature &#125;&#125;.</td></tr>
           </tbody>
@@ -560,6 +562,7 @@
         <table class="table table-sm table-bordered">
           <thead><tr><th>Etiqueta</th><th>Qué muestra</th><th>Ejemplo de uso</th></tr></thead>
           <tbody>
+            <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Botón «Listas de pedidos (xlsx)»: enlace firmado a la página de listas de preparación (caduca 30 días después de la puesta a disposición de la lista). El correo ya no lleva archivo adjunto.</td><td>"Lista de preparación: &#123;&#123; exports_link &#125;&#125;"</td></tr>
             <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Enlace a la permanencia correspondiente.</td><td>"Preparación para &#123;&#123; permanence_link &#125;&#125;."</td></tr>
             <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Composición del equipo inscrito.</td><td>"Equipo: &#123;&#123; board_composition &#125;&#125;."</td></tr>
             <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Composición del equipo con descripciones/detalles.</td><td>Mostrar tareas e instrucciones de preparación.</td></tr>

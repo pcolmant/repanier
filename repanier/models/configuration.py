@@ -545,6 +545,9 @@ class Configuration(models.Model):
             Nouveauté(s) :<br />
             {{ offer_recent_detail }}{% endif %}<br />
             <br />
+            {{ exports_link }}<br />
+            <br />
+            {{ reminder_link }}
             {{ signature }}
             """
         self.order_customer_mail_v2 = """
@@ -570,7 +573,7 @@ class Configuration(models.Model):
         self.order_staff_mail_v2 = """
             Cher/Chère membre de l'équipe de préparation,<br>
             <br>
-            En pièce jointe vous trouverez la liste de préparation pour la {{ permanence_link }}.<br>
+            La liste de préparation de la {{ permanence_link }} est disponible ici : {{ exports_link }}.<br>
             <br>
             L'équipe de préparation est composée de :<br>
             {{ board_composition_and_description }}<br>

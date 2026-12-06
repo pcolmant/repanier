@@ -20,7 +20,8 @@ msgstr ""
 
 #: static/repanier/js/admin/confirm_exit.js:52
 msgid "New information not saved. Do you wish to leave the page?"
-msgstr "Les modifications ne sont pas sauvegardées. Voulez-vous quitter la page ?"
+msgstr ""
+"Les modifications ne sont pas sauvegardées. Voulez-vous quitter la page ?"
 
 #: static/repanier/js/admin/confirm_purchase.js:5
 msgid "✓🔐"

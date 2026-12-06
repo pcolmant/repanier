@@ -221,6 +221,12 @@ class PermanenceInPreparationAdmin(SaleAdmin):
     def open_order(self, request, permanence_id, permanence=None):
         if "apply" in request.POST or "apply-wo-mail" in request.POST:
             send_mail = not ("apply-wo-mail" in request.POST)
+            # Set the "waiting" status synchronously, BEFORE starting the
+            # background thread: the changelist rendered after the redirect
+            # must already show the spinner/polling block (it is never cached).
+            permanence.set_status(
+                old_status=SaleStatus.PLANNED, new_status=SaleStatus.WAIT_FOR_OPEN
+            )
             # open_order(permanence.id, send_mail)
             start_background_task(
                 f"open-order-{permanence.id}",
@@ -344,6 +350,14 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 self.message_user(request, user_message, user_message_level)
                 return HttpResponseRedirect(self.get_redirect_to_change_list_url())
             send_mail = not ("apply-wo-mail" in request.POST)
+            # Set the "waiting" status synchronously, BEFORE starting the
+            # background thread (see open_order above).
+            permanence.set_status(
+                old_status=SaleStatus.OPENED,
+                new_status=SaleStatus.WAIT_FOR_CLOSED,
+                everything=everything,
+                deliveries_id=deliveries_to_be_send,
+            )
             # close_order(permanence.id, everything, deliveries_to_be_send, send_mail)
             start_background_task(
                 f"close-order-{permanence.id}",
@@ -836,5 +850,4 @@ class PermanenceInPreparationAdmin(SaleAdmin):
     class Media:
         js = (
             "admin/js/jquery.init.js",
-            get_repanier_static_name("js/admin/reload_after_task.js"),
         )

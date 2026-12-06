@@ -458,6 +458,7 @@
 
         <h3>Tag nei modelli email</h3>
         <p>I modelli email si configurano in <strong>Configurazione</strong>. I tag tra <code>&#123;&#123; ... &#125;&#125;</code> vengono sostituiti automaticamente da Repanier al momento dell'invio. Potete inserirli nel testo per personalizzare il messaggio. Per casi avanzati, potete anche usare condizioni, ad esempio <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+        <p><strong>Tag opzionali:</strong> se un tag manca nel modello, il blocco corrispondente viene inserito automaticamente nella posizione predefinita nell'email di apertura, in questo ordine: pulsante "Ordina ora", blocco promemoria, firma (il blocco attività è in cima all'email). Per spostare un blocco, basta mettere il tag dove lo si desidera nel modello.</p>
 
         <h4>Email di apertura ordini</h4>
         <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Cosa mostra</th><th>Esempio d'uso</th></tr></thead><tbody>
@@ -467,7 +468,8 @@
           <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Dettaglio dei prodotti offerti.</td><td>Aggiungere l'elenco prodotti sotto il messaggio di apertura.</td></tr>
           <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>Nuovi prodotti o elementi recenti.</td><td>"Novità: &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
           <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Data e ora di chiusura automatica, se configurate.</td><td>"Ordinate entro &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
-          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Link per attivare un promemoria, se la funzione è attiva.</td><td>"Serve un promemoria? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+          <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Pulsante "Ordina ora" (link alla pagina d'ordine della permanence).</td><td>Inserito di default prima del blocco promemoria e della firma.</td></tr>
+          <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Blocco promemoria: data di chiusura e pulsante "Ricordami prima della chiusura". Se la permanence non ha chiusura automatica, questo blocco è sostituito dal pulsante "Ordina ora".</td><td>Inserito di default prima della firma.</td></tr>
           <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Promemoria dei compiti/permanenze a cui il socio è iscritto.</td><td>Mostrare automaticamente "Sei iscritto all'accoglienza".</td></tr>
           <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Firma team/coordinatore configurata.</td><td>Chiudere l'email con &#123;&#123; signature &#125;&#125;.</td></tr>
         </tbody></table>
@@ -499,6 +501,7 @@
 
         <h4>Email al team di preparazione</h4>
         <table class="table table-sm table-bordered"><thead><tr><th>Tag</th><th>Cosa mostra</th><th>Esempio d'uso</th></tr></thead><tbody>
+          <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>Pulsante "Elenchi ordini (xlsx)": link firmato alla pagina degli elenchi di preparazione (scade 30 giorni dopo la messa a disposizione dell'elenco). L'email non contiene più allegati.</td><td>"Elenco di preparazione: &#123;&#123; exports_link &#125;&#125;"</td></tr>
           <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link alla permanenza interessata.</td><td>"Preparazione per &#123;&#123; permanence_link &#125;&#125;."</td></tr>
           <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Composizione del team iscritto.</td><td>"Team: &#123;&#123; board_composition &#125;&#125;."</td></tr>
           <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Composizione del team con descrizioni/dettagli.</td><td>Mostrare compiti e istruzioni di preparazione.</td></tr>

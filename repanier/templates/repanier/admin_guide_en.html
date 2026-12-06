@@ -508,6 +508,7 @@
 
         <h3>Tags in mail templates</h3>
         <p>Mail templates are configured in <strong>Configuration</strong>. Tags between <code>&#123;&#123; ... &#125;&#125;</code> are automatically replaced by Repanier at sending time. You can place them in the text to personalise the message. For advanced cases, you can also use conditions, for example <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
+        <p><strong>Optional tags:</strong> if a tag is missing from the template, the corresponding block is automatically placed by default in the opening mail, in this order: "Place my order now" button, reminder block, signature (the task block is placed at the top of the mail). To move a block, just place its tag where you want it in the template.</p>
 
         <h4>Order opening mail</h4>
         <table class="table table-sm table-bordered">
@@ -519,7 +520,8 @@
             <tr><td><code>&#123;&#123; offer_detail &#125;&#125;</code></td><td>Detail of offered products.</td><td>Add the product list under the opening message.</td></tr>
             <tr><td><code>&#123;&#123; offer_recent_detail &#125;&#125;</code></td><td>New products or recent items.</td><td>"New: &#123;&#123; offer_recent_detail &#125;&#125;".</td></tr>
             <tr><td><code>&#123;&#123; closing_datetime &#125;&#125;</code></td><td>Automatic closing date and time, if configured.</td><td>"Order before &#123;&#123; closing_datetime &#125;&#125;."</td></tr>
-            <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Link to activate a reminder, if reminder feature is active.</td><td>"Need a reminder? &#123;&#123; reminder_link &#125;&#125;".</td></tr>
+            <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>"Place my order now" button (link to the permanence order page).</td><td>Placed by default above the reminder block and the signature.</td></tr>
+            <tr><td><code>&#123;&#123; reminder_link &#125;&#125;</code></td><td>Reminder block: closing date and "Remind me before closing" button. If the permanence has no automatic closing, this block is replaced by the "Place my order now" button.</td><td>Placed by default above the signature.</td></tr>
             <tr><td><code>&#123;&#123; permanence_board_reminder &#125;&#125;</code></td><td>Reminder of tasks/permanences the member is registered for.</td><td>Automatically display "You are registered for reception".</td></tr>
             <tr><td><code>&#123;&#123; signature &#125;&#125;</code></td><td>Configured team/coordinator signature.</td><td>End the mail with &#123;&#123; signature &#125;&#125;.</td></tr>
           </tbody>
@@ -560,6 +562,7 @@
         <table class="table table-sm table-bordered">
           <thead><tr><th>Tag</th><th>What it displays</th><th>Usage example</th></tr></thead>
           <tbody>
+            <tr><td><code>&#123;&#123; exports_link &#125;&#125;</code></td><td>"Order lists (xlsx)" button: signed link to the preparation lists page (expires 30 days after the list was made available). The mail no longer contains an attachment.</td><td>"Preparation list: &#123;&#123; exports_link &#125;&#125;"</td></tr>
             <tr><td><code>&#123;&#123; permanence_link &#125;&#125;</code></td><td>Link to the concerned permanence.</td><td>"Preparation for &#123;&#123; permanence_link &#125;&#125;."</td></tr>
             <tr><td><code>&#123;&#123; board_composition &#125;&#125;</code></td><td>Composition of the registered team.</td><td>"Team: &#123;&#123; board_composition &#125;&#125;."</td></tr>
             <tr><td><code>&#123;&#123; board_composition_and_description &#125;&#125;</code></td><td>Team composition with descriptions/details.</td><td>Show tasks and preparation instructions.</td></tr>

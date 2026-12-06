@@ -147,6 +147,17 @@ class Permanence(models.Model):
         size=SIZE_L,
     )
     gauge = models.IntegerField(default=0, editable=False)
+    export_xlsx = models.CharField(
+        _("Order list export (xlsx)"),
+        max_length=255,
+        default=EMPTY_STRING,
+        blank=True,
+        editable=False,
+        help_text=_("Path relative to MEDIA_ROOT, generated once at closing."),
+    )
+    export_generated_on = models.DateTimeField(
+        _("Export generated on"), null=True, blank=True, default=None, editable=False
+    )
 
     @cached_property
     def get_producers_without_download(self):
@@ -1710,7 +1721,15 @@ class Permanence(models.Model):
                 progress = EMPTY_STRING
                 delay = 1000
             else:
-                progress = "{} ".format("◤◥◢◣"[self.gauge])
+                # Petit spinner CSS (anneau qui tourne) à la place des
+                # anciens caractères ◤◥◢◣
+                progress = mark_safe(
+                    '<span style="display:inline-block;width:13px;height:13px;'
+                    "border:2px solid #dee2e6;border-top-color:#198754;"
+                    'border-radius:50%;vertical-align:-2px;margin-right:6px;'
+                    'animation:repanier-spin 0.8s linear infinite;"></span>'
+                    "<style>@keyframes repanier-spin{to{transform:rotate(360deg)}}</style>"
+                )
                 self.gauge = (self.gauge + 1) % 4
                 delay = 500
             self.save(update_fields=["gauge"])

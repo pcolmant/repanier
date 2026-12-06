@@ -6312,3 +6312,39 @@ msgstr "Ventana de lectura (días) para el correo de apertura del pedido"
 
 msgid "A member who opened an email within this number of days is considered a reader."
 msgstr "Un miembro que haya abierto un correo dentro de este número de días se considera lector."
+
+msgid "Order list export (xlsx)"
+msgstr "Exportación de la lista de pedidos (xlsx)"
+
+msgid "Path relative to MEDIA_ROOT, generated once at closing."
+msgstr "Ruta relativa a MEDIA_ROOT, generada una vez al cerrar."
+
+msgid "Export generated on"
+msgstr "Exportación generada el"
+
+msgid "Order lists"
+msgstr "Listas de pedidos"
+
+msgid "Download the order list (xlsx)"
+msgstr "Descargar la lista de pedidos (xlsx)"
+
+msgid "This link expires 30 days after the order list was made available."
+msgstr "Este enlace caduca 30 días después de la puesta a disposición de la lista de pedidos."
+
+msgid "The order list is generated at order closing and will be available here."
+msgstr "La lista de pedidos se genera al cerrar el pedido y estará disponible aquí."
+
+msgid "Invalid or expired export link."
+msgstr "Enlace de exportación no válido o caducado."
+
+msgid "No export available for this order."
+msgstr "No hay exportación disponible para este pedido."
+
+msgid "Export file not found."
+msgstr "Archivo de exportación no encontrado."
+
+msgid "Order lists (xlsx)"
+msgstr "Listas de pedidos (xlsx)"
+
+msgid "Access the preparation lists to do my task"
+msgstr "Acceder a las listas de preparación para hacer mi tarea"

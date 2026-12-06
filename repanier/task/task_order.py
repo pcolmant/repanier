@@ -48,11 +48,15 @@ def open_order(permanence_id, send_mail=True):
             old_status=SaleStatus.PLANNED, new_status=SaleStatus.WAIT_FOR_OPEN
         )
     except ValueError:
-        logger.info(
-            "Skipping duplicate or stale open-order task for permanence %s",
-            permanence_id,
-        )
-        return
+        # The admin view may already have set WAIT_FOR_OPEN synchronously
+        # before starting this thread.
+        permanence.refresh_from_db(fields=["status"])
+        if permanence.status != SaleStatus.WAIT_FOR_OPEN:
+            logger.info(
+                "Skipping duplicate or stale open-order task for permanence %s",
+                permanence_id,
+            )
+            return
 
     # Create offer items which can be purchased depending on selection in the admin
     producers_in_this_permanence = Producer.objects.filter(
@@ -200,9 +204,10 @@ def close_order(permanence_id, everything=True, deliveries_id=(), send_mail=True
     # Be careful : use permanece_id, deliveries_id, ... and not objects
     # for the "thread" processing
 
-    permanence = Permanence.objects.filter(
-        id=permanence_id, status=SaleStatus.OPENED
-    ).first()
+    # No status filter here: the admin view may already have set
+    # WAIT_FOR_CLOSED synchronously before starting this thread (the
+    # ValueError guard below then lets the task proceed).
+    permanence = Permanence.objects.filter(id=permanence_id).first()
     if permanence is None:
         return
     if permanence.with_delivery_point:
@@ -217,11 +222,15 @@ def close_order(permanence_id, everything=True, deliveries_id=(), send_mail=True
             deliveries_id=deliveries_id,
         )
     except ValueError:
-        logger.info(
-            "Skipping duplicate or stale close-order task for permanence %s",
-            permanence_id,
-        )
-        return
+        # The admin view may already have set WAIT_FOR_CLOSED synchronously
+        # before starting this thread.
+        permanence.refresh_from_db(fields=["status"])
+        if permanence.status != SaleStatus.WAIT_FOR_CLOSED:
+            logger.info(
+                "Skipping duplicate or stale close-order task for permanence %s",
+                permanence_id,
+            )
+            return
     permanence.close_order(
         everything=everything, deliveries_id=deliveries_id, send_mail=send_mail
     )

@@ -14,7 +14,7 @@ from repanier.const import (
     EMPTY_STRING,
 )
 from repanier.const import EmailNature
-from repanier.email.email import RepanierEmail
+from repanier.email.email import RepanierEmail, attach_repanier_logo, wrap_email_html
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.tools import get_repanier_template_name
@@ -90,7 +90,8 @@ class AuthRepanierSetPasswordForm(SetPasswordForm):
                 to_email,
             ],
         )
-        email_message.attach_alternative(html_body, "text/html")
+        attach_repanier_logo(email_message)
+        email_message.attach_alternative(wrap_email_html(html_body), "text/html")
 
         email_message.send()
 

@@ -144,7 +144,6 @@ class ConfigurationAdmin(admin.ModelAdmin):
 
         if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
             ordering_mail_fields = (
-                "send_abstract_order_mail_to_customer",
                 "order_customer_mail_v2",
                 "cancel_order_customer_mail_v2",
                 "order_producer_mail_v2",
@@ -153,7 +152,6 @@ class ConfigurationAdmin(admin.ModelAdmin):
             )
         else:
             ordering_mail_fields = (
-                "send_abstract_order_mail_to_customer",
                 "order_customer_mail_v2",
                 "order_producer_mail_v2",
                 "send_order_mail_to_board",

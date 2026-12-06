@@ -3,7 +3,9 @@ from django import forms
 from django.contrib import admin
 from django.db import transaction
 from django.db.models import F
+from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
 
 from repanier.admin.inline_foreign_key_cache_mixin import InlineForeignKeyCacheMixin
 from repanier.const import EMPTY_STRING, SaleStatus
@@ -183,6 +185,14 @@ class SaleAdmin(admin.ModelAdmin):
 
     def get_redirect_to_change_list_url(self):
         return "{}{}".format(self.change_list_url, get_query_filters())
+
+    @method_decorator(never_cache)
+    def changelist_view(self, request, extra_context=None):
+        # The status block of a permanence being processed (background thread)
+        # polls display_status and reloads the page when done: the changelist
+        # must never be served from the page cache, otherwise the spinner
+        # never appears and the reload never fires.
+        return super().changelist_view(request, extra_context)
 
     def get_fields(self, request, permanence=None):
         fields = [

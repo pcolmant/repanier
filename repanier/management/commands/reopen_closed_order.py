@@ -167,6 +167,10 @@ class Command(BaseCommand):
             is_updated_on=now,
             automatic_closing_date=auto_closing_date_value,
             reminder_sent_at=reminder_sent_at_value,
+            # A reopened permanence must not serve a stale order list:
+            # the export is regenerated at the next closing.
+            export_xlsx="",
+            export_generated_on=None,
         )
 
         self.stdout.write(

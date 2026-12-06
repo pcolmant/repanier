@@ -5867,3 +5867,39 @@ msgstr "Leesvenster (dagen) voor de openingsmail"
 
 msgid "A member who opened an email within this number of days is considered a reader."
 msgstr "Een lid dat binnen dit aantal dagen een e-mail heeft geopend, wordt als lezer beschouwd."
+
+msgid "Order list export (xlsx)"
+msgstr "Export van de bestellijst (xlsx)"
+
+msgid "Path relative to MEDIA_ROOT, generated once at closing."
+msgstr "Pad relatief t.o.v. MEDIA_ROOT, eenmalig gegenereerd bij de sluiting."
+
+msgid "Export generated on"
+msgstr "Export gegenereerd op"
+
+msgid "Order lists"
+msgstr "Bestellijsten"
+
+msgid "Download the order list (xlsx)"
+msgstr "Bestellijst downloaden (xlsx)"
+
+msgid "This link expires 30 days after the order list was made available."
+msgstr "Deze link verstrijkt 30 dagen nadat de bestellijst beschikbaar is gesteld."
+
+msgid "The order list is generated at order closing and will be available here."
+msgstr "De bestellijst wordt bij de sluiting aangemaakt en is hier beschikbaar."
+
+msgid "Invalid or expired export link."
+msgstr "Ongeldige of verstreken exportlink."
+
+msgid "No export available for this order."
+msgstr "Geen export beschikbaar voor deze bestelling."
+
+msgid "Export file not found."
+msgstr "Exportbestand niet gevonden."
+
+msgid "Order lists (xlsx)"
+msgstr "Bestellijsten (xlsx)"
+
+msgid "Access the preparation lists to do my task"
+msgstr "Ga naar de voorbereidingslijsten om mijn taak uit te voeren"
