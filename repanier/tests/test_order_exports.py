@@ -164,9 +164,19 @@ class ClosingStaffMailTest(TestCase):
                     q_order=D("1"),
                     comment="",
                 )
+                from unittest.mock import patch
+
+                from openpyxl import Workbook
+
                 from repanier.email import email_order
 
-                email_order.email_order(permanence.id, everything=True)
+                # The xlsx content is irrelevant here: stub the generator so the
+                # test also runs on SQLite (CI), which has no DISTINCT ON fields.
+                with patch(
+                    "repanier.email.email_order.generate_customer_xlsx",
+                    lambda *a, **kw: (Workbook(), None),
+                ):
+                    email_order.email_order(permanence.id, everything=True)
 
                 permanence.refresh_from_db()
                 self.assertTrue(permanence.export_xlsx)
@@ -232,9 +242,15 @@ class ExportSaveFailureTest(TestCase):
                     q_order=D("1"),
                     comment="",
                 )
+                from openpyxl import Workbook
+
                 from repanier.email import email_order
 
+                # Stub the xlsx generator: SQLite (CI) has no DISTINCT ON fields.
                 with patch(
+                    "repanier.email.email_order.generate_customer_xlsx",
+                    lambda *a, **kw: (Workbook(), None),
+                ), patch(
                     "repanier.xlsx.export_file.save_permanence_export",
                     side_effect=OSError("disk full"),
                 ):
