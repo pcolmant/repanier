@@ -57,6 +57,10 @@ from repanier.views.accounting_exports_view import (
     accounting_exports,
 )
 from repanier.views.dashboard_view import dashboard_view
+from repanier.views.permanence_exports_view import (
+    permanence_export_download,
+    permanence_exports_view,
+)
 from repanier.views.preparation_view import (
     preparation_page,
     preparation_snapshot,
@@ -65,6 +69,16 @@ from repanier.views.preparation_view import (
 app_name = "repanier"
 # https://consideratecode.com/2018/05/02/django-2-0-url-to-path-cheatsheet/
 urlpatterns = [
+    path(
+        "permanence/<int:permanence_id>/exports/",
+        permanence_exports_view,
+        name="permanence_exports",
+    ),
+    path(
+        "permanence/<int:permanence_id>/exports/<str:token>/",
+        permanence_export_download,
+        name="permanence_export_download",
+    ),
     path(
         "permanence/<str:token>/prep/",
         preparation_page,

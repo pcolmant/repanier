@@ -1,0 +1,19 @@
+{% extends 'cms_page.html' %}
+{% load cms_tags sekizai_tags i18n l10n %}
+{% block sub_content %}
+    <div class="container py-3">
+        <h2>{% trans "Order lists" %} - {{ permanence }}</h2>
+        {% if has_export %}
+            <p>
+                <a class="btn btn-primary" href="{{ download_url }}">
+                    {% trans "Download the order list (xlsx)" %}
+                </a>
+            </p>
+            <p class="text-muted">
+                {% trans "This link expires 30 days after the order list was made available." %}
+            </p>
+        {% else %}
+            <p>{% trans "The order list is generated at order closing and will be available here." %}</p>
+        {% endif %}
+    </div>
+{% endblock %}

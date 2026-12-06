@@ -42,9 +42,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                 config, delivery_id, filename, permanence, order_responsible
             )
 
-            if settings.DEBUG:
-                # Send only the first email if in debug mode
-                break
 
     if not everything:
         abstract_ws = None
@@ -54,6 +51,28 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             permanence=permanence, deliveries_id=deliveries_id
         )
         if wb is not None:
+            # At least one order: persist the xlsx once (shared server, no
+            # attachment mailed) and send the exports page link instead.
+            from repanier.xlsx.export_file import (
+                exports_link_html,
+                save_permanence_export,
+            )
+
+            try:
+                save_permanence_export(permanence, wb, filename)
+            except Exception as error_str:
+                # A failing export file must not break the closing itself:
+                # the staff mail is still sent; the exports page will show
+                # that no list is available for this permanence.
+                logger.error(
+                    "save_permanence_export failed for permanence=%s: %s",
+                    permanence_id,
+                    error_str,
+                )
+            base_url = f"https://{settings.ALLOWED_HOSTS[0]}"
+            exports_link = exports_link_html(
+                permanence, base_url, _("Order lists (xlsx)")
+            )
             # At least one order
             order_staff_mail = config.order_staff_mail_v2
             order_staff_mail_subject = "{} - {}".format(
@@ -72,6 +91,7 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                             permanence,
                         )
                     ),
+                    "exports_link": exports_link,
                     "board_composition": board_composition,
                     "board_composition_and_description": board_composition,
                     "signature": order_responsible["html_signature"],
@@ -96,14 +116,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                 subject=order_staff_mail_subject,
                 html_body=html_body,
                 to=to_email,
-            )
-            buffer = BytesIO()
-            wb.save(buffer)
-            buffer.seek(0)
-            email.attach(
-                filename,
-                buffer.getvalue(),
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             )
             email.send_email()
 
@@ -175,7 +187,10 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                 to_email.append(producer.email3)
                 send_email = True
         if send_email:
-            to_email = list(set(to_email + order_responsible["to_email"]))
+            if not to_email:
+                # No producer email (e.g. minimum order value not reached):
+                # notify the order responsible only.
+                to_email = order_responsible["to_email"]
             email = RepanierEmail(
                 email_nature=EmailNature.ORDER,
                 permanence=permanence,
@@ -197,9 +212,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
 
             email.send_email()
 
-            if settings.DEBUG:
-                # Send only the first email if in debug mode
-                break
 
     if everything:
         # Orders send to our customers only if they don't have already received it
@@ -222,12 +234,9 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             )
         for customer in customer_set:
             export_order_2_1_customer(
-                customer, filename, permanence, order_responsible, abstract_ws
+                customer, filename, permanence, order_responsible
             )
 
-            if settings.DEBUG:
-                # Send only the first email if in debug mode
-                break
 
 
 def export_order_2_1_group(
@@ -320,11 +329,9 @@ def export_order_2_1_customer(
     filename,
     permanence,
     order_responsible=None,
-    abstract_ws=None,
     cancel_order=False,
 ):
     from repanier.apps import (
-        REPANIER_SETTINGS_SEND_ABSTRACT_ORDER_MAIL_TO_CUSTOMER,
         REPANIER_SETTINGS_CONFIG,
     )
 
@@ -417,12 +424,6 @@ def export_order_2_1_customer(
                 show_customer_may_unsubscribe=False,
                 send_even_if_unsubscribed=True,
             )
-            if (
-                    not cancel_order
-                    and REPANIER_SETTINGS_SEND_ABSTRACT_ORDER_MAIL_TO_CUSTOMER
-                    and abstract_ws is not None
-            ):
-                copy_worksheet(wb, abstract_ws)
             buffer = BytesIO()
             wb.save(buffer)
             buffer.seek(0)

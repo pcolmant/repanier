@@ -1,0 +1,78 @@
+import os
+
+from django.conf import settings
+from django.core import signing
+from django.urls import reverse
+
+EXPORT_TOKEN_SALT = "repanier-permanence-export"
+EXPORT_TOKEN_MAX_AGE = 30 * 24 * 3600  # 30 days, in seconds
+EXPORT_DIR = "exports"
+
+
+def export_storage_dir(permanence_id):
+    return os.path.join(settings.MEDIA_ROOT, EXPORT_DIR, str(permanence_id))
+
+
+def save_permanence_export(permanence, wb, filename):
+    """Persist the order xlsx once at closing time. Returns the stored path
+    relative to MEDIA_ROOT (what Permanence.export_xlsx keeps)."""
+    from django.utils import timezone
+
+    directory = export_storage_dir(permanence.id)
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, filename)
+    wb.save(path)
+    relative = os.path.join(EXPORT_DIR, str(permanence.id), filename)
+    permanence.export_xlsx = relative
+    permanence.export_generated_on = timezone.now()
+    permanence.save(update_fields=["export_xlsx", "export_generated_on"])
+    return relative
+
+
+def make_export_token(permanence):
+    signer = signing.TimestampSigner(salt=EXPORT_TOKEN_SALT)
+    return signer.sign(str(permanence.id))
+
+
+def resolve_export_token(token):
+    """Return the permanence id carried by a valid, non-expired token."""
+    signer = signing.TimestampSigner(salt=EXPORT_TOKEN_SALT)
+    try:
+        raw = signer.unsign(token, max_age=EXPORT_TOKEN_MAX_AGE)
+        return int(raw)
+    except (signing.BadSignature, signing.SignatureExpired, ValueError):
+        return None
+
+
+def permanence_exports_url(permanence):
+    return reverse("repanier:permanence_exports", args=(permanence.id,))
+
+
+def permanence_export_download_url(permanence):
+    return reverse(
+        "repanier:permanence_export_download",
+        args=(permanence.id, make_export_token(permanence)),
+    )
+
+
+def exports_link_html(permanence, base_url, label, tone="amber"):
+    from django.utils.html import format_html
+    from django.utils.safestring import mark_safe
+
+    if tone == "primary":
+        background_color, text_color = "#0d6efd", "#ffffff"
+    else:
+        # Tonalités ambrées du bloc « tâche » (fond #fff3cd, bordure #ffc107)
+        background_color, text_color = "#ffc107", "#664d03"
+    return mark_safe(
+        format_html(
+            '<a href="{}{}" style="display: inline-block; padding: 9px 16px; '
+            "background-color: {bg}; color: {fg}; text-decoration: none; "
+            'border-radius: 4px; font-weight: bold;">{}</a>',
+            base_url,
+            permanence_exports_url(permanence),
+            label,
+            bg=background_color,
+            fg=text_color,
+        )
+    )
