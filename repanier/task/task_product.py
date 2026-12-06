@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 
@@ -25,6 +27,9 @@ def admin_duplicate(product, producer):
     old_product_production_mode = product.production_mode.all()
     product.id = None
     product.reference = None
+    # technical_uuid is UNIQUE/NOT NULL on production databases
+    # (migrate_product_reference): never reuse the original product's uuid.
+    product.technical_uuid = uuid.uuid4()
     product.producer = producer
     product.long_name_v2 = new_long_name
     product.offer_description_v2 = EMPTY_STRING
