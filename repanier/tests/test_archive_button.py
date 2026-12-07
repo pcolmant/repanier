@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from django.contrib import admin
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from repanier.accounting_policy import AccountingPolicy
@@ -117,6 +117,9 @@ class ArchiveRowActionsTest(TestCase):
             )
 
 
+# SECURE_SSL_REDIRECT falls back to True (CI ini): the test client would
+# get a 301 to https instead of the view's response.
+@override_settings(SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
 class ArchiveViewTest(TestCase):
     @classmethod
     def setUpTestData(cls):
