@@ -290,6 +290,11 @@ class Configuration(models.Model):
         # cls.init_home_page(coordinator)
         config = Configuration.objects.filter(id=DECIMAL_ONE).first()
         if config is None:
+            # Restored or polluted databases may lack the id=1 row: reuse
+            # the existing configuration instead of running the first-time
+            # init (home page, footer alias...) again at every startup.
+            config = Configuration.objects.order_by("id").first()
+        if config is None:
             config = Configuration.objects.create(
                 group_name=settings.REPANIER_SETTINGS_GROUP_NAME,
                 name=PermanenceName.PERMANENCE,
@@ -386,20 +391,23 @@ class Configuration(models.Model):
 
         from cms.constants import X_FRAME_OPTIONS_DENY
         from cms import api
+        from cms.models import Page
         from djangocms_alias.constants import DEFAULT_STATIC_ALIAS_CATEGORY_NAME
         from djangocms_alias.models import Alias, AliasContent, Category
         from django.contrib.auth.models import Group
 
-        page = api.create_page(
-            title="{}".format(_("Home")),
-            soft_root=False,
-            template=settings.CMS_TEMPLATE_HOME,
-            language=settings.LANGUAGE_CODE,
-            parent=None,
-            xframe_options=X_FRAME_OPTIONS_DENY,
-            in_navigation=True,
-        )
-        page.set_as_homepage()
+        page = Page.objects.filter(is_home=True).first()
+        if page is None:
+            page = api.create_page(
+                title="{}".format(_("Home")),
+                soft_root=False,
+                template=settings.CMS_TEMPLATE_HOME,
+                language=settings.LANGUAGE_CODE,
+                parent=None,
+                xframe_options=X_FRAME_OPTIONS_DENY,
+                in_navigation=True,
+            )
+            page.set_as_homepage()
         placeholders = page.get_placeholders(settings.LANGUAGE_CODE)
         placeholder = placeholders.filter(slot="home-hero").first()
         api.add_plugin(
