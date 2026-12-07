@@ -1,4 +1,7 @@
-# FIRST LINE SKIPPED BY POLIB
+#msgid "The orders open immediately. Choose when the opening mail is sent:"
+msgstr "De bestellingen gaan onmiddellijk open. Kies wanneer de openingsmail wordt verzonden:"
+
+ FIRST LINE SKIPPED BY POLIB
 msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"

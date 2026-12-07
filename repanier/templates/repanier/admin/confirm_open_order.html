@@ -1,6 +1,20 @@
 {% extends "admin/change_form.html" %}
 {% load cms_tags menu_tags i18n l10n static %}
 
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        /* Slot buttons are <button> elements (their label differs from the
+           submitted value): give them the exact same chrome and height as
+           the admin submit inputs (base.css .button + forms.css height). */
+        #repanier_confirm_action_form .submit-row button {
+            height: 2.1875rem;
+            line-height: 0.9375rem;
+            margin: 0;
+        }
+    </style>
+{% endblock %}
+
 {% block breadcrumbs %}
     <div class="breadcrumbs">
         {% translate 'Manage' %}
@@ -16,17 +30,16 @@
         <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form">{% csrf_token %}
             <h1>{{ permanence }}</h1>
             <p>{% translate "Please confirm your open order request" %}</p>
+            {% if email_will_be_sent %}
+                <p>{% translate "The orders open immediately. Choose when the opening mail is sent:" %}</p>
+            {% endif %}
             <div class="submit-row">
-                {% if email_will_be_sent %}
-                    <input type="submit" name="apply-wo-mail"
-                           value="{% translate "Open now without sending any mail" %}" class="default">
-                    {% for slot in slot_buttons %}
-                    <button type="submit" name="apply-slot" value="{{ slot.value }}">{{ slot.label }}</button>
-                    {% endfor %}
-                {% else %}
-                    <input type="submit" name="apply-wo-mail"
-                           value="{% translate "Open now without sending any mail" %}" class="default">
-                {% endif %}
+                <input type="submit" name="apply-wo-mail"
+                       value="{% translate "Open now without sending any mail" %}" class="default">
+                {% for slot in slot_buttons %}
+                    <button type="submit" name="apply-slot" value="{{ slot.value }}"
+                            class="button">{{ slot.label }}</button>
+                {% endfor %}
                 <input type="submit" name="cancel" value="{% translate "No, cancel the action" %}">
             </div>
 
