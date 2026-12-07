@@ -326,3 +326,41 @@ class BatchCommandTest(TestCase):
         args = start_task.call_args[0]
         self.assertEqual(args[1].__name__, "open_order")
         self.assertEqual(args[2], permanence.id)
+
+
+
+class SingleLogoAttachmentTest(TestCase):
+    """Regression: the repanier logo must be attached once per sent mail,
+    not once per recipient (send_email loops on the same message object)."""
+
+    def test_logo_attached_once_for_many_recipients(self):
+        from repanier.email.email import REPANIER_LOGO_CID, RepanierEmail
+
+        recipients = []
+        for i in range(3):
+            user = User.objects.create_user(
+                username=f"reader{i}", email=f"reader{i}@example.com"
+            )
+            Customer.objects.create(
+                user=user, short_basket_name=f"reader{i}", may_order=True
+            )
+            recipients.append(user.email)
+
+        email = RepanierEmail(
+            subject="Opening",
+            html_body="<p>Les commandes sont ouvertes</p>",
+            to=recipients,
+            show_customer_may_unsubscribe=True,
+        )
+        sent = email.send_email()
+        self.assertEqual(sent, set(recipients))
+        self.assertEqual(len(mail.outbox), 3)
+        for message in mail.outbox:
+            logos = [
+                a
+                for a in message.attachments
+                if a.get("Content-ID") == f"<{REPANIER_LOGO_CID}>"
+            ]
+            self.assertEqual(
+                len(logos), 1, f"expected exactly one logo attachment, got {len(logos)}"
+            )

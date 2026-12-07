@@ -120,6 +120,10 @@ class RepanierEmail(EmailMultiAlternatives):
 
     def send_email(self):
         self.body = strip_tags(self.html_body)
+        # Attach the logo once for the whole message: _send_email_with_unsubscribe
+        # is called once per recipient on this same object, so attaching there
+        # would duplicate the logo (once per recipient).
+        attach_repanier_logo(self)
 
         recipients = dict.fromkeys(
             address.strip() for address in self.to + self.cc + self.bcc if address.strip()
@@ -158,7 +162,6 @@ class RepanierEmail(EmailMultiAlternatives):
         self.reply_to = [settings.REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO]
         self.alternatives = []
 
-        attach_repanier_logo(self)
         customer = Customer.get_customer_from_valid_email(email_to)
         if customer is not None:
             if self.send_even_if_unsubscribed or customer.subscribe_to_email:
