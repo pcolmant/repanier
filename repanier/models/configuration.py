@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from djangocms_text_ckeditor.fields import HTMLField
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from repanier.const import (
     AuthGroup, Currency, DECIMAL_ZERO, EMPTY_STRING, PermanenceName, AccountingMode
 )
@@ -380,6 +380,7 @@ class Configuration(models.Model):
         return coordinator
 
     @classmethod
+    @transaction.atomic
     def init_home_page(cls, coordinator):
         # Create and publish first web page
 

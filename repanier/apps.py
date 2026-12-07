@@ -94,3 +94,11 @@ class RepanierConfig(AppConfig):
             logger.error("##################################")
             logger.error(error_str)
             logger.error("##################################")
+        finally:
+            # Whatever happened above, do not leak the cached Site into
+            # processes that switch database afterwards: the test runner
+            # creates the test DB after apps.ready() and would otherwise
+            # see the dev/prod Site instead of example.com.
+            from django.contrib.sites.models import Site
+
+            Site.objects.clear_cache()
