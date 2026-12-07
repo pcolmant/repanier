@@ -393,6 +393,10 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 "email_will_be_sent": email_will_be_sent,
                 "email_will_be_sent_to": email_will_be_sent_to,
                 "slot_buttons": slot_buttons,
+                # A reopening (highest_status beyond OPENED, back to
+                # PLANNED): the note about members who already ordered
+                # is only relevant then.
+                "is_reopening": permanence.highest_status >= SaleStatus.OPENED,
             },
         )
 

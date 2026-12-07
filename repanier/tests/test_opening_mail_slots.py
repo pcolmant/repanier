@@ -111,6 +111,25 @@ class OpenOrderSlotViewTest(TestCase):
         self.assertLess(wo_pos, positions[0])
         self.assertIn('value="wo-mail" checked', html)
 
+    def test_confirm_page_hides_the_reopening_note_on_first_opening(self):
+        # highest_status is still PLANNED: first opening, the sentence
+        # about members who already ordered is not shown.
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn("repanier-confirm-note", html)
+        self.assertNotIn("repanier-confirm-note-reopening", html)
+
+    def test_confirm_page_shows_the_reopening_note_on_reopening(self):
+        # Back to PLANNED after an opening: the note is shown again.
+        Permanence.objects.filter(id=self.permanence.id).update(
+            highest_status=SaleStatus.OPENED
+        )
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn("repanier-confirm-note-reopening", html)
+
     def test_post_apply_with_slot_choice_persists_slot_and_does_not_send(self):
         slot = next_slot_occurrences()[0]
         iso = slot.astimezone(datetime.timezone.utc).isoformat()
