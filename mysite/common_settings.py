@@ -330,12 +330,18 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_FILE_PATH = DJANGO_SETTINGS_SESSION
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
+# HTTPS enforcement. Prod keeps the secure defaults (fallback=True); a dev
+# ini can set DJANGO_SETTINGS_SECURE_SSL_REDIRECT=False to click through the
+# site over plain http with runserver (cookies Secure are disabled too,
+# otherwise the browser would not send them over http).
+SECURE_SSL_REDIRECT = config.getboolean(
+    "DJANGO_SETTINGS", "DJANGO_SETTINGS_SECURE_SSL_REDIRECT", fallback=True
+)
+SESSION_COOKIE_SECURE = SECURE_SSL_REDIRECT
+CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT
 SECURE_HSTS_SECONDS = 1  # 3600 = 1 hour; 31536000 1 year
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
-SECURE_SSL_REDIRECT = True
 SECURE_REFERRER_POLICY = "same-origin"
 
 
