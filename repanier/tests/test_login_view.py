@@ -82,6 +82,9 @@ class LoginRedirectSanitizationTest(TestCase):
         self.assertEqual(response["Location"], "/")
 
 
+# The real site must stay https only, whatever the local ini says:
+# force the prod setting so this test also passes in DEV.
+@override_settings(SECURE_SSL_REDIRECT=True)
 class SslRedirectTest(TestCase):
     def test_http_requests_are_upgraded_to_https(self):
         # The next tests disable SECURE_SSL_REDIRECT only to observe what
