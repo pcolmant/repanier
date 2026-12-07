@@ -459,6 +459,14 @@
 
         > **Beispiel:** Ein Mitglied hat die Öffnungs-E-Mail nicht erhalten. Sie prüfen das E-Mail-Protokoll: Ist die E-Mail vorhanden, liegt das Problem wahrscheinlich beim Postfach des Mitglieds (Spam, falsche Adresse); fehlt sie, prüfen Sie Konfiguration oder Auslöser.
 
+        ### Eröffnungs-E-Mail: Wer erhält sie?
+
+        Die Eröffnungs-E-Mail einer Permanenz geht an **abonnierte** Mitglieder mit **Bestellrecht**, die nicht die Einkaufsgruppe vertreten, die den „**Leser**“-Filter bestehen (mindestens eine Eröffnungs-E-Mail in den letzten 180 Tagen geöffnet, oder Anmeldung in den letzten 60 Tagen, oder Beitritt in den letzten 90 Tagen, oder Aufgabe bei der Permanenz) und die **keine Bestellung auf die Permanenz nach deren letzter Öffnung** haben: Wer bereits bestellt hat, hat das aktuelle Angebot schon gesehen.
+
+        Mehrere Permanenzen, die im selben Slot (8:00 / 17:00) geöffnet werden, werden **zu einer einzigen E-Mail pro Mitglied zusammengeführt** (ein Block pro Permanenz). Der verzögerte Versand läuft über die geplante Aufgabe `send_opening_mail_batch`.
+
+        > **Meldung eines Mitglieds („Ich erhalte die Eröffnungs-E-Mails nicht mehr“):** prüfen Sie zuerst das E-Mail-Protokoll, dann die Ausnahmen des Mitglieds (frische Anmeldung, frischer Beitritt, Aufgabe bei der Permanenz), **bevor** Sie das E-Mail-Abo ändern.
+
         ### Automatischer Bestellschluss und Erinnerung
 
         Der automatische Schluss schließt Bestellungen zu einem geplanten Datum/Uhrzeit, ohne manuelles Eingreifen in letzter Minute. Er wird in **Konfiguration** eingestellt (automatische Schlusszeit und Erinnerungsverzögerung).

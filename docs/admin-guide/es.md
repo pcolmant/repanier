@@ -462,6 +462,14 @@
 
         > **Ejemplo:** un socio no recibió el correo de apertura. Consulta el registro de correos: si el correo está presente, el problema probablemente está en el buzón del socio (spam, dirección incorrecta); si está ausente, hay que verificar la configuración o el disparador de envío.
 
+        ### Correo de apertura: ¿quién lo recibe?
+
+        El correo de apertura de una permanencia se envía a los socios **suscritos** que **pueden encargar**, que no representan al grupo de compra, que superan el filtro «**lectores**» (al menos un correo de apertura abierto en los últimos 180 días, o conexión en los últimos 60 días, o alta en los últimos 90 días, o tarea en la permanencia) y que **no tienen ningún encargo en esa permanencia posterior a su última apertura**: un socio que ya encargó ya vio la oferta actual.
+
+        Varias permanencias abiertas en el mismo hueco (8:00 / 17:00) se **fusionan en un único correo por socio** (un bloque por permanencia). El envío diferido lo gestiona la tarea programada `send_opening_mail_batch`.
+
+        > **Si un socio dice que ya no recibe los correos de apertura:** consulte primero el registro de correos y luego las salidas del socio (conexión reciente, alta reciente, tarea en la permanencia) **antes** de tocar su suscripción.
+
         ### Cierre automático de pedidos y recordatorio
 
         El cierre automático cierra los pedidos a una fecha/hora prevista, sin intervención manual de último momento. Se configura en **Configuración** (hora de cierre automático y plazo de recordatorio).

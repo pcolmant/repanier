@@ -461,6 +461,14 @@
 
         > **Voorbeeld:** een lid ontving de openingsmail niet. Je controleert het e-maillogboek: als de e-mail aanwezig is, ligt het probleem waarschijnlijk bij de mailbox van het lid (spam, verkeerd adres); als hij afwezig is, controleer configuratie of verzendtrigger.
 
+        ### Openingsmail: wie ontvangt ze?
+
+        De openingsmail van een permanentie wordt gestuurd naar **geabonneerde** leden die **mogen bestellen**, die de aankoopgroep niet vertegenwoordigen, die door het «**lezers**»-filter geraken (minstens één openingsmail geopend in de laatste 180 dagen, of login in de laatste 60 dagen, of lid geworden in de laatste 90 dagen, of een taak bij de permanentie) en die **geen bestelling op die permanentie na de laatste opening** hebben: een lid dat al bestelde, zag het huidige aanbod al.
+
+        Meerdere permanenties die in hetzelfde venster (8:00 / 17:00) geopend worden, worden **samengevoegd tot één mail per lid** (één blok per permanentie). De uitgestelde verzending regelt de geplande taak `send_opening_mail_batch`.
+
+        > **Melding van een lid („ik ontvang de openingsmails niet meer“):** controleer eerst het e-maillogboek, dan de uitzonderingen van het lid (recente login, recent lidmaatschap, taak bij de permanentie) **vóór** u het mailabonnement wijzigt.
+
         ### Automatische sluiting van bestellingen en herinnering
 
         Automatische sluiting sluit bestellingen op een geplande datum/tijd, zonder manuele tussenkomst op het laatste moment. Ze wordt geconfigureerd in **Configuratie** (automatische sluitingstijd en herinneringsvertraging).

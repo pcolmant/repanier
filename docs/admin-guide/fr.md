@@ -453,6 +453,14 @@
 
         > **Exemple :** un membre n'a pas reçu le mail d'ouverture. Vous consultez le journal des emails : si l'email est présent, le problème vient plutôt de la boîte mail du membre (spam, adresse incorrecte) ; s'il est absent, il faut vérifier la configuration ou le déclenchement de l'envoi.
 
+        ### Mail d'ouverture : à qui est-il envoyé ?
+
+        Le mail d'ouverture d'une permanence est envoyé aux membres **abonnés** qui **peuvent commander**, qui ne représentent pas le groupe d'achat, qui passent le filtre « **lecteurs** » (au moins un mail d'ouverture ouvert dans les 180 derniers jours, ou une connexion dans les 60 derniers jours, ou une inscription dans les 90 derniers jours, ou une tâche sur la permanence), et qui **n'ont aucune commande sur cette permanence postérieure à sa dernière ouverture** : un membre qui a déjà commandé a déjà vu l'offre en cours.
+
+        Plusieurs permanences ouvertes sur le même créneau (8h00 / 17h00) sont **fusionnées en un seul mail par membre** (un bloc par permanence). L'envoi différé est assuré par la tâche planifiée `send_opening_mail_batch`.
+
+        > **Retour membre (« je ne reçois plus les mails d'ouverture »)** : consultez d'abord le journal des emails, puis les portes de sortie du membre (connexion récente, inscription récente, tâche sur la permanence) **avant** de modifier son abonnement aux mails.
+
         ### Fermeture automatique des commandes et rappel
 
         La fermeture automatique permet de clôturer les commandes à une date/heure prévue, sans intervention manuelle au dernier moment. Elle se configure dans **Configuration** (heure de clôture automatique et délai de rappel).

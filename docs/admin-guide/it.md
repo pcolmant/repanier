@@ -459,6 +459,14 @@
 
         > **Esempio:** un socio non ha ricevuto l'email di apertura. Controllate il registro email: se l'email è presente, il problema è probabilmente nella casella del socio (spam, indirizzo errato); se è assente, controllare configurazione o trigger di invio.
 
+        ### Email di apertura: a chi viene inviata?
+
+        L'email di apertura di una permanence viene inviata ai soci **abbonati** che **possono ordinare**, che non rappresentano il gruppo d'acquisto, che superano il filtro «**lettori**» (almeno un'email di apertura aperta negli ultimi 180 giorni, oppure accesso negli ultimi 60 giorni, oppure iscrizione negli ultimi 90 giorni, oppure un compito sulla permanence) e che **non hanno alcun ordine su quella permanence successivo alla sua ultima apertura**: un socio che ha già ordinato ha già visto l'offerta attuale.
+
+        Più permanenze aperte nello stesso slot (8:00 / 17:00) vengono **unite in un'unica email per socio** (un blocco per permanence). L'invio differito è gestito dall'attività pianificata `send_opening_mail_batch`.
+
+        > **Se un socio segnala di non ricevere più le aperture:** controlla prima il registro email, poi le vie d'uscita del socio (accesso recente, iscrizione recente, compito sulla permanence) **prima** di modificare il suo abbonamento alle email.
+
         ### Chiusura automatica degli ordini e promemoria
 
         La chiusura automatica chiude gli ordini a una data/ora prevista, senza intervento manuale all'ultimo momento. Si configura in **Configurazione** (ora di chiusura automatica e ritardo promemoria).
