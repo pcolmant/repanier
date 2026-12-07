@@ -204,6 +204,77 @@ class ClosingStaffMailTest(TestCase):
                 self.assertTrue(staff_mails)
 
 
+class ClosingTaskMemberMailTest(TestCase):
+    def test_closing_mail_to_task_member_has_amber_block_with_exports_link(self):
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                customer, producer, permanence, offer_item, product = (
+                    build_journey_to_send()
+                )
+                from unittest.mock import patch
+
+                from openpyxl import Workbook
+
+                from repanier import apps
+                from repanier.email import email_order
+                from repanier.models.lut import LUT_PermanenceRole
+                from repanier.models.permanenceboard import PermanenceBoard
+                from repanier.xlsx.export_file import permanence_exports_url
+
+                # A member enrolled to a task on this permanence
+                task_user = User.objects.create_user(
+                    username="task@example.com", email="task@example.com", password="x"
+                )
+                task_customer = Customer.objects.create(
+                    user=task_user, short_basket_name="Tacheur", may_order=True
+                )
+                role = LUT_PermanenceRole.objects.create(
+                    short_name_v2="1a. Le Buisson & Peter"
+                )
+                PermanenceBoard.objects.create(
+                    permanence=permanence, permanence_role=role, customer=task_customer
+                )
+
+                prev = apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD
+                apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = True
+                try:
+                    with patch(
+                        "repanier.email.email_order.generate_customer_xlsx",
+                        lambda *a, **kw: (Workbook(), None),
+                    ):
+                        email_order.email_order(permanence.id, everything=True)
+                finally:
+                    apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = prev
+
+                task_mails = [m for m in mail.outbox if m.to == [task_user.email]]
+                self.assertEqual(len(task_mails), 1)
+                html = (
+                    task_mails[0].alternatives[0][0]
+                    if task_mails[0].alternatives
+                    else task_mails[0].body
+                )
+                # The amber task block, with the member's own roles and the
+                # preparation-lists button (same as in the opening mail).
+                self.assertIn("#fff3cd", html)
+                self.assertIn("1a. Le Buisson &amp; Peter", html)
+                self.assertIn("Accéder aux listes de préparation pour faire ma tâche", html)
+                self.assertIn(permanence_exports_url(permanence), html)
+                # At closing, the "place your own order before closing"
+                # sentence is dropped from the block.
+                self.assertNotIn("N'oubliez pas de passer votre propre commande", html)
+                self.assertNotIn("Don't forget to place your own order", html)
+                # The shared mail to the order responsible keeps the exports
+                # link but carries no personal amber block.
+                responsible_mails = [m for m in mail.outbox if m.to == [customer.user.email]]
+                self.assertTrue(responsible_mails)
+                responsible_html = (
+                    responsible_mails[0].alternatives[0][0]
+                    if responsible_mails[0].alternatives
+                    else responsible_mails[0].body
+                )
+                self.assertNotIn("#fff3cd", responsible_html)
+
+
 class ReopenClearsExportTest(TestCase):
     def test_reopen_clears_export_fields(self):
         with tempfile.TemporaryDirectory() as media:

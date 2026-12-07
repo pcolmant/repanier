@@ -6387,6 +6387,9 @@ msgstr ""
 msgid "Several orders are now open"
 msgstr ""
 
+msgid "Registered task(s): %(roles)s."
+msgstr ""
+
 msgid "The orders open immediately. Choose when the opening mail is sent:"
 msgstr "Los pedidos se abren de inmediato. Elige cuándo se envía el correo de apertura:"
 

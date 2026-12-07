@@ -50,7 +50,7 @@ def _get_roles_by_customer(permanence_id):
     return roles_by_customer
 
 
-def _build_board_task_notice(roles, exports_button_html=""):
+def _build_board_task_notice(roles, exports_button_html="", at_closing=False):
     if not roles:
         return ""
     roles_label = ", ".join(roles)
@@ -60,6 +60,13 @@ def _build_board_task_notice(roles, exports_button_html=""):
             '<p style="margin: 10px 0 0 0;">{}</p>',
             exports_button_html,
         )
+    if at_closing:
+        # At closing, ordering is over: no "place your own order" sentence.
+        body = _("Registered task(s): %(roles)s.") % {"roles": roles_label}
+    else:
+        body = _(
+            "Registered task(s): %(roles)s. Don't forget to place your own order before closing."
+        ) % {"roles": roles_label}
     return format_html(
         '<div style="margin: 16px 0; padding: 12px 16px; '
         "background-color: #fff3cd; border-left: 4px solid #ffc107; "
@@ -73,10 +80,7 @@ def _build_board_task_notice(roles, exports_button_html=""):
         "{button}"
         "</div>",
         title=_("Reminder: you are registered for a task for this permanence!"),
-        body=_(
-            "Registered task(s): %(roles)s. Don't forget to place your own order before closing."
-        )
-        % {"roles": roles_label},
+        body=body,
         button=button_html,
     )
 

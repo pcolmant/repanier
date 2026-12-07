@@ -73,6 +73,13 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             exports_link = exports_link_html(
                 permanence, base_url, _("Order lists (xlsx)")
             )
+            # The amber button of the task block, same as in the opening mail.
+            exports_task_button = exports_link_html(
+                permanence,
+                base_url,
+                _("Access the preparation lists to do my task"),
+                tone="amber",
+            )
             # At least one order
             order_staff_mail = config.order_staff_mail_v2
             order_staff_mail_subject = "{} - {}".format(
@@ -82,42 +89,82 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             board_composition = permanence.get_html_board_composition()
 
             template = Template(order_staff_mail)
-            context = TemplateContext(
-                {
-                    "permanence_link": mark_safe(
-                        '<a href="https://{}{}">{}</a>'.format(
-                            settings.ALLOWED_HOSTS[0],
-                            permanence.get_order_url(),
-                            permanence,
-                        )
-                    ),
-                    "exports_link": exports_link,
-                    "board_composition": board_composition,
-                    "board_composition_and_description": board_composition,
-                    "signature": order_responsible["html_signature"],
-                }
+            permanence_link = mark_safe(
+                '<a href="https://{}{}">{}</a>'.format(
+                    settings.ALLOWED_HOSTS[0],
+                    permanence.get_order_url(),
+                    permanence,
+                )
             )
-            html_body = template.render(context)
+            base_context = {
+                "permanence_link": permanence_link,
+                "exports_link": exports_link,
+                "board_composition": board_composition,
+                "board_composition_and_description": board_composition,
+                "signature": order_responsible["html_signature"],
+            }
+            context = TemplateContext(base_context)
 
-            to_email = []
-
+            # Members enrolled to a task get their own closing mail, with the
+            # same amber task block as the opening mail (their roles + the
+            # preparation-lists button); at closing the "place your own
+            # order" sentence is dropped from the block.
             if REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD:
+                from repanier.email.email_offer import (
+                    _build_board_task_notice,
+                    _ensure_placeholder,
+                    _get_roles_by_customer,
+                )
+
+                roles_by_customer = _get_roles_by_customer(permanence.id)
+                has_custom_board_placeholder = (
+                    "{{ permanence_board_reminder }}" in order_staff_mail
+                    or "{{permanence_board_reminder}}" in order_staff_mail
+                )
+                task_template = Template(
+                    _ensure_placeholder(order_staff_mail, "permanence_board_reminder")
+                )
+                seen_customer_ids = set()
                 for permanence_board in PermanenceBoard.objects.filter(
                     permanence_id=permanence.id
-                ):
-                    if permanence_board.customer:
-                        to_email.append(permanence_board.customer.user.email)
+                ).select_related("customer__user"):
+                    customer = permanence_board.customer
+                    if customer is None or customer.id in seen_customer_ids:
+                        continue
+                    seen_customer_ids.add(customer.id)
+                    board_notice_html = _build_board_task_notice(
+                        roles_by_customer.get(customer.id, []),
+                        exports_button_html=exports_task_button,
+                        at_closing=True,
+                    )
+                    task_context = TemplateContext(
+                        {
+                            **base_context,
+                            "permanence_board_reminder": mark_safe(board_notice_html),
+                        }
+                    )
+                    html_body = task_template.render(task_context)
+                    if board_notice_html and not has_custom_board_placeholder:
+                        html_body = f"{board_notice_html}{html_body}"
+                    RepanierEmail(
+                        email_nature=EmailNature.ORDER,
+                        permanence=permanence,
+                        subject=order_staff_mail_subject,
+                        html_body=html_body,
+                        to=[customer.user.email],
+                    ).send_email()
 
-            to_email = list(set(to_email + order_responsible["to_email"]))
-
-            email = RepanierEmail(
-                email_nature=EmailNature.ORDER,
-                permanence=permanence,
-                subject=order_staff_mail_subject,
-                html_body=html_body,
-                to=to_email,
-            )
-            email.send_email()
+            to_email = list(set(order_responsible["to_email"]))
+            if to_email:
+                html_body = template.render(context)
+                email = RepanierEmail(
+                    email_nature=EmailNature.ORDER,
+                    permanence=permanence,
+                    subject=order_staff_mail_subject,
+                    html_body=html_body,
+                    to=to_email,
+                )
+                email.send_email()
 
     # Orders send to our producers
     producer_set = Producer.objects.filter(
