@@ -5938,6 +5938,9 @@ msgstr ""
 msgid "Members who already ordered since the last opening do not receive the mail again: they already saw the current offer."
 msgstr ""
 
+msgid "Several orders are now open"
+msgstr ""
+
 msgid "The orders open immediately. Choose when the opening mail is sent:"
 msgstr "Die Bestellungen werden sofort geöffnet. Wählen Sie, wann die Öffnungs-E-Mail gesendet wird:"
 

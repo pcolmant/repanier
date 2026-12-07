@@ -370,14 +370,17 @@ def send_open_orders(permanence_ids):
     )
     offers = {p.id: _permanence_offer_context(p, base_url) for p in permanences}
 
-    subject = "{} - {}".format(
-        settings.REPANIER_SETTINGS_GROUP_NAME, ", ".join(str(p) for p in permanences)
-    )
-
     for customer in customers:
         mailed = [p for p in permanences if (p.id, customer.id) not in excluded]
         if not mailed:
             continue
+        if len(mailed) > 1:
+            # A mail merging several permanences gets a plural subject.
+            subject = "{} - {}".format(
+                settings.REPANIER_SETTINGS_GROUP_NAME, _("Several orders are now open")
+            )
+        else:
+            subject = "{} - {}".format(settings.REPANIER_SETTINGS_GROUP_NAME, mailed[0])
         blocks = []
         for index, permanence in enumerate(mailed):
             roles = roles_by_permanence[permanence.id].get(customer.id)

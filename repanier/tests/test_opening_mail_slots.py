@@ -513,8 +513,12 @@ class SendOpenOrdersTest(TestCase):
         body = self._html(reader_mails[0])
         self.assertIn(p1.get_order_url(), body)
         self.assertIn(p2.get_order_url(), body)
-        self.assertIn(str(p1), reader_mails[0].subject)
-        self.assertIn(str(p2), reader_mails[0].subject)
+        # A merged mail gets the plural subject, not the permanence names.
+        self.assertNotIn(str(p1), reader_mails[0].subject)
+        self.assertNotIn(str(p2), reader_mails[0].subject)
+        self.assertIn(
+            "Plusieurs commandes viennent d'ouvrir", reader_mails[0].subject
+        )
         # The two blocks are separated by a blank line ("\n\n") at the join,
         # visible as an empty line in the plain-text part.
         i1 = body.find(p1.get_order_url())
@@ -528,12 +532,15 @@ class SendOpenOrdersTest(TestCase):
             ).count(),
             2,
         )
-        # The member who ordered on p2 gets p1 only, in his own single mail.
+        # The member who ordered on p2 gets p1 only, in his own single mail:
+        # single-permanence subject, not the plural one.
         buyer_mails = [m for m in mail.outbox if m.to == [buyer_p2.user.email]]
         self.assertEqual(len(buyer_mails), 1)
         body = self._html(buyer_mails[0])
         self.assertIn(p1.get_order_url(), body)
         self.assertNotIn(p2.get_order_url(), body)
+        self.assertIn(str(p1), buyer_mails[0].subject)
+        self.assertNotIn("Plusieurs commandes", buyer_mails[0].subject)
         self.assertEqual(
             EmailLog.objects.filter(
                 customer=buyer_p2, nature=EmailNature.OPENING, permanence__isnull=False

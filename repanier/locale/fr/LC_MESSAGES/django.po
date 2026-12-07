@@ -5916,6 +5916,9 @@ msgstr "Un seul mail d'ouverture par membre, envoyé à un moment calme pour êt
 msgid "Members who already ordered since the last opening do not receive the mail again: they already saw the current offer."
 msgstr "Les membres qui ont déjà commandé depuis la dernière ouverture ne reçoivent pas le mail à nouveau : ils ont déjà vu l'offre en cours."
 
+msgid "Several orders are now open"
+msgstr "Plusieurs commandes viennent d'ouvrir"
+
 msgid "The orders open immediately. Choose when the opening mail is sent:"
 msgstr "Les commandes s'ouvrent immédiatement. Choisissez quand le mail d'ouverture est envoyé :"
 
