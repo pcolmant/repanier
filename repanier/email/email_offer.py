@@ -398,7 +398,9 @@ def send_open_orders(permanence_ids):
             email_nature=EmailNature.OPENING,
             permanences=mailed,
             subject=subject,
-            html_body="\n".join(blocks),
+            # "\n\n" between blocks: one blank line between two permanences
+            # in the plain-text part (HTML collapses the whitespace anyway).
+            html_body="\n\n".join(blocks),
             to=[customer.user.email],
             show_customer_may_unsubscribe=True,
         )

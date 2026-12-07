@@ -496,6 +496,12 @@ class SendOpenOrdersTest(TestCase):
         self.assertIn(p2.get_order_url(), body)
         self.assertIn(str(p1), reader_mails[0].subject)
         self.assertIn(str(p2), reader_mails[0].subject)
+        # The two blocks are separated by a blank line ("\n\n") at the join,
+        # visible as an empty line in the plain-text part.
+        i1 = body.find(p1.get_order_url())
+        i2 = body.find(p2.get_order_url())
+        self.assertLess(i1, i2)
+        self.assertIn("\n\n", body[i1:i2])
         # One EmailLog OPENING row per (member, permanence).
         self.assertEqual(
             EmailLog.objects.filter(
