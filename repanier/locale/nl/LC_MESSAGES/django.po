@@ -5933,8 +5933,8 @@ msgstr "op een rustiger moment zodat hij goed gelezen wordt"
 
 msgid "Open now without sending any mail"
 msgstr "Nu openen zonder mail te versturen"
-msgid "One opening mail per member, sent at a quiet moment so it is actually read. If the permanence is reopened after a change, only members who already ordered receive the mail."
-msgstr "Eén openingsmail per lid, verstuurd op een rustig moment zodat die echt gelezen wordt. Bij heropening na een wijziging ontvangen alleen leden die al hebben besteld de mail."
+msgid "One opening mail per member, sent at a quiet moment so it is actually read. Members who already ordered since the last opening do not receive the mail again: they already saw the current offer."
+msgstr ""
 
 msgid "The orders open immediately. Choose when the opening mail is sent:"
 msgstr "De bestellingen gaan onmiddellijk open. Kies wanneer de openingsmail wordt verzonden:"

@@ -6378,8 +6378,8 @@ msgstr "in un momento più tranquillo così viene letta bene"
 
 msgid "Open now without sending any mail"
 msgstr "Apri ora senza inviare email"
-msgid "One opening mail per member, sent at a quiet moment so it is actually read. If the permanence is reopened after a change, only members who already ordered receive the mail."
-msgstr "Una sola email di apertura per membro, inviata in un momento tranquillo perché venga davvero letta. Se la permanence viene riaperta dopo una modifica, solo i membri che hanno già ordinato ricevono l'email."
+msgid "One opening mail per member, sent at a quiet moment so it is actually read. Members who already ordered since the last opening do not receive the mail again: they already saw the current offer."
+msgstr ""
 
 msgid "The orders open immediately. Choose when the opening mail is sent:"
 msgstr "Gli ordini si aprono immediatamente. Scegli quando inviare l'email di apertura:"

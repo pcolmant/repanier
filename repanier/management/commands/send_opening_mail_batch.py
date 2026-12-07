@@ -1,4 +1,5 @@
 import logging
+from collections import defaultdict
 from datetime import timedelta
 
 from django.core.management.base import BaseCommand
@@ -17,9 +18,11 @@ STUCK_MINUTES = 15
 class Command(BaseCommand):
     help = (
         "Send the deferred opening mails whose 8h/17h slot (Europe/Brussels) has "
-        "been reached. Idempotent and crash-safe: the slot is cleared only after "
-        "a successful send, an already-sent mail (EmailLog OPENING) is never "
-        "sent twice, and a permanence closed before its slot gets no mail. "
+        "been reached. Permanences sharing the same slot are merged into a single "
+        "mail per member (one block per permanence). Idempotent and crash-safe: "
+        "the slot is cleared only after a successful send, an already-sent mail "
+        "(EmailLog OPENING) is never sent twice, and a permanence closed before "
+        "its slot gets no mail. "
         "With --recover-stuck, also re-queues open/close threads stuck in "
         "WAIT_FOR_* for more than 15 minutes (e.g. after a crash/reload)."
     )
@@ -35,9 +38,10 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         now = timezone.now()
         sent = skipped_closed = already_sent = 0
+        due_by_slot = defaultdict(list)
         for permanence in Permanence.objects.filter(
             opening_mail_slot__isnull=False, opening_mail_slot__lte=now
-        ).order_by("opening_mail_slot"):
+        ).order_by("opening_mail_slot", "id"):
             if permanence.status == SaleStatus.WAIT_FOR_OPEN:
                 # The open thread may still be running: retry on the next run.
                 continue
@@ -57,24 +61,28 @@ class Command(BaseCommand):
                 )
                 already_sent += 1
                 continue
+            due_by_slot[permanence.opening_mail_slot].append(permanence)
+        for slot, permanences in due_by_slot.items():
+            permanence_ids = [p.id for p in permanences]
             try:
-                email_offer.send_open_order(
-                    permanence.id,
-                    only_purchasers=permanence.opening_mail_to_purchasers_only,
-                )
+                email_offer.send_open_orders(permanence_ids)
             except Exception as error_str:
-                # The slot is kept: the next run retries this permanence.
+                # The slots are kept: the next run retries these permanences.
                 logger.exception(
-                    "send_opening_mail_batch failed for permanence=%s: %s",
-                    permanence.id,
+                    "send_opening_mail_batch failed for slot=%s permanences=%s: %s",
+                    slot,
+                    permanence_ids,
                     error_str,
                 )
                 continue
-            Permanence.objects.filter(id=permanence.id).update(opening_mail_slot=None)
-            sent += 1
+            Permanence.objects.filter(id__in=permanence_ids).update(
+                opening_mail_slot=None
+            )
+            sent += len(permanence_ids)
         self.stdout.write(
-            "Opening mails sent: %d, already sent (dedup): %d, "
-            "skipped (closed before slot): %d" % (sent, already_sent, skipped_closed)
+            "Opening mails sent: %d permanence(s) in %d merged mail group(s), "
+            "already sent (dedup): %d, skipped (closed before slot): %d"
+            % (sent, len(due_by_slot), already_sent, skipped_closed)
         )
 
         if options["recover_stuck"]:

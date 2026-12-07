@@ -158,6 +158,19 @@ class Permanence(models.Model):
     export_generated_on = models.DateTimeField(
         _("Export generated on"), null=True, blank=True, default=None, editable=False
     )
+    opened_on = models.DateTimeField(
+        _("Opened on"),
+        null=True,
+        blank=True,
+        default=None,
+        editable=False,
+        db_index=True,
+        help_text=_(
+            "Timestamp of the last transition to OPENED. The opening mail goes "
+            "only to members without a purchase on this permanence updated after "
+            "this timestamp (they already saw the current offer)."
+        ),
+    )
     opening_mail_slot = models.DateTimeField(
         _("Opening mail slot"),
         null=True,
@@ -174,8 +187,10 @@ class Permanence(models.Model):
         default=False,
         editable=False,
         help_text=_(
-            "Set when a permanence is reopened after being modified: the "
-            "opening mail then goes only to customers who already ordered."
+            "Deprecated, kept for history only: no longer used to filter the "
+            "opening mail. Since opened_on exists, the opening mail goes to "
+            "every eligible member without a purchase updated after the last "
+            "opening of the permanence."
         ),
     )
 

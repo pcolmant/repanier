@@ -116,6 +116,8 @@ class RepanierEmail(EmailMultiAlternatives):
         self.send_even_if_unsubscribed = kwargs.pop("send_even_if_unsubscribed", False)
         self.email_nature = kwargs.pop("email_nature", EmailNature.OTHER)
         self.permanence = kwargs.pop("permanence", None)
+        # For merged opening mails: the list of permanences covered by this mail.
+        self.permanences = kwargs.pop("permanences", None)
         super().__init__(*args, **kwargs)
 
     def send_email(self):
@@ -136,20 +138,29 @@ class RepanierEmail(EmailMultiAlternatives):
         return sent
 
     def _ensure_email_log(self, customer, email_to):
-        email_log = EmailLog.objects.create(
-            customer=customer,
-            recipient_email=email_to,
-            permanence=self.permanence,
-            nature=self.email_nature,
-            status=EmailDeliveryStatus.SENT,
-        )
+        permanences = self.permanences
+        if permanences is None:
+            permanences = [self.permanence] if self.permanence is not None else [None]
         domain = email_to.split("@")[-1] if "@" in email_to else "repanier.local"
-        rfc_message_id = f"<{email_log.uuid}@{domain}>"
-        self.extra_headers["Message-ID"] = rfc_message_id
-        EmailLog.objects.filter(id=email_log.id).update(
-            message_id=rfc_message_id,
-            updated_at=timezone.now(),
-        )
+        email_log = None
+        for permanence in permanences:
+            # One log row per permanence so the per-permanence dedup guard
+            # (EmailLog OPENING exists) keeps working for merged mails.
+            log = EmailLog.objects.create(
+                customer=customer,
+                recipient_email=email_to,
+                permanence=permanence,
+                nature=self.email_nature,
+                status=EmailDeliveryStatus.SENT,
+            )
+            rfc_message_id = f"<{log.uuid}@{domain}>"
+            EmailLog.objects.filter(id=log.id).update(
+                message_id=rfc_message_id,
+                updated_at=timezone.now(),
+            )
+            if email_log is None:
+                email_log = log
+                self.extra_headers["Message-ID"] = rfc_message_id
         return email_log
 
     # @debug_parameters

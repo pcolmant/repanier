@@ -14,7 +14,6 @@ from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.invoice import ProducerInvoice
 from repanier.models.producer import Producer
-from repanier.models.purchase import Purchase
 from repanier.models.product import Product
 from repanier.tools import reorder_offer_items, debug_parameters
 from repanier.tools import reorder_purchases
@@ -104,13 +103,13 @@ def open_order(permanence_id, send_mail=True, mail_slot=None):
             mail_slot,
         )
     elif send_mail:
-        # On a reopen after modification, only customers who already ordered
-        # get the opening mail (they may have missed the changes).
-        only_purchasers = Purchase.objects.filter(permanence_id=permanence_id).exists()
-        email_offer.send_open_order(permanence_id, only_purchasers=only_purchasers)
+        email_offer.send_open_order(permanence_id)
     permanence.set_status(
         old_status=SaleStatus.WAIT_FOR_OPEN, new_status=SaleStatus.OPENED
     )
+    # Reference timestamp of the last opening/reopening: members with a purchase
+    # on this permanence updated after this moment already saw the current offer.
+    Permanence.objects.filter(id=permanence_id).update(opened_on=timezone.now())
 
 
 def back_to_scheduled(permanence):

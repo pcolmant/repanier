@@ -9,7 +9,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from repanier.const import EmailNature, SaleStatus
+from repanier.const import EmailDeliveryStatus, EmailNature, SaleStatus
+from repanier.email.email_offer import send_open_orders
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.emaillog import EmailLog
@@ -224,48 +225,84 @@ class TaskOrderSlotTest(TestCase):
         send.assert_not_called()
         permanence.refresh_from_db()
         self.assertEqual(permanence.status, SaleStatus.OPENED)
+        self.assertIsNotNone(permanence.opened_on)
 
-    def test_open_order_reopen_targets_purchasers_only(self):
+    def test_open_order_sends_regular_mail_and_stamps_opened_on(self):
+        # Even on a reopen (a purchase already exists), the mail is the
+        # regular opening mail: the opened_on timestamp filters the members
+        # who already ordered.
         permanence = self._planned_permanence(with_purchase=True)
         with patch("repanier.email.email_offer.send_open_order") as send:
             task_order.open_order(permanence.id, send_mail=True)
-        send.assert_called_once_with(permanence.id, only_purchasers=True)
+        send.assert_called_once_with(permanence.id)
+        permanence.refresh_from_db()
+        self.assertEqual(permanence.status, SaleStatus.OPENED)
+        self.assertIsNotNone(permanence.opened_on)
 
-    def test_open_order_first_open_not_purchasers_only(self):
+    def test_open_order_first_open_sends_mail_and_stamps_opened_on(self):
         permanence = self._planned_permanence(with_purchase=False)
         with patch("repanier.email.email_offer.send_open_order") as send:
             task_order.open_order(permanence.id, send_mail=True)
-        send.assert_called_once_with(permanence.id, only_purchasers=False)
+        send.assert_called_once_with(permanence.id)
+        permanence.refresh_from_db()
+        self.assertIsNotNone(permanence.opened_on)
 
 
 class BatchCommandTest(TestCase):
-    def _opened_permanence(self, status=SaleStatus.OPENED, slot=None, purchasers=False):
-        Configuration.objects.create(group_name="Test", name="100")
-        producer = Producer.objects.create(short_profile_name="Ferme")
+    def _opened_permanence(self, status=SaleStatus.OPENED, slot=None):
+        Configuration.objects.get_or_create(group_name="Test", name="100")
+        producer, _ = Producer.objects.get_or_create(short_profile_name="Ferme")
         permanence = Permanence.objects.create(
             permanence_date=datetime.date(2026, 12, 13),
             status=status,
             opening_mail_slot=slot,
-            opening_mail_to_purchasers_only=purchasers,
         )
         permanence.producers.add(producer)
         return permanence
 
     def test_batch_sends_due_slot_and_clears_it(self):
         slot = timezone.now() - datetime.timedelta(minutes=5)
-        permanence = self._opened_permanence(slot=slot, purchasers=True)
+        permanence = self._opened_permanence(slot=slot)
         with patch(
-            "repanier.email.email_offer.send_open_order"
+            "repanier.email.email_offer.send_open_orders"
         ) as send:
             call_command("send_opening_mail_batch")
-        send.assert_called_once_with(permanence.id, only_purchasers=True)
+        send.assert_called_once_with([permanence.id])
         permanence.refresh_from_db()
         self.assertIsNone(permanence.opening_mail_slot)
+
+    def test_batch_merges_permanences_sharing_the_same_slot(self):
+        slot = timezone.now() - datetime.timedelta(minutes=5)
+        p1 = self._opened_permanence(slot=slot)
+        p2 = self._opened_permanence(slot=slot)
+        with patch(
+            "repanier.email.email_offer.send_open_orders"
+        ) as send:
+            call_command("send_opening_mail_batch")
+        # One merged call for the whole slot: one mail per member, not two.
+        send.assert_called_once_with([p1.id, p2.id])
+        p1.refresh_from_db()
+        p2.refresh_from_db()
+        self.assertIsNone(p1.opening_mail_slot)
+        self.assertIsNone(p2.opening_mail_slot)
+
+    def test_batch_sends_different_slots_in_separate_calls(self):
+        slot1 = timezone.now() - datetime.timedelta(minutes=10)
+        slot2 = timezone.now() - datetime.timedelta(minutes=5)
+        p1 = self._opened_permanence(slot=slot1)
+        p2 = self._opened_permanence(slot=slot2)
+        with patch(
+            "repanier.email.email_offer.send_open_orders"
+        ) as send:
+            call_command("send_opening_mail_batch")
+        self.assertEqual(send.call_count, 2)
+        self.assertEqual(send.call_args_list[0][0][0], [p1.id])
+        self.assertEqual(send.call_args_list[1][0][0], [p2.id])
 
     def test_batch_skips_future_slot(self):
         slot = timezone.now() + datetime.timedelta(hours=2)
         permanence = self._opened_permanence(slot=slot)
-        with patch("repanier.email.email_offer.send_open_order") as send:
+        with patch("repanier.email.email_offer.send_open_orders") as send:
             call_command("send_opening_mail_batch")
         send.assert_not_called()
         permanence.refresh_from_db()
@@ -274,7 +311,7 @@ class BatchCommandTest(TestCase):
     def test_batch_closed_before_slot_gets_no_mail(self):
         slot = timezone.now() - datetime.timedelta(minutes=5)
         permanence = self._opened_permanence(status=SaleStatus.CLOSED, slot=slot)
-        with patch("repanier.email.email_offer.send_open_order") as send:
+        with patch("repanier.email.email_offer.send_open_orders") as send:
             call_command("send_opening_mail_batch")
         send.assert_not_called()
         permanence.refresh_from_db()
@@ -283,7 +320,7 @@ class BatchCommandTest(TestCase):
     def test_batch_wait_for_open_is_retried_later(self):
         slot = timezone.now() - datetime.timedelta(minutes=5)
         permanence = self._opened_permanence(status=SaleStatus.WAIT_FOR_OPEN, slot=slot)
-        with patch("repanier.email.email_offer.send_open_order") as send:
+        with patch("repanier.email.email_offer.send_open_orders") as send:
             call_command("send_opening_mail_batch")
         send.assert_not_called()
         permanence.refresh_from_db()
@@ -297,7 +334,7 @@ class BatchCommandTest(TestCase):
             nature=EmailNature.OPENING,
             recipient_email="m@example.org",
         )
-        with patch("repanier.email.email_offer.send_open_order") as send:
+        with patch("repanier.email.email_offer.send_open_orders") as send:
             call_command("send_opening_mail_batch")
         send.assert_not_called()
         permanence.refresh_from_db()
@@ -307,7 +344,7 @@ class BatchCommandTest(TestCase):
         slot = timezone.now() - datetime.timedelta(minutes=5)
         permanence = self._opened_permanence(slot=slot)
         with patch(
-            "repanier.email.email_offer.send_open_order",
+            "repanier.email.email_offer.send_open_orders",
             side_effect=OSError("smtp down"),
         ):
             call_command("send_opening_mail_batch")
@@ -327,6 +364,157 @@ class BatchCommandTest(TestCase):
         self.assertEqual(args[1].__name__, "open_order")
         self.assertEqual(args[2], permanence.id)
 
+
+
+class SendOpenOrdersTest(TestCase):
+    """Integration tests for the merged opening mail (send_open_orders):
+    one mail per eligible member, one block per permanence, members with a
+    purchase updated after the last opening (opened_on) are excluded."""
+
+    @classmethod
+    def setUpTestData(cls):
+        Configuration.objects.create(group_name="Test", name="100")
+        cls.producer = Producer.objects.create(short_profile_name="Ferme")
+        cls.product = Product.objects.create(
+            producer=cls.producer,
+            long_name_v2="Produit",
+            order_unit="100",
+            producer_unit_price=D("2.50"),
+            stock=D("99"),
+            is_into_offer=True,
+        )
+
+    def setUp(self):
+        mail.outbox = []
+
+    def _permanence(self, day, opened_on=None):
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date(2026, 12, day),
+            status=SaleStatus.OPENED,
+            opened_on=opened_on,
+        )
+        permanence.producers.add(self.producer)
+        self.product.get_or_create_offer_item(permanence)
+        return permanence
+
+    def _customer(self, name, reader=True, may_order=True, represent=False):
+        user = User.objects.create_user(
+            username="%s@example.org" % name,
+            email="%s@example.org" % name,
+            password="x",
+            date_joined=timezone.now() - datetime.timedelta(days=365),
+        )
+        user.last_login = timezone.now() - datetime.timedelta(days=365)
+        user.save()
+        customer = Customer.objects.create(
+            user=user,
+            short_basket_name=name,
+            may_order=may_order,
+            represent_this_buyinggroup=represent,
+        )
+        if reader:
+            EmailLog.objects.create(
+                customer=customer,
+                recipient_email=user.email,
+                nature=EmailNature.OPENING,
+                status=EmailDeliveryStatus.OPENED,
+            )
+        return customer
+
+    def _purchase(self, permanence, customer, updated_on=None):
+        from repanier.models.invoice import CustomerInvoice
+
+        CustomerInvoice.get_or_create_invoice(
+            permanence_id=permanence.id,
+            customer_id=customer.id,
+            status=SaleStatus.OPENED,
+        )
+        purchase = Purchase.objects.create(
+            permanence=permanence,
+            customer=customer,
+            producer=self.producer,
+            offer_item=self.product.get_or_create_offer_item(permanence),
+            quantity_ordered=D("1"),
+        )
+        if updated_on is not None:
+            Purchase.objects.filter(pk=purchase.pk).update(is_updated_on=updated_on)
+        return purchase
+
+    def _html(self, message):
+        return message.alternatives[0][0]
+
+    def test_opening_mail_goes_only_to_eligible_members(self):
+        opened_on = timezone.now() - datetime.timedelta(hours=1)
+        permanence = self._permanence(13, opened_on=opened_on)
+        reader = self._customer("reader")
+        self._customer("ghost", reader=False)  # not a reader: filtered out
+        self._customer("noorder", may_order=False)  # may not order
+        self._customer("grouprep", represent=True)  # the buying group itself
+        purchaser = self._customer("purchaser")
+        # Ordered after the last opening: already saw the current offer.
+        self._purchase(permanence, purchaser)
+        send_open_orders([permanence.id])
+        self.assertEqual([m.to[0] for m in mail.outbox], [reader.user.email])
+        self.assertEqual(
+            EmailLog.objects.filter(
+                customer=reader, nature=EmailNature.OPENING, status=EmailDeliveryStatus.SENT
+            ).count(),
+            1,
+        )
+
+    def test_purchase_before_opened_on_still_gets_the_mail(self):
+        opened_on = timezone.now() - datetime.timedelta(hours=1)
+        permanence = self._permanence(13, opened_on=opened_on)
+        old_buyer = self._customer("oldbuyer")
+        self._purchase(
+            permanence, old_buyer, updated_on=opened_on - datetime.timedelta(minutes=1)
+        )
+        send_open_orders([permanence.id])
+        self.assertEqual([m.to[0] for m in mail.outbox], [old_buyer.user.email])
+
+    def test_opened_on_none_disables_the_purchase_exclusion(self):
+        permanence = self._permanence(13, opened_on=None)
+        buyer = self._customer("buyer")
+        self._purchase(permanence, buyer)
+        send_open_orders([permanence.id])
+        self.assertEqual([m.to[0] for m in mail.outbox], [buyer.user.email])
+
+    def test_two_permanences_are_merged_into_one_mail_per_member(self):
+        opened_on = timezone.now() - datetime.timedelta(hours=1)
+        p1 = self._permanence(13, opened_on=opened_on)
+        p2 = self._permanence(14, opened_on=opened_on)
+        reader = self._customer("reader")
+        buyer_p2 = self._customer("buyer2")
+        self._purchase(p2, buyer_p2)  # ordered on p2 after its opening
+        send_open_orders([p1.id, p2.id])
+        self.assertEqual(len(mail.outbox), 2)
+        # The reader gets a single mail with one block per permanence.
+        reader_mails = [m for m in mail.outbox if m.to == [reader.user.email]]
+        self.assertEqual(len(reader_mails), 1)
+        body = self._html(reader_mails[0])
+        self.assertIn(p1.get_order_url(), body)
+        self.assertIn(p2.get_order_url(), body)
+        self.assertIn(str(p1), reader_mails[0].subject)
+        self.assertIn(str(p2), reader_mails[0].subject)
+        # One EmailLog OPENING row per (member, permanence).
+        self.assertEqual(
+            EmailLog.objects.filter(
+                customer=reader, nature=EmailNature.OPENING, permanence__isnull=False
+            ).count(),
+            2,
+        )
+        # The member who ordered on p2 gets p1 only, in his own single mail.
+        buyer_mails = [m for m in mail.outbox if m.to == [buyer_p2.user.email]]
+        self.assertEqual(len(buyer_mails), 1)
+        body = self._html(buyer_mails[0])
+        self.assertIn(p1.get_order_url(), body)
+        self.assertNotIn(p2.get_order_url(), body)
+        self.assertEqual(
+            EmailLog.objects.filter(
+                customer=buyer_p2, nature=EmailNature.OPENING, permanence__isnull=False
+            ).count(),
+            1,
+        )
 
 
 class SingleLogoAttachmentTest(TestCase):

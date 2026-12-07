@@ -30,7 +30,9 @@ def _attach_permanence_picture(email, permanence):
     if permanence.picture:
         with open(settings.MEDIA_ROOT / permanence.picture.name, "rb") as fp:
             msg_image = MIMEImage(fp.read(), name="repanier.jpg")
-            msg_image.add_header("Content-ID", "<id1>")
+            # One Content-ID per permanence so merged mails can reference
+            # several pictures without collision.
+            msg_image.add_header("Content-ID", "<id%d>" % permanence.id)
             email.attach(msg_image)
 
 
@@ -82,9 +84,9 @@ def _build_board_task_notice(roles, exports_button_html=""):
 def _filter_reader_customers(customers, roles_by_customer, config):
     """Keep only members likely to read the opening email.
 
-    A member is kept if he opened an email within the reader window (fed by
-    the Brevo webhook), or as a safeguard: recent web sign-in, new account,
-    or registered for a task on this permanence.
+    A member is kept if he opened an opening email within the reader window
+    (fed by the Brevo webhook), or as a safeguard: recent web sign-in, new
+    account, or registered for a task on one of these permanences.
     """
     window_days = config.opening_mail_reader_window_days or 180
     reader_since = timezone.now() - timedelta(days=window_days)
@@ -109,54 +111,30 @@ def _filter_reader_customers(customers, roles_by_customer, config):
     return kept
 
 
-def send_open_order(permanence_id, only_purchasers=False):
-    permanence = Permanence.objects.get(id=permanence_id)
-    config = apps.REPANIER_SETTINGS_CONFIG
-    order_responsible = Staff.get_or_create_order_responsible()
+def _ensure_placeholder(src, name):
+    # Placeholders (tags) are optional: if a placeholder is missing from the
+    # template, the corresponding block is placed by default before the
+    # signature (or at the end of the template if there is no signature).
+    # A group can move a block by putting its placeholder elsewhere.
+    if ("{{ %s }}" % name) in src or ("{{%s}}" % name) in src:
+        return src
+    if "{{ signature }}" in src:
+        return src.replace("{{ signature }}", "{{ %s }}\n{{ signature }}" % name)
+    if "{{signature}}" in src:
+        return src.replace("{{signature}}", "{{%s}}\n{{signature}}" % name)
+    return src + "\n{{ %s }}" % name
 
-    customers = list(
-        Customer.objects.filter(
-            represent_this_buyinggroup=False,
-            may_order=True,
-        ).select_related("user")
-    )
-    roles_by_customer = _get_roles_by_customer(permanence_id)
-    if config.opening_mail_only_to_readers:
-        before = len(customers)
-        customers = _filter_reader_customers(customers, roles_by_customer, config)
-        logger.info(
-            "send_open_order permanence=%s: %s/%s destinataires après filtre lecteurs",
-            permanence_id,
-            len(customers),
-            before,
-        )
-    if only_purchasers:
-        # Reopen after modification: only customers who already ordered at this
-        # permanence may have missed the changes.
-        before = len(customers)
-        purchaser_ids = set(
-            Purchase.objects.filter(permanence_id=permanence_id)
-            .values_list("customer_id", flat=True)
-            .distinct()
-        )
-        customers = [c for c in customers if c.id in purchaser_ids]
-        logger.info(
-            "send_open_order permanence=%s: %s/%s destinataires (acheteurs uniquement, réouverture)",
-            permanence_id,
-            len(customers),
-            before,
-        )
+
+def _permanence_offer_context(permanence, base_url):
+    """Pre-compute the per-permanence values used to render one offer block."""
+    from repanier.xlsx.export_file import exports_link_html
 
     offer_description = permanence.offer_description_v2
-    offer_customer_mail = config.offer_customer_mail_v2
-    offer_customer_mail_subject = "{} - {}".format(
-        settings.REPANIER_SETTINGS_GROUP_NAME, permanence
-    )
     offer_producer = ", ".join(
         [p.short_profile_name for p in permanence.producers.all()]
     )
     qs = OfferItemReadOnly.objects.filter(
-        permanence_id=permanence_id,
+        permanence_id=permanence.id,
         is_active=True,
         order_unit__lt=OrderUnit.DEPOSIT,
     ).order_by("order_sort_order_v2")
@@ -176,25 +154,22 @@ def send_open_order(permanence_id, only_purchasers=False):
             <img
                 alt="{label}" title="{label}"
                 style="float: left; margin: 5px;"
-                src="cid:id1"/>
+                src="cid:id{cid}"/>
             <hr/>
             {body}
             """,
             label=permanence.get_permanence_display(),
+            cid=permanence.id,
             body=offer_description,
         )
 
     closing_dt = permanence.get_automatic_closing_datetime()
-    has_reminder_feature = (
-        closing_dt is not None
-        and apps.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING > 0
-    )
     closing_label = ""
     if closing_dt is not None:
-        local_closing = timezone.localtime(closing_dt)
-        closing_label = formats.date_format(local_closing, "DATETIME_FORMAT")
+        closing_label = formats.date_format(
+            timezone.localtime(closing_dt), "DATETIME_FORMAT"
+        )
 
-    base_url = f"https://{settings.ALLOWED_HOSTS[0]}"
     permanence_link = mark_safe(
         '<a href="{}{}">{}</a>'.format(
             base_url,
@@ -202,8 +177,6 @@ def send_open_order(permanence_id, only_purchasers=False):
             permanence,
         )
     )
-    from repanier.xlsx.export_file import exports_link_html
-
     exports_task_button_html = exports_link_html(
         permanence,
         base_url,
@@ -220,20 +193,173 @@ def send_open_order(permanence_id, only_purchasers=False):
         permanence.get_order_url(),
         _("Place my order now"),
     )
-    # Les placeholders (tags) sont optionnels : si un placeholder est absent du
-    # template, le bloc correspondant est placé par défaut avant la signature
-    # (ou en fin de template s'il n'y a pas de signature). Un groupe peut
-    # déplacer un bloc en mettant son placeholder ailleurs dans le template.
-    def _ensure_placeholder(src, name):
-        if ("{{ %s }}" % name) in src or ("{{%s}}" % name) in src:
-            return src
-        if "{{ signature }}" in src:
-            return src.replace("{{ signature }}", "{{ %s }}\n{{ signature }}" % name)
-        if "{{signature}}" in src:
-            return src.replace("{{signature}}", "{{%s}}\n{{signature}}" % name)
-        return src + "\n{{ %s }}" % name
+    return {
+        "offer_description": offer_description,
+        "offer_producer": offer_producer,
+        "offer_detail": offer_detail,
+        "closing_dt": closing_dt,
+        "closing_label": closing_label,
+        "permanence_link": permanence_link,
+        "exports_task_button_html": exports_task_button_html,
+        "order_button_html": order_button_html,
+    }
 
-    # Ordre par défaut : bouton commande, puis bloc reminder, puis signature.
+
+def _render_permanence_block(
+    permanence,
+    offer,
+    template,
+    has_custom_board_placeholder,
+    customer,
+    roles,
+    order_responsible,
+    base_url,
+    with_signature,
+):
+    """Render the configured mail template for one permanence, for one member."""
+    closing_dt = offer["closing_dt"]
+    has_reminder_feature = (
+        closing_dt is not None
+        and apps.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING > 0
+    )
+    if has_reminder_feature:
+        # The reminder link carries a per-customer token.
+        token = PermanenceReminder.make_token(permanence.id, customer.id)
+        reminder_path = reverse("repanier:reminder_view", kwargs={"token": token})
+        reminder_url = f"{base_url}{reminder_path}"
+        reminder_link_value = mark_safe(
+            format_html(
+                '<div style="margin: 16px 0; padding: 12px 16px; '
+                "background-color: #f8f9fa; border-left: 4px solid #198754; "
+                'border-radius: 4px;">'
+                '<p style="margin: 0 0 6px 0; font-size: 0.95em;">'
+                "<strong>{closing_title} :</strong> {closing}"
+                "</p>"
+                '<p style="margin: 0 0 10px 0; font-size: 0.92em; color: #495057;">'
+                "{reassurance}"
+                "</p>"
+                '<p style="margin: 0 0 6px 0;">'
+                '<a href="{url}" style="display: inline-block; padding: 9px 16px; '
+                "background-color: #198754; color: #ffffff; text-decoration: none; "
+                'border-radius: 4px; font-weight: bold;">'
+                "{cta}"
+                "</a>"
+                "</p>"
+                "</div>",
+                closing_title=_("Order closing"),
+                closing=offer["closing_label"],
+                reassurance=_(
+                    "Short on time today? "
+                    "We will only remind you if you have not placed an order yet."
+                ),
+                url=reminder_url,
+                cta=_("Remind me before orders close (if I have not ordered)"),
+            )
+        )
+        # The order button takes the exports_link slot when the reminder
+        # feature is on, so the order button always appears exactly once.
+        exports_link_value = mark_safe(offer["order_button_html"])
+    else:
+        reminder_link_value = mark_safe(offer["order_button_html"])
+        exports_link_value = ""
+
+    board_notice_html = _build_board_task_notice(
+        roles,
+        exports_button_html=offer["exports_task_button_html"] if roles else "",
+    )
+    context = TemplateContext(
+        {
+            "permanence_link": offer["permanence_link"],
+            "exports_link": exports_link_value,
+            "offer_description": mark_safe(offer["offer_description"]),
+            "offer_detail": mark_safe(offer["offer_detail"]),
+            "offer_recent_detail": mark_safe(permanence.get_new_products),
+            "offer_producer": offer["offer_producer"],
+            "closing_datetime": offer["closing_label"],
+            "reminder_link": reminder_link_value,
+            "permanence_board_reminder": mark_safe(board_notice_html),
+            "signature": order_responsible["html_signature"] if with_signature else "",
+        }
+    )
+    html_body = template.render(context)
+    if board_notice_html and not has_custom_board_placeholder:
+        html_body = f"{board_notice_html}{html_body}"
+    return html_body
+
+
+def send_open_order(permanence_id):
+    """Send the opening mail for a single permanence."""
+    send_open_orders([permanence_id])
+
+
+def send_open_orders(permanence_ids):
+    """Send the opening mail for one or more permanences.
+
+    Permanences sharing the same mail slot are merged into a single mail per
+    member: each member receives one mail with one block per permanence he is
+    eligible for.
+
+    A member is eligible for a permanence when he is subscribed, may order,
+    is not the buying group itself, passes the reader filter, and has no
+    purchase on this permanence updated after the last opening of the
+    permanence (opened_on): he already saw the current offer, the mail would
+    be useless to him.
+    """
+    permanences = list(
+        Permanence.objects.filter(id__in=permanence_ids).order_by(
+            "permanence_date", "id"
+        )
+    )
+    if not permanences:
+        logger.warning("send_open_orders: no permanence for ids %s", permanence_ids)
+        return
+    config = apps.REPANIER_SETTINGS_CONFIG
+    order_responsible = Staff.get_or_create_order_responsible()
+    base_url = "https://{}".format(settings.ALLOWED_HOSTS[0])
+
+    customers = list(
+        Customer.objects.filter(
+            represent_this_buyinggroup=False,
+            may_order=True,
+        ).select_related("user")
+    )
+    roles_by_permanence = {p.id: _get_roles_by_customer(p.id) for p in permanences}
+    all_roles = defaultdict(list)
+    for roles in roles_by_permanence.values():
+        for customer_id, role_list in roles.items():
+            all_roles[customer_id].extend(role_list)
+    if config.opening_mail_only_to_readers:
+        before = len(customers)
+        customers = _filter_reader_customers(customers, all_roles, config)
+        logger.info(
+            "send_open_orders %s: %s/%s recipients after reader filter",
+            permanence_ids,
+            len(customers),
+            before,
+        )
+
+    # Members who ordered since the last opening already saw the current
+    # offer: no mail for them on that permanence.
+    excluded = set()
+    for permanence in permanences:
+        if permanence.opened_on is None:
+            continue
+        excluded.update(
+            Purchase.objects.filter(
+                permanence_id=permanence.id,
+                is_updated_on__gt=permanence.opened_on,
+            ).values_list("permanence_id", "customer_id")
+        )
+    if excluded:
+        logger.info(
+            "send_open_orders %s: %s member/permanence pairs excluded "
+            "(purchase after the last opening)",
+            permanence_ids,
+            len(excluded),
+        )
+
+    offer_customer_mail = config.offer_customer_mail_v2
+    # Default order: order button, then reminder block, then signature.
     offer_customer_mail = _ensure_placeholder(offer_customer_mail, "exports_link")
     offer_customer_mail = _ensure_placeholder(offer_customer_mail, "reminder_link")
     offer_customer_mail = _ensure_placeholder(offer_customer_mail, "signature")
@@ -242,137 +368,40 @@ def send_open_order(permanence_id, only_purchasers=False):
         "{{ permanence_board_reminder }}" in offer_customer_mail
         or "{{permanence_board_reminder}}" in offer_customer_mail
     )
+    offers = {p.id: _permanence_offer_context(p, base_url) for p in permanences}
 
-    if not has_reminder_feature:
-        customers_without_tasks = [
-            c for c in customers if not roles_by_customer.get(c.id)
-        ]
-        customers_with_tasks = [
-            c for c in customers if roles_by_customer.get(c.id)
-        ]
+    subject = "{} - {}".format(
+        settings.REPANIER_SETTINGS_GROUP_NAME, ", ".join(str(p) for p in permanences)
+    )
 
-        if customers_without_tasks:
-            html_body = template.render(
-                TemplateContext(
-                    {
-                        "permanence_link": permanence_link, "exports_link": "",
-                        "offer_description": mark_safe(offer_description),
-                        "offer_detail": mark_safe(offer_detail),
-                        "offer_recent_detail": mark_safe(permanence.get_new_products),
-                        "offer_producer": offer_producer,
-                        "closing_datetime": closing_label,
-                        "reminder_link": mark_safe(order_button_html),
-                        "permanence_board_reminder": "",
-                        "signature": order_responsible["html_signature"],
-                    }
-                )
-            )
-            email = RepanierEmail(
-                email_nature=EmailNature.OPENING,
-                permanence=permanence,
-                subject=offer_customer_mail_subject,
-                html_body=html_body,
-                to=[c.user.email for c in customers_without_tasks],
-                show_customer_may_unsubscribe=True,
-            )
-            _attach_permanence_picture(email, permanence)
-            email.send_email()
-
-        for customer in customers_with_tasks:
-            board_notice_html = _build_board_task_notice(
-                roles_by_customer[customer.id],
-                exports_button_html=exports_task_button_html,
-            )
-            html_body = template.render(
-                TemplateContext(
-                    {
-                        "permanence_link": permanence_link, "exports_link": "",
-                        "offer_description": mark_safe(offer_description),
-                        "offer_detail": mark_safe(offer_detail),
-                        "offer_recent_detail": mark_safe(permanence.get_new_products),
-                        "offer_producer": offer_producer,
-                        "closing_datetime": closing_label,
-                        "reminder_link": mark_safe(order_button_html),
-                        "permanence_board_reminder": mark_safe(board_notice_html),
-                        "signature": order_responsible["html_signature"],
-                    }
-                )
-            )
-            if not has_custom_board_placeholder:
-                html_body = f"{board_notice_html}{html_body}"
-
-            email = RepanierEmail(
-                email_nature=EmailNature.OPENING,
-                permanence=permanence,
-                subject=offer_customer_mail_subject,
-                html_body=html_body,
-                to=[customer.user.email],
-                show_customer_may_unsubscribe=True,
-            )
-            _attach_permanence_picture(email, permanence)
-            email.send_email()
-        return
-
-    # Generate a personal reminder link (and task reminder if registered) for each member.
     for customer in customers:
-        token = PermanenceReminder.make_token(permanence.id, customer.id)
-        reminder_path = reverse("repanier:reminder_view", kwargs={"token": token})
-        reminder_url = f"{base_url}{reminder_path}"
-        reminder_button_html = format_html(
-            '<div style="margin: 16px 0; padding: 12px 16px; '
-            "background-color: #f8f9fa; border-left: 4px solid #198754; "
-            'border-radius: 4px;">'
-            '<p style="margin: 0 0 6px 0; font-size: 0.95em;">'
-            "<strong>{closing_title} :</strong> {closing}"
-            "</p>"
-            '<p style="margin: 0 0 10px 0; font-size: 0.92em; color: #495057;">'
-            "{reassurance}"
-            "</p>"
-            '<p style="margin: 0 0 6px 0;">'
-            '<a href="{url}" style="display: inline-block; padding: 9px 16px; '
-            "background-color: #198754; color: #ffffff; text-decoration: none; "
-            'border-radius: 4px; font-weight: bold;">'
-            "{cta}"
-            "</a>"
-            "</p>"
-            "</div>",
-            closing_title=_("Order closing"),
-            closing=closing_label,
-            reassurance=_(
-                "Short on time today? "
-                "We will only remind you if you have not placed an order yet."
-            ),
-            url=reminder_url,
-            cta=_("Remind me before orders close (if I have not ordered)"),
-        )
-        board_notice_html = _build_board_task_notice(
-            roles_by_customer.get(customer.id),
-            exports_button_html=exports_task_button_html,
-        )
-        context = TemplateContext(
-            {
-                "permanence_link": permanence_link, "exports_link": mark_safe(order_button_html),
-                "offer_description": mark_safe(offer_description),
-                "offer_detail": mark_safe(offer_detail),
-                "offer_recent_detail": mark_safe(permanence.get_new_products),
-                "offer_producer": offer_producer,
-                "closing_datetime": closing_label,
-                "reminder_link": mark_safe(reminder_button_html),
-                "permanence_board_reminder": mark_safe(board_notice_html),
-                "signature": order_responsible["html_signature"],
-            }
-        )
-        html_body = template.render(context)
-        if board_notice_html and not has_custom_board_placeholder:
-            html_body = f"{board_notice_html}{html_body}"
-
+        mailed = [p for p in permanences if (p.id, customer.id) not in excluded]
+        if not mailed:
+            continue
+        blocks = []
+        for index, permanence in enumerate(mailed):
+            roles = roles_by_permanence[permanence.id].get(customer.id)
+            blocks.append(
+                _render_permanence_block(
+                    permanence,
+                    offers[permanence.id],
+                    template,
+                    has_custom_board_placeholder,
+                    customer,
+                    roles,
+                    order_responsible,
+                    base_url,
+                    with_signature=(index == len(mailed) - 1),
+                )
+            )
         email = RepanierEmail(
             email_nature=EmailNature.OPENING,
-            permanence=permanence,
-            subject=offer_customer_mail_subject,
-            html_body=html_body,
+            permanences=mailed,
+            subject=subject,
+            html_body="\n".join(blocks),
             to=[customer.user.email],
             show_customer_may_unsubscribe=True,
         )
-        _attach_permanence_picture(email, permanence)
+        for permanence in mailed:
+            _attach_permanence_picture(email, permanence)
         email.send_email()

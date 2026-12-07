@@ -264,13 +264,8 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 # Persist the slot synchronously as well: even if the server
                 # crashes before/while the background thread runs, the batch
                 # command will still send the opening mail at the chosen slot.
-                # On a reopen after modification, only customers who already
-                # ordered get the opening mail.
                 Permanence.objects.filter(id=permanence.id).update(
                     opening_mail_slot=mail_slot,
-                    opening_mail_to_purchasers_only=Purchase.objects.filter(
-                        permanence_id=permanence.id
-                    ).exists(),
                 )
             # open_order(permanence.id, send_mail)
             start_background_task(
