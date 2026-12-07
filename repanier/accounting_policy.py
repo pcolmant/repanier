@@ -84,7 +84,9 @@ class AccountingPolicy:
 
     @classmethod
     def manage_archive_flow(cls):
-        return not cls.manage_accounting()
+        # Archiving is allowed for every mode except INTERNAL_BANK,
+        # where the bank flow owns the permanence lifecycle.
+        return not cls.is_internal_bank()
 
     @classmethod
     def is_internal_bank(cls):

@@ -15,10 +15,12 @@ The chain locks the accounting identities of a permanence invoicing:
 """
 import datetime
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 
+from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
     AccountingMode,
     BankAccountBusinessReason,
@@ -400,7 +402,14 @@ class ArchiveStampTest(TestCase):
         )
 
     def test_an_archived_round_stamps_its_books_with_the_closest_anchor(self):
-        self.permanence.archive()
+        # Pin the mode: the accounting_mode cache may hold INTERNAL_BANK
+        # from a previous test, and archiving is refused in that mode.
+        with patch.object(
+            AccountingPolicy,
+            "accounting_mode",
+            return_value=AccountingMode.SIMPLE_ORDERS,
+        ):
+            self.permanence.archive()
         self.permanence.refresh_from_db()
         self.assertEqual(self.permanence.status, SaleStatus.ARCHIVED)
         self.assertEqual(self.permanence.invoice_sort_order, self.anchor.id)

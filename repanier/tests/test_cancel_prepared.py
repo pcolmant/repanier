@@ -8,6 +8,7 @@ scheduled - and cancelling the delivery from the payment screen, where
 everything stays reversible.
 """
 import datetime
+from unittest.mock import patch
 from urllib.parse import quote, urlsplit
 from decimal import Decimal
 import re
@@ -24,6 +25,7 @@ from repanier.admin.permanence_in_preparation import (
     PermanenceInPreparationAdmin,
 )
 from repanier import apps
+from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.permanence_done import PermanenceDoneAdmin
 from repanier.const import AccountingMode, BankMovement, OrderUnit, SaleStatus, Vat
 from repanier.models.bankaccount import BankAccount
@@ -338,31 +340,37 @@ class CancelPreparedRowActionsTest(TestCase):
 
     def test_a_closed_permanence_offers_the_cancel_delivery_of_the_payment_screen(self):
         self.build_and_login(status=SaleStatus.SEND)
-        row = self.row_actions(self.permanence)
+        # INTERNAL_BANK (the default mode): the bank flow owns the
+        # permanence lifecycle, there is no archive button here.
+        with patch.object(
+            AccountingPolicy,
+            "accounting_mode",
+            return_value=AccountingMode.INTERNAL_BANK,
+        ):
+            row = self.row_actions(self.permanence)
         # The very same action as the payment screen, reversible from
         # there with restore_delivery. A reopen-to-scheduled action is also offered.
         self.assertIn("/merge-permanence/", row)
         self.assertIn("/cancel-delivery/", row)
         self.assertIn("/reopen-to-scheduled/", row)
         self.assertNotIn("/cancel-prepared/", row)
+        self.assertNotIn("/archive/", row)
+        self.assertNotIn("fa-archive", row)
         self.assertEqual(row.count("data-repanier-tooltip="), 3)
         self.assertNotIn("data-repanier-help=", row)
         for tooltip in re.findall(r'data-repanier-tooltip="([^"]*)"', row):
             self.assertLessEqual(len(tooltip.split()), 2)
+        # Only the cancel delivery carries the back parameter.
+        self.assertEqual(row.count("back="), 1)
 
-        # The row of a closed permanence depends on the accounting
-        # management: with accounting, the booking itself stays the
-        # way out of the preparation screen; without accounting, the
-        # archive button of the payment screen comes here, right of
-        # the cancel button.
-        from django.core.cache import cache
-
-        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
-        previous_cache = cache.get("repanier_accounting_mode")
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
-        cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
-        try:
-            row = self.row_actions(self.permanence)
+        # Every other accounting mode: the archive button of the payment
+        # screen comes here too, right of the cancel button (regression:
+        # it used to disappear for the modes managing accounting).
+        for mode in (AccountingMode.PRODUCER_SELLER, AccountingMode.SIMPLE_ORDERS):
+            with patch.object(
+                AccountingPolicy, "accounting_mode", return_value=mode
+            ):
+                row = self.row_actions(self.permanence)
             self.assertIn("/archive/", row)
             self.assertIn("fa-archive", row)
             self.assertIn("/reopen-to-scheduled/", row)
@@ -382,12 +390,6 @@ class CancelPreparedRowActionsTest(TestCase):
                 ),
                 row,
             )
-        finally:
-            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
-            if previous_cache is None:
-                cache.delete("repanier_accounting_mode")
-            else:
-                cache.set("repanier_accounting_mode", previous_cache, None)
 
 
 class PermanenceDoneRowActionsTest(TestCase):
@@ -428,9 +430,30 @@ class PermanenceDoneRowActionsTest(TestCase):
 
     def test_the_payment_screen_buttons_carry_their_tooltip(self):
         self.build(status=SaleStatus.SEND)
-        row = self.row_actions(self.permanence)
+        # INTERNAL_BANK (the default mode): only the cancel delivery
+        # button, the bank flow owns the permanence lifecycle.
+        with patch.object(
+            AccountingPolicy,
+            "accounting_mode",
+            return_value=AccountingMode.INTERNAL_BANK,
+        ):
+            row = self.row_actions(self.permanence)
         self.assertEqual(row.count("data-repanier-tooltip="), 1)
         self.assertIn("/cancel-delivery/", row)
+        self.assertNotIn("/archive/", row)
+        self.short_tooltips_only(row)
+        # Every other accounting mode: cancel delivery + archive
+        # (regression: the archive button used to disappear for the
+        # modes managing accounting).
+        for mode in (AccountingMode.PRODUCER_SELLER, AccountingMode.SIMPLE_ORDERS):
+            with patch.object(
+                AccountingPolicy, "accounting_mode", return_value=mode
+            ):
+                row = self.row_actions(self.permanence)
+            self.assertEqual(row.count("data-repanier-tooltip="), 2)
+            self.assertIn("/cancel-delivery/", row)
+            self.assertIn("/archive/", row)
+            self.assertIn("fa-archive", row)
 
     def test_an_invoiced_permanence_with_latest_total_offers_the_cancel_booking(self):
         self.build(status=SaleStatus.INVOICED, latest_total=True)

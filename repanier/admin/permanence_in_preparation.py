@@ -847,14 +847,34 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             reopen_url = add_filter(
                 reverse("admin:permanence-reopen-to-scheduled", args=[permanence.pk])
             )
+            # The archive button is offered here too (CLOSED), for every
+            # accounting mode except INTERNAL_BANK; ?back= keeps the
+            # user on this screen.
+            archive_action = ""
+            if not AccountingPolicy.is_internal_bank():
+                back_url = add_filter(
+                    reverse("admin:repanier_permanenceinpreparation_changelist")
+                )
+                archive_url = add_filter(
+                    reverse("admin:permanence-archive", args=[permanence.pk])
+                )
+                archive_url += ("&" if "?" in archive_url else "?")
+                archive_url += "back=" + quote(back_url, safe="")
+                archive_action = format_html(
+                    '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-archive" style="color: #32CD32;"></i></a>',
+                    archive_url,
+                    _("To archive"),
+                )
             return format_html(
                 '<div class="repanier-button-row">'
                 "{}"
-                '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-fast-backward"></i></a>'
+                '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-fast-backward"></i></a> '
+                "{}"
                 "</div>",
                 merge_button,
                 reopen_url,
                 _("Resume orders"),
+                archive_action,
             )
         elif permanence.status == SaleStatus.SEND.value:
             # Same action as the payment screen: cancel_delivery of
@@ -872,29 +892,18 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             reopen_url = add_filter(
                 reverse("admin:permanence-reopen-to-scheduled", args=[permanence.pk])
             )
-            if not AccountingPolicy.manage_accounting():
-                # Without accounting management, a closed permanence
-                # has nothing left to book: the archive button of the
-                # payment screen comes here too, right of the cancel
-                # button, and sends the user back to this screen as
-                # well.
+            # The archive button of the payment screen comes here too
+            # (SEND), for every accounting mode except INTERNAL_BANK, and
+            # sends the user back to this screen as well.
+            archive_action = ""
+            if not AccountingPolicy.is_internal_bank():
                 archive_url = add_filter(
                     reverse("admin:permanence-archive", args=[permanence.pk])
                 )
                 archive_url += ("&" if "?" in archive_url else "?")
                 archive_url += "back=" + quote(back_url, safe="")
-                return format_html(
-                    '<div class="repanier-button-row">'
-                    "{}"
-                    '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-fast-backward"></i></a> '
-                    '<a class="repanier-a-tooltip repanier-a-cancel repanier-a-cancel-prepared" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
-                    '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-archive" style="color: #32CD32;"></i></a>'
-                    "</div>",
-                    merge_button,
-                    reopen_url,
-                    _("Resume orders"),
-                    cancel_delivery_url,
-                    _("Cancel the delivery"),
+                archive_action = format_html(
+                    '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-archive" style="color: #32CD32;"></i></a>',
                     archive_url,
                     _("To archive"),
                 )
@@ -903,12 +912,14 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 "{}"
                 '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-fast-backward"></i></a> '
                 '<a class="repanier-a-tooltip repanier-a-cancel repanier-a-cancel-prepared" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
+                "{}"
                 "</div>",
                 merge_button,
                 reopen_url,
                 _("Resume orders"),
                 cancel_delivery_url,
                 _("Cancel the delivery"),
+                archive_action,
             )
         return EMPTY_STRING
 

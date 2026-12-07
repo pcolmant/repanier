@@ -1342,9 +1342,14 @@ class Permanence(models.Model):
 
     @transaction.atomic
     def archive(self):
-        if AccountingPolicy.manage_accounting():
+        # Archiving is offered from SEND (payment screen) and CLOSED
+        # (preparation screen), except for INTERNAL_BANK groups: there
+        # the bank flow owns the permanence lifecycle.
+        if self.status not in (SaleStatus.SEND, SaleStatus.CLOSED):
             return
-        self.set_status(old_status=SaleStatus.SEND, new_status=SaleStatus.ARCHIVED)
+        if AccountingPolicy.is_internal_bank():
+            return
+        self.set_status(old_status=self.status, new_status=SaleStatus.ARCHIVED)
         bank_account = BankAccount.get_closest_to(self.permanence_date)
         if bank_account is not None:
             self.invoice_sort_order = bank_account.id

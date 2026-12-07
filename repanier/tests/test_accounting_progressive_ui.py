@@ -77,6 +77,7 @@ class AccountingProgressiveUiTest(TestCase):
         self.assertTrue(AccountingPolicy.use_deposits())
         self.assertTrue(AccountingPolicy.manage_accounting())
         self.assertTrue(AccountingPolicy.manage_bank_account())
+        self.assertFalse(AccountingPolicy.manage_archive_flow())
 
     def test_simple_orders_disables_accounting_but_keeps_archive_flow(self):
         self.configure(mode=AccountingMode.SIMPLE_ORDERS)
@@ -92,6 +93,7 @@ class AccountingProgressiveUiTest(TestCase):
         self.assertTrue(AccountingPolicy.manage_accounting())
         self.assertFalse(AccountingPolicy.manage_bank_account())
         self.assertTrue(AccountingPolicy.manage_member_balances())
+        self.assertTrue(AccountingPolicy.manage_archive_flow())
 
     def test_group_admin_permission_and_fieldset_follow_flag(self):
         model_admin = GroupWithUserDataAdmin(Group, admin.site)

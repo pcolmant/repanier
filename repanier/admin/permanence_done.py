@@ -1819,9 +1819,9 @@ class PermanenceDoneAdmin(SaleAdmin):
         )
 
     @check_cancel_in_post
-    @check_permanence(SaleStatus.SEND)
+    @check_permanence((SaleStatus.SEND, SaleStatus.CLOSED))
     def archive(self, request, permanence_id, permanence=None):
-        if AccountingPolicy.manage_permanence_accounting():
+        if AccountingPolicy.is_internal_bank():
             raise PermissionDenied
         if "apply" in request.POST:
             permanence.archive()
@@ -1951,63 +1951,46 @@ class PermanenceDoneAdmin(SaleAdmin):
     def get_row_actions(self, permanence):
 
         if permanence.status == SaleStatus.SEND:
-            if AccountingPolicy.manage_permanence_accounting():
-                preparation_action = ""
-                if AccountingPolicy.use_mobile_preparation():
-                    preparation_action = format_html(
-                        '<a class="btn btn-outline-success btn-sm" style="min-height:44px" '
-                        'href="{}">{}</a> ',
-                        add_filter(
-                            reverse(
-                                "admin:permanence-preparation-link",
-                                args=[permanence.pk],
-                            )
-                        ),
-                        _("GSM preparation"),
-                    )
-                return format_html(
-                    '<div class="repanier-button-row">'
-                    "{}"
-                    '<a class="repanier-a-tooltip repanier-a-cancel" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
-                    "</div>",
-                    preparation_action,
+            # The archive button is offered for every accounting mode
+            # except INTERNAL_BANK, where the bank flow owns the
+            # permanence lifecycle.
+            preparation_action = ""
+            if AccountingPolicy.manage_permanence_accounting() and AccountingPolicy.use_mobile_preparation():
+                preparation_action = format_html(
+                    '<a class="btn btn-outline-success btn-sm" style="min-height:44px" '
+                    'href="{}">{}</a> ',
                     add_filter(
                         reverse(
-                            "admin:permanence-cancel-delivery", args=[permanence.pk]
+                            "admin:permanence-preparation-link",
+                            args=[permanence.pk],
                         )
                     ),
-                    _("Cancel the delivery"),
+                    _("GSM preparation"),
                 )
-
-            else:
-                if AccountingPolicy.manage_permanence_accounting():
-                    return format_html(
-                        '<div class="repanier-button-row">'
-                        '<a class="repanier-a-tooltip repanier-a-cancel" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a>'
-                        "</div>",
-                        add_filter(
-                            reverse(
-                                "admin:permanence-cancel-delivery", args=[permanence.pk]
-                            )
-                        ),
-                        _("Cancel the delivery"),
-                    )
-                return format_html(
-                    '<div class="repanier-button-row">'
-                    '<a class="repanier-a-tooltip repanier-a-cancel" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a> '
-                    '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-archive" style="color: #32CD32;"></i></a>'
-                    "</div>",
-                    add_filter(
-                        reverse(
-                            "admin:permanence-cancel-delivery", args=[permanence.pk]
-                        )
-                    ),
-                    _("Cancel the delivery"),
+            archive_action = ""
+            if not AccountingPolicy.is_internal_bank():
+                archive_action = format_html(
+                    '<a class="repanier-a-tooltip repanier-a-info" href="{}" data-repanier-tooltip="{}"><i class="fas fa-archive" style="color: #32CD32;"></i></a>',
                     add_filter(
                         reverse("admin:permanence-archive", args=[permanence.pk])
                     ),
                     _("To archive"),
                 )
+            return format_html(
+                '<div class="repanier-button-row">'
+                "{}"
+                '<a class="repanier-a-tooltip repanier-a-cancel" href="{}" data-repanier-tooltip="{}"><span class="fa-stack fa-1x"><i class="fas fa-truck fa-stack-1x" style="color:black;"></i><i style="color:Tomato" class="fas fa-ban fa-stack-2x"></i></span></a> '
+                "{}"
+                "</div>",
+                preparation_action,
+                add_filter(
+                    reverse(
+                        "admin:permanence-cancel-delivery", args=[permanence.pk]
+                    )
+                ),
+                _("Cancel the delivery"),
+                archive_action,
+            )
 
         elif permanence.status == SaleStatus.INVOICED:
             if BankAccount.objects.filter(
