@@ -8,21 +8,26 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from repanier.const import DECIMAL_ZERO
 from repanier.models.customer import Customer
 
 
 class Command(BaseCommand):
-    help = "Backup database and migrations locally and/or by email to ADMINS, then anonymize inactive customers"
+    help = (
+        "Backup database and migrations locally and to the rclone remote, then "
+        "anonymize inactive customers. Writes a per-site status file used by "
+        "backup_db_report to send a single error-summary mail. With --email-backup, "
+        "the dump is also sent to ADMINS by email (opt-in, off by default)."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--backup-dir",
             type=str,
             default=None,
-            help="Base directory to store local backups (e.g. /var/backups/repanier). If omitted, only email backup is performed.",
+            help="Base directory to store local backups (e.g. /home/repaad/backups). If omitted, only the rclone remote is used.",
         )
         parser.add_argument(
             "--retention-days",
@@ -34,7 +39,7 @@ class Command(BaseCommand):
             "--split-size-mb",
             type=int,
             default=10,
-            help="Max attachment size in MB before splitting email parts (default: 10).",
+            help="Max attachment size in MB before splitting email parts (default: 10). Only used with --email-backup.",
         )
         parser.add_argument(
             "--rclone-remote",
@@ -48,6 +53,17 @@ class Command(BaseCommand):
             default=None,
             help="Optional path to rclone.conf (useful under cron/systemd).",
         )
+        parser.add_argument(
+            "--email-backup",
+            action="store_true",
+            help="Also send the backup dump to ADMINS by email (default: off — the dump stays on local disk and the rclone remote).",
+        )
+        parser.add_argument(
+            "--status-dir",
+            type=str,
+            default=None,
+            help="Directory of the per-site status file <db>.status (default: <backup-dir>/status). Read by backup_db_report.",
+        )
 
     def handle(self, *args, **options):
         db_name = settings.DJANGO_SETTINGS_DATABASE_NAME
@@ -59,6 +75,20 @@ class Command(BaseCommand):
         backup_dir_opt = options["backup_dir"]
         retention_days = options["retention_days"]
         split_size_mb = options["split_size_mb"]
+
+        status_dir = options["status_dir"]
+        if status_dir is None and backup_dir_opt:
+            status_dir = str(Path(backup_dir_opt) / "status")
+        if status_dir:
+            Path(status_dir).mkdir(parents=True, exist_ok=True)
+
+        def write_status(status, message=""):
+            if not status_dir:
+                return
+            stamp = datetime.now().isoformat(timespec="seconds")
+            (Path(status_dir) / f"{db_name}.status").write_text(
+                f"{status} {stamp} {message}\n", encoding="utf-8"
+            )
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         temp_dir = None
@@ -90,8 +120,8 @@ class Command(BaseCommand):
             ]
             res_db = subprocess.run(dump_cmd, env=env, capture_output=True, text=True)
             if res_db.returncode != 0 or not db_backup_path.exists() or db_backup_path.stat().st_size == 0:
-                self.stderr.write(f"Database backup failed: {res_db.stderr}")
-                return
+                write_status("ERROR", f"pg_dump failed: {res_db.stderr.strip()[:200]}")
+                raise CommandError(f"Database backup failed: {res_db.stderr}")
 
             # 2. Archive des migrations du site
             repanier_path = Path(settings.PROJECT_DIR).parent / "repanier"
@@ -109,8 +139,8 @@ class Command(BaseCommand):
                 ]
                 res_mig = subprocess.run(tar_cmd, capture_output=True, text=True)
                 if res_mig.returncode != 0:
-                    self.stderr.write(f"Migration backup failed: {res_mig.stderr}")
-                    return
+                    write_status("ERROR", f"migration backup failed: {res_mig.stderr.strip()[:200]}")
+                    raise CommandError(f"Migration backup failed: {res_mig.stderr}")
 
             # 2b. Envoi vers Google Drive via rclone
             rclone_remote = options["rclone_remote"]
@@ -138,8 +168,13 @@ class Command(BaseCommand):
                     ]
                     res_rc = subprocess.run(copy_cmd, capture_output=True, text=True)
                     if res_rc.returncode != 0:
-                        self.stderr.write(f"rclone upload failed for {src_file}: {res_rc.stderr}")
-                        return
+                        write_status(
+                            "ERROR",
+                            f"rclone upload failed for {os.path.basename(src_file)}: {res_rc.stderr.strip()[:200]}",
+                        )
+                        raise CommandError(
+                            f"rclone upload failed for {src_file}: {res_rc.stderr}"
+                        )
 
                 self.stdout.write(f"Uploaded backup to {drive_target}")
 
@@ -161,63 +196,71 @@ class Command(BaseCommand):
                     if old_file.is_file() and old_file.stat().st_mtime < cutoff:
                         old_file.unlink()
 
-            # 4. Envoi par e-mail aux ADMINS
+            # 4. Envoi par e-mail aux ADMINS — opt-in uniquement (--email-backup)
             backup_size = db_backup_path.stat().st_size
             backup_size_mb = backup_size / 1024 / 1024
             if backup_dir_opt:
                 self.stdout.write(f"Database backup saved locally ({backup_size_mb:.2f} MB): {db_backup_path}")
 
-            split_size_bytes = split_size_mb * 1024 * 1024
-            admins = [v for _, v in settings.ADMINS]
-
-            if not admins:
-                self.stdout.write("No ADMINS configured, skipping email dispatch.")
-            elif backup_size <= split_size_bytes:
-                email = EmailMultiAlternatives(
-                    subject=f"Backup {db_name}",
-                    body=f"Backup of database {db_name}\n\nDatabase size : {backup_size_mb:.2f} MB",
-                    to=admins,
+            if not options["email_backup"]:
+                self.stdout.write(
+                    "Email backup disabled (use --email-backup to also send the dump to ADMINS)."
                 )
-                email.attach_file(str(db_backup_path), "application/octet-stream")
-                if mig_backup_path.exists():
-                    email.attach_file(str(mig_backup_path), "application/gzip")
-                try:
-                    email.send()
-                    self.stdout.write("Single backup email sent.")
-                except Exception as e:
-                    self.stderr.write(f"Email sending failed: {e}")
             else:
-                split_prefix = f"{db_backup_path}.part."
-                subprocess.run(
-                    ["split", "-b", f"{split_size_mb}M", str(db_backup_path), split_prefix],
-                    check=True,
-                )
-                parts = sorted(glob.glob(f"{split_prefix}*"))
-                total_parts = len(parts)
-                try:
-                    for idx, part in enumerate(parts, start=1):
-                        part_size_mb = os.path.getsize(part) / 1024 / 1024
-                        body = (
-                            f"Backup of database {db_name} - Part {idx}/{total_parts} ({part_size_mb:.2f} MB)\n\n"
-                            f"Rebuild on Linux: cat {db_backup_path.name}.part.* > {db_backup_path.name}\n"
-                            f"Restore: pg_restore --username={db_user} --format=c --no-owner --dbname={db_name} {db_backup_path.name}\n"
-                        )
-                        email = EmailMultiAlternatives(
-                            subject=f"Backup {db_name} ({idx}/{total_parts})",
-                            body=body,
-                            to=admins,
-                        )
-                        email.attach_file(part, "application/octet-stream")
-                        if idx == 1 and mig_backup_path.exists():
-                            email.attach_file(str(mig_backup_path), "application/gzip")
+                split_size_bytes = split_size_mb * 1024 * 1024
+                admins = [v for _, v in settings.ADMINS]
+
+                if not admins:
+                    self.stdout.write("No ADMINS configured, skipping email dispatch.")
+                elif backup_size <= split_size_bytes:
+                    email = EmailMultiAlternatives(
+                        subject=f"Backup {db_name}",
+                        body=f"Backup of database {db_name}\n\nDatabase size : {backup_size_mb:.2f} MB",
+                        to=admins,
+                    )
+                    email.attach_file(str(db_backup_path), "application/octet-stream")
+                    if mig_backup_path.exists():
+                        email.attach_file(str(mig_backup_path), "application/gzip")
+                    try:
                         email.send()
-                        self.stdout.write(f"Part {idx}/{total_parts} sent.")
-                except Exception as e:
-                    self.stderr.write(f"Failed sending split backup: {e}")
-                finally:
-                    for part in parts:
-                        if os.path.exists(part):
-                            os.remove(part)
+                        self.stdout.write("Single backup email sent.")
+                    except Exception as e:
+                        self.stderr.write(f"Email sending failed: {e}")
+                else:
+                    split_prefix = f"{db_backup_path}.part."
+                    subprocess.run(
+                        ["split", "-b", f"{split_size_mb}M", str(db_backup_path), split_prefix],
+                        check=True,
+                    )
+                    parts = sorted(glob.glob(f"{split_prefix}*"))
+                    total_parts = len(parts)
+                    try:
+                        for idx, part in enumerate(parts, start=1):
+                            part_size_mb = os.path.getsize(part) / 1024 / 1024
+                            body = (
+                                f"Backup of database {db_name} - Part {idx}/{total_parts} ({part_size_mb:.2f} MB)\n\n"
+                                f"Rebuild on Linux: cat {db_backup_path.name}.part.* > {db_backup_path.name}\n"
+                                f"Restore: pg_restore --username={db_user} --format=c --no-owner --dbname={db_name} {db_backup_path.name}\n"
+                            )
+                            email = EmailMultiAlternatives(
+                                subject=f"Backup {db_name} ({idx}/{total_parts})",
+                                body=body,
+                                to=admins,
+                            )
+                            email.attach_file(part, "application/octet-stream")
+                            if idx == 1 and mig_backup_path.exists():
+                                email.attach_file(str(mig_backup_path), "application/gzip")
+                            email.send()
+                            self.stdout.write(f"Part {idx}/{total_parts} sent.")
+                    except Exception as e:
+                        self.stderr.write(f"Failed sending split backup: {e}")
+                    finally:
+                        for part in parts:
+                            if os.path.exists(part):
+                                os.remove(part)
+
+            # La sauvegarde elle-même a réussi : statut OK pour le rapport du lendemain 04:00.
+            write_status("OK")
 
             # 5. Anonymisation RGPD des comptes sans historique ni solde
             for customer in Customer.objects.filter(
@@ -231,6 +274,12 @@ class Command(BaseCommand):
                     and customer.get_admin_balance().amount == DECIMAL_ZERO
                 ):
                     customer.anonymize()
+        except CommandError:
+            # Statut ERROR déjà écrit par le chemin d'échec concerné.
+            raise
+        except Exception as e:
+            write_status("ERROR", str(e)[:200])
+            raise
         finally:
             if temp_dir:
                 temp_dir.cleanup()
