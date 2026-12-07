@@ -14,10 +14,10 @@
 {% block content %}
     <div id="content-main">
         <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form">{% csrf_token %}
-            <h1>{{ permanence }}</h1>
-            <p>{% translate "Please confirm your open order request" %}</p>
-            {% if email_will_be_sent %}
-                <div class="form-row">
+            <div class="submit-row repanier-confirm-box">
+                <h1>{{ permanence }}</h1>
+                <p>{% translate "Please confirm your open order request" %}</p>
+                {% if email_will_be_sent %}
                     <h3>{% translate "The orders open immediately. Choose when the opening mail is sent:" %}</h3>
                     <ul class="repanier-radio-ul">
                         <li>
@@ -33,14 +33,14 @@
                             </li>
                         {% endfor %}
                     </ul>
-                </div>
-            {% else %}
-                <input type="hidden" name="mail_choice" value="wo-mail">
-            {% endif %}
-            <div class="submit-row">
-                <input type="submit" name="apply"
-                       value="{% translate "Open the orders now" %}" class="default">
-                <input type="submit" name="cancel" value="{% translate "No, cancel the action" %}">
+                {% else %}
+                    <input type="hidden" name="mail_choice" value="wo-mail">
+                {% endif %}
+                <p class="repanier-confirm-actions">
+                    <input type="submit" name="apply"
+                           value="{% translate "Open the orders now" %}" class="default">
+                    <input type="submit" name="cancel" value="{% translate "No, cancel the action" %}">
+                </p>
             </div>
 
         {% if form.template_offer_customer_mail.value %}

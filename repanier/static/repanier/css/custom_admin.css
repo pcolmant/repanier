@@ -330,6 +330,20 @@ div.repanier-objects-tools {
     padding: 4px 0;
 }
 
+/* The whole confirmation (title, text, radio choice, buttons) sits in the
+   same grey submit-row box */
+.repanier-confirm-box h1 {
+    margin: 0 0 10px;
+}
+
+.repanier-confirm-box h3 {
+    margin: 10px 0 5px;
+}
+
+.repanier-confirm-box .repanier-confirm-actions {
+    margin: 15px 0 0;
+}
+
 /*** custom checkboxes ***/
 
 div.form-row input[type=checkbox] {
