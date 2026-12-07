@@ -383,9 +383,10 @@ class Configuration(models.Model):
     def init_home_page(cls, coordinator):
         # Create and publish first web page
 
-        from cms.models import StaticPlaceholder
         from cms.constants import X_FRAME_OPTIONS_DENY
         from cms import api
+        from djangocms_alias.constants import DEFAULT_STATIC_ALIAS_CATEGORY_NAME
+        from djangocms_alias.models import Alias, AliasContent, Category
         from django.contrib.auth.models import Group
 
         page = api.create_page(
@@ -427,10 +428,31 @@ class Configuration(models.Model):
             language=settings.LANGUAGE_CODE,
             body=settings.CMS_TEMPLATE_HOME_COL_3,
         )
-        static_placeholder = StaticPlaceholder(code="footer")
-        static_placeholder.save()
+        # django CMS >= 4: no more StaticPlaceholder model; the footer is a
+        # static alias ({% static_alias "footer" %} in base.html).
+        category = Category.objects.filter(
+            translations__name=DEFAULT_STATIC_ALIAS_CATEGORY_NAME
+        ).first()
+        if category is None:
+            category = Category.objects.create(name=DEFAULT_STATIC_ALIAS_CATEGORY_NAME)
+        alias = Alias.objects.filter(
+            static_code="footer", site__isnull=True
+        ).first()
+        if alias is None:
+            alias = Alias.objects.create(
+                category=category,
+                static_code="footer",
+                creation_method=Alias.CREATION_BY_CODE,
+            )
+        alias_content = AliasContent.objects.filter(
+            alias=alias, language=settings.LANGUAGE_CODE
+        ).first()
+        if alias_content is None:
+            alias_content = AliasContent.objects.create(
+                alias=alias, name="footer", language=settings.LANGUAGE_CODE
+            )
         api.add_plugin(
-            placeholder=static_placeholder.draft,
+            placeholder=alias_content.placeholder,
             plugin_type="TextPlugin",
             language=settings.LANGUAGE_CODE,
             body=settings.CMS_TEMPLATE_FOOTER,
