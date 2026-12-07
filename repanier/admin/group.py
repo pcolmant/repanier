@@ -352,6 +352,15 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         qs = qs.annotate(member_counter=Count("customer"))
         return qs
 
+    def get_list_display(self, request):
+        fields = list(super().get_list_display(request))
+        if not AccountingPolicy.is_internal_bank():
+            # Without the internal bank flow, balances are not tracked:
+            # hide the "Balance" and "Balance date" columns. The member
+            # count stays available through the "# passeports" column.
+            fields = [f for f in fields if f not in ("get_balance", "date_balance")]
+        return fields
+
     def get_passport(self, group):
         # The passport state of the mirror group: does it accept the
         # members arriving from the other sites of the family?

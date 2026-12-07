@@ -3,13 +3,19 @@
 Two columns on the admin of the groups: the passport flag of the
 mirror group (Passeport) and the members it counts today (#
 passeports, an empty cell when there is none - like the other
-optional cells of the admin).
+optional cells of the admin). The balance columns (Solde, Date de
+calcul du solde) are shown only with the INTERNAL_BANK accounting
+mode.
 """
+from unittest.mock import patch
+
 from django.contrib import admin as django_admin
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase
 
+from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.group import GroupWithUserDataAdmin
+from repanier.const import AccountingMode
 from repanier.models.customer import Customer
 from repanier.models.group import Group
 
@@ -73,3 +79,39 @@ class GroupAdminColumnsTest(TestCase):
         group = query_set.get(id=self.group.id)
         self.assertEqual(group.member_counter, 0)
         self.assertEqual(group_admin().get_passport_members(group), "")
+
+
+class GroupAdminBalanceColumnsTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        group_user = User.objects.create_user(
+            username="groupe@example.com", email="groupe@example.com", password="x"
+        )
+        cls.group = Customer.objects.create(
+            user=group_user,
+            short_basket_name="MonGroupe",
+            may_order=True,
+            is_group=True,
+        )
+
+    def test_balance_columns_are_shown_only_with_internal_bank(self):
+        request = RequestFactory().get("/")
+        model_admin = group_admin()
+        with patch.object(
+            AccountingPolicy,
+            "accounting_mode",
+            return_value=AccountingMode.INTERNAL_BANK,
+        ):
+            fields = model_admin.get_list_display(request)
+        self.assertIn("get_balance", fields)
+        self.assertIn("date_balance", fields)
+        for mode in (AccountingMode.PRODUCER_SELLER, AccountingMode.SIMPLE_ORDERS):
+            with patch.object(
+                AccountingPolicy, "accounting_mode", return_value=mode
+            ):
+                fields = model_admin.get_list_display(request)
+            self.assertNotIn("get_balance", fields, f"balance shown with {mode}")
+            self.assertNotIn("date_balance", fields, f"balance date shown with {mode}")
+            # The other columns stay, member counter included.
+            self.assertIn("get_passport_members", fields)
+            self.assertIn("long_basket_name", fields)
