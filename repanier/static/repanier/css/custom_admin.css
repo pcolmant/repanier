@@ -327,7 +327,13 @@ div.repanier-objects-tools {
 }
 
 .repanier-radio-ul li {
+    list-style: none;
     padding: 4px 0;
+}
+
+/* Bold the label of the selected radio choice */
+#repanier_confirm_action_form input[type="radio"]:checked + label {
+    font-weight: 700;
 }
 
 /* The whole confirmation (title, text, radio choice, buttons) sits in one

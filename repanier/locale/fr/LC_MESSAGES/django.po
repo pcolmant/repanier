@@ -1,16 +1,4 @@
-#msgid "Open the orders now"
-msgstr "Ouvrir les commandes maintenant"
-
-msgid "Without sending the opening mail"
-msgstr "Sans envoyer de mail d'ouverture"
-
-msgid "Send the opening mail {day} at {time} ({hint})"
-msgstr "Envoyer le mail d'ouverture {day} à {time} ({hint})"
-
-msgid "The orders open immediately. Choose when the opening mail is sent:"
-msgstr "Les commandes s'ouvrent immédiatement. Choisissez quand le mail d'ouverture est envoyé :"
-
- SOME DESCRIPTIVE TITLE.
+# SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR pcolmant@gmail.com, 2014.
@@ -5922,6 +5910,18 @@ msgstr "à un moment plus calme pour être bien lu"
 
 msgid "Open now without sending any mail"
 msgstr "Ouvrir maintenant sans envoyer de mail"
+msgid "The orders open immediately. Choose when the opening mail is sent:"
+msgstr "Les commandes s'ouvrent immédiatement. Choisissez quand le mail d'ouverture est envoyé :"
+
+msgid "Open the orders now"
+msgstr "Ouvrir les commandes maintenant"
+
+msgid "Without sending the opening mail"
+msgstr "Sans envoyer de mail d'ouverture"
+
+msgid "Send the opening mail {day} at {time} ({hint})"
+msgstr "Envoyer le mail d'ouverture {day} à {time} ({hint})"
+
 
 msgid "Invalid mail slot. The order has not been opened."
 msgstr "Créneau de mail invalide. La commande n’a pas été ouverte."

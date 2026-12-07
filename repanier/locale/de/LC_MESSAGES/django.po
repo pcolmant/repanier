@@ -1,16 +1,4 @@
-#msgid "Open the orders now"
-msgstr "Bestellungen jetzt öffnen"
-
-msgid "Without sending the opening mail"
-msgstr "Ohne Öffnungs-E-Mail zu senden"
-
-msgid "Send the opening mail {day} at {time} ({hint})"
-msgstr "Die Öffnungs-E-Mail {day} um {time} senden ({hint})"
-
-msgid "The orders open immediately. Choose when the opening mail is sent:"
-msgstr "Die Bestellungen werden sofort geöffnet. Wählen Sie, wann die Öffnungs-E-Mail gesendet wird:"
-
- FIRST LINE SKIPPED BY POLIB
+# FIRST LINE SKIPPED BY POLIB
 msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
@@ -5944,6 +5932,18 @@ msgstr "zu einer ruhigeren Zeit, damit sie gut gelesen wird"
 
 msgid "Open now without sending any mail"
 msgstr "Jetzt öffnen, ohne E-Mail zu senden"
+msgid "The orders open immediately. Choose when the opening mail is sent:"
+msgstr "Die Bestellungen werden sofort geöffnet. Wählen Sie, wann die Öffnungs-E-Mail gesendet wird:"
+
+msgid "Open the orders now"
+msgstr "Bestellungen jetzt öffnen"
+
+msgid "Without sending the opening mail"
+msgstr "Ohne Öffnungs-E-Mail zu senden"
+
+msgid "Send the opening mail {day} at {time} ({hint})"
+msgstr "Die Öffnungs-E-Mail {day} um {time} senden ({hint})"
+
 
 msgid "Invalid mail slot. The order has not been opened."
 msgstr "Ungültiges Mail-Zeitfenster. Der Auftrag wurde nicht geöffnet."

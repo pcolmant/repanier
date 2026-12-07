@@ -1,16 +1,4 @@
-#msgid "Open the orders now"
-msgstr "Bestellingen nu openen"
-
-msgid "Without sending the opening mail"
-msgstr "Zonder openingsmail te versturen"
-
-msgid "Send the opening mail {day} at {time} ({hint})"
-msgstr "De openingsmail {day} om {time} versturen ({hint})"
-
-msgid "The orders open immediately. Choose when the opening mail is sent:"
-msgstr "De bestellingen gaan onmiddellijk open. Kies wanneer de openingsmail wordt verzonden:"
-
- FIRST LINE SKIPPED BY POLIB
+# FIRST LINE SKIPPED BY POLIB
 msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
@@ -5945,6 +5933,18 @@ msgstr "op een rustiger moment zodat hij goed gelezen wordt"
 
 msgid "Open now without sending any mail"
 msgstr "Nu openen zonder mail te versturen"
+msgid "The orders open immediately. Choose when the opening mail is sent:"
+msgstr "De bestellingen gaan onmiddellijk open. Kies wanneer de openingsmail wordt verzonden:"
+
+msgid "Open the orders now"
+msgstr "Bestellingen nu openen"
+
+msgid "Without sending the opening mail"
+msgstr "Zonder openingsmail te versturen"
+
+msgid "Send the opening mail {day} at {time} ({hint})"
+msgstr "De openingsmail {day} om {time} versturen ({hint})"
+
 
 msgid "Invalid mail slot. The order has not been opened."
 msgstr "Ongeldig mailvenster. De bestelling is niet geopend."

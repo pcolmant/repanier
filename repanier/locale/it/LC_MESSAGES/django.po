@@ -1,16 +1,4 @@
-#msgid "Open the orders now"
-msgstr "Apri gli ordini ora"
-
-msgid "Without sending the opening mail"
-msgstr "Senza inviare l'email di apertura"
-
-msgid "Send the opening mail {day} at {time} ({hint})"
-msgstr "Invia l'email di apertura {day} alle {time} ({hint})"
-
-msgid "The orders open immediately. Choose when the opening mail is sent:"
-msgstr "Gli ordini si aprono immediatamente. Scegli quando inviare l'email di apertura:"
-
- SOME DESCRIPTIVE TITLE.
+# SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
@@ -6390,6 +6378,18 @@ msgstr "in un momento più tranquillo così viene letta bene"
 
 msgid "Open now without sending any mail"
 msgstr "Apri ora senza inviare email"
+msgid "The orders open immediately. Choose when the opening mail is sent:"
+msgstr "Gli ordini si aprono immediatamente. Scegli quando inviare l'email di apertura:"
+
+msgid "Open the orders now"
+msgstr "Apri gli ordini ora"
+
+msgid "Without sending the opening mail"
+msgstr "Senza inviare l'email di apertura"
+
+msgid "Send the opening mail {day} at {time} ({hint})"
+msgstr "Invia l'email di apertura {day} alle {time} ({hint})"
+
 
 msgid "Invalid mail slot. The order has not been opened."
 msgstr "Fascia oraria non valida. L’ordine non è stato aperto."
