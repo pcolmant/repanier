@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta, timezone as dt_timezone
 from urllib.parse import quote
 
 from django.contrib import admin
@@ -8,7 +9,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.template import Context as TemplateContext, Template
 from django.urls import reverse_lazy, reverse, path
-from django.utils import timezone
+from django.utils import formats, timezone
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from dal import autocomplete
@@ -45,6 +46,12 @@ from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.models.purchase import Purchase
 from repanier.models.staff import Staff
+from repanier.opening_slots import (
+    SLOT_HOURS,
+    is_valid_slot,
+    next_slot_occurrences,
+    parse_slot,
+)
 from repanier.task import task_order
 from repanier.task.task_order import open_order, close_order
 from repanier.permanence_merge import PermanenceMergeError, merge_permanence
@@ -219,20 +226,48 @@ class PermanenceInPreparationAdmin(SaleAdmin):
     @check_cancel_in_post
     @check_permanence(SaleStatus.PLANNED)
     def open_order(self, request, permanence_id, permanence=None):
-        if "apply" in request.POST or "apply-wo-mail" in request.POST:
-            send_mail = not ("apply-wo-mail" in request.POST)
+        if (
+            "apply" in request.POST
+            or "apply-wo-mail" in request.POST
+            or "apply-slot" in request.POST
+        ):
+            send_mail = "apply-wo-mail" not in request.POST
+            mail_slot = None
+            if send_mail and "apply-slot" in request.POST:
+                mail_slot = parse_slot(request.POST.get("apply-slot"))
+                if not is_valid_slot(mail_slot):
+                    user_message = _(
+                        "Invalid mail slot. The order has not been opened."
+                    )
+                    self.message_user(request, user_message, messages.ERROR)
+                    return HttpResponseRedirect(
+                        self.get_redirect_to_change_list_url()
+                    )
             # Set the "waiting" status synchronously, BEFORE starting the
             # background thread: the changelist rendered after the redirect
             # must already show the spinner/polling block (it is never cached).
             permanence.set_status(
                 old_status=SaleStatus.PLANNED, new_status=SaleStatus.WAIT_FOR_OPEN
             )
+            if mail_slot is not None:
+                # Persist the slot synchronously as well: even if the server
+                # crashes before/while the background thread runs, the batch
+                # command will still send the opening mail at the chosen slot.
+                # On a reopen after modification, only customers who already
+                # ordered get the opening mail.
+                Permanence.objects.filter(id=permanence.id).update(
+                    opening_mail_slot=mail_slot,
+                    opening_mail_to_purchasers_only=Purchase.objects.filter(
+                        permanence_id=permanence.id
+                    ).exists(),
+                )
             # open_order(permanence.id, send_mail)
             start_background_task(
                 f"open-order-{permanence.id}",
                 open_order,
                 permanence.id,
                 send_mail,
+                mail_slot,
             )
             user_message = _("The offers are being generated.")
             user_message_level = messages.INFO
@@ -310,6 +345,35 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 ),
             }
         )
+        # The two next 8h/17h mail slots, in chronological order of their real
+        # next occurrence (Europe/Brussels): at 10h -> 17h today, 8h tomorrow.
+        slot_buttons = []
+        if email_will_be_sent:
+            now = timezone.localtime()
+            for slot in next_slot_occurrences(now):
+                if slot.date() == now.date():
+                    day_word = _("today")
+                elif slot.date() == now.date() + timedelta(days=1):
+                    day_word = _("tomorrow")
+                else:
+                    day_word = formats.date_format(slot, "DATE_FORMAT")
+                hint = (
+                    _("with the first mails of the day")
+                    if slot.hour == SLOT_HOURS[0]
+                    else _("at a quieter moment so it is well read")
+                )
+                slot_buttons.append(
+                    {
+                        "value": slot.astimezone(dt_timezone.utc).isoformat(),
+                        "label": _(
+                            "Open now and send the mail {day} at {time} ({hint})"
+                        ).format(
+                            day=day_word,
+                            time=formats.time_format(slot, "TIME_FORMAT"),
+                            hint=hint,
+                        ),
+                    }
+                )
         template_name = get_repanier_template_name("admin/confirm_open_order.html")
         return render(
             request,
@@ -322,6 +386,7 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 "form": form,
                 "email_will_be_sent": email_will_be_sent,
                 "email_will_be_sent_to": email_will_be_sent_to,
+                "slot_buttons": slot_buttons,
             },
         )
 

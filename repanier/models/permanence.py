@@ -9,7 +9,7 @@ from django.db import transaction, connection
 from django.db.models import F, Sum, DecimalField
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import formats, timezone
 from django.utils import translation
 from django.utils.functional import cached_property
 from django.utils.html import format_html
@@ -157,6 +157,26 @@ class Permanence(models.Model):
     )
     export_generated_on = models.DateTimeField(
         _("Export generated on"), null=True, blank=True, default=None, editable=False
+    )
+    opening_mail_slot = models.DateTimeField(
+        _("Opening mail slot"),
+        null=True,
+        blank=True,
+        default=None,
+        editable=False,
+        help_text=_(
+            "When set, the opening mail is not sent immediately but by "
+            "send_opening_mail_batch at this 8h/17h slot (Europe/Brussels)."
+        ),
+    )
+    opening_mail_to_purchasers_only = models.BooleanField(
+        _("Opening mail to purchasers only"),
+        default=False,
+        editable=False,
+        help_text=_(
+            "Set when a permanence is reopened after being modified: the "
+            "opening mail then goes only to customers who already ordered."
+        ),
     )
 
     @cached_property
@@ -1738,6 +1758,15 @@ class Permanence(models.Model):
             url = EMPTY_STRING
             progress = EMPTY_STRING
             delay = 0
+        if self.opening_mail_slot is not None:
+            message = "{}<br>{}".format(
+                message,
+                _("Opening mail scheduled for {datetime}").format(
+                    datetime=formats.date_format(
+                        timezone.localtime(self.opening_mail_slot), "DATETIME_FORMAT"
+                    )
+                ),
+            )
         return render_to_string(
             "repanier/permanence_status_block.html",
             {

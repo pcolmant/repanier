@@ -506,6 +506,18 @@
         <p><strong>Impacto en el correo de recordatorio:</strong> el recordatorio está pensado para ser útil sin ser intrusivo: se envía a los socios que aún no han realizado un pedido antes del cierre. Un socio que ya ha pedido no necesita que se le recuerde. Esto evita correos innecesarios y hace los recordatorios más eficaces.</p>
         <div class="alert alert-info"><strong>Ejemplo:</strong> la permanencia cierra el martes a las 20:00, recordatorio configurado 24 h antes. El lunes a las 20:00, Repanier envía un recordatorio a los socios que aún no han pedido. María, que ya pidió el domingo, no recibe este recordatorio.</div>
 
+        <h3>Abrir una permanencia: los tres botones</h3>
+        <p>Al abrir una permanencia, <strong>la apertura es inmediata en todos los casos</strong>; solo cambia la forma de enviar el correo de apertura:</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Botón</th><th>Efecto</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Abrir ahora sin enviar correo</strong></td><td>La permanencia se abre, no si envía ningún correo.</td></tr>
+            <tr><td><strong>Abrir ahora y enviar el correo hoy/mañana a las 8:00 (con los primeros correos del día)</strong></td><td>La permanencia se abre ahora; el correo de apertura sale en el próximo hueco de 8:00.</td></tr>
+            <tr><td><strong>Abrir ahora y enviar el correo hoy/mañana a las 17:00 (en un momento más tranquilo para que si lea bien)</strong></td><td>La permanencia se abre ahora; el correo de apertura sale en el próximo hueco de 17:00.</td></tr>
+          </tbody>
+        </table>
+        <p>Los dos botones de hueco se muestran siempre en el orden cronológico de su próxima ocurrencia (hora de Bruselas): a las 10:00, primero 17:00 de hoy y luego 8:00 de mañana; a las 19:00, primero 8:00 de mañana y luego 17:00 de mañana. El hueco elegido aparece en la columna <em>Estado</em> («Correo de apertura programado para …») y el correo lo envía automáticamente la tarea programada <code>send_opening_mail_batch</code> (cada 30 minutos; el correo solo sale cuando se alcanza el hueco). Si la permanencia se cierra antes del hueco, no se envía ningún correo. Si se reabre tras modificarla, el correo de apertura solo va a los socios que ya encargaron.</p>
+
         <h3>Etiquetas en las plantillas de correo</h3>
         <p>Las plantillas de correo se configuran en <strong>Configuración</strong>. Las etiquetas entre <code>&#123;&#123; ... &#125;&#125;</code> son reemplazadas automáticamente por Repanier en el momento del envío. Puede colocarlas en el texto para personalizar el mensaje. Para casos avanzados, también puede usar condiciones, por ejemplo <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
         <p><strong>Etiquetas opcionales:</strong> si falta una etiqueta en la plantilla, el bloque correspondiente se coloca automáticamente en la posición por defecto del correo de apertura, en este orden: botón «Pedir ahora», bloque de recordatorio, firma (el bloque de tareas se coloca al principio del correo). Para mover un bloque, basta con poner su etiqueta donde quieras en la plantilla.</p>

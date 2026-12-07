@@ -506,6 +506,18 @@
         <p><strong>Impact on reminder mail:</strong> the reminder is designed to be useful without being intrusive: it is sent to members who have not yet placed an order before closing. A member who already ordered does not need to be reminded. This avoids unnecessary emails and makes reminders more effective.</p>
         <div class="alert alert-info"><strong>Example:</strong> permanence closes Tuesday 20:00, reminder set 24 h before. Monday 20:00, Repanier sends a reminder to members who have not ordered yet. Marie, who already ordered on Sunday, does not receive this reminder.</div>
 
+        <h3>Opening a permanence: the three buttons</h3>
+        <p>When you open a permanence, <strong>the opening is immediate in every case</strong>; only the way the opening mail is sent changes:</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Button</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Open now without sending any mail</strong></td><td>The permanence opens, no mail is sent.</td></tr>
+            <tr><td><strong>Open now and send the mail today/tomorrow at 8:00 (with the first mails of the day)</strong></td><td>The permanence opens now; the opening mail goes out at the next 8:00 slot.</td></tr>
+            <tr><td><strong>Open now and send the mail today/tomorrow at 17:00 (at a quieter moment so it is well read)</strong></td><td>The permanence opens now; the opening mail goes out at the next 17:00 slot.</td></tr>
+          </tbody>
+        </table>
+        <p>The two slot buttons are always shown in the chronological order of their next occurrence (Brussels time): at 10:00, first 17:00 today then 8:00 tomorrow; at 19:00, first 8:00 tomorrow then 17:00 tomorrow. The chosen slot is shown in the <em>Status</em> column ("Opening mail scheduled for …") and the mail is sent automatically by the scheduled task <code>send_opening_mail_batch</code> (every 30 minutes; the mail only goes out once the slot is reached). If the permanence is closed before the slot, no mail is sent. If the permanence is reopened after being modified, the opening mail only goes to members who already ordered at this permanence.</p>
+
         <h3>Tags in mail templates</h3>
         <p>Mail templates are configured in <strong>Configuration</strong>. Tags between <code>&#123;&#123; ... &#125;&#125;</code> are automatically replaced by Repanier at sending time. You can place them in the text to personalise the message. For advanced cases, you can also use conditions, for example <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
         <p><strong>Optional tags:</strong> if a tag is missing from the template, the corresponding block is automatically placed by default in the opening mail, in this order: "Place my order now" button, reminder block, signature (the task block is placed at the top of the mail). To move a block, just place its tag where you want it in the template.</p>

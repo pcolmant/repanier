@@ -457,6 +457,18 @@
         <p><strong>Impact op herinneringsmail:</strong> de herinnering is nuttig maar niet opdringerig: ze wordt gestuurd naar leden die nog geen bestelling plaatsten vóór de sluiting. Een lid dat al besteld heeft, hoeft niet herinnerd te worden. Dit vermijdt onnodige e-mails en maakt herinneringen effectiever.</p>
         <div class="alert alert-info"><strong>Voorbeeld:</strong> permanence sluit dinsdag 20:00, herinnering ingesteld 24 u ervoor. Maandag 20:00 stuurt Repanier een herinnering naar leden die nog niet besteld hebben. Marie, die zondag al besteld heeft, ontvangt deze herinnering niet.</div>
 
+        <h3>Een permanentie openen: de drie knoppen</h3>
+        <p>Wanneer je een permanentie opent, is <strong>de opening in alle gevallen onmiddellijk</strong>; alleen de manier waarop de openingsmail wordt verzonden verschilt:</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Knop</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Nu openen zonder mail te versturen</strong></td><td>De permanentie opent, er wordt geen mail verzonden.</td></tr>
+            <tr><td><strong>Nu openen en de mail vandaag/morgen om 8u00 versturen (met de eerste mails van de dag)</strong></td><td>De permanentie opent nu; de openingsmail vertrekt op het volgende 8u00-venster.</td></tr>
+            <tr><td><strong>Nu openen en de mail vandaag/morgen om 17u00 versturen (op een rustiger moment zodat hij goed gelezen wordt)</strong></td><td>De permanentie opent nu; de openingsmail vertrekt op het volgende 17u00-venster.</td></tr>
+          </tbody>
+        </table>
+        <p>De twee vensterknoppen worden altijd in chronologische volgorde van hun volgende occurrence getoond (Brusselse tijd): om 10u eerst 17u00 vandaag, dan 8u00 morgen; om 19u eerst 8u00 morgen, dan 17u00 morgen. Het gekozen venster verschijnt in de kolom <em>Status</em> ("Openingsmail gepland op …") en de mail wordt automatisch verzonden door de geplande taak <code>send_opening_mail_batch</code> (om de 30 minuten; de mail vertrekt pas zodra het venster bereikt is). Als de permanentie vóór het venster wordt afgesloten, wordt er geen mail verzonden. Als de permanentie na wijziging wordt heropend, gaat de openingsmail alleen naar leden die al bestelden.</p>
+
         <h3>Tags in e-mailsjablonen</h3>
         <p>E-mailsjablonen worden geconfigureerd in <strong>Configuratie</strong>. Tags tussen <code>&#123;&#123; ... &#125;&#125;</code> worden automatisch door Repanier vervangen bij verzending. Je kan ze in de tekst plaatsen om het bericht te personaliseren. Voor gevorderde gevallen kan je ook voorwaarden gebruiken, bijvoorbeeld <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
         <p><strong>Optionele tags:</strong> als een tag ontbreekt in het sjabloon, wordt het bijbehorende blok automatisch op de standaardplaats in de openingsmail ingevoegd, in deze volgorde: knop "Bestel nu", herinneringsblok, handtekening (het taakblok staat bovenaan de mail). Om een blok te verplaatsen, plaats je de tag gewoon op de gewenste plek in het sjabloon.</p>

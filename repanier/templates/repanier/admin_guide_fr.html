@@ -552,6 +552,18 @@
           <strong>Exemple :</strong> la permanence ferme mardi 20:00, rappel configuré 24 h avant. Lundi 20:00, Repanier envoie un rappel aux membres qui n'ont pas encore commandé. Marie, qui a déjà commandé dimanche, ne reçoit pas ce rappel.
         </div>
 
+        <h3>Ouvrir une permanence : les trois boutons</h3>
+        <p>Quand vous ouvrez une permanence, <strong>l'ouverture est immédiate dans tous les cas</strong> ; seule la façon d'envoyer le mail d'ouverture change :</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Bouton</th><th>Effet</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ouvrir maintenant sans envoyer de mail</strong></td><td>La permanence s'ouvre, aucun mail n'est envoyé.</td></tr>
+            <tr><td><strong>Ouvrir maintenant et envoyer le mail aujourd'hui/demain à 8h00 (avec les premiers mails de la journée)</strong></td><td>La permanence s'ouvre maintenant ; le mail d'ouverture part au prochain créneau de 8h00.</td></tr>
+            <tr><td><strong>Ouvrir maintenant et envoyer le mail aujourd'hui/demain à 17h00 (à un moment plus calme pour être bien lu)</strong></td><td>La permanence s'ouvre maintenant ; le mail d'ouverture part au prochain créneau de 17h00.</td></tr>
+          </tbody>
+        </table>
+        <p>Les deux boutons de créneau sont toujours proposés dans l'ordre chronologique de leur prochaine occurrence (heure de Bruxelles) : à 10h, d'abord 17h00 aujourd'hui puis 8h00 demain ; à 19h, d'abord 8h00 demain puis 17h00 demain. Le créneau choisi apparaît dans la colonne <em>Statut</em> (« Mail d'ouverture programmé le … ») et le mail est envoyé automatiquement par la tâche planifiée <code>send_opening_mail_batch</code> (toutes les 30 minutes ; le mail ne part qu'une fois le créneau atteint). Si la permanence est clôturée avant le créneau, aucun mail n'est envoyé. Si la permanence est rouverte après modification, le mail d'ouverture ne part qu'aux membres ayant déjà commandé à cette permanence.</p>
+
         <h3>Balises dans les modèles de mails</h3>
         <p>Les modèles de mails se configurent dans <strong>Configuration</strong>. Les balises entre <code>&#123;&#123; ... &#125;&#125;</code> sont remplacées automatiquement par Repanier au moment de l'envoi. Vous pouvez les placer dans le texte pour personnaliser le message. Pour les cas avancés, vous pouvez aussi utiliser des conditions, par exemple <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
         <p><strong>Balises optionnelles :</strong> si une balise est absente du modèle, le bloc correspondant est placé automatiquement par défaut dans le mail d'ouverture, dans l'ordre : bouton « Passer ma commande maintenant », bloc de rappel, signature (le bloc des tâches est placé en haut du mail). Pour déplacer un bloc, placez simplement sa balise à l'endroit voulu dans le modèle.</p>

@@ -5902,3 +5902,39 @@ msgstr "Bestelllisten (xlsx)"
 
 msgid "Access the preparation lists to do my task"
 msgstr "Zu den Vorbereitungslisten gehen, um meine Aufgabe zu erledigen"
+
+msgid "Opening mail slot"
+msgstr "Zeitfenster Eröffnungsmail"
+
+msgid "Opening mail to purchasers only"
+msgstr "Eröffnungsmail nur an Käufer"
+
+msgid "When set, the opening mail is not sent immediately but by send_opening_mail_batch at this 8h/17h slot (Europe/Brussels)."
+msgstr "Wenn gesetzt, wird die Eröffnungsmail nicht sofort, sondern von send_opening_mail_batch zu diesem 8h/17h-Slot (Europa/Brüssel) gesendet."
+
+msgid "Set when a permanence is reopened after being modified: the opening mail then goes only to customers who already ordered."
+msgstr "Wird gesetzt, wenn eine Permanenz nach Änderung wieder geöffnet wird: Die Eröffnungsmail geht dann nur an Kunden, die bereits bestellt haben."
+
+msgid "today"
+msgstr "heute"
+
+msgid "tomorrow"
+msgstr "morgen"
+
+msgid "Open now and send the mail {day} at {time} ({hint})"
+msgstr "Jetzt öffnen und die E-Mail {day} um {time} senden ({hint})"
+
+msgid "with the first mails of the day"
+msgstr "mit den ersten E-Mails des Tages"
+
+msgid "at a quieter moment so it is well read"
+msgstr "zu einer ruhigeren Zeit, damit sie gut gelesen wird"
+
+msgid "Open now without sending any mail"
+msgstr "Jetzt öffnen, ohne E-Mail zu senden"
+
+msgid "Invalid mail slot. The order has not been opened."
+msgstr "Ungültiges Mail-Zeitfenster. Der Auftrag wurde nicht geöffnet."
+
+msgid "Opening mail scheduled for {datetime}"
+msgstr "Eröffnungsmail geplant für {datetime}"

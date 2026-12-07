@@ -6348,3 +6348,39 @@ msgstr "Elenchi ordini (xlsx)"
 
 msgid "Access the preparation lists to do my task"
 msgstr "Accedi agli elenchi di preparazione per svolgere la mia mansione"
+
+msgid "Opening mail slot"
+msgstr "Finestra del messaggio di apertura"
+
+msgid "Opening mail to purchasers only"
+msgstr "Email di apertura solo agli acquirenti"
+
+msgid "When set, the opening mail is not sent immediately but by send_opening_mail_batch at this 8h/17h slot (Europe/Brussels)."
+msgstr "Se impostato, l’email di apertura non viene inviata subito ma da send_opening_mail_batch in questa fascia 8h/17h (Europa/Bruxelles)."
+
+msgid "Set when a permanence is reopened after being modified: the opening mail then goes only to customers who already ordered."
+msgstr "Impostato quando una permanence viene riaperta dopo una modifica: l’email di apertura va solo ai clienti che hanno già ordinato."
+
+msgid "today"
+msgstr "oggi"
+
+msgid "tomorrow"
+msgstr "domani"
+
+msgid "Open now and send the mail {day} at {time} ({hint})"
+msgstr "Apri ora e invia l’email {day} alle {time} ({hint})"
+
+msgid "with the first mails of the day"
+msgstr "con le prime email della giornata"
+
+msgid "at a quieter moment so it is well read"
+msgstr "in un momento più tranquillo così viene letta bene"
+
+msgid "Open now without sending any mail"
+msgstr "Apri ora senza inviare email"
+
+msgid "Invalid mail slot. The order has not been opened."
+msgstr "Fascia oraria non valida. L’ordine non è stato aperto."
+
+msgid "Opening mail scheduled for {datetime}"
+msgstr "Email di apertura programmata per {datetime}"

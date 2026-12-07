@@ -5880,3 +5880,39 @@ msgstr "Listes de commandes (xlsx)"
 
 msgid "Access the preparation lists to do my task"
 msgstr "Accéder aux listes de préparation pour faire ma tâche"
+
+msgid "Opening mail slot"
+msgstr "Créneau du mail d’ouverture"
+
+msgid "Opening mail to purchasers only"
+msgstr "Mail d’ouverture aux acheteurs uniquement"
+
+msgid "When set, the opening mail is not sent immediately but by send_opening_mail_batch at this 8h/17h slot (Europe/Brussels)."
+msgstr "Si renseigné, le mail d’ouverture n’est pas envoyé immédiatement mais par send_opening_mail_batch à ce créneau 8h/17h (Europe/Brussels)."
+
+msgid "Set when a permanence is reopened after being modified: the opening mail then goes only to customers who already ordered."
+msgstr "Renseigné quand une permanence est rouverte après modification : le mail d’ouverture n’est alors envoyé qu’aux clients ayant déjà commandé."
+
+msgid "today"
+msgstr "aujourd’hui"
+
+msgid "tomorrow"
+msgstr "demain"
+
+msgid "Open now and send the mail {day} at {time} ({hint})"
+msgstr "Ouvrir maintenant et envoyer le mail {day} à {time} ({hint})"
+
+msgid "with the first mails of the day"
+msgstr "avec les premiers mails de la journée"
+
+msgid "at a quieter moment so it is well read"
+msgstr "à un moment plus calme pour être bien lu"
+
+msgid "Open now without sending any mail"
+msgstr "Ouvrir maintenant sans envoyer de mail"
+
+msgid "Invalid mail slot. The order has not been opened."
+msgstr "Créneau de mail invalide. La commande n’a pas été ouverte."
+
+msgid "Opening mail scheduled for {datetime}"
+msgstr "Mail d’ouverture programmé le {datetime}"

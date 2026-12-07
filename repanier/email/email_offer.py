@@ -20,6 +20,7 @@ from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.permanence import Permanence
 from repanier.models.permanence_reminder import PermanenceReminder
 from repanier.models.permanenceboard import PermanenceBoard
+from repanier.models.purchase import Purchase
 from repanier.models.staff import Staff
 
 logger = logging.getLogger(__name__)
@@ -106,7 +107,7 @@ def _filter_reader_customers(customers, roles_by_customer, config):
     return kept
 
 
-def send_open_order(permanence_id):
+def send_open_order(permanence_id, only_purchasers=False):
     permanence = Permanence.objects.get(id=permanence_id)
     config = apps.REPANIER_SETTINGS_CONFIG
     order_responsible = Staff.get_or_create_order_responsible()
@@ -123,6 +124,22 @@ def send_open_order(permanence_id):
         customers = _filter_reader_customers(customers, roles_by_customer, config)
         logger.info(
             "send_open_order permanence=%s: %s/%s destinataires après filtre lecteurs",
+            permanence_id,
+            len(customers),
+            before,
+        )
+    if only_purchasers:
+        # Reopen after modification: only customers who already ordered at this
+        # permanence may have missed the changes.
+        before = len(customers)
+        purchaser_ids = set(
+            Purchase.objects.filter(permanence_id=permanence_id)
+            .values_list("customer_id", flat=True)
+            .distinct()
+        )
+        customers = [c for c in customers if c.id in purchaser_ids]
+        logger.info(
+            "send_open_order permanence=%s: %s/%s destinataires (acheteurs uniquement, réouverture)",
             permanence_id,
             len(customers),
             before,

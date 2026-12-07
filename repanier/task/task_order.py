@@ -14,6 +14,7 @@ from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.invoice import ProducerInvoice
 from repanier.models.producer import Producer
+from repanier.models.purchase import Purchase
 from repanier.models.product import Product
 from repanier.tools import reorder_offer_items, debug_parameters
 from repanier.tools import reorder_purchases
@@ -36,7 +37,7 @@ def automatically_open():
 # @transaction.atomic
 # Important : no @transaction.atomic because otherwise the "clock" in **permanence.get_html_status_display()**
 # won't works on the admin screen. The clock is based on the permanence.status state.
-def open_order(permanence_id, send_mail=True):
+def open_order(permanence_id, send_mail=True, mail_slot=None):
     # Be careful : use permanece_id, deliveries_id, ... and not objects
     # for the "thread" processing
     permanence = Permanence.objects.filter(id=permanence_id).first()
@@ -94,8 +95,19 @@ def open_order(permanence_id, send_mail=True):
                 status=SaleStatus.WAIT_FOR_OPEN,
             )
 
-    if send_mail:
-        email_offer.send_open_order(permanence_id)
+    if mail_slot is not None:
+        # Deferred opening mail: the admin view has already persisted the slot
+        # synchronously; send_opening_mail_batch will send the mail at the slot.
+        logger.info(
+            "open_order permanence=%s: opening mail deferred to slot %s",
+            permanence_id,
+            mail_slot,
+        )
+    elif send_mail:
+        # On a reopen after modification, only customers who already ordered
+        # get the opening mail (they may have missed the changes).
+        only_purchasers = Purchase.objects.filter(permanence_id=permanence_id).exists()
+        email_offer.send_open_order(permanence_id, only_purchasers=only_purchasers)
     permanence.set_status(
         old_status=SaleStatus.WAIT_FOR_OPEN, new_status=SaleStatus.OPENED
     )
@@ -213,6 +225,11 @@ def close_order(permanence_id, everything=True, deliveries_id=(), send_mail=True
     if permanence.with_delivery_point:
         if len(deliveries_id) == 0:
             return
+    # Garde-fou : a deferred opening mail still pending is cancelled when the
+    # permanence is closed before the slot (the batch command skips it too).
+    Permanence.objects.filter(
+        id=permanence_id, opening_mail_slot__isnull=False
+    ).update(opening_mail_slot=None)
 
     try:
         permanence.set_status(

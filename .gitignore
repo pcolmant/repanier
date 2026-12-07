@@ -30,4 +30,5 @@ repanier/management/commands/*
 !repanier/management/commands/suggest_product_aliases.py
 !repanier/management/commands/measure_email_volume.py
 !repanier/management/commands/cleanup_old_exports.py
+!repanier/management/commands/send_opening_mail_batch.py
 /_tmp_dedup_po.py

@@ -456,6 +456,18 @@
         <p><strong>Impatto sull'email di promemoria:</strong> il promemoria è pensato per essere utile senza essere invadente: viene inviato ai soci che non hanno ancora effettuato un ordine prima della chiusura. Un socio che ha già ordinato non ha bisogno di essere sollecitato. Questo evita email inutili e rende i promemoria più efficaci.</p>
         <div class="alert alert-info"><strong>Esempio:</strong> la permanenza chiude martedì 20:00, promemoria impostato 24 h prima. Lunedì 20:00, Repanier invia un promemoria ai soci che non hanno ancora ordinato. Marie, che ha già ordinato domenica, non riceve questo promemoria.</div>
 
+        <h3>Aprire una permanence: i tre pulsanti</h3>
+        <p>Quando si apre una permanence, <strong>l'apertura è immediata in ogni caso</strong>; cambia solo il modo in cui viene inviata l'email di apertura:</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Pulsante</th><th>Effetto</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Apri ora senza inviare email</strong></td><td>La permanence si apre, non viene inviata alcuna email.</td></tr>
+            <tr><td><strong>Apri ora e invia l'email oggi/domani alle 8:00 (con le prime email della giornata)</strong></td><td>La permanence si apre ora; l'email di apertura parte alla prossima fascia delle 8:00.</td></tr>
+            <tr><td><strong>Apri ora e invia l'email oggi/domani alle 17:00 (in un momento più tranquillo così viene letta bene)</strong></td><td>La permanence si apre ora; l'email di apertura parte alla prossima fascia delle 17:00.</td></tr>
+          </tbody>
+        </table>
+        <p>I due pulsanti di fascia sono sempre mostrati in ordine cronologico della prossima occorrenza (ora di Bruxelles): alle 10:00 prima le 17:00 di oggi poi le 8:00 di domani; alle 19:00 prima le 8:00 di domani poi le 17:00 di domani. La fascia scelta appare nella colonna <em>Stato</em> («Email di apertura programmata per …») e l'email viene inviata automaticamente dall'attività pianificata <code>send_opening_mail_batch</code> (ogni 30 minuti; l'email parte solo quando la fascia è raggiunta). Se la permanence viene chiusa prima della fascia, non viene inviata alcuna email. Se viene riaperta dopo una modifica, l'email di apertura va solo ai soci che hanno già ordinato.</p>
+
         <h3>Tag nei modelli email</h3>
         <p>I modelli email si configurano in <strong>Configurazione</strong>. I tag tra <code>&#123;&#123; ... &#125;&#125;</code> vengono sostituiti automaticamente da Repanier al momento dell'invio. Potete inserirli nel testo per personalizzare il messaggio. Per casi avanzati, potete anche usare condizioni, ad esempio <code>{% templatetag openblock %} if payment_needed {% templatetag closeblock %}...{% templatetag openblock %} endif {% templatetag closeblock %}</code>.</p>
         <p><strong>Tag opzionali:</strong> se un tag manca nel modello, il blocco corrispondente viene inserito automaticamente nella posizione predefinita nell'email di apertura, in questo ordine: pulsante "Ordina ora", blocco promemoria, firma (il blocco attività è in cima all'email). Per spostare un blocco, basta mettere il tag dove lo si desidera nel modello.</p>
