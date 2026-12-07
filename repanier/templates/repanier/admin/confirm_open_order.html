@@ -19,14 +19,14 @@
             {% if email_will_be_sent %}
                 <div class="form-row">
                     <h3>{% translate "The orders open immediately. Choose when the opening mail is sent:" %}</h3>
-                    <ul class="repanier-flex-ul">
-                        <li class="repanier-flex-ul-li">
+                    <ul class="repanier-radio-ul">
+                        <li>
                             <input type="radio" name="mail_choice" id="mail_choice_wo"
                                    value="wo-mail" checked>
                             <label for="mail_choice_wo">{% translate "Without sending the opening mail" %}</label>
                         </li>
                         {% for slot in slot_buttons %}
-                            <li class="repanier-flex-ul-li">
+                            <li>
                                 <input type="radio" name="mail_choice" id="mail_choice_{{ forloop.counter }}"
                                        value="{{ slot.value }}">
                                 <label for="mail_choice_{{ forloop.counter }}">{{ slot.label }}</label>
