@@ -231,10 +231,21 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             or "apply-wo-mail" in request.POST
             or "apply-slot" in request.POST
         ):
-            send_mail = "apply-wo-mail" not in request.POST
+            # The confirmation screen posts "apply" plus a single radio
+            # "mail_choice" ("wo-mail" or the ISO slot). The legacy button
+            # names are still accepted.
+            if "apply-slot" in request.POST:
+                choice = request.POST.get("apply-slot")
+            elif "mail_choice" in request.POST:
+                choice = request.POST.get("mail_choice")
+            elif "apply-wo-mail" in request.POST:
+                choice = "wo-mail"
+            else:
+                choice = None  # legacy plain "apply": send the mail now
+            send_mail = choice != "wo-mail"
             mail_slot = None
-            if send_mail and "apply-slot" in request.POST:
-                mail_slot = parse_slot(request.POST.get("apply-slot"))
+            if send_mail and choice is not None:
+                mail_slot = parse_slot(choice)
                 if not is_valid_slot(mail_slot):
                     user_message = _(
                         "Invalid mail slot. The order has not been opened."
@@ -366,7 +377,7 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                     {
                         "value": slot.astimezone(dt_timezone.utc).isoformat(),
                         "label": _(
-                            "Open now and send the mail {day} at {time} ({hint})"
+                            "Send the opening mail {day} at {time} ({hint})"
                         ).format(
                             day=day_word,
                             time=formats.time_format(slot, "TIME_FORMAT"),

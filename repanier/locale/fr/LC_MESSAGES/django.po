@@ -1,4 +1,13 @@
-#msgid "The orders open immediately. Choose when the opening mail is sent:"
+#msgid "Open the orders now"
+msgstr "Ouvrir les commandes maintenant"
+
+msgid "Without sending the opening mail"
+msgstr "Sans envoyer de mail d'ouverture"
+
+msgid "Send the opening mail {day} at {time} ({hint})"
+msgstr "Envoyer le mail d'ouverture {day} à {time} ({hint})"
+
+msgid "The orders open immediately. Choose when the opening mail is sent:"
 msgstr "Les commandes s'ouvrent immédiatement. Choisissez quand le mail d'ouverture est envoyé :"
 
  SOME DESCRIPTIVE TITLE.

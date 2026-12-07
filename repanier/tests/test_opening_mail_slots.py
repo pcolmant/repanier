@@ -90,28 +90,34 @@ class OpenOrderSlotViewTest(TestCase):
         # force_login triggers the "login notification" mail: ignore it
         mail.outbox = []
 
-    def test_confirm_page_shows_three_buttons_in_chronological_order(self):
+    def test_confirm_page_shows_radio_choice_plus_two_action_buttons(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertIn('name="apply-wo-mail"', html)
-        # The two slot buttons appear in the order of next_slot_occurrences()
+        # One primary action button + cancel
+        self.assertIn('name="apply"', html)
+        self.assertIn('name="cancel"', html)
+        # Three mutually exclusive radios on the same name "mail_choice"
+        self.assertEqual(html.count('type="radio" name="mail_choice"'), 3)
+        # The two slot radios appear in the order of next_slot_occurrences()
         slots = next_slot_occurrences()
         iso_values = [s.astimezone(datetime.timezone.utc).isoformat() for s in slots]
         positions = [html.find('value="%s"' % v) for v in iso_values]
         self.assertTrue(all(p >= 0 for p in positions))
         self.assertEqual(positions, sorted(positions))
-        # "without mail" button comes first
-        self.assertLess(html.find('name="apply-wo-mail"'), positions[0])
+        # "without mail" radio comes first and is the default checked one
+        wo_pos = html.find('value="wo-mail"')
+        self.assertLess(wo_pos, positions[0])
+        self.assertIn('value="wo-mail" checked', html)
 
-    def test_post_apply_slot_persists_slot_and_does_not_send(self):
+    def test_post_apply_with_slot_choice_persists_slot_and_does_not_send(self):
         slot = next_slot_occurrences()[0]
         iso = slot.astimezone(datetime.timezone.utc).isoformat()
         with patch(
             "repanier.admin.permanence_in_preparation.start_background_task"
         ) as start_task:
             response = self.client.post(
-                self.url, {"apply-slot": iso, "action": "open_order"}
+                self.url, {"apply": "1", "mail_choice": iso, "action": "open_order"}
             )
         self.assertEqual(response.status_code, 302)
         self.permanence.refresh_from_db()
@@ -122,13 +128,17 @@ class OpenOrderSlotViewTest(TestCase):
         self.assertEqual(start_task.call_args[0][2:], (self.permanence.id, True, slot))
         self.assertEqual(len(mail.outbox), 0)
 
-    def test_post_apply_slot_rejects_invalid_slot(self):
+    def test_post_apply_with_invalid_slot_choice_is_rejected(self):
         with patch(
             "repanier.admin.permanence_in_preparation.start_background_task"
         ) as start_task:
             response = self.client.post(
                 self.url,
-                {"apply-slot": "2030-01-01T00:00:00+00:00", "action": "open_order"},
+                {
+                    "apply": "1",
+                    "mail_choice": "2030-01-01T00:00:00+00:00",
+                    "action": "open_order",
+                },
             )
         self.assertEqual(response.status_code, 302)
         self.permanence.refresh_from_db()
@@ -136,11 +146,13 @@ class OpenOrderSlotViewTest(TestCase):
         self.assertIsNone(self.permanence.opening_mail_slot)
         start_task.assert_not_called()
 
-    def test_post_wo_mail_opens_without_slot(self):
+    def test_post_apply_with_wo_mail_choice_opens_without_slot(self):
         with patch(
             "repanier.admin.permanence_in_preparation.start_background_task"
         ) as start_task:
-            response = self.client.post(self.url, {"apply-wo-mail": "1"})
+            response = self.client.post(
+                self.url, {"apply": "1", "mail_choice": "wo-mail"}
+            )
         self.assertEqual(response.status_code, 302)
         self.permanence.refresh_from_db()
         self.assertEqual(self.permanence.status, SaleStatus.WAIT_FOR_OPEN)
@@ -148,6 +160,20 @@ class OpenOrderSlotViewTest(TestCase):
         self.assertEqual(
             start_task.call_args[0][2:], (self.permanence.id, False, None)
         )
+
+    def test_legacy_button_names_are_still_accepted(self):
+        slot = next_slot_occurrences()[0]
+        iso = slot.astimezone(datetime.timezone.utc).isoformat()
+        with patch(
+            "repanier.admin.permanence_in_preparation.start_background_task"
+        ) as start_task:
+            response = self.client.post(
+                self.url, {"apply-slot": iso, "action": "open_order"}
+            )
+        self.assertEqual(response.status_code, 302)
+        self.permanence.refresh_from_db()
+        self.assertEqual(self.permanence.opening_mail_slot, slot)
+        self.assertEqual(start_task.call_args[0][2:], (self.permanence.id, True, slot))
 
 
 class TaskOrderSlotTest(TestCase):

@@ -1,4 +1,13 @@
-#msgid "The orders open immediately. Choose when the opening mail is sent:"
+#msgid "Open the orders now"
+msgstr "Bestellungen jetzt öffnen"
+
+msgid "Without sending the opening mail"
+msgstr "Ohne Öffnungs-E-Mail zu senden"
+
+msgid "Send the opening mail {day} at {time} ({hint})"
+msgstr "Die Öffnungs-E-Mail {day} um {time} senden ({hint})"
+
+msgid "The orders open immediately. Choose when the opening mail is sent:"
 msgstr "Die Bestellungen werden sofort geöffnet. Wählen Sie, wann die Öffnungs-E-Mail gesendet wird:"
 
  FIRST LINE SKIPPED BY POLIB

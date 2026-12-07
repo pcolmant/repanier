@@ -1,20 +1,6 @@
 {% extends "admin/change_form.html" %}
 {% load cms_tags menu_tags i18n l10n static %}
 
-{% block extrastyle %}
-    {{ block.super }}
-    <style>
-        /* Slot buttons are <button> elements (their label differs from the
-           submitted value): give them the exact same chrome and height as
-           the admin submit inputs (base.css .button + forms.css height). */
-        #repanier_confirm_action_form .submit-row button {
-            height: 2.1875rem;
-            line-height: 0.9375rem;
-            margin: 0;
-        }
-    </style>
-{% endblock %}
-
 {% block breadcrumbs %}
     <div class="breadcrumbs">
         {% translate 'Manage' %}
@@ -31,15 +17,29 @@
             <h1>{{ permanence }}</h1>
             <p>{% translate "Please confirm your open order request" %}</p>
             {% if email_will_be_sent %}
-                <p>{% translate "The orders open immediately. Choose when the opening mail is sent:" %}</p>
+                <div class="form-row">
+                    <h3>{% translate "The orders open immediately. Choose when the opening mail is sent:" %}</h3>
+                    <ul class="repanier-flex-ul">
+                        <li class="repanier-flex-ul-li">
+                            <input type="radio" name="mail_choice" id="mail_choice_wo"
+                                   value="wo-mail" checked>
+                            <label for="mail_choice_wo">{% translate "Without sending the opening mail" %}</label>
+                        </li>
+                        {% for slot in slot_buttons %}
+                            <li class="repanier-flex-ul-li">
+                                <input type="radio" name="mail_choice" id="mail_choice_{{ forloop.counter }}"
+                                       value="{{ slot.value }}">
+                                <label for="mail_choice_{{ forloop.counter }}">{{ slot.label }}</label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% else %}
+                <input type="hidden" name="mail_choice" value="wo-mail">
             {% endif %}
             <div class="submit-row">
-                <input type="submit" name="apply-wo-mail"
-                       value="{% translate "Open now without sending any mail" %}" class="default">
-                {% for slot in slot_buttons %}
-                    <button type="submit" name="apply-slot" value="{{ slot.value }}"
-                            class="button">{{ slot.label }}</button>
-                {% endfor %}
+                <input type="submit" name="apply"
+                       value="{% translate "Open the orders now" %}" class="default">
                 <input type="submit" name="cancel" value="{% translate "No, cancel the action" %}">
             </div>
 
