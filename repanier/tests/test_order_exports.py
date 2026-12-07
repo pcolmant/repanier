@@ -255,7 +255,10 @@ class ClosingTaskMemberMailTest(TestCase):
                 )
                 # The amber task block, with the member's own roles and the
                 # preparation-lists button (same as in the opening mail).
-                self.assertIn("#fff3cd", html)
+                # It appears exactly once: prepended at the top of the mail,
+                # NOT again before the signature (regression: the placeholder
+                # was auto-added AND the block prepended).
+                self.assertEqual(html.count("#fff3cd"), 1)
                 self.assertIn("1a. Le Buisson &amp; Peter", html)
                 self.assertIn("Accéder aux listes de préparation pour faire ma tâche", html)
                 self.assertIn(permanence_exports_url(permanence), html)
@@ -273,6 +276,79 @@ class ClosingTaskMemberMailTest(TestCase):
                     else responsible_mails[0].body
                 )
                 self.assertNotIn("#fff3cd", responsible_html)
+
+    def test_closing_mail_with_custom_placeholder_renders_block_once_in_place(self):
+        # A group whose order_staff_mail_v2 explicitly places
+        # {{ permanence_board_reminder }}: the block renders there, exactly
+        # once, and is not prepended on top.
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                customer, producer, permanence, offer_item, product = (
+                    build_journey_to_send()
+                )
+                from unittest.mock import patch
+
+                from openpyxl import Workbook
+
+                from repanier import apps
+                from repanier.email import email_order
+                from repanier.models.lut import LUT_PermanenceRole
+                from repanier.models.permanenceboard import PermanenceBoard
+
+                task_user = User.objects.create_user(
+                    username="task2@example.com", email="task2@example.com", password="x"
+                )
+                task_customer = Customer.objects.create(
+                    user=task_user, short_basket_name="Tacheur2", may_order=True
+                )
+                role = LUT_PermanenceRole.objects.create(short_name_v2="2a. Vincent")
+                PermanenceBoard.objects.create(
+                    permanence=permanence, permanence_role=role, customer=task_customer
+                )
+                config = Configuration.objects.first()
+                config.order_staff_mail_v2 = (
+                    "Cher/Chère membre de l'équipe de préparation,<br>"
+                    "{{ permanence_board_reminder }}<br>"
+                    "{{ board_composition_and_description }}<br>"
+                    "{{ signature }}"
+                )
+                config.save()
+
+                prev = apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD
+                apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = True
+                try:
+                    with patch(
+                        "repanier.email.email_order.generate_customer_xlsx",
+                        lambda *a, **kw: (Workbook(), None),
+                    ):
+                        email_order.email_order(permanence.id, everything=True)
+                finally:
+                    apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = prev
+
+                task_mails = [m for m in mail.outbox if m.to == [task_user.email]]
+                self.assertEqual(len(task_mails), 1)
+                html = (
+                    task_mails[0].alternatives[0][0]
+                    if task_mails[0].alternatives
+                    else task_mails[0].body
+                )
+                self.assertEqual(html.count("#fff3cd"), 1)
+                # Rendered at the placeholder, i.e. after the greeting and
+                # not at the very top of the mail.
+                self.assertGreater(html.find("#fff3cd"), html.find("équipe de préparation"))
+
+
+class StaffMailDefaultTemplateTest(TestCase):
+    def test_default_staff_mail_explains_where_to_find_the_list(self):
+        # No attachment anymore: the default closing staff mail must say
+        # where the preparation list lives (amber button / exports link),
+        # not "en pièce jointe".
+        config = Configuration.objects.create(group_name="Test", name="100")
+        config.init_email()
+        template = config.order_staff_mail_v2
+        self.assertIn("{{ exports_link }}", template)
+        self.assertIn("Accéder aux listes de préparation pour faire ma tâche", template)
+        self.assertNotIn("pièce jointe vous trouverez", template.lower())
 
 
 class ReopenClearsExportTest(TestCase):

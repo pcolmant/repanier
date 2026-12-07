@@ -1,3 +1,4 @@
+import re
 from io import BytesIO
 
 from django.template import Template, Context as TemplateContext
@@ -112,18 +113,19 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             if REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD:
                 from repanier.email.email_offer import (
                     _build_board_task_notice,
-                    _ensure_placeholder,
                     _get_roles_by_customer,
                 )
 
                 roles_by_customer = _get_roles_by_customer(permanence.id)
-                has_custom_board_placeholder = (
-                    "{{ permanence_board_reminder }}" in order_staff_mail
-                    or "{{permanence_board_reminder}}" in order_staff_mail
+                # Any spacing inside {{ ... }} resolves the same variable in
+                # Django templates: detect the placeholder with a regex.
+                has_custom_board_placeholder = re.search(
+                    r"\{\{\s*permanence_board_reminder\s*\}\}", order_staff_mail
                 )
-                task_template = Template(
-                    _ensure_placeholder(order_staff_mail, "permanence_board_reminder")
-                )
+                # The template is rendered as configured: the block is only
+                # prepended when the group did not place the placeholder
+                # itself (otherwise it would appear twice).
+                task_template = Template(order_staff_mail)
                 seen_customer_ids = set()
                 for permanence_board in PermanenceBoard.objects.filter(
                     permanence_id=permanence.id

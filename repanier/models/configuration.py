@@ -604,7 +604,7 @@ class Configuration(models.Model):
         self.order_staff_mail_v2 = """
             Cher/Chère membre de l'équipe de préparation,<br>
             <br>
-            La liste de préparation de la {{ permanence_link }} est disponible ici : {{ exports_link }}.<br>
+            La liste de préparation de la {{ permanence_link }} n'est pas en pièce jointe : cliquez sur le bouton « Accéder aux listes de préparation pour faire ma tâche » en haut de ce mail, ou rendez-vous ici : {{ exports_link }}.<br>
             <br>
             L'équipe de préparation est composée de :<br>
             {{ board_composition_and_description }}<br>
