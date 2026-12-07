@@ -769,11 +769,24 @@ LOGGING = {
             "filters": ["require_debug_false"],
             "class": "repanier.logging_handlers.ThrottledAdminEmailHandler",
         },
+        # Cache degradation (SafeFileBasedCache) is a WARNING on recovery,
+        # an ERROR on degradation: both are mailed at most once per hour per
+        # event kind, so a broken cache dir never floods the Brevo quota.
+        "throttled_mail_admins_cache": {
+            "level": "WARNING",
+            "filters": ["require_debug_false"],
+            "class": "repanier.logging_handlers.ThrottledAdminEmailHandler",
+        },
     },
     "loggers": {
         "django.request": {
             "handlers": ["throttled_mail_admins"],
             "level": "ERROR",
+            "propagate": False,
+        },
+        "repanier.cache": {
+            "handlers": ["throttled_mail_admins_cache"],
+            "level": "WARNING",
             "propagate": False,
         },
     },
@@ -789,6 +802,8 @@ if DJANGO_SETTINGS_LOGGING:
     }
     LOGGING["loggers"]["django.request"]["handlers"].append("console")
     LOGGING["loggers"]["django.request"]["level"] = "DEBUG"
+    LOGGING["loggers"]["repanier.cache"]["handlers"].append("console")
+    LOGGING["loggers"]["repanier.cache"]["level"] = "DEBUG"
     LOGGING["loggers"].update(
         {
             # "django.db.backends": {"level": "DEBUG", "handlers": ["console"]},
@@ -986,7 +1001,7 @@ if DEBUG:
 
     CACHES = {
         "default": {
-            "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+            "BACKEND": "repanier.cache.SafeFileBasedCache",
             "LOCATION": os.path.join(DJANGO_SETTINGS_CACHE, ALLOWED_HOSTS[0]),
             "TIMEOUT": 1,
             "OPTIONS": {"MAX_ENTRIES": 10000, "CULL_FREQUENCY": 3},
@@ -998,7 +1013,7 @@ else:
 
     CACHES = {
         "default": {
-            "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+            "BACKEND": "repanier.cache.SafeFileBasedCache",
             "LOCATION": os.path.join(DJANGO_SETTINGS_CACHE, ALLOWED_HOSTS[0]),
             "TIMEOUT": 3000,
             "OPTIONS": {"MAX_ENTRIES": 10000, "CULL_FREQUENCY": 3},
