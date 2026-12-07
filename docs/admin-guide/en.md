@@ -1,10 +1,10 @@
 # Repanier Administrator Guide
 
-      This guide explains, with practical examples, how to use the Repanier administration interface day to day: configure the group, manage members and producers, prepare offers, use the cash desk, invoice, export and communicate.
+This guide explains, with practical examples, how to use the Repanier administration interface day to day: configure the group, manage members and producers, prepare offers, use the cash desk, invoice, export and communicate.
 
-        ## Repanier is designed for three different use cases
+## Repanier is designed for three different use cases
 
-        From the start, Repanier is built to adapt to different ways of working. The **accounting mode** (Configuration > Accounting mode) determines which features are active: member balances, bank account, producer payments, or simply order management. Choose the mode that matches your reality.
+From the start, Repanier is built to adapt to different ways of working. The **accounting mode** (Configuration > Accounting mode) determines which features are active: member balances, bank account, producer payments, or simply order management. Choose the mode that matches your reality.
 
 | Accounting mode | Who it is for | What Repanier manages | Concrete example |
 | --- | --- | --- | --- |
@@ -12,17 +12,17 @@
 | **Direct-selling producer** No central cash account, payment collected by producer | A producer, farm, bakery or artisan selling directly to customers, with no shared group cash account. | Catalog, orders, preparation, order totals; no central bank account or member balances managed by the group. Payment is collected directly by the producer. | *Orchard Farm*: customers order their vegetable baskets online before Thursday. The producer prepares orders and collects payment at delivery (cash, QR, direct transfer). Repanier is used to organise orders, not to manage a shared cash account. |
 | **Simple orders without accounting tracking** Order organisation only | Groups, schools, associations or collectives that only want to organise orders or lists, with no financial tracking in Repanier. | Catalog, offers, orders, preparation lists, communications. No balances, no bank movements, no accounting invoicing. | *The parents' association*: organises a group order for supplies or cheese. Participants order through Repanier, the organiser gets the order list, pays the supplier and handles payment outside Repanier. |
 
-        > **Good reflex:** set the accounting mode when setting up the group in **Manage > Parameters... > Configuration**. It influences menus, visible fields and invoicing flows. If in doubt, ask for advice before changing mode on an existing group.
+> **Good reflex:** set the accounting mode when setting up the group in **Manage > Parameters... > Configuration**. It influences menus, visible fields and invoicing flows. If in doubt, ask for advice before changing mode on an existing group.
 
-        ## Introduction
+## Introduction
 
-        Repanier helps a buying group manage its operations: producer catalog, member orders, preparation, distribution, deposits, invoicing and communication. The administration interface is available through the **Manage** menu in the Django CMS toolbar, visible to authorized users.
+Repanier helps a buying group manage its operations: producer catalog, member orders, preparation, distribution, deposits, invoicing and communication. The administration interface is available through the **Manage** menu in the Django CMS toolbar, visible to authorized users.
 
-        > **Example:** before a distribution, the team prepares the offer, members place orders, then the cash desk is used to correct the quantities actually delivered before invoicing.
+> **Example:** before a distribution, the team prepares the offer, members place orders, then the cash desk is used to correct the quantities actually delivered before invoicing.
 
-        ## Access and roles
+## Access and roles
 
-        Visible actions depend on the connected user's rights. Common roles are:
+Visible actions depend on the connected user's rights. Common roles are:
 
 | Role | Typical use | Example |
 | --- | --- | --- |
@@ -31,30 +31,30 @@
 | Invoice manager | Checks and validates invoices, consults accounting exports. | Check totals before invoicing a permanence. |
 | Webmaster / CMS editor | Manages site pages, menus and content. | Update the home page or an information document. |
 
-        ## Dashboard
+## Dashboard
 
-        The dashboard gives a quick overview of the group: priority alerts, finances, members and group dynamics. Each card links to a targeted list or screen.
+The dashboard gives a quick overview of the group: priority alerts, finances, members and group dynamics. Each card links to a targeted list or screen.
 
-        > **Example:** before a distribution, open the dashboard to check whether members are in debt, membership fees have expired, or a permanence still needs invoicing.
+> **Example:** before a distribution, open the dashboard to check whether members are in debt, membership fees have expired, or a permanence still needs invoicing.
 
-        ### How to read the financial figures
+### How to read the financial figures
 
-        The most reliable snapshot is taken at the **same cut-off**: after invoicing, when all bank movements up to that date have been recorded. Purchases not yet invoiced are pending (future) and are not part of this snapshot.
+The most reliable snapshot is taken at the **same cut-off**: after invoicing, when all bank movements up to that date have been recorded. Purchases not yet invoiced are pending (future) and are not part of this snapshot.
 
-        | Indicator | What it means | What to check |
-        | --- | --- | --- |
-        | **Bank balance (anchor)** | Last bank total recorded in Repanier at the cut-off date. | Bank reference point. All bank movements must be recorded up to this date. |
-        | **Members balance total** | Sum of all member balances (excluding the group). | Positive = the group owes this amount to the member. Negative = the member owes this amount to the group. |
-        | **Estimated group amount (convention)** | Bank balance (anchor) − members balance total. | Group reference convention when the same cut-off rule is applied consistently. Not an amount to distribute automatically. |
-        | **Cautious projection after invoicing** | Estimated group amount minus customer purchases not yet invoiced. | Cautious reference: includes orders already placed but not yet invoiced. |
+| Indicator | What it means | What to check |
+| --- | --- | --- |
+| **Bank balance (anchor)** | Last bank total recorded in Repanier at the cut-off date. | Bank reference point. All bank movements must be recorded up to this date. |
+| **Members balance total** | Sum of all member balances (excluding the group). | Positive = the group owes this amount to the member. Negative = the member owes this amount to the group. |
+| **Estimated group amount (convention)** | Bank balance (anchor) − members balance total. | Group reference convention when the same cut-off rule is applied consistently. Not an amount to distribute automatically. |
+| **Cautious projection after invoicing** | Estimated group amount minus customer purchases not yet invoiced. | Cautious reference: includes orders already placed but not yet invoiced. |
 
-        > **Important:** always use the same cut-off (after invoicing, bank recorded). Keep non-invoiced purchases separate. If there is a difference, check bank, member balances and producer payments. This reference also shows the group's margin for common expenses (website, venue, unexpected costs, events, etc.) and relies on the group's trust in the treasurer and in Repanier (discharge).
+> **Important:** always use the same cut-off (after invoicing, bank recorded). Keep non-invoiced purchases separate. If there is a difference, check bank, member balances and producer payments. This reference also shows the group's margin for common expenses (website, venue, unexpected costs, events, etc.) and relies on the group's trust in the treasurer and in Repanier (discharge).
 
-        ## Configuration
+## Configuration
 
-        Menu: **Manage > Parameters... > Configuration**. This is the central setup for the group.
+Menu: **Manage > Parameters... > Configuration**. This is the central setup for the group.
 
-        ### Main sections
+### Main sections
 
 | Section | What you set | Concrete example |
 | --- | --- | --- |
@@ -65,11 +65,11 @@
 | Payments and invoicing | Bank account, currency, VAT number. | Group IBAN and EUR currency. |
 | Opening / order emails | Email templates sent to members, producers and team. | Add "Please bring back your deposits" to the opening mail. |
 
-        > **Forced membership fee:** on the chosen date, during the first relevant invoicing, active members who owe the fee will be invoiced even if they did not place an order. Example: an annual fee forced from 01/01/2027 is applied at the first invoicing from that date.
+> **Forced membership fee:** on the chosen date, during the first relevant invoicing, active members who owe the fee will be invoiced even if they did not place an order. Example: an annual fee forced from 01/01/2027 is applied at the first invoicing from that date.
 
-        ## Parameters
+## Parameters
 
-        Menu: **Manage > Parameters...**. These lists structure daily operations.
+Menu: **Manage > Parameters...**. These lists structure daily operations.
 
 | Item | Use | Example |
 | --- | --- | --- |
@@ -79,32 +79,32 @@
 | Delivery points | Pickup/delivery locations or groups, depending on configuration. | Community house, school, Tuesday depot. |
 | Email log | Technical history of emails sent by Repanier. | Check whether the opening mail was sent to a member. |
 
-        ## Management team
+## Management team
 
-        Menu: **Manage > Management team**. Create coordinator accounts, assign rights and indicate who can be contacted.
+Menu: **Manage > Management team**. Create coordinator accounts, assign rights and indicate who can be contacted.
 
-        > **Example:** create a "Tuesday cash desk" account with order management access for the person who welcomes members and records deposit returns.
+> **Example:** create a "Tuesday cash desk" account with order management access for the person who welcomes members and records deposit returns.
 
-        ## Customers and groups
+## Customers and groups
 
-        Menus: **Manage > Customers** and optionally **Groups**.
+Menus: **Manage > Customers** and optionally **Groups**.
 
-        ### Member profile
+### Member profile
 
 - **Identity and contact**: name, email, phone, short basket name.
 - **Order access**: enable or disable the ability to order.
 - **Participation**: follow-up of tasks/permanences according to your organisation.
 - **Balance and membership fee**: visible depending on accounting mode.
 
-        ### Examples
+### Examples
 
 - **New member:** create the profile, check the email, set the short basket name, then enable ordering.
 - **Inactive member:** disable ordering rather than deleting the profile, to keep history.
 - **Group:** use a group for a common delivery or collective order, with the appropriate delivery point.
 
-        ### Group management
+### Group management
 
-        Groups organise members who order or are delivered together. Depending on configuration, a group can also be linked to a delivery point.
+Groups organise members who order or are delivered together. Depending on configuration, a group can also be linked to a delivery point.
 
 | Action | Why | Example |
 | --- | --- | --- |
@@ -113,43 +113,43 @@
 | Attach members | Associate members with the right delivery/order group. | Marie and Paul belong to the "Community house" group. |
 | Define responsible / delivery info | Specify who receives information and how delivery is organised. | The group responsible receives the pickup point order summary. |
 
-        ### Delivery point management
+### Delivery point management
 
-        Delivery points are used when a permanence works with pickup or delivery locations. They help organise preparation and distribution by place.
+Delivery points are used when a permanence works with pickup or delivery locations. They help organise preparation and distribution by place.
 
 - **Enable the feature:** in *Configuration*, enable groups/delivery points if your organisation needs them.
 - **Create or check points:** menu **Manage > Parameters... > Delivery points**.
 - **Link a group if needed:** a delivery point can be associated with a group to simplify management.
 - **Use in permanences:** when a permanence uses delivery points, members choose their point according to the defined rules.
 
-        > **Example:** your group distributes on Tuesday at "Community house" and Thursday at "School". You create two delivery points. For the relevant permanences, orders are prepared and tracked by delivery point, avoiding basket mix-ups.
+> **Example:** your group distributes on Tuesday at "Community house" and Thursday at "School". You create two delivery points. For the relevant permanences, orders are prepared and tracked by delivery point, avoiding basket mix-ups.
 
-        ## Repanier Passport
+## Repanier Passport
 
-        The **Repanier Passport** allows a member of the Repanier site family to sign in more easily on another site in the same family, without recreating everything. It is useful when a member participates in several groups using Repanier.
+The **Repanier Passport** allows a member of the Repanier site family to sign in more easily on another site in the same family, without recreating everything. It is useful when a member participates in several groups using Repanier.
 
-        ### What is it for?
+### What is it for?
 
 - **Simplify access:** a member already known on their home site can use their passport to access another family site.
 - **Avoid double entry:** the home site can transmit the necessary profile information, according to passport rules.
 - **Facilitate welcoming members from another group:** a group can accept members arriving by passport.
 
-        ### The "Accept members arriving with the Repanier passport" choice
+### The "Accept members arriving with the Repanier passport" choice
 
-        This setting is on the **Group** form. It determines whether a group accepts members arriving via Repanier Passport from another family site.
+This setting is on the **Group** form. It determines whether a group accepts members arriving via Repanier Passport from another family site.
 
 | Choice | Effect | Example |
 | --- | --- | --- |
 | Option enabled | The group accepts members arriving by passport. A passport-recognised member can be placed in this group according to the home site/mirror group configuration. | The "GasAth Members" group accepts members coming from another Repanier family site. |
 | Option disabled | The group does not automatically accept these passport arrivals. | An internal or temporary group does not want to receive members via passport. |
 
-        ### Impact to anticipate
+### Impact to anticipate
 
 - **Member welcome:** enabling the option allows a group to be an entry point for members coming from another Repanier site.
 - **Internal organisation:** check that the chosen group matches the expected audience.
 - **Administrative follow-up:** as with any new member, verify contact details, ordering rights and assignment to the correct group/delivery point.
 
-        ### How to configure
+### How to configure
 
 1. Go to **Manage > Groups** (if groups are enabled).
 2. Open the group that should welcome passport members.
@@ -157,13 +157,13 @@
 4. Save.
 5. Test with a concerned member: passport login should route them to the expected site/group.
 
-        > **Example:** a member from "Site A" occasionally participates in "Site B". If "Site B" has a mirror group configured to accept passport members, the member can sign in more easily and be attached to the expected group, without manually recreating their whole profile.
+> **Example:** a member from "Site A" occasionally participates in "Site B". If "Site B" has a mirror group configured to accept passport members, the member can sign in more easily and be attached to the expected group, without manually recreating their whole profile.
 
-        > **Good reflex:** enable this option only on groups intended to receive these members. Then verify ordering rights and contact information on first arrival.
+> **Good reflex:** enable this option only on groups intended to receive these members. Then verify ordering rights and contact information on first arrival.
 
-        ## Producers
+## Producers
 
-        Menu: **Manage > Producers**. Each producer groups their products, conditions and invoices.
+Menu: **Manage > Producers**. Each producer groups their products, conditions and invoices.
 
 | Field / option | What it is for | Example |
 | --- | --- | --- |
@@ -172,11 +172,11 @@
 | Invoice by basket | Facilitate preparation/invoicing by member for some producers. | Bakery: prepare one bag per member rather than by product. |
 | Contact details | Quickly contact the producer in case of adjustment. | Phone number to call if delivered quantity differs. |
 
-        ## Products and product types
+## Products and product types
 
-        Menu: **Manage > Products**. The product catalog is the base for offers. In a permanence, these products are then offered to members.
+Menu: **Manage > Products**. The product catalog is the base for offers. In a permanence, these products are then offered to members.
 
-        ### Common product types
+### Common product types
 
 | Type | When to use it | Example |
 | --- | --- | --- |
@@ -189,20 +189,20 @@
 | Membership fee | Group membership fee. | Annual fee €20. |
 | Transport / service fee | Fee added to the order according to your organisation. | Transport contribution €1.00 per delivery. |
 
-        ### Practical points
+### Practical points
 
 - **Price and stock editable in list:** in the product list, you can quickly adjust a price or stock. Repanier asks for confirmation if you leave the page with unsaved changes.
 - **Decimals:** allowed quantities adapt to product type. Example: a kg product can accept 1.250 kg; a unit product is expressed in whole units.
 - **Inactive product:** deactivate a seasonal product rather than deleting it.
 - **Deposit:** see the dedicated section below, as its cash desk behaviour is specific.
 
-        > **Example:** for apples sold by weight, choose *Kg*, price €2.80/kg, minimum quantity 0.500 kg. For a pie sold by unit, choose *Piece*, price €8.50, step of 1.
+> **Example:** for apples sold by weight, choose *Kg*, price €2.80/kg, minimum quantity 0.500 kg. For a pie sold by unit, choose *Piece*, price €8.50, step of 1.
 
-        ## Permanences / offers
+## Permanences / offers
 
-        Menus: **Manage > Offers in preparation** and **Offers history**. A permanence is an order/distribution period.
+Menus: **Manage > Offers in preparation** and **Offers history**. A permanence is an order/distribution period.
 
-        ### Lifecycle
+### Lifecycle
 
 | Stage | What happens | Example |
 | --- | --- | --- |
@@ -211,23 +211,23 @@
 | Closed / sent | Orders are frozen for preparation; actual quantities are adjusted. | The grower delivered only 8 salads instead of 10. |
 | Invoiced / archived | Invoices are generated and the permanence moves to history. | Member and producer balances are updated. |
 
-        ### Frequent actions
+### Frequent actions
 
 - **Duplicate an offer:** useful to reuse the structure from one week to another.
 - **Add an unforeseen product:** record a forgotten product or last-minute sale in the cash desk.
 - **Mark as not delivered:** indicates an ordered product was not delivered, while keeping the order trace.
 
-        ## Merging permanences
+## Merging permanences
 
-        Merging allows you to combine a source permanence into a target permanence. It is mainly used to **reconcile several offers or deliveries into one preparation permanence** before effective preparation.
+Merging allows you to combine a source permanence into a target permanence. It is mainly used to **reconcile several offers or deliveries into one preparation permanence** before effective preparation.
 
-        ### Why use it?
+### Why use it?
 
 - **Group orders:** for example two small permanences or two deliveries to prepare together.
 - **Simplify preparation:** one preparation list, one cash desk, one invoicing.
 - **Save time:** avoid processing two separate permanences when distribution is common.
 
-        ### How it works
+### How it works
 
 1. Open the target permanence in **Offers in preparation**.
 2. Choose the merge action and select the source permanence to merge.
@@ -239,20 +239,20 @@
 | A product exists only in the source permanence | It is moved to the target permanence. |
 | Both permanences have member orders | Orders are grouped in the target. |
 
-        ### Important consequences
+### Important consequences
 
 - **The source permanence is removed** after a successful merge.
 - **The merge is intended before effective preparation.** Use it carefully.
 - **The merge can be blocked** if data is incompatible: incompatible statuses, different delivery modes, already invoiced/archived permanence, split payment chain, delivery point conflicts, etc.
 - **Always check the target after merge:** producers, products, quantities, delivery points and totals.
 
-        > **Example:** you created "Tuesday cheese delivery" and "Tuesday vegetable delivery" by mistake. You can merge the second into the first before preparation: orders and quantities are grouped, then you manage only one permanence.
+> **Example:** you created "Tuesday cheese delivery" and "Tuesday vegetable delivery" by mistake. You can merge the second into the first before preparation: orders and quantities are grouped, then you manage only one permanence.
 
-        ## Preparation and cash desk
+## Preparation and cash desk
 
-        The cash desk is the working screen for a closed permanence. This is where the team records what was actually delivered, prepares invoicing and manages deposits.
+The cash desk is the working screen for a closed permanence. This is where the team records what was actually delivered, prepares invoicing and manages deposits.
 
-        ### Getting started with the cash desk: step by step
+### Getting started with the cash desk: step by step
 
 1. **Open the relevant permanence.** From offers history or the cash desk, select the permanence to process.
 2. **Choose a producer in the left panel.** Each producer card shows useful counters (products/members and deposits).
@@ -267,7 +267,7 @@
 8. *Add unforeseen*: record a product not initially planned.
 9. **Check totals.** Before invoicing, check differences, deposits and comments.
 
-        ### Understanding the screen
+### Understanding the screen
 
 | Area | Role | Example |
 | --- | --- | --- |
@@ -275,27 +275,27 @@
 | Right panel | Detail of the selected producer: products, members or deposits. | List of members who ordered bread to adjust quantities. |
 | Independent scrolling | Keeps the producer list visible while scrolling detail. | Browse 20 product lines without losing the selected producer. |
 
-        > **Complete example:** at distribution, producer "Vegetable grower" delivered 9 bunches of carrots instead of 10. In the cash desk, open "Vegetable grower", click *Products*, adjust the invoiced quantity. If a product did not arrive at all, use *Not delivered*: the member will not be invoiced for it, but the original order remains visible.
+> **Complete example:** at distribution, producer "Vegetable grower" delivered 9 bunches of carrots instead of 10. In the cash desk, open "Vegetable grower", click *Products*, adjust the invoiced quantity. If a product did not arrive at all, use *Not delivered*: the member will not be invoiced for it, but the original order remains visible.
 
-        ## Deposits / returns
+## Deposits / returns
 
-        Deposits allow you to manage returnable packaging (bottles, jars, crates...) during distribution. A deposit is linked to a **producer** and a **deposit value**.
+Deposits allow you to manage returnable packaging (bottles, jars, crates...) during distribution. A deposit is linked to a **producer** and a **deposit value**.
 
-        ### How to create a deposit
+### How to create a deposit
 
 1. Create a product for the concerned producer.
 2. Choose the **Deposit / return** type.
 3. Enter the deposit value as a positive amount. Example: `0.50` € for a bottle.
 4. Save. This product will be used in the cash desk to record returns.
 
-        ### How returns work in the cash desk
+### How returns work in the cash desk
 
 - The return is done by **producer**: it is not linked to a specific sold product.
 - The returned quantity is entered normally. Example: 2 bottles returned.
 - The deposit amount appears as a **deduction** on the member invoice, so they understand the refund.
 - If the deposit was not returned, use **Not returned**: the trace is kept, without invoicing the deduction.
 
-        ### Examples
+### Examples
 
 | Situation | Encoding | Result |
 | --- | --- | --- |
@@ -303,13 +303,13 @@
 | Paul was supposed to return a jar but did not bring it back | Use *Not returned* | No deduction, but the situation remains traced. |
 | A producer has no deposit product in the offer | The cash desk can add the needed producer/deposit during processing | The return can be recorded without blocking distribution. |
 
-        > **Remember:** deposits are not products ordered like others. They are used to record returns and make the invoice clear for the member.
+> **Remember:** deposits are not products ordered like others. They are used to record returns and make the invoice clear for the member.
 
-        ## Invoicing and closing
+## Invoicing and closing
 
-        Invoicing turns validated preparation into invoices and accounting movements. Before invoicing, take time to check the cash desk.
+Invoicing turns validated preparation into invoices and accounting movements. Before invoicing, take time to check the cash desk.
 
-        ### Checklist before invoicing
+### Checklist before invoicing
 
 - Invoiced quantities match actual deliveries.
 - Missing products are marked **Not delivered**.
@@ -317,30 +317,30 @@
 - Unforeseen items were entered for the correct member and producer.
 - Any membership fees are correct, including when a forced membership fee applies.
 
-        > **Example:** if a member ordered 3 cheeses but received only 2, correct the invoiced quantity before invoicing. Otherwise the invoice will be wrong and will require a regularisation.
+> **Example:** if a member ordered 3 cheeses but received only 2, correct the invoiced quantity before invoicing. Otherwise the invoice will be wrong and will require a regularisation.
 
-        ## Bank movements
+## Bank movements
 
-        Menu: **Manage > Bank movements** (visible depending on accounting mode). This screen is used to record payments, refunds, corrections and other movements linked to accounts.
+Menu: **Manage > Bank movements** (visible depending on accounting mode). This screen is used to record payments, refunds, corrections and other movements linked to accounts.
 
 - **Member payment:** record a deposit to increase their balance.
 - **Refund:** record an outgoing movement with a clear note.
 - **Control:** check that a payment received in the bank matches the concerned member.
 
-        > **Example:** Marie transfers €50 to the group account. You record the movement so her balance reflects this payment.
+> **Example:** Marie transfers €50 to the group account. You record the movement so her balance reflects this payment.
 
-        ## Exports
+## Exports
 
-        Menu: **Manage > Exports**. Exports provide Excel files to prepare, control, invoice or analyse activity. Available exports depend on accounting mode and selected filters.
+Menu: **Manage > Exports**. Exports provide Excel files to prepare, control, invoice or analyse activity. Available exports depend on accounting mode and selected filters.
 
-        ### Catalogue / Offer
+### Catalogue / Offer
 
 | Export | What it is for | Example |
 | --- | --- | --- |
 | Customer tariffs | Customer price list for one or more producers, optionally limited to a permanence. | Send the coordinator the baker's price list for the week. |
 | Offer on the order screen | Export of the offer as proposed for a permanence. | Keep an Excel trace of the offer opened to members. |
 
-        ### Preparation / Orders
+### Preparation / Orders
 
 | Export | What it is for | Example |
 | --- | --- | --- |
@@ -348,7 +348,7 @@
 | Producer orders | Orders by producer for a permanence. | Send the vegetable grower the summary of ordered quantities. |
 | Purchase list (permanence) | Preparation/purchase list editable in Excel, then re-importable before invoicing. | Mass-correct delivered quantities in Excel, then re-import the file. |
 
-        ### Invoicing / Accounting
+### Invoicing / Accounting
 
 | Export | What it is for | Example |
 | --- | --- | --- |
@@ -356,7 +356,7 @@
 | Producer report | Full history of one producer: contact, balance, accounted invoices, sales and in-progress items. | Check the amount due to a producer over the period. |
 | Accounting report (permanence) | Combined report for an invoiced permanence: bank, invoices, stock as applicable. | Control the accounting closing of a permanence. |
 
-        ### Analysis / Control
+### Analysis / Control
 
 | Export | What it is for | Example |
 | --- | --- | --- |
@@ -364,48 +364,48 @@
 | Purchases by producer | Purchase analysis by producer, with the same filters. | Measure volume bought from a producer over a quarter. |
 | Preparation trace | Preparation events and deposit receipts, useful for control. | Find who recorded a deposit return or an adjustment. |
 
-        > **Tip:** start by selecting a permanence or year, then refine with filters. Exports indicate which filters are taken into account and which are ignored.
+> **Tip:** start by selecting a permanence or year, then refine with filters. Exports indicate which filters are taken into account and which are ignored.
 
-        ## Emails, templates and log
+## Emails, templates and log
 
-        ### Email log: why and what for?
+### Email log: why and what for?
 
-        The **email log** (Parameters > Email log) keeps a technical trace of emails sent by Repanier. It is useful to:
+The **email log** (Parameters > Email log) keeps a technical trace of emails sent by Repanier. It is useful to:
 
 - **Check a sending:** know whether an opening, order or reminder mail was emitted.
 - **Diagnose a problem:** when a member says "I received nothing", the log helps verify sending on Repanier side.
 - **Keep a trace:** useful for the coordination team, especially when volunteers change.
 
-        > **Example:** a member did not receive the opening mail. You check the email log: if the email is present, the issue is likely on the member's mailbox side (spam, wrong address); if absent, check configuration or sending trigger.
+> **Example:** a member did not receive the opening mail. You check the email log: if the email is present, the issue is likely on the member's mailbox side (spam, wrong address); if absent, check configuration or sending trigger.
 
-        ### Opening mail: who receives it?
+### Opening mail: who receives it?
 
-        The opening mail of a permanence is sent to **subscribed** members who **may order**, who do not represent the buying group, who pass the "**reader**" filter (at least one opening mail opened in the last 180 days, or a sign-in within the last 60 days, or joined within the last 90 days, or a task on the permanence), and who have **no purchase on this permanence after its last opening**: a member who already ordered has already seen the current offer.
+The opening mail of a permanence is sent to **subscribed** members who **may order**, who do not represent the buying group, who pass the "**reader**" filter (at least one opening mail opened in the last 180 days, or a sign-in within the last 60 days, or joined within the last 90 days, or a task on the permanence), and who have **no purchase on this permanence after its last opening**: a member who already ordered has already seen the current offer.
 
-        Several permanences opened on the same slot (8:00 / 17:00) are **merged into a single mail per member** (one block per permanence). Deferred sending is handled by the scheduled task `send_opening_mail_batch`.
+Several permanences opened on the same slot (8:00 / 17:00) are **merged into a single mail per member** (one block per permanence). Deferred sending is handled by the scheduled task `send_opening_mail_batch`.
 
-        > **Member feedback ("I no longer receive the opening mails"):** first check the email log, then the member's escape hatches (recent sign-in, recent join, task on the permanence) **before** changing the mail subscription.
+> **Member feedback ("I no longer receive the opening mails"):** first check the email log, then the member's escape hatches (recent sign-in, recent join, task on the permanence) **before** changing the mail subscription.
 
-        ### Automatic closing of orders and reminders
+### Automatic closing of orders and reminders
 
-        Automatic closing closes orders at a planned date/time, without manual last-minute intervention. It is configured in **Configuration** (automatic closing time and reminder delay).
+Automatic closing closes orders at a planned date/time, without manual last-minute intervention. It is configured in **Configuration** (automatic closing time and reminder delay).
 
 | Setting | Effect | Example |
 | --- | --- | --- |
 | Automatic closing time | The permanence closes automatically at the planned time. | Closing Tuesday 20:00: after 20:00, members can no longer order. |
 | Hours before closing for reminder | Repanier can send a reminder before closing to concerned members. | With 24 h, a reminder is planned the day before for members who have not ordered yet. |
 
-        **Impact on opening mail:** when automatic closing and reminder are active, the opening mail can include closing date (`{{ closing_datetime }}`) and a reminder link/button (`{{ reminder_link }}`). The member can ask to be reminded.
+**Impact on opening mail:** when automatic closing and reminder are active, the opening mail can include closing date (`{{ closing_datetime }}`) and a reminder link/button (`{{ reminder_link }}`). The member can ask to be reminded.
 
-        **Impact on reminder mail:** the reminder is designed to be useful without being intrusive: it is sent to members who have not yet placed an order before closing. A member who already ordered does not need to be reminded. This avoids unnecessary emails and makes reminders more effective.
+**Impact on reminder mail:** the reminder is designed to be useful without being intrusive: it is sent to members who have not yet placed an order before closing. A member who already ordered does not need to be reminded. This avoids unnecessary emails and makes reminders more effective.
 
-        > **Example:** permanence closes Tuesday 20:00, reminder set 24 h before. Monday 20:00, Repanier sends a reminder to members who have not ordered yet. Marie, who already ordered on Sunday, does not receive this reminder.
+> **Example:** permanence closes Tuesday 20:00, reminder set 24 h before. Monday 20:00, Repanier sends a reminder to members who have not ordered yet. Marie, who already ordered on Sunday, does not receive this reminder.
 
-        ### Tags in mail templates
+### Tags in mail templates
 
-        Mail templates are configured in **Configuration**. Tags between `{{ ... }}` are automatically replaced by Repanier at sending time. You can place them in the text to personalise the message. For advanced cases, you can also use conditions, for example ` if payment_needed ... endif `.
+Mail templates are configured in **Configuration**. Tags between `{{ ... }}` are automatically replaced by Repanier at sending time. You can place them in the text to personalise the message. For advanced cases, you can also use conditions, for example ` if payment_needed ... endif `.
 
-        #### Order opening mail
+#### Order opening mail
 
 | Tag | What it displays | Usage example |
 | --- | --- | --- |
@@ -419,7 +419,7 @@
 | `{{ permanence_board_reminder }}` | Reminder of tasks/permanences the member is registered for. | Automatically display "You are registered for reception". |
 | `{{ signature }}` | Configured team/coordinator signature. | End the mail with {{ signature }}. |
 
-        #### Order / order cancellation mail to member
+#### Order / order cancellation mail to member
 
 | Tag | What it displays | Usage example |
 | --- | --- | --- |
@@ -434,7 +434,7 @@
 | `{{ delivery_point }}` | Delivery point, if used. | "Pickup: {{ delivery_point }}." |
 | `{{ signature }}` | Team signature. | End the mail with {{ signature }}. |
 
-        #### Mail to producer
+#### Mail to producer
 
 | Tag | What it displays | Usage example |
 | --- | --- | --- |
@@ -446,7 +446,7 @@
 | `{{ duplicate }}` | True if the order is provided in duplicate (two copies). | Condition: warn that a duplicate is attached. |
 | `{{ signature }}` | Team signature. | End the mail with {{ signature }}. |
 
-        #### Mail to preparation team
+#### Mail to preparation team
 
 | Tag | What it displays | Usage example |
 | --- | --- | --- |
@@ -455,18 +455,18 @@
 | `{{ board_composition_and_description }}` | Team composition with descriptions/details. | Show tasks and preparation instructions. |
 | `{{ signature }}` | Team signature. | End the mail with {{ signature }}. |
 
-        > **Good reflex:** after modifying a mail template, test with a small group or test permanence before a real sending.
+> **Good reflex:** after modifying a mail template, test with a small group or test permanence before a real sending.
 
-        ## Polls / decisions
+## Polls / decisions
 
-        Menu: **Manage > Polls / Decisions** (if enabled). This tool allows consulting members or keeping a formal trace of a collective decision.
+Menu: **Manage > Polls / Decisions** (if enabled). This tool allows consulting members or keeping a formal trace of a collective decision.
 
-        ### What is it for?
+### What is it for?
 
 - **Poll:** collect members' opinions before choosing.
 - **Decision:** document a choice validated by the group.
 
-        ### Examples
+### Examples
 
 | Need | Use | Expected result |
 | --- | --- | --- |
@@ -474,7 +474,7 @@
 | Validate a new producer | Create a poll or decision according to your governance. | Keep a clear trace of the group's opinion or choice. |
 | Decide on an exceptional membership fee | Document the decision and its terms. | Coordinators know what was decided and when. |
 
-        ## Tips and best practices
+## Tips and best practices
 
 - **Before opening:** check producers, products, prices, stock, dates, delivery points and mail text.
 - **During ordering:** avoid major structural changes; prefer a cash desk adjustment or unforeseen item.
@@ -483,4 +483,4 @@
 - **Communication:** test email templates and check the email log when in doubt.
 - **Exports:** use them as a control tool before invoicing, not only after.
 
-        > **Need help?** Seek help from other members of your group and make improvement recommendations to Patrick Colmant ([<pcolmant@repanier.be>](mailto:<pcolmant@repanier.be>)).
+> **Need help?** Seek help from other members of your group and make improvement recommendations to Patrick Colmant ([<pcolmant@repanier.be>](mailto:<pcolmant@repanier.be>)).

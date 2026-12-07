@@ -1,10 +1,10 @@
 # Guida per l'amministratore Repanier
 
-      Questa guida spiega, con esempi pratici, come usare quotidianamente l'interfaccia di amministrazione di Repanier: configurare il gruppo, gestire soci e produttori, preparare le offerte, usare la cassa, fatturare, esportare e comunicare.
+Questa guida spiega, con esempi pratici, come usare quotidianamente l'interfaccia di amministrazione di Repanier: configurare il gruppo, gestire soci e produttori, preparare le offerte, usare la cassa, fatturare, esportare e comunicare.
 
-        ## Repanier è pensato per tre diversi casi d'uso
+## Repanier è pensato per tre diversi casi d'uso
 
-        Fin dall'inizio, Repanier è progettato per adattarsi a diversi modi di funzionare. La scelta della **modalità contabile** (Configurazione > Modalità contabile) determina quali funzionalità sono attive: saldi dei soci, conto bancario, pagamenti ai produttori, o semplicemente gestione degli ordini. Scegliete la modalità che corrisponde alla vostra realtà.
+Fin dall'inizio, Repanier è progettato per adattarsi a diversi modi di funzionare. La scelta della **modalità contabile** (Configurazione > Modalità contabile) determina quali funzionalità sono attive: saldi dei soci, conto bancario, pagamenti ai produttori, o semplicemente gestione degli ordini. Scegliete la modalità che corrisponde alla vostra realtà.
 
 | Modalità contabile | A chi si rivolge | Cosa gestisce Repanier | Esempio concreto |
 | --- | --- | --- | --- |
@@ -12,17 +12,17 @@
 | **Produttore in vendita diretta** Nessuna cassa centrale, pagamento al produttore | Produttore, azienda agricola, panetteria o artigiano che vende direttamente ai clienti, senza cassa comune del gruppo. | Catalogo, ordini, preparazione, totali per ordine; nessun conto bancario centrale né saldi soci gestiti dal gruppo. Il pagamento è incassato direttamente dal produttore. | *La Fattoria del Frutteto*: i clienti ordinano i loro panieri di verdura online prima di giovedì. Il produttore prepara gli ordini e incassa alla consegna (contanti, QR, bonifico diretto). Repanier serve a organizzare gli ordini, non a gestire una cassa comune. |
 | **Ordini semplici senza tracciamento contabile** Solo organizzazione ordini | Gruppi, scuole, associazioni o collettivi che vogliono solo organizzare ordini o liste, senza tracciamento finanziario in Repanier. | Catalogo, offerte, ordini, liste di preparazione, comunicazioni. Nessun saldo, nessun movimento bancario, nessuna fatturazione contabile. | *L'associazione dei genitori*: organizza un ordine di gruppo di forniture o formaggio. I partecipanti ordinano tramite Repanier, l'organizzatore recupera la lista ordini, paga il fornitore e gestisce il pagamento fuori da Repanier. |
 
-        > **Buon riflesso:** configurate la modalità contabile fin dall'avvio del gruppo in **Gestione > Parametri... > Configurazione**. Influenza menu, campi visibili e flussi di fatturazione. In caso di dubbio, chiedete consiglio prima di cambiare modalità su un gruppo esistente.
+> **Buon riflesso:** configurate la modalità contabile fin dall'avvio del gruppo in **Gestione > Parametri... > Configurazione**. Influenza menu, campi visibili e flussi di fatturazione. In caso di dubbio, chiedete consiglio prima di cambiare modalità su un gruppo esistente.
 
-        ## Introduzione
+## Introduzione
 
-        Repanier aiuta un gruppo d'acquisto a gestire il proprio funzionamento: catalogo produttori, ordini dei soci, preparazione, distribuzione, vuoti a rendere, fatturazione e comunicazione. L'interfaccia di amministrazione è accessibile dal menu **Gestione** nella barra degli strumenti di Django CMS, visibile agli utenti autorizzati.
+Repanier aiuta un gruppo d'acquisto a gestire il proprio funzionamento: catalogo produttori, ordini dei soci, preparazione, distribuzione, vuoti a rendere, fatturazione e comunicazione. L'interfaccia di amministrazione è accessibile dal menu **Gestione** nella barra degli strumenti di Django CMS, visibile agli utenti autorizzati.
 
-        > **Esempio:** prima di una distribuzione, il team prepara l'offerta, i soci effettuano gli ordini, poi la cassa viene usata per correggere le quantità realmente consegnate prima della fatturazione.
+> **Esempio:** prima di una distribuzione, il team prepara l'offerta, i soci effettuano gli ordini, poi la cassa viene usata per correggere le quantità realmente consegnate prima della fatturazione.
 
-        ## Accesso e ruoli
+## Accesso e ruoli
 
-        Le azioni visibili dipendono dai diritti dell'utente connesso. Ruoli comuni:
+Le azioni visibili dipendono dai diritti dell'utente connesso. Ruoli comuni:
 
 | Ruolo | Uso tipico | Esempio |
 | --- | --- | --- |
@@ -31,28 +31,28 @@
 | Gestore fatturazione | Controlla e valida le fatture, consulta le esportazioni contabili. | Verificare i totali prima di fatturare una permanenza. |
 | Webmaster / redattore CMS | Gestisce pagine, menu e contenuti del sito. | Aggiornare la home page o un documento informativo. |
 
-        ## Dashboard
+## Dashboard
 
-        La dashboard offre una panoramica rapida del gruppo: avvisi prioritari, finanze, soci e dinamica del gruppo. Ogni scheda rimanda a un elenco o a una schermata mirata.
+La dashboard offre una panoramica rapida del gruppo: avvisi prioritari, finanze, soci e dinamica del gruppo. Ogni scheda rimanda a un elenco o a una schermata mirata.
 
-        > **Esempio:** prima di una distribuzione, apri la dashboard per verificare se ci sono soci debitori, quote scadute o una permanenza ancora da fatturare.
+> **Esempio:** prima di una distribuzione, apri la dashboard per verificare se ci sono soci debitori, quote scadute o una permanenza ancora da fatturare.
 
-        ### Come leggere i dati finanziari
+### Come leggere i dati finanziari
 
-        L'istantanea più affidabile si fa alla **stessa data di chiusura**: dopo la fatturazione, quando tutti i movimenti bancari fino a quella data sono stati registrati. Gli acquisti non ancora fatturati sono "in attesa" (futuro) e non fanno parte di questa istantanea.
+L'istantanea più affidabile si fa alla **stessa data di chiusura**: dopo la fatturazione, quando tutti i movimenti bancari fino a quella data sono stati registrati. Gli acquisti non ancora fatturati sono "in attesa" (futuro) e non fanno parte di questa istantanea.
 
-        | Indicatore | Cosa significa | Cosa verificare |
-        | --- | --- | --- |
-        | **Saldo bancario (ancora)** | Ultimo totale bancario registrato in Repanier alla data di chiusura. | Punto di riferimento bancario. Tutti i movimenti bancari devono essere registrati fino a questa data. |
-        | **Totale saldi membri** | Somma dei saldi di tutti i membri (escluso il gruppo). | Positivo = il gruppo deve questo importo al membro. Negativo = il membro deve questo importo al gruppo. |
-        | **Importo gruppo stimato (convenzione)** | Saldo bancario (ancora) − totale saldi membri. | Convenzione di riferimento del gruppo, se la stessa regola di chiusura è applicata in modo coerente. Non è un importo da distribuire automaticamente. |
-        | **Proiezione prudente dopo la fatturazione** | Importo gruppo stimato meno gli acquisti dei consumatori non ancora fatturati. | Riferimento prudente: tiene conto degli ordini già fatti ma non ancora fatturati. |
+| Indicatore | Cosa significa | Cosa verificare |
+| --- | --- | --- |
+| **Saldo bancario (ancora)** | Ultimo totale bancario registrato in Repanier alla data di chiusura. | Punto di riferimento bancario. Tutti i movimenti bancari devono essere registrati fino a questa data. |
+| **Totale saldi membri** | Somma dei saldi di tutti i membri (escluso il gruppo). | Positivo = il gruppo deve questo importo al membro. Negativo = il membro deve questo importo al gruppo. |
+| **Importo gruppo stimato (convenzione)** | Saldo bancario (ancora) − totale saldi membri. | Convenzione di riferimento del gruppo, se la stessa regola di chiusura è applicata in modo coerente. Non è un importo da distribuire automaticamente. |
+| **Proiezione prudente dopo la fatturazione** | Importo gruppo stimato meno gli acquisti dei consumatori non ancora fatturati. | Riferimento prudente: tiene conto degli ordini già fatti ma non ancora fatturati. |
 
-        > **Importante:** usare sempre la stessa data di chiusura (dopo fatturazione, banca registrata). Tenere separati gli acquisti non fatturati. In caso di differenza, verificare banca, saldi membri e pagamenti produttori. Questo riferimento indica anche il margine del gruppo per le spese comuni (sito web, locale, imprevisti, eventi, ecc.) e si basa sulla fiducia del gruppo nel tesoriere e in Repanier (discarico).
+> **Importante:** usare sempre la stessa data di chiusura (dopo fatturazione, banca registrata). Tenere separati gli acquisti non fatturati. In caso di differenza, verificare banca, saldi membri e pagamenti produttori. Questo riferimento indica anche il margine del gruppo per le spese comuni (sito web, locale, imprevisti, eventi, ecc.) e si basa sulla fiducia del gruppo nel tesoriere e in Repanier (discarico).
 
-        ## Configurazione
+## Configurazione
 
-        Menu: **Gestione > Parametri... > Configurazione**. È l'impostazione centrale del gruppo.
+Menu: **Gestione > Parametri... > Configurazione**. È l'impostazione centrale del gruppo.
 
 | Sezione | Cosa si imposta | Esempio concreto |
 | --- | --- | --- |
@@ -63,11 +63,11 @@
 | Pagamenti e fatturazione | Conto bancario, valuta, partita IVA. | IBAN del gruppo e valuta EUR. |
 | Email apertura / ordine | Modelli di email inviati a soci, produttori e team. | Aggiungere "Riportate i vuoti a rendere" all'email di apertura. |
 
-        > **Quota associativa obbligatoria:** alla data scelta, durante la prima fatturazione pertinente, i soci attivi che devono la quota saranno fatturati anche se non hanno effettuato un ordine. Esempio: una quota annuale obbligatoria dal 01/01/2027 viene applicata alla prima fatturazione a partire da tale data.
+> **Quota associativa obbligatoria:** alla data scelta, durante la prima fatturazione pertinente, i soci attivi che devono la quota saranno fatturati anche se non hanno effettuato un ordine. Esempio: una quota annuale obbligatoria dal 01/01/2027 viene applicata alla prima fatturazione a partire da tale data.
 
-        ## Parametri
+## Parametri
 
-        Menu: **Gestione > Parametri...**. Questi elenchi strutturano il funzionamento quotidiano.
+Menu: **Gestione > Parametri...**. Questi elenchi strutturano il funzionamento quotidiano.
 
 | Elemento | Utilità | Esempio |
 | --- | --- | --- |
@@ -77,32 +77,32 @@
 | Punti di consegna | Luoghi di ritiro/consegna o gruppi, secondo la configurazione. | Casa di quartiere, scuola, deposito del martedì. |
 | Registro email | Storico tecnico delle email inviate da Repanier. | Verificare se l'email di apertura è stata inviata a un socio. |
 
-        ## Team di gestione
+## Team di gestione
 
-        Menu: **Gestione > Team di gestione**. Create gli account dei coordinatori, assegnate i diritti e indicate chi può essere contattato.
+Menu: **Gestione > Team di gestione**. Create gli account dei coordinatori, assegnate i diritti e indicate chi può essere contattato.
 
-        > **Esempio:** creare un account "Cassa martedì" con accesso alla gestione ordini per la persona che accoglie i soci e registra i resi dei vuoti a rendere.
+> **Esempio:** creare un account "Cassa martedì" con accesso alla gestione ordini per la persona che accoglie i soci e registra i resi dei vuoti a rendere.
 
-        ## Clienti e gruppi
+## Clienti e gruppi
 
-        Menu: **Gestione > Clienti** ed eventualmente **Gruppi**.
+Menu: **Gestione > Clienti** ed eventualmente **Gruppi**.
 
-        ### Scheda socio
+### Scheda socio
 
 - **Identità e contatto**: nome, email, telefono, nome breve del paniere.
 - **Accesso agli ordini**: attivare o disattivare la possibilità di ordinare.
 - **Partecipazione**: monitoraggio di compiti/permanenze secondo la vostra organizzazione.
 - **Saldo e quota associativa**: visibili a seconda della modalità contabile.
 
-        ### Esempi
+### Esempi
 
 - **Nuovo socio:** creare la scheda, verificare l'email, definire il nome breve paniere, poi attivare l'ordine.
 - **Socio inattivo:** disattivare l'ordine invece di eliminare la scheda, per conservare lo storico.
 - **Gruppo:** usare un gruppo per una consegna comune o un ordine collettivo, con il punto di consegna appropriato.
 
-        ### Gestione dei gruppi
+### Gestione dei gruppi
 
-        I gruppi permettono di organizzare i soci che ordinano o si fanno consegnare insieme. A seconda della configurazione, un gruppo può anche essere collegato a un punto di consegna.
+I gruppi permettono di organizzare i soci che ordinano o si fanno consegnare insieme. A seconda della configurazione, un gruppo può anche essere collegato a un punto di consegna.
 
 | Azione | Perché | Esempio |
 | --- | --- | --- |
@@ -111,43 +111,43 @@
 | Associare i soci | Associare i soci al gruppo di consegna/ordine corretto. | Marie e Paul fanno parte del gruppo "Casa di quartiere". |
 | Definire responsabile / info consegna | Precisare chi riceve le informazioni e come è organizzata la consegna. | Il responsabile del gruppo riceve il riepilogo ordini del punto di ritiro. |
 
-        ### Gestione dei punti di consegna
+### Gestione dei punti di consegna
 
-        I punti di consegna si usano quando una permanenza funziona con luoghi di ritiro o consegna. Permettono di organizzare preparazione e distribuzione per luogo.
+I punti di consegna si usano quando una permanenza funziona con luoghi di ritiro o consegna. Permettono di organizzare preparazione e distribuzione per luogo.
 
 - **Attivare la funzione:** in *Configurazione*, attivare l'opzione gruppi/punti di consegna se la vostra organizzazione ne ha bisogno.
 - **Creare o verificare i punti:** menu **Gestione > Parametri... > Punti di consegna**.
 - **Collegare un gruppo se necessario:** un punto di consegna può essere associato a un gruppo per semplificare la gestione.
 - **Usare nelle permanenze:** quando una permanenza usa punti di consegna, i soci scelgono il loro punto secondo le regole previste.
 
-        > **Esempio:** il vostro gruppo distribuisce il martedì alla "Casa di quartiere" e il giovedì alla "Scuola". Create due punti di consegna. Nelle permanenze interessate, gli ordini sono preparati e seguiti per punto di consegna, evitando scambi di panieri.
+> **Esempio:** il vostro gruppo distribuisce il martedì alla "Casa di quartiere" e il giovedì alla "Scuola". Create due punti di consegna. Nelle permanenze interessate, gli ordini sono preparati e seguiti per punto di consegna, evitando scambi di panieri.
 
-        ## Passaporto Repanier
+## Passaporto Repanier
 
-        Il **Passaporto Repanier** permette a un socio della famiglia di siti Repanier di accedere più facilmente a un altro sito della stessa famiglia, senza dover ricreare tutto. È utile quando un socio partecipa a più gruppi che usano Repanier.
+Il **Passaporto Repanier** permette a un socio della famiglia di siti Repanier di accedere più facilmente a un altro sito della stessa famiglia, senza dover ricreare tutto. È utile quando un socio partecipa a più gruppi che usano Repanier.
 
-        ### A cosa serve?
+### A cosa serve?
 
 - **Semplificare l'accesso:** un socio già noto sul suo sito di origine può usare il passaporto per accedere a un altro sito della famiglia.
 - **Evitare doppie inserzioni:** il sito di origine può trasmettere le informazioni di profilo necessarie, secondo le regole del passaporto.
 - **Facilitare l'accoglienza di soci di un altro gruppo:** un gruppo può accettare i soci che arrivano tramite passaporto.
 
-        ### La scelta "Accetta i soci che arrivano con il passaporto Repanier"
+### La scelta "Accetta i soci che arrivano con il passaporto Repanier"
 
-        Questa impostazione si trova nella scheda **Gruppo**. Determina se un gruppo accetta i soci che arrivano tramite Passaporto Repanier da un altro sito della famiglia.
+Questa impostazione si trova nella scheda **Gruppo**. Determina se un gruppo accetta i soci che arrivano tramite Passaporto Repanier da un altro sito della famiglia.
 
 | Scelta | Effetto | Esempio |
 | --- | --- | --- |
 | Opzione attivata | Il gruppo accetta i soci che arrivano tramite passaporto. Un socio riconosciuto dal passaporto può essere inserito in questo gruppo secondo la configurazione sito di origine/gruppo specchio. | Il gruppo "Soci GasAth" accetta soci provenienti da un altro sito Repanier della famiglia. |
 | Opzione disattivata | Il gruppo non accetta automaticamente questi arrivi tramite passaporto. | Un gruppo interno o temporaneo non vuole ricevere soci tramite passaporto. |
 
-        ### Impatto da prevedere
+### Impatto da prevedere
 
 - **Accoglienza dei soci:** attivare l'opzione permette a un gruppo di essere punto d'ingresso per soci provenienti da un altro sito Repanier.
 - **Organizzazione interna:** verificare che il gruppo scelto corrisponda al pubblico previsto.
 - **Follow-up amministrativo:** come per ogni nuovo socio, verificare poi contatti, diritto di ordinare e assegnazione al gruppo/punto di consegna corretto.
 
-        ### Come configurare
+### Come configurare
 
 1. Andare in **Gestione > Gruppi** (se i gruppi sono attivati).
 2. Aprire il gruppo che deve accogliere i soci tramite passaporto.
@@ -155,13 +155,13 @@
 4. Salvare.
 5. Testare con un socio interessato: l'accesso tramite passaporto deve indirizzarlo al sito/gruppo previsto.
 
-        > **Esempio:** un socio del "Sito A" partecipa occasionalmente al "Sito B". Se il "Sito B" ha un gruppo specchio configurato per accettare soci tramite passaporto, il socio può accedere più facilmente ed essere associato al gruppo previsto, senza ricreare manualmente tutta la sua scheda.
+> **Esempio:** un socio del "Sito A" partecipa occasionalmente al "Sito B". Se il "Sito B" ha un gruppo specchio configurato per accettare soci tramite passaporto, il socio può accedere più facilmente ed essere associato al gruppo previsto, senza ricreare manualmente tutta la sua scheda.
 
-        > **Buon riflesso:** attivare questa opzione solo sui gruppi destinati a ricevere questi soci. Verificare poi diritti di ordine e informazioni di contatto al primo arrivo.
+> **Buon riflesso:** attivare questa opzione solo sui gruppi destinati a ricevere questi soci. Verificare poi diritti di ordine e informazioni di contatto al primo arrivo.
 
-        ## Produttori
+## Produttori
 
-        Menu: **Gestione > Produttori**. Ogni produttore raggruppa i suoi prodotti, le condizioni e le fatture.
+Menu: **Gestione > Produttori**. Ogni produttore raggruppa i suoi prodotti, le condizioni e le fatture.
 
 | Campo / opzione | A cosa serve | Esempio |
 | --- | --- | --- |
@@ -170,11 +170,11 @@
 | Fattura per paniere | Facilitare preparazione/fatturazione per socio per alcuni produttori. | Panetteria: preparare un sacchetto per socio invece che per prodotto. |
 | Contatti | Contattare rapidamente il produttore in caso di aggiustamento. | Numero da chiamare se la quantità consegnata è diversa. |
 
-        ## Prodotti e tipi di prodotto
+## Prodotti e tipi di prodotto
 
-        Menu: **Gestione > Prodotti**. Il catalogo prodotti è la base delle offerte. In una permanenza, questi prodotti vengono poi proposti ai soci.
+Menu: **Gestione > Prodotti**. Il catalogo prodotti è la base delle offerte. In una permanenza, questi prodotti vengono poi proposti ai soci.
 
-        ### Tipi di prodotto comuni
+### Tipi di prodotto comuni
 
 | Tipo | Quando usarlo | Esempio |
 | --- | --- | --- |
@@ -187,20 +187,20 @@
 | Quota associativa | Quota di adesione al gruppo. | Quota annuale 20 €. |
 | Costo trasporto / servizio | Costo aggiunto all'ordine secondo la vostra organizzazione. | Contributo trasporto 1,00 € per consegna. |
 
-        ### Punti pratici
+### Punti pratici
 
 - **Prezzo e stock modificabili in elenco:** nell'elenco prodotti potete modificare rapidamente prezzo o stock. Repanier chiede conferma se lasciate la pagina con modifiche non salvate.
 - **Decimali:** le quantità ammesse si adattano al tipo di prodotto. Esempio: un prodotto al kg può accettare 1,250 kg; un prodotto a pezzo si esprime in unità intere.
 - **Prodotto inattivo:** disattivare un prodotto stagionale invece di eliminarlo.
 - **Vuoto a rendere:** vedere la sezione dedicata sotto, perché il comportamento in cassa è specifico.
 
-        > **Esempio:** per mele vendute a peso, scegliere *Kg*, prezzo 2,80 €/kg, quantità minima 0,500 kg. Per una torta venduta a pezzo, scegliere *Pezzo*, prezzo 8,50 €, passo 1.
+> **Esempio:** per mele vendute a peso, scegliere *Kg*, prezzo 2,80 €/kg, quantità minima 0,500 kg. Per una torta venduta a pezzo, scegliere *Pezzo*, prezzo 8,50 €, passo 1.
 
-        ## Permanenze / offerte
+## Permanenze / offerte
 
-        Menu: **Gestione > Offerte in preparazione** e **Storico offerte**. Una permanenza è un periodo di ordine/distribuzione.
+Menu: **Gestione > Offerte in preparazione** e **Storico offerte**. Una permanenza è un periodo di ordine/distribuzione.
 
-        ### Ciclo di vita
+### Ciclo di vita
 
 | Fase | Cosa succede | Esempio |
 | --- | --- | --- |
@@ -209,23 +209,23 @@
 | Chiusa / inviata | Ordini bloccati per la preparazione; si correggono le quantità reali. | L'orticoltore ha consegnato solo 8 insalate invece di 10. |
 | Fatturata / archiviata | Le fatture vengono generate e la permanenza passa nello storico. | I saldi di soci e produttori vengono aggiornati. |
 
-        ### Azioni frequenti
+### Azioni frequenti
 
 - **Duplicare un'offerta:** utile per riutilizzare la struttura da una settimana all'altra.
 - **Aggiungere un imprevisto:** registrare in cassa un prodotto dimenticato o una vendita dell'ultimo minuto.
 - **Segnare come non consegnato:** indica che un prodotto ordinato non è stato consegnato, mantenendo la traccia dell'ordine.
 
-        ## Unire le permanenze
+## Unire le permanenze
 
-        L'unione permette di integrare una permanenza sorgente in una permanenza di destinazione. Serve soprattutto a **raggruppare più offerte o consegne in un'unica permanenza di preparazione** prima della preparazione effettiva.
+L'unione permette di integrare una permanenza sorgente in una permanenza di destinazione. Serve soprattutto a **raggruppare più offerte o consegne in un'unica permanenza di preparazione** prima della preparazione effettiva.
 
-        ### Perché usarla?
+### Perché usarla?
 
 - **Raggruppare ordini:** ad esempio due piccole permanenze o due consegne da preparare insieme.
 - **Semplificare la preparazione:** una lista di preparazione, una cassa, una fatturazione.
 - **Risparmiare tempo:** evitare di trattare due permanenze separate quando la distribuzione è comune.
 
-        ### Come funziona?
+### Come funziona?
 
 1. Aprire la permanenza di destinazione in **Offerte in preparazione**.
 2. Scegliere l'azione di unione e selezionare la permanenza sorgente.
@@ -237,20 +237,20 @@
 | Un prodotto esiste solo nella permanenza sorgente | Viene spostato nella permanenza di destinazione. |
 | Entrambe le permanenze hanno ordini dei soci | Gli ordini vengono raggruppati nella destinazione. |
 
-        ### Conseguenze importanti
+### Conseguenze importanti
 
 - **La permanenza sorgente viene eliminata** dopo un'unione riuscita.
 - **L'unione è pensata prima della preparazione effettiva.** Usarla con attenzione.
 - **L'unione può essere bloccata** se i dati sono incompatibili: stati incompatibili, modalità di consegna diverse, permanenza già fatturata/archiviata, catena di pagamento divisa, conflitti di punti di consegna, ecc.
 - **Controllare sempre la destinazione dopo l'unione:** produttori, prodotti, quantità, punti di consegna e totali.
 
-        > **Esempio:** avete creato per errore "Consegna formaggio martedì" e "Consegna verdura martedì". Potete unire la seconda nella prima prima della preparazione: ordini e quantità vengono raggruppati, poi gestite una sola permanenza.
+> **Esempio:** avete creato per errore "Consegna formaggio martedì" e "Consegna verdura martedì". Potete unire la seconda nella prima prima della preparazione: ordini e quantità vengono raggruppati, poi gestite una sola permanenza.
 
-        ## Preparazione e cassa
+## Preparazione e cassa
 
-        La cassa è lo schermo di lavoro per una permanenza chiusa. Qui il team registra ciò che è stato realmente consegnato, prepara la fatturazione e gestisce i vuoti a rendere.
+La cassa è lo schermo di lavoro per una permanenza chiusa. Qui il team registra ciò che è stato realmente consegnato, prepara la fatturazione e gestisce i vuoti a rendere.
 
-        ### Prendere in mano la cassa: passo dopo passo
+### Prendere in mano la cassa: passo dopo passo
 
 1. **Aprire la permanenza interessata.** Dallo storico o dalla cassa, selezionare la permanenza da trattare.
 2. **Scegliere un produttore nel pannello sinistro.** Ogni scheda produttore mostra contatori utili (prodotti/soci e vuoti a rendere).
@@ -265,7 +265,7 @@
 8. *Aggiungere imprevisto*: registrare un prodotto non previsto inizialmente.
 9. **Controllare i totali.** Prima della fatturazione, verificare differenze, vuoti e commenti.
 
-        ### Capire lo schermo
+### Capire lo schermo
 
 | Zona | Ruolo | Esempio |
 | --- | --- | --- |
@@ -273,27 +273,27 @@
 | Pannello destro | Dettaglio del produttore selezionato: prodotti, soci o vuoti. | Elenco dei soci che hanno ordinato pane per regolare le quantità. |
 | Scorrimento indipendente | Mantiene visibile l'elenco produttori mentre si scorre il dettaglio. | Scorrere 20 righe prodotto senza perdere il produttore selezionato. |
 
-        > **Esempio completo:** alla distribuzione, il produttore "Ortolano" ha consegnato 9 mazzi di carote invece di 10. In cassa, aprire "Ortolano", cliccare *Prodotti*, regolare la quantità fatturata. Se un prodotto non è arrivato affatto, usare *Non consegnato*: il socio non sarà fatturato per quel prodotto, ma l'ordine originale resta visibile.
+> **Esempio completo:** alla distribuzione, il produttore "Ortolano" ha consegnato 9 mazzi di carote invece di 10. In cassa, aprire "Ortolano", cliccare *Prodotti*, regolare la quantità fatturata. Se un prodotto non è arrivato affatto, usare *Non consegnato*: il socio non sarà fatturato per quel prodotto, ma l'ordine originale resta visibile.
 
-        ## Vuoti a rendere / resi
+## Vuoti a rendere / resi
 
-        I vuoti a rendere permettono di gestire gli imballaggi restituibili (bottiglie, vasetti, casse...) durante la distribuzione. Un vuoto è collegato a un **produttore** e a un **valore del vuoto**.
+I vuoti a rendere permettono di gestire gli imballaggi restituibili (bottiglie, vasetti, casse...) durante la distribuzione. Un vuoto è collegato a un **produttore** e a un **valore del vuoto**.
 
-        ### Come creare un vuoto
+### Come creare un vuoto
 
 1. Creare un prodotto presso il produttore interessato.
 2. Scegliere il tipo **Vuoto a rendere / reso**.
 3. Inserire il valore del vuoto come importo positivo. Esempio: `0,50` € per una bottiglia.
 4. Salvare. Questo prodotto sarà usato in cassa per registrare i resi.
 
-        ### Come funzionano i resi in cassa
+### Come funzionano i resi in cassa
 
 - Il reso si fa per **produttore**: non è collegato a un prodotto venduto specifico.
 - La quantità resa si inserisce normalmente. Esempio: 2 bottiglie rese.
 - L'importo del vuoto appare come **detrazione** sulla fattura del socio, così il rimborso è comprensibile.
 - Se il vuoto non è stato reso, usare **Non reso**: la traccia resta, senza fatturare la detrazione.
 
-        ### Esempi
+### Esempi
 
 | Situazione | Registrazione | Risultato |
 | --- | --- | --- |
@@ -301,13 +301,13 @@
 | Paul doveva rendere un vasetto ma non l'ha riportato | Usare *Non reso* | Nessuna detrazione, ma la situazione resta tracciata. |
 | Un produttore non ha un prodotto vuoto nell'offerta | La cassa può aggiungere il produttore/vuoto necessario durante il trattamento | Il reso può essere registrato senza bloccare la distribuzione. |
 
-        > **Da ricordare:** i vuoti non sono prodotti ordinati come gli altri. Servono a registrare i resi e rendere chiara la fattura per il socio.
+> **Da ricordare:** i vuoti non sono prodotti ordinati come gli altri. Servono a registrare i resi e rendere chiara la fattura per il socio.
 
-        ## Fatturazione e chiusura
+## Fatturazione e chiusura
 
-        La fatturazione trasforma la preparazione validata in fatture e movimenti contabili. Prima di fatturare, prendersi il tempo di controllare la cassa.
+La fatturazione trasforma la preparazione validata in fatture e movimenti contabili. Prima di fatturare, prendersi il tempo di controllare la cassa.
 
-        ### Checklist prima della fatturazione
+### Checklist prima della fatturazione
 
 - Le quantità fatturate corrispondono alle consegne reali.
 - I prodotti mancanti sono segnati come **Non consegnato**.
@@ -315,30 +315,30 @@
 - Gli imprevisti sono stati inseriti per il socio e produttore corretti.
 - Eventuali quote associative sono corrette, anche in caso di quota obbligatoria.
 
-        > **Esempio:** se un socio ha ordinato 3 formaggi ma ne ha ricevuti solo 2, correggere la quantità fatturata prima della fatturazione. Altrimenti la fattura sarà errata e richiederà una regolarizzazione.
+> **Esempio:** se un socio ha ordinato 3 formaggi ma ne ha ricevuti solo 2, correggere la quantità fatturata prima della fatturazione. Altrimenti la fattura sarà errata e richiederà una regolarizzazione.
 
-        ## Movimenti bancari
+## Movimenti bancari
 
-        Menu: **Gestione > Movimenti bancari** (visibile a seconda della modalità contabile). Questa schermata serve a registrare pagamenti, rimborsi, correzioni e altri movimenti legati ai conti.
+Menu: **Gestione > Movimenti bancari** (visibile a seconda della modalità contabile). Questa schermata serve a registrare pagamenti, rimborsi, correzioni e altri movimenti legati ai conti.
 
 - **Pagamento di un socio:** registrare un versamento per aumentare il saldo.
 - **Rimborso:** registrare un movimento in uscita con una nota chiara.
 - **Controllo:** verificare che un pagamento ricevuto in banca corrisponda al socio interessato.
 
-        > **Esempio:** Marie versa 50 € sul conto del gruppo. Si registra il movimento affinché il suo saldo rifletta questo pagamento.
+> **Esempio:** Marie versa 50 € sul conto del gruppo. Si registra il movimento affinché il suo saldo rifletta questo pagamento.
 
-        ## Esportazioni
+## Esportazioni
 
-        Menu: **Gestione > Esportazioni**. Le esportazioni forniscono file Excel per preparare, controllare, fatturare o analizzare l'attività. Le esportazioni disponibili dipendono dalla modalità contabile e dai filtri selezionati.
+Menu: **Gestione > Esportazioni**. Le esportazioni forniscono file Excel per preparare, controllare, fatturare o analizzare l'attività. Le esportazioni disponibili dipendono dalla modalità contabile e dai filtri selezionati.
 
-        ### Catalogo / Offerta
+### Catalogo / Offerta
 
 | Esportazione | A cosa serve | Esempio |
 | --- | --- | --- |
 | Tariffe clienti | Listino prezzi clienti per uno o più produttori, eventualmente limitato a una permanenza. | Inviare al coordinatore il listino del panettiere della settimana. |
 | Offerta sulla schermata ordine | Esportazione dell'offerta come proposta per una permanenza. | Conservare una traccia Excel dell'offerta aperta ai soci. |
 
-        ### Preparazione / Ordini
+### Preparazione / Ordini
 
 | Esportazione | A cosa serve | Esempio |
 | --- | --- | --- |
@@ -346,7 +346,7 @@
 | Ordini produttori | Ordini per produttore per una permanenza. | Inviare all'orticoltore il riepilogo delle quantità ordinate. |
 | Lista acquisti (permanenza) | Lista preparazione/acquisti modificabile in Excel, poi reimportabile prima della fatturazione. | Correggere in massa le quantità consegnate in Excel e reimportare il file. |
 
-        ### Fatturazione / Contabilità
+### Fatturazione / Contabilità
 
 | Esportazione | A cosa serve | Esempio |
 | --- | --- | --- |
@@ -354,7 +354,7 @@
 | Rapporto produttore | Storico completo di un produttore: contatto, saldo, fatture contabilizzate, vendite ed elementi in corso. | Verificare l'importo dovuto a un produttore nel periodo. |
 | Rapporto contabile (permanenza) | Rapporto combinato per una permanenza fatturata: banca, fatture, stock se applicabile. | Controllare la chiusura contabile di una permanenza. |
 
-        ### Analisi / Controllo
+### Analisi / Controllo
 
 | Esportazione | A cosa serve | Esempio |
 | --- | --- | --- |
@@ -362,48 +362,48 @@
 | Acquisti per produttore | Analisi acquisti per produttore, con gli stessi filtri. | Misurare il volume acquistato da un produttore in un trimestre. |
 | Traccia preparazione | Eventi di preparazione e ricevute vuoti, utili per il controllo. | Ritrovare chi ha registrato un reso di vuoti o un aggiustamento. |
 
-        > **Consiglio:** iniziare selezionando una permanenza o un anno, poi affinare con i filtri. Le esportazioni indicano quali filtri sono presi in considerazione e quali ignorati.
+> **Consiglio:** iniziare selezionando una permanenza o un anno, poi affinare con i filtri. Le esportazioni indicano quali filtri sono presi in considerazione e quali ignorati.
 
-        ## Email, modelli e registro
+## Email, modelli e registro
 
-        ### Registro email: perché e a cosa serve?
+### Registro email: perché e a cosa serve?
 
-        Il **registro email** (Parametri > Registro email) conserva una traccia tecnica delle email inviate da Repanier. Serve a:
+Il **registro email** (Parametri > Registro email) conserva una traccia tecnica delle email inviate da Repanier. Serve a:
 
 - **Verificare un invio:** sapere se un'email di apertura, ordine o promemoria è stata emessa.
 - **Diagnosticare un problema:** quando un socio dice "non ho ricevuto nulla", il registro aiuta a verificare l'invio lato Repanier.
 - **Conservare una traccia:** utile per il team di coordinamento, soprattutto in caso di cambio volontari.
 
-        > **Esempio:** un socio non ha ricevuto l'email di apertura. Controllate il registro email: se l'email è presente, il problema è probabilmente nella casella del socio (spam, indirizzo errato); se è assente, controllare configurazione o trigger di invio.
+> **Esempio:** un socio non ha ricevuto l'email di apertura. Controllate il registro email: se l'email è presente, il problema è probabilmente nella casella del socio (spam, indirizzo errato); se è assente, controllare configurazione o trigger di invio.
 
-        ### Email di apertura: a chi viene inviata?
+### Email di apertura: a chi viene inviata?
 
-        L'email di apertura di una permanence viene inviata ai soci **abbonati** che **possono ordinare**, che non rappresentano il gruppo d'acquisto, che superano il filtro «**lettori**» (almeno un'email di apertura aperta negli ultimi 180 giorni, oppure accesso negli ultimi 60 giorni, oppure iscrizione negli ultimi 90 giorni, oppure un compito sulla permanence) e che **non hanno alcun ordine su quella permanence successivo alla sua ultima apertura**: un socio che ha già ordinato ha già visto l'offerta attuale.
+L'email di apertura di una permanence viene inviata ai soci **abbonati** che **possono ordinare**, che non rappresentano il gruppo d'acquisto, che superano il filtro «**lettori**» (almeno un'email di apertura aperta negli ultimi 180 giorni, oppure accesso negli ultimi 60 giorni, oppure iscrizione negli ultimi 90 giorni, oppure un compito sulla permanence) e che **non hanno alcun ordine su quella permanence successivo alla sua ultima apertura**: un socio che ha già ordinato ha già visto l'offerta attuale.
 
-        Più permanenze aperte nello stesso slot (8:00 / 17:00) vengono **unite in un'unica email per socio** (un blocco per permanence). L'invio differito è gestito dall'attività pianificata `send_opening_mail_batch`.
+Più permanenze aperte nello stesso slot (8:00 / 17:00) vengono **unite in un'unica email per socio** (un blocco per permanence). L'invio differito è gestito dall'attività pianificata `send_opening_mail_batch`.
 
-        > **Se un socio segnala di non ricevere più le aperture:** controlla prima il registro email, poi le vie d'uscita del socio (accesso recente, iscrizione recente, compito sulla permanence) **prima** di modificare il suo abbonamento alle email.
+> **Se un socio segnala di non ricevere più le aperture:** controlla prima il registro email, poi le vie d'uscita del socio (accesso recente, iscrizione recente, compito sulla permanence) **prima** di modificare il suo abbonamento alle email.
 
-        ### Chiusura automatica degli ordini e promemoria
+### Chiusura automatica degli ordini e promemoria
 
-        La chiusura automatica chiude gli ordini a una data/ora prevista, senza intervento manuale all'ultimo momento. Si configura in **Configurazione** (ora di chiusura automatica e ritardo promemoria).
+La chiusura automatica chiude gli ordini a una data/ora prevista, senza intervento manuale all'ultimo momento. Si configura in **Configurazione** (ora di chiusura automatica e ritardo promemoria).
 
 | Impostazione | Effetto | Esempio |
 | --- | --- | --- |
 | Ora di chiusura automatica | La permanenza si chiude automaticamente all'ora prevista. | Chiusura martedì 20:00: dopo le 20:00 i soci non possono più ordinare. |
 | Ore prima della chiusura per il promemoria | Repanier può inviare un promemoria prima della chiusura ai soci interessati. | Con 24 h, un promemoria è previsto il giorno prima per i soci che non hanno ancora ordinato. |
 
-        **Impatto sull'email di apertura:** quando chiusura automatica e promemoria sono attivi, l'email di apertura può includere la data di chiusura (`{{ closing_datetime }}`) e un link/pulsante promemoria (`{{ reminder_link }}`). Il socio può chiedere di essere avvisato.
+**Impatto sull'email di apertura:** quando chiusura automatica e promemoria sono attivi, l'email di apertura può includere la data di chiusura (`{{ closing_datetime }}`) e un link/pulsante promemoria (`{{ reminder_link }}`). Il socio può chiedere di essere avvisato.
 
-        **Impatto sull'email di promemoria:** il promemoria è pensato per essere utile senza essere invadente: viene inviato ai soci che non hanno ancora effettuato un ordine prima della chiusura. Un socio che ha già ordinato non ha bisogno di essere sollecitato. Questo evita email inutili e rende i promemoria più efficaci.
+**Impatto sull'email di promemoria:** il promemoria è pensato per essere utile senza essere invadente: viene inviato ai soci che non hanno ancora effettuato un ordine prima della chiusura. Un socio che ha già ordinato non ha bisogno di essere sollecitato. Questo evita email inutili e rende i promemoria più efficaci.
 
-        > **Esempio:** la permanenza chiude martedì 20:00, promemoria impostato 24 h prima. Lunedì 20:00, Repanier invia un promemoria ai soci che non hanno ancora ordinato. Marie, che ha già ordinato domenica, non riceve questo promemoria.
+> **Esempio:** la permanenza chiude martedì 20:00, promemoria impostato 24 h prima. Lunedì 20:00, Repanier invia un promemoria ai soci che non hanno ancora ordinato. Marie, che ha già ordinato domenica, non riceve questo promemoria.
 
-        ### Tag nei modelli email
+### Tag nei modelli email
 
-        I modelli email si configurano in **Configurazione**. I tag tra `{{ ... }}` vengono sostituiti automaticamente da Repanier al momento dell'invio. Potete inserirli nel testo per personalizzare il messaggio. Per casi avanzati, potete anche usare condizioni, ad esempio ` if payment_needed ... endif `.
+I modelli email si configurano in **Configurazione**. I tag tra `{{ ... }}` vengono sostituiti automaticamente da Repanier al momento dell'invio. Potete inserirli nel testo per personalizzare il messaggio. Per casi avanzati, potete anche usare condizioni, ad esempio ` if payment_needed ... endif `.
 
-        #### Email di apertura ordini
+#### Email di apertura ordini
 
 | Tag | Cosa mostra | Esempio d'uso |
 | --- | --- | --- |
@@ -417,7 +417,7 @@
 | `{{ permanence_board_reminder }}` | Promemoria dei compiti/permanenze a cui il socio è iscritto. | Mostrare automaticamente "Sei iscritto all'accoglienza". |
 | `{{ signature }}` | Firma team/coordinatore configurata. | Chiudere l'email con {{ signature }}. |
 
-        #### Email di ordine / annullamento ordine al socio
+#### Email di ordine / annullamento ordine al socio
 
 | Tag | Cosa mostra | Esempio d'uso |
 | --- | --- | --- |
@@ -432,7 +432,7 @@
 | `{{ delivery_point }}` | Punto di consegna, se utilizzato. | "Ritiro: {{ delivery_point }}." |
 | `{{ signature }}` | Firma del team. | Chiudere l'email con {{ signature }}. |
 
-        #### Email al produttore
+#### Email al produttore
 
 | Tag | Cosa mostra | Esempio d'uso |
 | --- | --- | --- |
@@ -444,7 +444,7 @@
 | `{{ duplicate }}` | Vero se l'ordine è fornito in duplicato (due copie). | Condizione: avvisare che è allegato un duplicato. |
 | `{{ signature }}` | Firma del team. | Chiudere l'email con {{ signature }}. |
 
-        #### Email al team di preparazione
+#### Email al team di preparazione
 
 | Tag | Cosa mostra | Esempio d'uso |
 | --- | --- | --- |
@@ -453,18 +453,18 @@
 | `{{ board_composition_and_description }}` | Composizione del team con descrizioni/dettagli. | Mostrare compiti e istruzioni di preparazione. |
 | `{{ signature }}` | Firma del team. | Chiudere l'email con {{ signature }}. |
 
-        > **Buon riflesso:** dopo aver modificato un modello email, testare con un piccolo gruppo o una permanenza di prova prima di un invio reale.
+> **Buon riflesso:** dopo aver modificato un modello email, testare con un piccolo gruppo o una permanenza di prova prima di un invio reale.
 
-        ## Sondaggi / decisioni
+## Sondaggi / decisioni
 
-        Menu: **Gestione > Sondaggi / Decisioni** (se attivato). Questo strumento permette di consultare i soci o di conservare una traccia formale di una decisione collettiva.
+Menu: **Gestione > Sondaggi / Decisioni** (se attivato). Questo strumento permette di consultare i soci o di conservare una traccia formale di una decisione collettiva.
 
-        ### A cosa serve?
+### A cosa serve?
 
 - **Sondaggio:** raccogliere l'opinione dei soci prima di scegliere.
 - **Decisione:** documentare una scelta validata dal gruppo.
 
-        ### Esempi
+### Esempi
 
 | Esigenza | Uso | Risultato atteso |
 | --- | --- | --- |
@@ -472,7 +472,7 @@
 | Validare un nuovo produttore | Creare un sondaggio o una decisione secondo la vostra governance. | Conservare una traccia chiara dell'opinione o della scelta del gruppo. |
 | Decidere una quota associativa eccezionale | Documentare la decisione e le sue modalità. | I coordinatori sanno cosa è stato deciso e quando. |
 
-        ## Consigli e buone pratiche
+## Consigli e buone pratiche
 
 - **Prima dell'apertura:** controllare produttori, prodotti, prezzi, stock, date, punti di consegna e testo delle email.
 - **Durante l'ordine:** evitare grandi cambiamenti strutturali; preferire un aggiustamento in cassa o un imprevisto.
@@ -481,4 +481,4 @@
 - **Comunicazione:** testare i modelli email e consultare il registro email in caso di dubbio.
 - **Esportazioni:** usarle come strumento di controllo prima della fatturazione, non solo dopo.
 
-        > **Avete bisogno di aiuto?** Cercate aiuto presso altri membri del vostro gruppo e fate raccomandazioni di miglioramento a Patrick Colmant ([<pcolmant@repanier.be>](mailto:<pcolmant@repanier.be>)).
+> **Avete bisogno di aiuto?** Cercate aiuto presso altri membri del vostro gruppo e fate raccomandazioni di miglioramento a Patrick Colmant ([<pcolmant@repanier.be>](mailto:<pcolmant@repanier.be>)).

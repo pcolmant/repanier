@@ -1,10 +1,10 @@
 # Repanier Administratorhandbuch
 
-      Dieser Leitfaden erklärt mit praktischen Beispielen, wie die Repanier-Verwaltungsoberfläche im Alltag genutzt wird: Gruppe konfigurieren, Mitglieder und Erzeuger verwalten, Angebote vorbereiten, Kasse nutzen, abrechnen, exportieren und kommunizieren.
+Dieser Leitfaden erklärt mit praktischen Beispielen, wie die Repanier-Verwaltungsoberfläche im Alltag genutzt wird: Gruppe konfigurieren, Mitglieder und Erzeuger verwalten, Angebote vorbereiten, Kasse nutzen, abrechnen, exportieren und kommunizieren.
 
-        ## Repanier richtet sich an drei verschiedene Anwendungsfälle
+## Repanier richtet sich an drei verschiedene Anwendungsfälle
 
-        Repanier ist von Anfang an darauf ausgelegt, sich an unterschiedliche Arbeitsweisen anzupassen. Die Wahl des **Buchhaltungsmodus** (Konfiguration > Buchhaltungsmodus) bestimmt, welche Funktionen aktiv sind: Mitgliedersalden, Bankkonto, Zahlungen an Erzeuger oder nur Bestellorganisation. Wählen Sie den Modus, der zu Ihrer Realität passt.
+Repanier ist von Anfang an darauf ausgelegt, sich an unterschiedliche Arbeitsweisen anzupassen. Die Wahl des **Buchhaltungsmodus** (Konfiguration > Buchhaltungsmodus) bestimmt, welche Funktionen aktiv sind: Mitgliedersalden, Bankkonto, Zahlungen an Erzeuger oder nur Bestellorganisation. Wählen Sie den Modus, der zu Ihrer Realität passt.
 
 | Buchhaltungsmodus | Für wen | Was Repanier verwaltet | Konkretes Beispiel |
 | --- | --- | --- | --- |
@@ -12,17 +12,17 @@
 | **Erzeuger im Direktverkauf** Keine zentrale Kasse, Zahlung an den Erzeuger | Erzeuger, Hof, Bäckerei oder Handwerker, die direkt an Kunden verkaufen, ohne gemeinsame Gruppenkasse. | Katalog, Bestellungen, Vorbereitung, Summen pro Bestellung; kein zentrales Bankkonto und keine vom Gruppe verwalteten Mitgliedersalden. Die Zahlung wird direkt vom Erzeuger eingezogen. | *Der Obsthof*: Kunden bestellen ihre Gemüsekörbe online vor Donnerstag. Der Erzeuger bereitet die Bestellungen vor und kassiert bei der Lieferung (Bar, QR, Direktüberweisung). Repanier dient der Bestellorganisation, nicht der Verwaltung einer gemeinsamen Kasse. |
 | **Einfache Bestellungen ohne Buchhaltungsverfolgung** Nur Bestellorganisation | Gruppen, Schulen, Vereine oder Kollektive, die nur Bestellungen oder Listen organisieren wollen, ohne finanzielle Nachverfolgung in Repanier. | Katalog, Angebote, Bestellungen, Vorbereitungslisten, Kommunikation. Keine Salden, keine Bankbewegungen, keine Buchhaltungsabrechnung. | *Der Elternverein*: organisiert eine Sammelbestellung für Materialien oder Käse. Teilnehmer bestellen über Repanier, der Organisator nimmt die Bestellliste, bezahlt den Lieferanten und regelt die Zahlung außerhalb von Repanier. |
 
-        > **Guter Reflex:** Stellen Sie den Buchhaltungsmodus bei der Einrichtung der Gruppe in **Verwalten > Parameter... > Konfiguration** ein. Er beeinflusst Menüs, sichtbare Felder und Abrechnungsabläufe. Im Zweifel vor einem Moduswechsel in einer bestehenden Gruppe beraten lassen.
+> **Guter Reflex:** Stellen Sie den Buchhaltungsmodus bei der Einrichtung der Gruppe in **Verwalten > Parameter... > Konfiguration** ein. Er beeinflusst Menüs, sichtbare Felder und Abrechnungsabläufe. Im Zweifel vor einem Moduswechsel in einer bestehenden Gruppe beraten lassen.
 
-        ## Einleitung
+## Einleitung
 
-        Repanier unterstützt eine Einkaufsgruppe bei der Organisation: Erzeugerkatalog, Mitgliederbestellungen, Vorbereitung, Verteilung, Pfand, Abrechnung und Kommunikation. Die Verwaltungsoberfläche ist über das Menü **Verwalten** in der Django-CMS-Werkzeugleiste erreichbar und für berechtigte Benutzer sichtbar.
+Repanier unterstützt eine Einkaufsgruppe bei der Organisation: Erzeugerkatalog, Mitgliederbestellungen, Vorbereitung, Verteilung, Pfand, Abrechnung und Kommunikation. Die Verwaltungsoberfläche ist über das Menü **Verwalten** in der Django-CMS-Werkzeugleiste erreichbar und für berechtigte Benutzer sichtbar.
 
-        > **Beispiel:** Vor einer Verteilung bereitet das Team das Angebot vor, Mitglieder bestellen, und anschließend werden an der Kasse die tatsächlich gelieferten Mengen vor der Abrechnung korrigiert.
+> **Beispiel:** Vor einer Verteilung bereitet das Team das Angebot vor, Mitglieder bestellen, und anschließend werden an der Kasse die tatsächlich gelieferten Mengen vor der Abrechnung korrigiert.
 
-        ## Zugang und Rollen
+## Zugang und Rollen
 
-        Die sichtbaren Aktionen hängen von den Rechten des angemeldeten Benutzers ab. Häufige Rollen:
+Die sichtbaren Aktionen hängen von den Rechten des angemeldeten Benutzers ab. Häufige Rollen:
 
 | Rolle | Typische Nutzung | Beispiel |
 | --- | --- | --- |
@@ -31,28 +31,28 @@
 | Abrechnungsverwalter | Prüft und validiert Rechnungen, konsultiert Buchhaltungsexporte. | Summen vor der Abrechnung einer Permanenz prüfen. |
 | Webmaster / CMS-Redakteur | Verwaltet Seiten, Menüs und Inhalte der Website. | Startseite oder Informationsdokument aktualisieren. |
 
-        ## Dashboard
+## Dashboard
 
-        Das Dashboard gibt einen schnellen Überblick über die Gruppe: Prioritätswarnungen, Finanzen, Mitglieder und Gruppendynamik. Jede Karte verlinkt zu einer gezielten Liste oder Ansicht.
+Das Dashboard gibt einen schnellen Überblick über die Gruppe: Prioritätswarnungen, Finanzen, Mitglieder und Gruppendynamik. Jede Karte verlinkt zu einer gezielten Liste oder Ansicht.
 
-        > **Beispiel:** vor einer Verteilung öffnen Sie das Dashboard, um zu prüfen, ob Mitglieder im Minus sind, Mitgliedsbeiträge abgelaufen sind oder eine Permanenz noch abgerechnet werden muss.
+> **Beispiel:** vor einer Verteilung öffnen Sie das Dashboard, um zu prüfen, ob Mitglieder im Minus sind, Mitgliedsbeiträge abgelaufen sind oder eine Permanenz noch abgerechnet werden muss.
 
-        ### Finanzzahlen richtig lesen
+### Finanzzahlen richtig lesen
 
-        Die zuverlässigste Momentaufnahme entsteht zum **gleichen Stichtag**: nach der Abrechnung, wenn alle Bankbewegungen bis zu diesem Datum erfasst sind. Noch nicht abgerechnete Einkäufe sind „offen“ (zukünftig) und gehören nicht zu dieser Momentaufnahme.
+Die zuverlässigste Momentaufnahme entsteht zum **gleichen Stichtag**: nach der Abrechnung, wenn alle Bankbewegungen bis zu diesem Datum erfasst sind. Noch nicht abgerechnete Einkäufe sind „offen“ (zukünftig) und gehören nicht zu dieser Momentaufnahme.
 
-        | Indikator | Was er bedeutet | Was zu prüfen ist |
-        | --- | --- | --- |
-        | **Bank-Saldo (Anker)** | Zuletzt in Repanier erfasster Bank-Gesamtbetrag zum Stichtag. | Bankreferenzpunkt. Alle Bankbewegungen müssen bis zu diesem Datum erfasst sein. |
-        | **Summe der Mitgliedersalden** | Summe der Salden aller Mitglieder (ohne die Gruppe). | Positiv = die Gruppe schuldet diesen Betrag dem Mitglied. Negativ = das Mitglied schuldet diesen Betrag der Gruppe. |
-        | **Geschätzter Gruppenbetrag (Vereinbarung)** | Bank-Saldo (Anker) − Summe der Mitgliedersalden. | Referenzvereinbarung der Gruppe bei konsequenter Anwendung derselben Stichtagsregel. Kein automatisch zu verteilender Betrag. |
-        | **Vorsichtige Prognose nach Abrechnung** | Geschätzter Gruppenbetrag minus noch nicht abgerechnete Verbrauchereinkäufe. | Vorsichtiger Referenzwert: berücksichtigt bereits bestellte, aber noch nicht abgerechnete Einkäufe. |
+| Indikator | Was er bedeutet | Was zu prüfen ist |
+| --- | --- | --- |
+| **Bank-Saldo (Anker)** | Zuletzt in Repanier erfasster Bank-Gesamtbetrag zum Stichtag. | Bankreferenzpunkt. Alle Bankbewegungen müssen bis zu diesem Datum erfasst sein. |
+| **Summe der Mitgliedersalden** | Summe der Salden aller Mitglieder (ohne die Gruppe). | Positiv = die Gruppe schuldet diesen Betrag dem Mitglied. Negativ = das Mitglied schuldet diesen Betrag der Gruppe. |
+| **Geschätzter Gruppenbetrag (Vereinbarung)** | Bank-Saldo (Anker) − Summe der Mitgliedersalden. | Referenzvereinbarung der Gruppe bei konsequenter Anwendung derselben Stichtagsregel. Kein automatisch zu verteilender Betrag. |
+| **Vorsichtige Prognose nach Abrechnung** | Geschätzter Gruppenbetrag minus noch nicht abgerechnete Verbrauchereinkäufe. | Vorsichtiger Referenzwert: berücksichtigt bereits bestellte, aber noch nicht abgerechnete Einkäufe. |
 
-        > **Wichtig:** immer denselben Stichtag verwenden (nach Abrechnung, Bank erfasst). Nicht abgerechnete Einkäufe getrennt betrachten. Bei Abweichungen Bank, Mitgliedersalden und Produzentenzahlungen prüfen. Dieser Referenzwert zeigt auch den Spielraum der Gruppe für gemeinsame Ausgaben (Website, Raum, Unvorhergesehenes, Feste usw.) und beruht auf dem Vertrauen der Gruppe in den Schatzmeister und in Repanier (Entlastung).
+> **Wichtig:** immer denselben Stichtag verwenden (nach Abrechnung, Bank erfasst). Nicht abgerechnete Einkäufe getrennt betrachten. Bei Abweichungen Bank, Mitgliedersalden und Produzentenzahlungen prüfen. Dieser Referenzwert zeigt auch den Spielraum der Gruppe für gemeinsame Ausgaben (Website, Raum, Unvorhergesehenes, Feste usw.) und beruht auf dem Vertrauen der Gruppe in den Schatzmeister und in Repanier (Entlastung).
 
-        ## Konfiguration
+## Konfiguration
 
-        Menü: **Verwalten > Parameter... > Konfiguration**. Dies ist die zentrale Einstellung der Gruppe.
+Menü: **Verwalten > Parameter... > Konfiguration**. Dies ist die zentrale Einstellung der Gruppe.
 
 | Bereich | Was eingestellt wird | Konkretes Beispiel |
 | --- | --- | --- |
@@ -63,11 +63,11 @@
 | Zahlungen und Abrechnung | Bankkonto, Währung, USt-IdNr. | IBAN der Gruppe und EUR. |
 | Öffnungs-/Bestell-E-Mails | E-Mail-Vorlagen an Mitglieder, Erzeuger und Team. | "Bitte Pfand zurückbringen" zur Öffnungs-E-Mail hinzufügen. |
 
-        > **Verpflichtender Mitgliedsbeitrag:** Am gewählten Datum werden aktive Mitglieder, die den Beitrag schulden, bei der ersten relevanten Abrechnung berechnet, auch wenn sie keine Bestellung aufgegeben haben. Beispiel: Ein Jahresbeitrag ab 01.01.2027 wird bei der ersten Abrechnung ab diesem Datum angewendet.
+> **Verpflichtender Mitgliedsbeitrag:** Am gewählten Datum werden aktive Mitglieder, die den Beitrag schulden, bei der ersten relevanten Abrechnung berechnet, auch wenn sie keine Bestellung aufgegeben haben. Beispiel: Ein Jahresbeitrag ab 01.01.2027 wird bei der ersten Abrechnung ab diesem Datum angewendet.
 
-        ## Parameter
+## Parameter
 
-        Menü: **Verwalten > Parameter...**. Diese Listen strukturieren den Alltag.
+Menü: **Verwalten > Parameter...**. Diese Listen strukturieren den Alltag.
 
 | Element | Nutzen | Beispiel |
 | --- | --- | --- |
@@ -77,32 +77,32 @@
 | Lieferpunkte | Abhol-/Lieferorte oder Gruppen, je nach Konfiguration. | Nachbarschaftshaus, Schule, Dienstag-Depot. |
 | E-Mail-Protokoll | Technische Historie der von Repanier gesendeten E-Mails. | Prüfen, ob die Öffnungs-E-Mail an ein Mitglied gesendet wurde. |
 
-        ## Verwaltungsteam
+## Verwaltungsteam
 
-        Menü: **Verwalten > Verwaltungsteam**. Koordinatorenkonten anlegen, Rechte zuweisen und angeben, wer kontaktierbar ist.
+Menü: **Verwalten > Verwaltungsteam**. Koordinatorenkonten anlegen, Rechte zuweisen und angeben, wer kontaktierbar ist.
 
-        > **Beispiel:** Konto "Kasse Dienstag" mit Bestellverwaltungszugang für die Person anlegen, die Mitglieder empfängt und Pfandrückgaben erfasst.
+> **Beispiel:** Konto "Kasse Dienstag" mit Bestellverwaltungszugang für die Person anlegen, die Mitglieder empfängt und Pfandrückgaben erfasst.
 
-        ## Kunden und Gruppen
+## Kunden und Gruppen
 
-        Menüs: **Verwalten > Kunden** und ggf. **Gruppen**.
+Menüs: **Verwalten > Kunden** und ggf. **Gruppen**.
 
-        ### Mitgliederprofil
+### Mitgliederprofil
 
 - **Identität und Kontakt**: Name, E-Mail, Telefon, kurzer Warenkorbname.
 - **Bestellzugang**: Bestellmöglichkeit aktivieren oder deaktivieren.
 - **Teilnahme**: Nachverfolgung von Aufgaben/Permanenzen gemäß Ihrer Organisation.
 - **Saldo und Mitgliedsbeitrag**: sichtbar je nach Buchhaltungsmodus.
 
-        ### Beispiele
+### Beispiele
 
 - **Neues Mitglied:** Profil anlegen, E-Mail prüfen, kurzen Warenkorbname setzen, dann Bestellen aktivieren.
 - **Inaktives Mitglied:** Bestellen deaktivieren statt Profil löschen, um Historie zu behalten.
 - **Gruppe:** Gruppe für gemeinsame Lieferung oder Sammelbestellung mit passendem Lieferpunkt nutzen.
 
-        ### Gruppenverwaltung
+### Gruppenverwaltung
 
-        Gruppen organisieren Mitglieder, die gemeinsam bestellen oder beliefert werden. Je nach Konfiguration kann eine Gruppe auch mit einem Lieferpunkt verknüpft sein.
+Gruppen organisieren Mitglieder, die gemeinsam bestellen oder beliefert werden. Je nach Konfiguration kann eine Gruppe auch mit einem Lieferpunkt verknüpft sein.
 
 | Aktion | Warum | Beispiel |
 | --- | --- | --- |
@@ -111,43 +111,43 @@
 | Mitglieder zuordnen | Mitglieder der richtigen Liefer-/Bestellgruppe zuordnen. | Marie und Paul gehören zur Gruppe "Nachbarschaftshaus". |
 | Verantwortliche / Lieferinfo festlegen | Angeben, wer Informationen erhält und wie die Lieferung organisiert ist. | Der Gruppenverantwortliche erhält die Bestellübersicht des Abholpunkts. |
 
-        ### Verwaltung der Lieferpunkte
+### Verwaltung der Lieferpunkte
 
-        Lieferpunkte werden genutzt, wenn eine Permanenz mit Abhol- oder Lieferorten arbeitet. Sie helfen, Vorbereitung und Verteilung nach Ort zu organisieren.
+Lieferpunkte werden genutzt, wenn eine Permanenz mit Abhol- oder Lieferorten arbeitet. Sie helfen, Vorbereitung und Verteilung nach Ort zu organisieren.
 
 - **Funktion aktivieren:** In *Konfiguration* Gruppen/Lieferpunkte aktivieren, wenn Ihre Organisation dies benötigt.
 - **Punkte anlegen oder prüfen:** Menü **Verwalten > Parameter... > Lieferpunkte**.
 - **Bei Bedarf Gruppe verknüpfen:** Ein Lieferpunkt kann zur Vereinfachung mit einer Gruppe verbunden werden.
 - **In Permanenzen nutzen:** Wenn eine Permanenz Lieferpunkte nutzt, wählen Mitglieder ihren Punkt nach den festgelegten Regeln.
 
-        > **Beispiel:** Ihre Gruppe verteilt dienstags im "Nachbarschaftshaus" und donnerstags in der "Schule". Sie legen zwei Lieferpunkte an. Für die betreffenden Permanenzen werden Bestellungen nach Lieferpunkt vorbereitet und verfolgt, wodurch Körbe nicht vermischt werden.
+> **Beispiel:** Ihre Gruppe verteilt dienstags im "Nachbarschaftshaus" und donnerstags in der "Schule". Sie legen zwei Lieferpunkte an. Für die betreffenden Permanenzen werden Bestellungen nach Lieferpunkt vorbereitet und verfolgt, wodurch Körbe nicht vermischt werden.
 
-        ## Repanier-Pass
+## Repanier-Pass
 
-        Der **Repanier-Pass** ermöglicht es einem Mitglied der Repanier-Seitenfamilie, sich einfacher auf einer anderen Seite derselben Familie anzumelden, ohne alles neu anzulegen. Nützlich, wenn ein Mitglied in mehreren Gruppen mit Repanier teilnimmt.
+Der **Repanier-Pass** ermöglicht es einem Mitglied der Repanier-Seitenfamilie, sich einfacher auf einer anderen Seite derselben Familie anzumelden, ohne alles neu anzulegen. Nützlich, wenn ein Mitglied in mehreren Gruppen mit Repanier teilnimmt.
 
-        ### Wozu dient er?
+### Wozu dient er?
 
 - **Zugang vereinfachen:** Ein auf seiner Heimatseite bekanntes Mitglied kann per Pass auf eine andere Familienseite zugreifen.
 - **Doppeleingaben vermeiden:** Die Heimatseite kann notwendige Profilinformationen gemäß Passregeln übermitteln.
 - **Mitglieder einer anderen Gruppe leichter aufnehmen:** Eine Gruppe kann per Pass ankommende Mitglieder akzeptieren.
 
-        ### Die Option "Mitglieder akzeptieren, die mit dem Repanier-Pass ankommen"
+### Die Option "Mitglieder akzeptieren, die mit dem Repanier-Pass ankommen"
 
-        Diese Einstellung befindet sich im Formular **Gruppe**. Sie bestimmt, ob eine Gruppe Mitglieder akzeptiert, die per Repanier-Pass von einer anderen Familienseite ankommen.
+Diese Einstellung befindet sich im Formular **Gruppe**. Sie bestimmt, ob eine Gruppe Mitglieder akzeptiert, die per Repanier-Pass von einer anderen Familienseite ankommen.
 
 | Auswahl | Wirkung | Beispiel |
 | --- | --- | --- |
 | Option aktiviert | Die Gruppe akzeptiert per Pass ankommende Mitglieder. Ein per Pass erkanntes Mitglied kann entsprechend der Heimat-/Spiegelgruppen-Konfiguration in dieser Gruppe platziert werden. | Die Gruppe "GasAth-Mitglieder" akzeptiert Mitglieder von einer anderen Repanier-Familienseite. |
 | Option deaktiviert | Die Gruppe akzeptiert diese Pass-Ankünfte nicht automatisch. | Eine interne oder temporäre Gruppe möchte keine Mitglieder per Pass aufnehmen. |
 
-        ### Zu erwartende Auswirkungen
+### Zu erwartende Auswirkungen
 
 - **Mitgliederaufnahme:** Aktivieren ermöglicht einer Gruppe, Einstiegspunkt für Mitglieder einer anderen Repanier-Seite zu sein.
 - **Interne Organisation:** Prüfen, ob die gewählte Gruppe zum erwarteten Publikum passt.
 - **Administrative Nachverfolgung:** Wie bei jedem neuen Mitglied Kontaktdaten, Bestellrechte und Zuordnung zur richtigen Gruppe/zum richtigen Lieferpunkt prüfen.
 
-        ### Konfiguration
+### Konfiguration
 
 1. Gehen Sie zu **Verwalten > Gruppen** (wenn Gruppen aktiviert sind).
 2. Öffnen Sie die Gruppe, die Pass-Mitglieder aufnehmen soll.
@@ -155,13 +155,13 @@
 4. Speichern.
 5. Mit einem betroffenen Mitglied testen: Die Pass-Anmeldung sollte zur erwarteten Seite/Gruppe führen.
 
-        > **Beispiel:** Ein Mitglied von "Site A" nimmt gelegentlich an "Site B" teil. Wenn "Site B" eine Spiegelgruppe hat, die Pass-Mitglieder akzeptiert, kann sich das Mitglied einfacher anmelden und der erwarteten Gruppe zugeordnet werden, ohne das ganze Profil manuell neu anzulegen.
+> **Beispiel:** Ein Mitglied von "Site A" nimmt gelegentlich an "Site B" teil. Wenn "Site B" eine Spiegelgruppe hat, die Pass-Mitglieder akzeptiert, kann sich das Mitglied einfacher anmelden und der erwarteten Gruppe zugeordnet werden, ohne das ganze Profil manuell neu anzulegen.
 
-        > **Guter Reflex:** Aktivieren Sie diese Option nur für Gruppen, die diese Mitglieder aufnehmen sollen. Prüfen Sie bei der ersten Ankunft Bestellrechte und Kontaktdaten.
+> **Guter Reflex:** Aktivieren Sie diese Option nur für Gruppen, die diese Mitglieder aufnehmen sollen. Prüfen Sie bei der ersten Ankunft Bestellrechte und Kontaktdaten.
 
-        ## Erzeuger
+## Erzeuger
 
-        Menü: **Verwalten > Erzeuger**. Jeder Erzeuger bündelt seine Produkte, Bedingungen und Rechnungen.
+Menü: **Verwalten > Erzeuger**. Jeder Erzeuger bündelt seine Produkte, Bedingungen und Rechnungen.
 
 | Feld / Option | Wozu | Beispiel |
 | --- | --- | --- |
@@ -170,11 +170,11 @@
 | Rechnung pro Warenkorb | Vorbereitung/Abrechnung pro Mitglied für manche Erzeuger erleichtern. | Bäckerei: einen Beutel pro Mitglied statt pro Produkt vorbereiten. |
 | Kontaktdaten | Erzeuger bei Anpassung schnell kontaktieren. | Telefonnummer anrufen, wenn gelieferte Menge abweicht. |
 
-        ## Produkte und Produkttypen
+## Produkte und Produkttypen
 
-        Menü: **Verwalten > Produkte**. Der Produktkatalog ist die Basis für Angebote. In einer Permanenz werden diese Produkte dann den Mitgliedern angeboten.
+Menü: **Verwalten > Produkte**. Der Produktkatalog ist die Basis für Angebote. In einer Permanenz werden diese Produkte dann den Mitgliedern angeboten.
 
-        ### Häufige Produkttypen
+### Häufige Produkttypen
 
 | Typ | Wann verwenden | Beispiel |
 | --- | --- | --- |
@@ -187,20 +187,20 @@
 | Mitgliedsbeitrag | Mitgliedsbeitrag der Gruppe. | Jahresbeitrag 20 €. |
 | Transport- / Servicegebühr | Gebühr, die je nach Organisation zur Bestellung hinzugefügt wird. | Transportbeitrag 1,00 € pro Lieferung. |
 
-        ### Praktische Hinweise
+### Praktische Hinweise
 
 - **Preis und Bestand in Liste bearbeitbar:** In der Produktliste können Sie schnell Preis oder Bestand anpassen. Repanier bittet um Bestätigung, wenn Sie die Seite mit ungespeicherten Änderungen verlassen.
 - **Dezimalstellen:** Erlaubte Mengen passen sich dem Produkttyp an. Beispiel: Ein kg-Produkt kann 1,250 kg akzeptieren; ein Stückprodukt wird in ganzen Einheiten angegeben.
 - **Inaktives Produkt:** Saisonprodukt deaktivieren statt löschen.
 - **Pfand:** siehe den eigenen Abschnitt unten, da das Kassenverhalten spezifisch ist.
 
-        > **Beispiel:** Für Äpfel nach Gewicht wählen Sie *Kg*, Preis 2,80 €/kg, Mindestmenge 0,500 kg. Für einen Kuchen pro Stück wählen Sie *Stück*, Preis 8,50 €, Schritt 1.
+> **Beispiel:** Für Äpfel nach Gewicht wählen Sie *Kg*, Preis 2,80 €/kg, Mindestmenge 0,500 kg. Für einen Kuchen pro Stück wählen Sie *Stück*, Preis 8,50 €, Schritt 1.
 
-        ## Permanenzen / Angebote
+## Permanenzen / Angebote
 
-        Menüs: **Verwalten > Angebote in Vorbereitung** und **Angebotshistorie**. Eine Permanenz ist ein Bestell-/Verteilungszeitraum.
+Menüs: **Verwalten > Angebote in Vorbereitung** und **Angebotshistorie**. Eine Permanenz ist ein Bestell-/Verteilungszeitraum.
 
-        ### Lebenszyklus
+### Lebenszyklus
 
 | Phase | Was passiert | Beispiel |
 | --- | --- | --- |
@@ -209,23 +209,23 @@
 | Geschlossen / gesendet | Bestellungen für Vorbereitung eingefroren; tatsächliche Mengen werden angepasst. | Der Gemüsebauer lieferte nur 8 Salate statt 10. |
 | Abgerechnet / archiviert | Rechnungen werden erzeugt und die Permanenz geht in die Historie. | Salden von Mitgliedern und Erzeugern werden aktualisiert. |
 
-        ### Häufige Aktionen
+### Häufige Aktionen
 
 - **Angebot duplizieren:** nützlich, um die Struktur von Woche zu Woche wiederzuverwenden.
 - **Unvorhergesehenes hinzufügen:** vergessenes Produkt oder Last-Minute-Verkauf an der Kasse erfassen.
 - **Als nicht geliefert markieren:** zeigt an, dass ein bestelltes Produkt nicht geliefert wurde, behält aber die Bestellspur.
 
-        ## Permanenzen zusammenführen
+## Permanenzen zusammenführen
 
-        Zusammenführen ermöglicht, eine Quell-Permanenz in eine Ziel-Permanenz aufzunehmen. Es dient hauptsächlich dazu, **mehrere Angebote oder Lieferungen vor der eigentlichen Vorbereitung in einer Vorbereitungs-Permanenz zu bündeln**.
+Zusammenführen ermöglicht, eine Quell-Permanenz in eine Ziel-Permanenz aufzunehmen. Es dient hauptsächlich dazu, **mehrere Angebote oder Lieferungen vor der eigentlichen Vorbereitung in einer Vorbereitungs-Permanenz zu bündeln**.
 
-        ### Warum verwenden?
+### Warum verwenden?
 
 - **Bestellungen bündeln:** z. B. zwei kleine Permanenzen oder zwei gemeinsam vorzubereitende Lieferungen.
 - **Vorbereitung vereinfachen:** eine Vorbereitungsliste, eine Kasse, eine Abrechnung.
 - **Zeit sparen:** vermeiden, zwei getrennte Permanenzen zu bearbeiten, wenn die Verteilung gemeinsam ist.
 
-        ### Wie funktioniert es?
+### Wie funktioniert es?
 
 1. Öffnen Sie die Ziel-Permanenz in **Angebote in Vorbereitung**.
 2. Wählen Sie die Zusammenführungsaktion und die Quell-Permanenz.
@@ -237,20 +237,20 @@
 | Ein Produkt existiert nur in der Quell-Permanenz | Es wird in die Ziel-Permanenz verschoben. |
 | Beide Permanenzen haben Mitgliederbestellungen | Bestellungen werden in der Ziel-Permanenz gebündelt. |
 
-        ### Wichtige Folgen
+### Wichtige Folgen
 
 - **Die Quell-Permanenz wird nach erfolgreicher Zusammenführung entfernt.**
 - **Die Zusammenführung ist vor der eigentlichen Vorbereitung vorgesehen.** Vorsichtig einsetzen.
 - **Die Zusammenführung kann blockiert werden** bei inkompatiblen Daten: inkompatible Status, unterschiedliche Liefermodi, bereits abgerechnete/archivierte Permanenz, aufgeteilte Zahlungskette, Lieferpunkt-Konflikte usw.
 - **Prüfen Sie nach der Zusammenführung immer das Ziel:** Erzeuger, Produkte, Mengen, Lieferpunkte und Summen.
 
-        > **Beispiel:** Sie haben versehentlich "Käselieferung Dienstag" und "Gemüselieferung Dienstag" angelegt. Sie können die zweite vor der Vorbereitung in die erste zusammenführen: Bestellungen und Mengen werden gebündelt, danach verwalten Sie nur noch eine Permanenz.
+> **Beispiel:** Sie haben versehentlich "Käselieferung Dienstag" und "Gemüselieferung Dienstag" angelegt. Sie können die zweite vor der Vorbereitung in die erste zusammenführen: Bestellungen und Mengen werden gebündelt, danach verwalten Sie nur noch eine Permanenz.
 
-        ## Vorbereitung und Kasse
+## Vorbereitung und Kasse
 
-        Die Kasse ist der Arbeitsbildschirm für eine geschlossene Permanenz. Hier erfasst das Team, was tatsächlich geliefert wurde, bereitet die Abrechnung vor und verwaltet Pfand.
+Die Kasse ist der Arbeitsbildschirm für eine geschlossene Permanenz. Hier erfasst das Team, was tatsächlich geliefert wurde, bereitet die Abrechnung vor und verwaltet Pfand.
 
-        ### Kasse kennenlernen: Schritt für Schritt
+### Kasse kennenlernen: Schritt für Schritt
 
 1. **Betroffene Permanenz öffnen.** Aus der Historie oder Kasse die zu bearbeitende Permanenz wählen.
 2. **Erzeuger im linken Bereich wählen.** Jede Erzeugerkarte zeigt nützliche Zähler (Produkte/Mitglieder und Pfand).
@@ -265,7 +265,7 @@
 8. *Unvorhergesehenes hinzufügen*: nicht vorgesehenes Produkt erfassen.
 9. **Summen prüfen.** Vor der Abrechnung Abweichungen, Pfand und Kommentare kontrollieren.
 
-        ### Bildschirm verstehen
+### Bildschirm verstehen
 
 | Bereich | Rolle | Beispiel |
 | --- | --- | --- |
@@ -273,27 +273,27 @@
 | Rechter Bereich | Detail des gewählten Erzeugers: Produkte, Mitglieder oder Pfand. | Liste der Mitglieder, die Brot bestellt haben, zum Anpassen der Mengen. |
 | Unabhängiges Scrollen | Hält die Erzeugerliste sichtbar, während das Detail gescrollt wird. | 20 Produktzeilen durchsuchen, ohne den gewählten Erzeuger zu verlieren. |
 
-        > **Vollständiges Beispiel:** Bei der Verteilung lieferte Erzeuger "Gemüsebauer" 9 Karottenbunde statt 10. In der Kasse öffnen Sie "Gemüsebauer", klicken auf *Produkte* und passen die abgerechnete Menge an. Kam ein Produkt gar nicht an, nutzen Sie *Nicht geliefert*: Das Mitglied wird nicht dafür berechnet, aber die ursprüngliche Bestellung bleibt sichtbar.
+> **Vollständiges Beispiel:** Bei der Verteilung lieferte Erzeuger "Gemüsebauer" 9 Karottenbunde statt 10. In der Kasse öffnen Sie "Gemüsebauer", klicken auf *Produkte* und passen die abgerechnete Menge an. Kam ein Produkt gar nicht an, nutzen Sie *Nicht geliefert*: Das Mitglied wird nicht dafür berechnet, aber die ursprüngliche Bestellung bleibt sichtbar.
 
-        ## Pfand / Rückgaben
+## Pfand / Rückgaben
 
-        Pfand ermöglicht die Verwaltung von Rückgabeverpackungen (Flaschen, Gläser, Kisten...) während der Verteilung. Ein Pfand ist mit einem **Erzeuger** und einem **Pfandwert** verknüpft.
+Pfand ermöglicht die Verwaltung von Rückgabeverpackungen (Flaschen, Gläser, Kisten...) während der Verteilung. Ein Pfand ist mit einem **Erzeuger** und einem **Pfandwert** verknüpft.
 
-        ### Pfand anlegen
+### Pfand anlegen
 
 1. Produkt beim betreffenden Erzeuger anlegen.
 2. Typ **Pfand / Rückgabe** wählen.
 3. Pfandwert als positiven Betrag eingeben. Beispiel: `0,50` € für eine Flasche.
 4. Speichern. Dieses Produkt wird in der Kasse zur Erfassung von Rückgaben genutzt.
 
-        ### Wie Rückgaben in der Kasse funktionieren
+### Wie Rückgaben in der Kasse funktionieren
 
 - Die Rückgabe erfolgt pro **Erzeuger**: Sie wird nicht mit einem bestimmten verkauften Produkt verknüpft.
 - Die zurückgegebene Menge wird normal eingegeben. Beispiel: 2 Flaschen zurückgegeben.
 - Der Pfandbetrag erscheint als **Abzug** auf der Mitgliederrechnung, damit die Erstattung verständlich ist.
 - Wurde das Pfand nicht zurückgegeben, nutzen Sie **Nicht zurückgegeben**: Die Spur bleibt erhalten, ohne den Abzug abzurechnen.
 
-        ### Beispiele
+### Beispiele
 
 | Situation | Erfassung | Ergebnis |
 | --- | --- | --- |
@@ -301,13 +301,13 @@
 | Paul sollte ein Glas zurückgeben, hat es aber nicht mitgebracht | *Nicht zurückgegeben* verwenden | Kein Abzug, aber die Situation bleibt nachvollziehbar. |
 | Ein Erzeuger hat kein Pfandprodukt im Angebot | Die Kasse kann den benötigten Erzeuger/das Pfand während der Bearbeitung hinzufügen | Die Rückgabe kann erfasst werden, ohne die Verteilung zu blockieren. |
 
-        > **Merke:** Pfand sind keine wie andere bestellten Produkte. Sie dienen dazu, Rückgaben zu erfassen und die Rechnung für das Mitglied klar zu machen.
+> **Merke:** Pfand sind keine wie andere bestellten Produkte. Sie dienen dazu, Rückgaben zu erfassen und die Rechnung für das Mitglied klar zu machen.
 
-        ## Abrechnung und Abschluss
+## Abrechnung und Abschluss
 
-        Die Abrechnung wandelt die validierte Vorbereitung in Rechnungen und Buchungsbewegungen um. Nehmen Sie sich vor der Abrechnung Zeit, die Kasse zu prüfen.
+Die Abrechnung wandelt die validierte Vorbereitung in Rechnungen und Buchungsbewegungen um. Nehmen Sie sich vor der Abrechnung Zeit, die Kasse zu prüfen.
 
-        ### Checkliste vor der Abrechnung
+### Checkliste vor der Abrechnung
 
 - Abgerechnete Mengen entsprechen den tatsächlichen Lieferungen.
 - Fehlende Produkte sind als **Nicht geliefert** markiert.
@@ -315,30 +315,30 @@
 - Unvorhergesehene Posten wurden beim richtigen Mitglied und Erzeuger erfasst.
 - Eventuelle Mitgliedsbeiträge sind korrekt, auch bei verpflichtendem Mitgliedsbeitrag.
 
-        > **Beispiel:** Hat ein Mitglied 3 Käse bestellt, aber nur 2 erhalten, korrigieren Sie die abgerechnete Menge vor der Abrechnung. Sonst ist die Rechnung falsch und erfordert eine Korrektur.
+> **Beispiel:** Hat ein Mitglied 3 Käse bestellt, aber nur 2 erhalten, korrigieren Sie die abgerechnete Menge vor der Abrechnung. Sonst ist die Rechnung falsch und erfordert eine Korrektur.
 
-        ## Bankbewegungen
+## Bankbewegungen
 
-        Menü: **Verwalten > Bankbewegungen** (sichtbar je nach Buchhaltungsmodus). Dieser Bildschirm dient zur Erfassung von Zahlungen, Erstattungen, Korrekturen und anderen Kontobewegungen.
+Menü: **Verwalten > Bankbewegungen** (sichtbar je nach Buchhaltungsmodus). Dieser Bildschirm dient zur Erfassung von Zahlungen, Erstattungen, Korrekturen und anderen Kontobewegungen.
 
 - **Zahlung eines Mitglieds:** Einzahlung erfassen, um das Saldo zu erhöhen.
 - **Erstattung:** Ausgehende Bewegung mit klarer Notiz erfassen.
 - **Kontrolle:** Prüfen, ob eine auf der Bank eingegangene Zahlung zum betreffenden Mitglied passt.
 
-        > **Beispiel:** Marie überweist 50 € auf das Gruppenkonto. Sie erfassen die Bewegung, damit ihr Saldo diese Zahlung widerspiegelt.
+> **Beispiel:** Marie überweist 50 € auf das Gruppenkonto. Sie erfassen die Bewegung, damit ihr Saldo diese Zahlung widerspiegelt.
 
-        ## Exporte
+## Exporte
 
-        Menü: **Verwalten > Exporte**. Exporte liefern Excel-Dateien zur Vorbereitung, Kontrolle, Abrechnung oder Analyse. Verfügbare Exporte hängen von Buchhaltungsmodus und gewählten Filtern ab.
+Menü: **Verwalten > Exporte**. Exporte liefern Excel-Dateien zur Vorbereitung, Kontrolle, Abrechnung oder Analyse. Verfügbare Exporte hängen von Buchhaltungsmodus und gewählten Filtern ab.
 
-        ### Katalog / Angebot
+### Katalog / Angebot
 
 | Export | Wozu | Beispiel |
 | --- | --- | --- |
 | Kundenpreise | Preisliste für Kunden für einen oder mehrere Erzeuger, optional auf eine Permanenz begrenzt. | Dem Koordinator die Preisliste des Bäckers für die Woche senden. |
 | Angebot auf dem Bestellbildschirm | Export des Angebots, wie es für eine Permanenz vorgeschlagen wurde. | Eine Excel-Spur des für Mitglieder geöffneten Angebots behalten. |
 
-        ### Vorbereitung / Bestellungen
+### Vorbereitung / Bestellungen
 
 | Export | Wozu | Beispiel |
 | --- | --- | --- |
@@ -346,7 +346,7 @@
 | Erzeugerbestellungen | Bestellungen pro Erzeuger für eine Permanenz. | Dem Gemüsebauer die Zusammenfassung der bestellten Mengen senden. |
 | Einkaufsliste (Permanenz) | Vorbereitungs-/Einkaufsliste in Excel bearbeitbar, dann vor Abrechnung wieder importierbar. | Gelieferte Mengen in Excel massenweise korrigieren und Datei erneut importieren. |
 
-        ### Abrechnung / Buchhaltung
+### Abrechnung / Buchhaltung
 
 | Export | Wozu | Beispiel |
 | --- | --- | --- |
@@ -354,7 +354,7 @@
 | Erzeugerbericht | Vollständige Historie eines Erzeugers: Kontakt, Saldo, verbuchte Rechnungen, Verkäufe und laufende Posten. | Den einem Erzeuger geschuldeten Betrag über den Zeitraum prüfen. |
 | Buchhaltungsbericht (Permanenz) | Kombinierter Bericht für eine abgerechnete Permanenz: Bank, Rechnungen, Bestand je nach Fall. | Den buchhalterischen Abschluss einer Permanenz kontrollieren. |
 
-        ### Analyse / Kontrolle
+### Analyse / Kontrolle
 
 | Export | Wozu | Beispiel |
 | --- | --- | --- |
@@ -362,48 +362,48 @@
 | Einkäufe pro Erzeuger | Einkaufsanalyse pro Erzeuger, mit denselben Filtern. | Bei einem Erzeuger gekauftes Volumen über ein Quartal messen. |
 | Vorbereitungsspur | Vorbereitungsereignisse und Pfandbelege, nützlich zur Kontrolle. | Herausfinden, wer eine Pfandrückgabe oder Anpassung erfasst hat. |
 
-        > **Tipp:** Beginnen Sie mit der Auswahl einer Permanenz oder eines Jahres und verfeinern Sie dann mit Filtern. Exporte zeigen an, welche Filter berücksichtigt und welche ignoriert werden.
+> **Tipp:** Beginnen Sie mit der Auswahl einer Permanenz oder eines Jahres und verfeinern Sie dann mit Filtern. Exporte zeigen an, welche Filter berücksichtigt und welche ignoriert werden.
 
-        ## E-Mails, Vorlagen und Protokoll
+## E-Mails, Vorlagen und Protokoll
 
-        ### E-Mail-Protokoll: warum und wozu?
+### E-Mail-Protokoll: warum und wozu?
 
-        Das **E-Mail-Protokoll** (Parameter > E-Mail-Protokoll) hält eine technische Spur der von Repanier gesendeten E-Mails. Es dient dazu:
+Das **E-Mail-Protokoll** (Parameter > E-Mail-Protokoll) hält eine technische Spur der von Repanier gesendeten E-Mails. Es dient dazu:
 
 - **Einen Versand prüfen:** wissen, ob eine Öffnungs-, Bestell- oder Erinnerungs-E-Mail ausgegeben wurde.
 - **Ein Problem diagnostizieren:** Wenn ein Mitglied sagt "Ich habe nichts erhalten", hilft das Protokoll, den Versand auf Repanier-Seite zu prüfen.
 - **Eine Spur behalten:** nützlich für das Koordinationsteam, besonders bei Wechsel von Freiwilligen.
 
-        > **Beispiel:** Ein Mitglied hat die Öffnungs-E-Mail nicht erhalten. Sie prüfen das E-Mail-Protokoll: Ist die E-Mail vorhanden, liegt das Problem wahrscheinlich beim Postfach des Mitglieds (Spam, falsche Adresse); fehlt sie, prüfen Sie Konfiguration oder Auslöser.
+> **Beispiel:** Ein Mitglied hat die Öffnungs-E-Mail nicht erhalten. Sie prüfen das E-Mail-Protokoll: Ist die E-Mail vorhanden, liegt das Problem wahrscheinlich beim Postfach des Mitglieds (Spam, falsche Adresse); fehlt sie, prüfen Sie Konfiguration oder Auslöser.
 
-        ### Eröffnungs-E-Mail: Wer erhält sie?
+### Eröffnungs-E-Mail: Wer erhält sie?
 
-        Die Eröffnungs-E-Mail einer Permanenz geht an **abonnierte** Mitglieder mit **Bestellrecht**, die nicht die Einkaufsgruppe vertreten, die den „**Leser**“-Filter bestehen (mindestens eine Eröffnungs-E-Mail in den letzten 180 Tagen geöffnet, oder Anmeldung in den letzten 60 Tagen, oder Beitritt in den letzten 90 Tagen, oder Aufgabe bei der Permanenz) und die **keine Bestellung auf die Permanenz nach deren letzter Öffnung** haben: Wer bereits bestellt hat, hat das aktuelle Angebot schon gesehen.
+Die Eröffnungs-E-Mail einer Permanenz geht an **abonnierte** Mitglieder mit **Bestellrecht**, die nicht die Einkaufsgruppe vertreten, die den „**Leser**“-Filter bestehen (mindestens eine Eröffnungs-E-Mail in den letzten 180 Tagen geöffnet, oder Anmeldung in den letzten 60 Tagen, oder Beitritt in den letzten 90 Tagen, oder Aufgabe bei der Permanenz) und die **keine Bestellung auf die Permanenz nach deren letzter Öffnung** haben: Wer bereits bestellt hat, hat das aktuelle Angebot schon gesehen.
 
-        Mehrere Permanenzen, die im selben Slot (8:00 / 17:00) geöffnet werden, werden **zu einer einzigen E-Mail pro Mitglied zusammengeführt** (ein Block pro Permanenz). Der verzögerte Versand läuft über die geplante Aufgabe `send_opening_mail_batch`.
+Mehrere Permanenzen, die im selben Slot (8:00 / 17:00) geöffnet werden, werden **zu einer einzigen E-Mail pro Mitglied zusammengeführt** (ein Block pro Permanenz). Der verzögerte Versand läuft über die geplante Aufgabe `send_opening_mail_batch`.
 
-        > **Meldung eines Mitglieds („Ich erhalte die Eröffnungs-E-Mails nicht mehr“):** prüfen Sie zuerst das E-Mail-Protokoll, dann die Ausnahmen des Mitglieds (frische Anmeldung, frischer Beitritt, Aufgabe bei der Permanenz), **bevor** Sie das E-Mail-Abo ändern.
+> **Meldung eines Mitglieds („Ich erhalte die Eröffnungs-E-Mails nicht mehr“):** prüfen Sie zuerst das E-Mail-Protokoll, dann die Ausnahmen des Mitglieds (frische Anmeldung, frischer Beitritt, Aufgabe bei der Permanenz), **bevor** Sie das E-Mail-Abo ändern.
 
-        ### Automatischer Bestellschluss und Erinnerung
+### Automatischer Bestellschluss und Erinnerung
 
-        Der automatische Schluss schließt Bestellungen zu einem geplanten Datum/Uhrzeit, ohne manuelles Eingreifen in letzter Minute. Er wird in **Konfiguration** eingestellt (automatische Schlusszeit und Erinnerungsverzögerung).
+Der automatische Schluss schließt Bestellungen zu einem geplanten Datum/Uhrzeit, ohne manuelles Eingreifen in letzter Minute. Er wird in **Konfiguration** eingestellt (automatische Schlusszeit und Erinnerungsverzögerung).
 
 | Einstellung | Wirkung | Beispiel |
 | --- | --- | --- |
 | Automatische Schlusszeit | Die Permanenz schließt automatisch zur geplanten Zeit. | Schluss Dienstag 20:00: nach 20:00 können Mitglieder nicht mehr bestellen. |
 | Stunden vor Schluss für Erinnerung | Repanier kann vor dem Schluss eine Erinnerung an betroffene Mitglieder senden. | Mit 24 h ist eine Erinnerung am Vortag für Mitglieder geplant, die noch nicht bestellt haben. |
 
-        **Auswirkung auf Öffnungs-E-Mail:** Wenn automatischer Schluss und Erinnerung aktiv sind, kann die Öffnungs-E-Mail das Schlussdatum (`{{ closing_datetime }}`) und einen Erinnerungslink/-button (`{{ reminder_link }}`) enthalten. Das Mitglied kann um Erinnerung bitten.
+**Auswirkung auf Öffnungs-E-Mail:** Wenn automatischer Schluss und Erinnerung aktiv sind, kann die Öffnungs-E-Mail das Schlussdatum (`{{ closing_datetime }}`) und einen Erinnerungslink/-button (`{{ reminder_link }}`) enthalten. Das Mitglied kann um Erinnerung bitten.
 
-        **Auswirkung auf Erinnerungs-E-Mail:** Die Erinnerung soll nützlich, aber nicht aufdringlich sein: Sie wird an Mitglieder gesendet, die vor dem Schluss noch nicht bestellt haben. Ein Mitglied, das bereits bestellt hat, muss nicht erinnert werden. Das vermeidet unnötige E-Mails und macht Erinnerungen wirksamer.
+**Auswirkung auf Erinnerungs-E-Mail:** Die Erinnerung soll nützlich, aber nicht aufdringlich sein: Sie wird an Mitglieder gesendet, die vor dem Schluss noch nicht bestellt haben. Ein Mitglied, das bereits bestellt hat, muss nicht erinnert werden. Das vermeidet unnötige E-Mails und macht Erinnerungen wirksamer.
 
-        > **Beispiel:** Permanenz schließt Dienstag 20:00, Erinnerung 24 h vorher eingestellt. Montag 20:00 sendet Repanier eine Erinnerung an Mitglieder, die noch nicht bestellt haben. Marie, die bereits am Sonntag bestellt hat, erhält diese Erinnerung nicht.
+> **Beispiel:** Permanenz schließt Dienstag 20:00, Erinnerung 24 h vorher eingestellt. Montag 20:00 sendet Repanier eine Erinnerung an Mitglieder, die noch nicht bestellt haben. Marie, die bereits am Sonntag bestellt hat, erhält diese Erinnerung nicht.
 
-        ### Tags in E-Mail-Vorlagen
+### Tags in E-Mail-Vorlagen
 
-        E-Mail-Vorlagen werden in **Konfiguration** konfiguriert. Tags zwischen `{{ ... }}` werden beim Versand automatisch von Repanier ersetzt. Sie können sie im Text platzieren, um die Nachricht zu personalisieren. Für fortgeschrittene Fälle können Sie auch Bedingungen verwenden, z. B. ` if payment_needed ... endif `.
+E-Mail-Vorlagen werden in **Konfiguration** konfiguriert. Tags zwischen `{{ ... }}` werden beim Versand automatisch von Repanier ersetzt. Sie können sie im Text platzieren, um die Nachricht zu personalisieren. Für fortgeschrittene Fälle können Sie auch Bedingungen verwenden, z. B. ` if payment_needed ... endif `.
 
-        #### Bestellöffnungs-E-Mail
+#### Bestellöffnungs-E-Mail
 
 | Tag | Was es anzeigt | Anwendungsbeispiel |
 | --- | --- | --- |
@@ -417,7 +417,7 @@
 | `{{ permanence_board_reminder }}` | Erinnerung an Aufgaben/Permanenzen, für die das Mitglied eingetragen ist. | Automatisch anzeigen "Sie sind für Empfang eingetragen". |
 | `{{ signature }}` | Konfigurierte Team-/Koordinator-Signatur. | E-Mail mit {{ signature }} beenden. |
 
-        #### Bestell- / Bestellstornierungs-E-Mail an Mitglied
+#### Bestell- / Bestellstornierungs-E-Mail an Mitglied
 
 | Tag | Was es anzeigt | Anwendungsbeispiel |
 | --- | --- | --- |
@@ -432,7 +432,7 @@
 | `{{ delivery_point }}` | Lieferpunkt, falls verwendet. | "Abholung: {{ delivery_point }}." |
 | `{{ signature }}` | Team-Signatur. | E-Mail mit {{ signature }} beenden. |
 
-        #### E-Mail an Erzeuger
+#### E-Mail an Erzeuger
 
 | Tag | Was es anzeigt | Anwendungsbeispiel |
 | --- | --- | --- |
@@ -444,7 +444,7 @@
 | `{{ duplicate }}` | Wahr, wenn die Bestellung doppelt geliefert wird. | Bedingung: warnen, dass ein Duplikat beigefügt ist. |
 | `{{ signature }}` | Team-Signatur. | E-Mail mit {{ signature }} beenden. |
 
-        #### E-Mail an Vorbereitungsteam
+#### E-Mail an Vorbereitungsteam
 
 | Tag | Was es anzeigt | Anwendungsbeispiel |
 | --- | --- | --- |
@@ -453,18 +453,18 @@
 | `{{ board_composition_and_description }}` | Teamzusammensetzung mit Beschreibungen/Details. | Aufgaben und Vorbereitungsanweisungen anzeigen. |
 | `{{ signature }}` | Team-Signatur. | E-Mail mit {{ signature }} beenden. |
 
-        > **Guter Reflex:** Nach Änderung einer E-Mail-Vorlage mit kleiner Gruppe oder Test-Permanenz testen, bevor Sie wirklich senden.
+> **Guter Reflex:** Nach Änderung einer E-Mail-Vorlage mit kleiner Gruppe oder Test-Permanenz testen, bevor Sie wirklich senden.
 
-        ## Umfragen / Entscheidungen
+## Umfragen / Entscheidungen
 
-        Menü: **Verwalten > Umfragen / Entscheidungen** (falls aktiviert). Dieses Werkzeug ermöglicht, Mitglieder zu befragen oder eine formelle Spur einer kollektiven Entscheidung zu behalten.
+Menü: **Verwalten > Umfragen / Entscheidungen** (falls aktiviert). Dieses Werkzeug ermöglicht, Mitglieder zu befragen oder eine formelle Spur einer kollektiven Entscheidung zu behalten.
 
-        ### Wozu dient es?
+### Wozu dient es?
 
 - **Umfrage:** Meinung der Mitglieder vor einer Wahl einholen.
 - **Entscheidung:** Eine von der Gruppe validierte Wahl dokumentieren.
 
-        ### Beispiele
+### Beispiele
 
 | Bedarf | Nutzung | Erwartetes Ergebnis |
 | --- | --- | --- |
@@ -472,7 +472,7 @@
 | Neuen Erzeuger validieren | Umfrage oder Entscheidung je nach Governance erstellen. | Klare Spur der Meinung oder Wahl der Gruppe behalten. |
 | Über außergewöhnlichen Mitgliedsbeitrag entscheiden | Entscheidung und Modalitäten dokumentieren. | Koordinatoren wissen, was wann entschieden wurde. |
 
-        ## Tipps und bewährte Vorgehensweisen
+## Tipps und bewährte Vorgehensweisen
 
 - **Vor Öffnung:** Erzeuger, Produkte, Preise, Bestand, Daten, Lieferpunkte und E-Mail-Text prüfen.
 - **Während Bestellung:** große strukturelle Änderungen vermeiden; lieber Kassenanpassung oder unvorhergesehenen Posten nutzen.
@@ -481,4 +481,4 @@
 - **Kommunikation:** E-Mail-Vorlagen testen und bei Zweifel das E-Mail-Protokoll prüfen.
 - **Exporte:** als Kontrollmittel vor der Abrechnung nutzen, nicht nur danach.
 
-        > **Brauchen Sie Hilfe?** Suchen Sie Hilfe bei anderen Mitgliedern Ihrer Gruppe und machen Sie Verbesserungsvorschläge an Patrick Colmant ([<pcolmant@repanier.be>](mailto:<pcolmant@repanier.be>)).
+> **Brauchen Sie Hilfe?** Suchen Sie Hilfe bei anderen Mitgliedern Ihrer Gruppe und machen Sie Verbesserungsvorschläge an Patrick Colmant ([<pcolmant@repanier.be>](mailto:<pcolmant@repanier.be>)).
