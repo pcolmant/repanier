@@ -90,7 +90,9 @@ def _filter_reader_customers(customers, roles_by_customer, config):
     reader_since = timezone.now() - timedelta(days=window_days)
     reader_ids = set(
         EmailLog.objects.filter(
-            status=EmailDeliveryStatus.OPENED, created_at__gte=reader_since
+            status=EmailDeliveryStatus.OPENED,
+            nature=EmailNature.OPENING,
+            created_at__gte=reader_since,
         ).values_list("customer_id", flat=True)
     )
     active_since = timezone.now() - timedelta(days=60)

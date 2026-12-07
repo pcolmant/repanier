@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
 
-from repanier.const import EmailDeliveryStatus
+from repanier.const import EmailDeliveryStatus, EmailNature
 from repanier.email.email_offer import _filter_reader_customers
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
@@ -29,10 +29,11 @@ class OpeningMailReaderFilterTest(TestCase):
             user=user, short_basket_name=name, may_order=True
         )
 
-    def make_open(self, customer, days_ago):
+    def make_open(self, customer, days_ago, nature=EmailNature.OPENING):
         log = EmailLog.objects.create(
             customer=customer,
             recipient_email=customer.user.email,
+            nature=nature,
             status=EmailDeliveryStatus.OPENED,
         )
         EmailLog.objects.filter(pk=log.pk).update(
@@ -88,6 +89,11 @@ class OpeningMailReaderFilterTest(TestCase):
         self.assertEqual(
             _filter_reader_customers([customer], roles, self.config), [customer]
         )
+
+    def test_open_of_another_nature_does_not_count_as_reader(self):
+        customer = self.make_customer("reminder-only", "reminder@example.org")
+        self.make_open(customer, days_ago=30, nature=EmailNature.REMINDER)
+        self.assertEqual(_filter_reader_customers([customer], {}, self.config), [])
 
     def test_plain_inactive_member_is_excluded(self):
         customer = self.make_customer("ghost", "ghost@example.org")
