@@ -18,8 +18,10 @@ class Command(BaseCommand):
         parser.add_argument(
             "--status-dir",
             type=str,
-            default="/home/repaad/backups/status",
-            help="Directory containing the <site>.status files written by backup_db (default: /home/repaad/backups/status).",
+            required=True,
+            help="Directory containing the <site>.status files written by backup_db. "
+            "No default on purpose: the absolute path is private and is passed by the "
+            "cron wrapper script (which is not published).",
         )
         parser.add_argument(
             "--always",

@@ -27,7 +27,7 @@ class Command(BaseCommand):
             "--backup-dir",
             type=str,
             default=None,
-            help="Base directory to store local backups (e.g. /home/repaad/backups). If omitted, only the rclone remote is used.",
+            help="Base directory to store local backups (e.g. /var/backups/repanier). If omitted, only the rclone remote is used.",
         )
         parser.add_argument(
             "--retention-days",
