@@ -43,6 +43,13 @@ class BigBlindManifestStaticFilesStorage(ManifestStaticFilesStorage):
     )
 
     def url(self, name, force=True):
+        from django.conf import settings
+
+        if settings.DEBUG:
+            # Dev (runserver) serves the un-hashed files straight from the
+            # app static dirs; the hashed names only exist in STATIC_ROOT,
+            # which runserver does not serve -> always 404 in dev.
+            return posixpath.join(self.base_url, name)
         pwa_asset_names = (
             "repanier/manifest.webmanifest",
             "repanier/sw.js",
