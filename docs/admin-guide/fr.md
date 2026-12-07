@@ -2,12 +2,10 @@
 
       Ce guide explique, avec des exemples concrets, comment utiliser l'interface d'administration Repanier au quotidien : configurer le groupe, gérer les membres et producteurs, préparer les offres, utiliser la caisse, facturer, exporter et communiquer.
 
-      
         ## Repanier s'adresse à trois cas d'usage différents
 
         Dès le départ, Repanier est conçu pour s'adapter à plusieurs façons de fonctionner. Le choix du **mode comptable** (Configuration > Mode comptable) détermine les fonctionnalités activées : soldes des membres, compte bancaire, paiements aux producteurs, ou simplement gestion des commandes. Choisissez le mode qui correspond à votre réalité.
 
-        
 | Mode comptable | À qui il s'adresse | Ce que Repanier gère | Exemple concret |
 | --- | --- | --- | --- |
 | **Groupe d'achat avec caisse / compte bancaire commun** Comptabilité complète | Groupes d'achat, GASAP, AMAP, coopératives alimentaires où les membres paient dans une caisse commune et où le groupe paie les producteurs. | Soldes des membres, mouvements bancaires, paiements aux producteurs, factures, cotisations, consignes, exports comptables. | *Le GASAP du quartier* : les membres versent 50 € d'avance sur leur compte. Chaque semaine, leurs commandes sont déduites de leur solde. Le coordinateur enregistre les virements reçus et paie les producteurs sur base des factures générées par Repanier. |
@@ -16,22 +14,16 @@
 
         > **Bon réflexe :** configurez le mode comptable dès la mise en place du groupe dans **Gérer > Paramètres... > Configuration**. Il influence les menus, les champs visibles et les flux de facturation. En cas de doute, demandez conseil avant de changer de mode sur un groupe existant.
 
-      
-      
         ## Introduction
 
         Repanier aide un groupement d'achat à gérer son fonctionnement : catalogue producteurs, commandes des membres, préparation, distribution, consignes, facturation et communication. L'interface d'administration est accessible via le menu **Gérer** de la barre Django CMS, visible pour les personnes autorisées.
 
         > **Exemple :** avant une distribution, l'équipe prépare l'offre, les membres commandent, puis la caisse permet de corriger les quantités réellement livrées avant facturation.
 
-      
-
-      
         ## Accès et rôles
 
         Les actions visibles dépendent des droits de la personne connectée. Les rôles courants sont :
 
-        
 | Rôle | Usage typique | Exemple |
 | --- | --- | --- |
 | Coordinateur / superutilisateur | Configure le groupe et gère l'ensemble des opérations. | Modifier la configuration, créer une permanence, facturer. |
@@ -39,9 +31,6 @@
 | Gestionnaire de facturation | Vérifie et valide les factures, consulte les exports comptables. | Contrôler les totaux avant de facturer une permanence. |
 | Webmaster / éditeur CMS | Gère les pages, menus et contenus du site. | Mettre à jour la page d'accueil ou un document d'information. |
 
-      
-
-      
         ## Tableau de bord
 
         Le tableau de bord donne une vue rapide de la situation du groupe : alertes prioritaires, finances, membres et dynamique du groupe. Chaque carte renvoie vers une liste ou un écran ciblé.
@@ -67,10 +56,9 @@
 
         ### Sections à connaître
 
-        
 | Section | Ce qu'on y règle | Exemple concret |
 | --- | --- | --- |
-| Général | Nom du groupe, email, libellé affiché, site d'accueil. | Nom : *GASAP du quartier* ; email : *contact@gasap.be*. |
+| Général | Nom du groupe, email, libellé affiché, site d'accueil. | Nom : *GASAP du quartier* ; email : *<contact@gasap.be>*. |
 | Mode de fonctionnement & options progressives | Mode comptable, groupes, facturation par panier, dépôts/consignes, préparation mobile. | Activer les dépôts si vous gérez des bouteilles consignées. |
 | Commandes et participation | Affichage anonyme, annuaire, participation, clôture automatique, rappel, texte d'inscription. | Clôture automatique le mardi à 20:00 avec rappel 24 h avant. |
 | Cotisation | Montant, durée, date de cotisation forcée. | Cotisation de 20 € pour 12 mois, forcée à partir du 01/01/2027. |
@@ -79,13 +67,10 @@
 
         > **Cotisation forcée :** à la date choisie, lors de la première facturation concernée, les membres actifs qui doivent la cotisation la voient facturée, même s'ils n'ont pas passé commande. Exemple : une cotisation annuelle forcée au 01/01/2027 sera appliquée au premier passage en caisse/facturation à partir de cette date.
 
-      
-      
         ## Paramètres
 
         Menu : **Gérer > Paramètres...**. Ces listes structurent le fonctionnement quotidien.
 
-        
 | Élément | Utilité | Exemple |
 | --- | --- | --- |
 | Tâches | Rôles de permanence à répartir entre membres. | Accueil, préparation, distribution, nettoyage. |
@@ -94,25 +79,18 @@
 | Points de livraison | Lieux ou groupes de retrait, selon la configuration. | Maison de quartier, école, dépôt du mardi. |
 | Journal des emails | Historique technique des emails envoyés par Repanier. | Vérifier si le mail d'ouverture a bien été envoyé à un membre. |
 
-      
-
-      
         ## Équipe de gestion
 
         Menu : **Gérer > Équipe de gestion**. Créez les comptes des coordinateurs, attribuez les droits et indiquez qui peut être contacté.
 
         > **Exemple :** créer un compte "Caisse mardi" avec accès à la gestion des commandes pour la personne qui accueille les membres et encode les retours de consignes.
 
-      
-
-      
         ## Clients et groupes
 
         Menus : **Gérer > Clients** et éventuellement **Groupes**.
 
         ### Fiche membre
 
-        
 - **Identité et contact** : nom, email, téléphone, nom court du panier.
 - **Accès aux commandes** : activer ou désactiver la possibilité de commander.
 - **Participation** : suivi des tâches/permanences selon votre organisation.
@@ -120,7 +98,6 @@
 
         ### Exemples
 
-        
 - **Nouveau membre :** créer la fiche, vérifier l'email, définir le nom court panier, puis activer la commande.
 - **Membre inactif :** désactiver la commande plutôt que supprimer la fiche, afin de conserver l'historique.
 - **Groupe :** utiliser un groupe pour une livraison commune ou une commande collective, avec le point de livraison adapté.
@@ -129,7 +106,6 @@
 
         Les groupes permettent d'organiser les membres qui commandent ou se font livrer ensemble. Selon la configuration, un groupe peut aussi être lié à un point de livraison.
 
-        
 | Action | Pourquoi | Exemple |
 | --- | --- | --- |
 | Créer un groupe | Rassembler des membres ayant un fonctionnement commun. | Groupe "École du centre" pour les familles qui retirent les paniers à l'école. |
@@ -141,7 +117,6 @@
 
         Les points de livraison sont utilisés quand une permanence fonctionne avec des lieux de retrait ou de livraison. Ils permettent d'organiser la préparation et la distribution par endroit.
 
-        
 - **Activer la fonctionnalité :** dans *Configuration*, activez l'option des groupes/points de livraison si votre organisation en a besoin.
 - **Créer ou vérifier les points :** menu **Gérer > Paramètres... > Points de livraison**.
 - **Lier un groupe si nécessaire :** un point de livraison peut être associé à un groupe pour simplifier la gestion.
@@ -149,16 +124,12 @@
 
         > **Exemple :** votre groupement distribue le mardi à la "Maison de quartier" et le jeudi à "L'école". Vous créez deux points de livraison. Lors des permanences concernées, les commandes sont préparées et suivies par point de livraison, ce qui évite les mélanges de paniers.
 
-      
-
-      
         ## Passeport Repanier
 
         Le **Passeport Repanier** permet à un membre de la famille de sites Repanier de se connecter plus facilement sur un autre site de la même famille, sans devoir tout recréer. C'est utile lorsqu'un membre participe à plusieurs groupements utilisant Repanier.
 
         ### À quoi ça sert ?
 
-        
 - **Simplifier l'accès :** un membre déjà connu sur son site d'origine peut utiliser son passeport pour accéder à un autre site de la famille.
 - **Éviter les doubles encodages :** le site d'accueil peut transmettre les informations de profil nécessaires, selon les règles du passeport.
 - **Faciliter l'accueil de membres d'un autre groupe :** un groupement peut accepter les membres arrivant par passeport.
@@ -167,7 +138,6 @@
 
         Ce réglage se trouve sur la fiche **Groupe**. Il détermine si un groupe accepte les membres qui arrivent via le passeport Repanier depuis un autre site de la famille.
 
-        
 | Choix | Effet | Exemple |
 | --- | --- | --- |
 | Option activée | Le groupe accepte les membres arrivant par passeport. Un membre reconnu par le passeport peut être placé dans ce groupe selon la configuration du site d'origine/groupe miroir. | Le groupe "Membres GasAth" accepte les membres venant d'un autre site Repanier de la famille. |
@@ -175,14 +145,12 @@
 
         ### Impact à prévoir
 
-        
 - **Accueil des membres :** activer l'option permet à un groupe d'être une porte d'entrée pour des membres venant d'un autre site Repanier.
 - **Organisation interne :** vérifiez que le groupe choisi correspond bien au public attendu (ex. groupe "Membres externes", "Visiteurs", ou groupe local adapté).
 - **Suivi administratif :** comme pour tout nouveau membre, vérifiez ensuite ses coordonnées, son droit de commander et son affectation au bon groupe/point de livraison.
 
         ### Comment configurer
 
-        
 1. Allez dans **Gérer > Groupes** (si les groupes sont activés).
 2. Ouvrez le groupe qui doit accueillir les membres arrivant par passeport.
 3. Cochez **Accepte les membres arrivant par le passeport Repanier**.
@@ -193,14 +161,10 @@
 
         > **Bon réflexe :** n'activez cette option que sur les groupes destinés à recevoir ces membres. Vérifiez ensuite les droits de commande et les informations de contact du membre lors de sa première arrivée.
 
-      
-
-      
         ## Producteurs
 
         Menu : **Gérer > Producteurs**. Chaque producteur regroupe ses produits, ses conditions et ses factures.
 
-        
 | Champ / option | À quoi ça sert | Exemple |
 | --- | --- | --- |
 | Profil et description | Présenter le producteur aux membres. | "Ferme du Verger — pommes, jus et compotes". |
@@ -208,15 +172,12 @@
 | Facture par panier | Faciliter la préparation/facturation par membre pour certains producteurs. | Boulangerie : préparer un sac par membre plutôt que par produit. |
 | Coordonnées | Contacter rapidement le producteur en cas d'ajustement. | Téléphone à appeler si la quantité livrée diffère. |
 
-      
-      
         ## Produits et types de produits
 
         Menu : **Gérer > Produits**. Le catalogue produit sert de base aux offres. Dans une permanence, on propose ensuite ces produits aux membres.
 
         ### Types de produits les plus courants
 
-        
 | Type | Quand l'utiliser | Exemple |
 | --- | --- | --- |
 | Pièce | Produit vendu à l'unité. | Une baguette, un pot de confiture, un savon. |
@@ -230,7 +191,6 @@
 
         ### Points pratiques
 
-        
 - **Prix et stock modifiables en liste :** dans la liste des produits, vous pouvez ajuster rapidement un prix ou un stock. Repanier demande confirmation si vous quittez la page avec des modifications non enregistrées.
 - **Décimales :** les quantités autorisées s'adaptent au type de produit. Exemple : un produit au kg peut accepter 1,250 kg ; un produit à la pièce s'exprime en unités entières.
 - **Produit inactif :** désactivez un produit saisonnier plutôt que de le supprimer.
@@ -238,15 +198,12 @@
 
         > **Exemple :** pour des pommes vendues au poids, choisissez *Kg*, prix 2,80 €/kg, quantité minimale 0,500 kg. Pour une tarte vendue à l'unité, choisissez *Pièce*, prix 8,50 €, quantité par pas de 1.
 
-      
-      
         ## Permanences / offres
 
         Menus : **Gérer > Offres en préparation** et **Historique des offres**. Une permanence est une période de commande/distribution.
 
         ### Cycle de vie
 
-        
 | Étape | Ce qui se passe | Exemple |
 | --- | --- | --- |
 | En préparation | On crée la permanence, on choisit les producteurs, produits, dates et messages. | Préparer la distribution du mardi 12 mai. |
@@ -256,33 +213,26 @@
 
         ### Actions fréquentes
 
-        
 - **Dupliquer une offre :** utile pour reprendre la structure d'une semaine à l'autre.
 - **Ajouter un imprévu :** encoder un produit oublié ou une vente de dernière minute en caisse.
 - **Marquer non livré :** indique qu'un produit commandé n'a pas été livré, tout en conservant la trace de la commande.
 
-      
-
-      
         ## Fusion de permanences
 
         La fusion permet de regrouper une permanence source dans une permanence cible. Elle sert surtout à **réconcilier plusieurs offres ou livraisons en une seule permanence de préparation** avant la préparation effective.
 
         ### Pourquoi l'utiliser ?
 
-        
 - **Regrouper des commandes :** par exemple, deux petites permanences ou deux livraisons à préparer ensemble.
 - **Simplifier la préparation :** une seule liste de préparation, une seule caisse, une seule facturation.
 - **Gagner du temps :** éviter de traiter deux permanences séparées quand la distribution est commune.
 
         ### Comment ça fonctionne ?
 
-        
 1. Ouvrir la permanence cible dans **Offres en préparation**.
 2. Choisir l'action de fusion et sélectionner la permanence source à fusionner.
 3. Vérifier le résumé affiché, puis confirmer.
 
-        
 | Situation | Résultat |
 | --- | --- |
 | Le même produit existe dans les deux permanences | Les quantités sont additionnées dans la permanence cible. |
@@ -291,7 +241,6 @@
 
         ### Conséquences importantes
 
-        
 - **La permanence source est supprimée** après fusion réussie.
 - **La fusion est prévue avant la préparation effective.** Il faut l'utiliser avec prudence.
 - **La fusion peut être bloquée** si les données sont incompatibles : statuts non compatibles, modes de livraison différents, permanence déjà facturée/archivée, chaîne de paiement scindée, conflits de point de livraison, etc.
@@ -299,22 +248,20 @@
 
         > **Exemple :** vous avez créé "Livraison fromage mardi" et "Livraison légumes mardi" par erreur. Vous pouvez fusionner la seconde dans la première avant préparation : les commandes et quantités sont regroupées, puis vous ne gérez plus qu'une seule permanence.
 
-      
-      
         ## Préparation et caisse
 
         La caisse est l'écran de travail pour une permanence clôturée. C'est là que l'équipe encode ce qui a réellement été livré, prépare la facturation et gère les consignes.
 
         ### Prendre en main la caisse : pas à pas
 
-        
 1. **Ouvrir la permanence concernée.** Depuis l'historique des offres ou la caisse, sélectionnez la permanence à traiter.
 2. **Choisir un producteur dans le panneau gauche.** Chaque carte producteur affiche les compteurs utiles (produits/membres et consignes).
 3. **Ouvrir le bon mode.** Cliquez sur *Produits* ou *Membres* selon l'affichage, ou sur *Consignes* pour les retours de dépôt.
 4. **Contrôler les quantités.** Comparez la commande et ce qui a réellement été livré.
 5. **Utiliser les actions adaptées.**
- 
+
  *Ajuster* : corriger une quantité ou un prix selon le cas.
+
 6. *Non livré* : le produit n'a pas été livré ; la quantité facturée passe à zéro mais la commande reste visible pour la traçabilité.
 7. *Non remise* : la consigne n'a pas été rendue ; même logique de traçabilité.
 8. *Ajouter un imprévu* : encoder un produit non prévu initialement.
@@ -322,7 +269,6 @@
 
         ### Comprendre l'écran
 
-        
 | Zone | Rôle | Exemple |
 | --- | --- | --- |
 | Panneau gauche | Liste des producteurs à traiter, avec compteurs et boutons. | "Fromagerie — Produits (8) — Consignes (2)". |
@@ -331,15 +277,12 @@
 
         > **Exemple complet :** à la distribution, le producteur "Maraîcher" a livré 9 bottes de carottes au lieu de 10. En caisse, vous ouvrez "Maraîcher", cliquez sur *Produits*, ajustez la quantité facturée. Si un produit n'est pas arrivé du tout, utilisez *Non livré* : le membre ne sera pas facturé pour ce produit, mais la commande initiale reste visible.
 
-      
-      
         ## Consignes / dépôts
 
         Les consignes permettent de gérer les retours d'emballages (bouteilles, bocaux, cagettes...) lors de la distribution. Une consigne est liée à un **producteur** et à une **valeur de consigne**.
 
         ### Comment créer une consigne
 
-        
 1. Créez un produit chez le producteur concerné.
 2. Choisissez le type **Consigne / dépôt**.
 3. Saisissez la valeur de la consigne comme un montant positif. Exemple : `0,50` € pour une bouteille.
@@ -347,7 +290,6 @@
 
         ### Comment fonctionne le retour en caisse
 
-        
 - Le retour se fait par **producteur** : on ne relie pas le retour à un produit vendu précis.
 - La quantité retournée est saisie normalement. Exemple : 2 bouteilles rendues.
 - Le montant de la consigne apparaît en **déduction** sur la facture du membre, pour qu'il comprenne le remboursement.
@@ -355,7 +297,6 @@
 
         ### Exemples
 
-        
 | Situation | Encodage | Résultat |
 | --- | --- | --- |
 | Marie rend 2 bouteilles à 0,50 € | En caisse > producteur > Consignes > bouteille 0,50 € > quantité 2 | Déduction de 1,00 € sur la facture de Marie. |
@@ -364,15 +305,12 @@
 
         > **À retenir :** les consignes ne sont pas des produits commandés comme les autres. Elles servent à enregistrer les retours et à rendre la facture claire pour le membre.
 
-      
-      
         ## Facturation et clôture
 
         La facturation transforme la préparation validée en factures et mouvements comptables. Avant de facturer, prenez le temps de vérifier la caisse.
 
         ### Checklist avant facturation
 
-        
 - Les quantités facturées correspondent aux livraisons réelles.
 - Les produits absents sont marqués **Non livré**.
 - Les consignes non rendues sont marquées **Non remise**.
@@ -381,29 +319,22 @@
 
         > **Exemple :** si un membre a commandé 3 fromages mais n'en a reçu que 2, corrigez la quantité facturée avant de facturer. Sinon, la facture sera incorrecte et il faudra une régularisation.
 
-      
-
-      
         ## Mouvements bancaires
 
         Menu : **Gérer > Mouvements bancaires** (visible selon le mode comptable). Cet écran sert à enregistrer les paiements, remboursements, corrections et autres mouvements liés aux comptes.
 
-        
 - **Paiement d'un membre :** enregistrer un versement pour augmenter son solde.
 - **Remboursement :** enregistrer un mouvement sortant avec une note claire.
 - **Contrôle :** vérifier qu'un paiement reçu en banque correspond bien au membre concerné.
 
         > **Exemple :** Marie verse 50 € sur le compte du groupe. Vous enregistrez le mouvement pour que son solde reflète ce paiement.
 
-      
-      
         ## Exports
 
         Menu : **Gérer > Exports**. Les exports permettent de récupérer des fichiers Excel pour préparer, contrôler, facturer ou analyser l'activité. Les exports disponibles dépendent du mode comptable et des filtres sélectionnés.
 
         ### Catalogue / Offre
 
-        
 | Export | À quoi il sert | Exemple |
 | --- | --- | --- |
 | Tarifs clients | Liste de prix clients pour un ou plusieurs producteurs, éventuellement limitée à une permanence. | Envoyer au coordinateur la liste des prix du boulanger pour la semaine. |
@@ -411,7 +342,6 @@
 
         ### Préparation / Commandes
 
-        
 | Export | À quoi il sert | Exemple |
 | --- | --- | --- |
 | Commandes membres | Liste des commandes par membre pour une permanence. | Imprimer les paniers à préparer pour la distribution. |
@@ -420,7 +350,6 @@
 
         ### Facturation / Comptabilité
 
-        
 | Export | À quoi il sert | Exemple |
 | --- | --- | --- |
 | Rapport membre | Historique complet d'un membre : coordonnées, solde, factures comptabilisées, détails et éléments en cours. | Répondre à un membre qui demande le détail de son solde. |
@@ -429,7 +358,6 @@
 
         ### Analyse / Contrôle
 
-        
 | Export | À quoi il sert | Exemple |
 | --- | --- | --- |
 | Achats par membre | Analyse des achats par membre, avec filtres année/permanence/producteur/groupe/statut. | Voir combien un membre a acheté sur l'année. |
@@ -438,15 +366,12 @@
 
         > **Conseil :** commencez par sélectionner une permanence ou une année, puis affinez avec les filtres. Les exports indiquent quels filtres sont pris en compte et lesquels sont ignorés.
 
-      
-      
         ## Emails, modèles et journal
 
         ### Journal des emails : pourquoi et à quoi ça sert ?
 
         Le **journal des emails** (Paramètres > Journal des emails) garde la trace technique des emails envoyés par Repanier. Il sert à :
 
-        
 - **Vérifier un envoi :** savoir si un mail d'ouverture, de commande ou de rappel a bien été émis.
 - **Diagnostiquer un problème :** quand un membre dit "je n'ai rien reçu", le journal permet de vérifier l'envoi côté Repanier.
 - **Garder une trace :** utile pour l'équipe de coordination, surtout en cas de changement de bénévoles.
@@ -465,7 +390,6 @@
 
         La fermeture automatique permet de clôturer les commandes à une date/heure prévue, sans intervention manuelle au dernier moment. Elle se configure dans **Configuration** (heure de clôture automatique et délai de rappel).
 
-        
 | Réglage | Effet | Exemple |
 | --- | --- | --- |
 | Heure de clôture automatique | La permanence ferme automatiquement à l'heure prévue. | Clôture le mardi à 20:00 : après 20:00, les membres ne peuvent plus commander. |
@@ -483,7 +407,6 @@
 
         #### Mail d'ouverture des commandes
 
-        
 | Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Lien cliquable vers la permanence / commande. | "Les commandes de la {{ permanence_link }} sont ouvertes." |
@@ -498,7 +421,6 @@
 
         #### Mail de commande / annulation de commande au membre
 
-        
 | Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ name }}` ou `{{ long_basket_name }}` | Nom du membre / nom long du panier. | "Bonjour {{ name }}," |
@@ -514,7 +436,6 @@
 
         #### Mail au producteur
 
-        
 | Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ name }}` | Nom du producteur. | "Bonjour {{ name }}," |
@@ -527,7 +448,6 @@
 
         #### Mail à l'équipe de préparation
 
-        
 | Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Lien vers la permanence concernée. | "Préparation pour {{ permanence_link }}." |
@@ -537,33 +457,25 @@
 
         > **Bon réflexe :** après modification d'un modèle de mail, faites un test avec un petit groupe ou une permanence de test avant un envoi réel.
 
-      
-      
         ## Sondages / décisions
 
         Menu : **Gérer > Sondages / Décisions** (si activé). Cet outil permet de consulter les membres ou de garder une trace formelle d'une décision collective.
 
         ### À quoi ça sert ?
 
-        
 - **Sondage :** recueillir l'avis des membres avant de choisir.
 - **Décision :** documenter un choix validé par le groupe.
 
         ### Exemples
 
-        
 | Besoin | Utilisation | Résultat attendu |
 | --- | --- | --- |
 | Choisir un nouveau créneau de distribution | Créer un sondage avec plusieurs options horaires. | Voir rapidement l'option préférée des membres. |
 | Valider un nouveau producteur | Créer un sondage ou une décision selon votre gouvernance. | Garder une trace claire de l'avis ou du choix du groupe. |
 | Décider d'une cotisation exceptionnelle | Documenter la décision et ses modalités. | Les coordinateurs savent ce qui a été décidé et quand. |
 
-      
-
-      
         ## Astuces et bonnes pratiques
 
-        
 - **Avant ouverture :** vérifier producteurs, produits, prix, stock, dates, points de livraison et texte du mail.
 - **Pendant la commande :** éviter les changements structurels majeurs ; privilégier un ajustement en caisse ou un imprévu.
 - **Avant facturation :** contrôler les non livrés, consignes, cotisations, imprévus et totaux.
@@ -571,4 +483,4 @@
 - **Communication :** testez les modèles d'email et consultez le journal des emails en cas de doute.
 - **Exports :** utilisez-les comme outil de contrôle avant facture, pas seulement après.
 
-        > **Besoin d'aide ?** Cherchez de l'aide auprès des autres membres de votre groupe et faites des recommandations d'amélioration auprès de Patrick Colmant ([pcolmant@repanier.be](mailto:pcolmant@repanier.be)).
+        > **Besoin d'aide ?** Cherchez de l'aide auprès des autres membres de votre groupe et faites des recommandations d'amélioration auprès de Patrick Colmant ([<pcolmant@repanier.be>](mailto:<pcolmant@repanier.be>)).
