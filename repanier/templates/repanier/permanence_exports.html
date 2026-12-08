@@ -3,7 +3,14 @@
 {% block sub_content %}
     <div class="container py-3">
         <h2>{% trans "Order lists" %} - {{ permanence }}</h2>
-        {% if has_export %}
+        {% if not_on_duty %}
+            <div class="alert alert-warning">
+                <p class="mb-1">
+                    {% trans "The order lists are reserved to the members on duty for this permanence. If you think this is a mistake, please contact the coordinators." %}
+                </p>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'repanier:send_mail_to_coordinators_view' %}">{% trans "Notify" %}</a>
+            </div>
+        {% elif has_export %}
             <p>
                 <a class="btn btn-primary" href="{{ download_url }}">
                     {% trans "Download the order list (xlsx)" %}

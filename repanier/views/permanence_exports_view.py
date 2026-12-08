@@ -2,7 +2,6 @@ import os
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
@@ -37,7 +36,19 @@ def permanence_exports_view(request, permanence_id):
     if not _member_has_task(request, permanence):
         # The signed download link (30 days, no login) must not be handed
         # to any connected member: only the preparation team may see it.
-        raise PermissionDenied(_("You have no task on this permanence."))
+        # A friendly in-app page explains it - without revealing whether
+        # an order list exists.
+        return render(
+            request,
+            "repanier/permanence_exports.html",
+            {
+                "permanence": permanence,
+                "not_on_duty": True,
+                "has_export": False,
+                "download_url": "",
+            },
+            status=403,
+        )
     has_export = export_available(permanence)
     return render(
         request,

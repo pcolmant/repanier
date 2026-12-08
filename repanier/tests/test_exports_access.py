@@ -119,12 +119,20 @@ class ExportsAccessTest(TestCase):
         )
         self.assertEqual(response.status_code, 200)
 
-    def test_member_without_task_is_refused(self):
+    def test_member_without_task_gets_a_friendly_403(self):
         self.client.force_login(self.other.user)
         response = self.client.get(
-            reverse("repanier:permanence_exports", args=(self.permanence.id,))
+            reverse("repanier:permanence_exports", args=(self.permanence.id,)),
+            follow=True,
         )
         self.assertEqual(response.status_code, 403)
+        # Language-neutral markers: the "notify the coordinators" link is
+        # on the page, the download button is not.
+        notify_url = reverse("repanier:send_mail_to_coordinators_view")
+        self.assertContains(response, notify_url, status_code=403)
+        self.assertNotContains(response, "btn-primary", status_code=403)
+        self.assertNotIn("exports/{}".format(self.permanence.id),
+                         response.content.decode())
 
     def test_staff_may_open_the_exports_page(self):
         self.client.force_login(self.staff_user)

@@ -5943,3 +5943,6 @@ msgstr "Mail d’ouverture programmé le {datetime}"
 
 msgid "This change is not possible: the task may have just been taken, or the 24 h unregistration window is over."
 msgstr "Cette modification n’est pas possible : la tâche vient peut-être d’être prise, ou le délai de 24 h pour se désinscrire est écoulé."
+
+msgid "The order lists are reserved to the members on duty for this permanence. If you think this is a mistake, please contact the coordinators."
+msgstr "Les listes de commande sont réservées aux membres en service pour cette permanence. Si vous pensez qu’il s’agit d’une erreur, contactez les coordinateurs."
