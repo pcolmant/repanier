@@ -44,6 +44,14 @@ class EmailLog(models.Model):
         default=None,
         on_delete=models.SET_NULL,
     )
+    producer = models.ForeignKey(
+        "Producer",
+        verbose_name=_("Producer"),
+        null=True,
+        blank=True,
+        default=None,
+        on_delete=models.SET_NULL,
+    )
     nature = models.CharField(
         verbose_name=_("Nature"),
         max_length=3,

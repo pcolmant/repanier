@@ -236,6 +236,7 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                 to_email.append(producer.email3)
                 send_email = True
         if send_email:
+            goes_to_producer = bool(to_email)
             if not to_email:
                 # No producer email (e.g. minimum order value not reached):
                 # notify the order responsible only.
@@ -246,6 +247,9 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                 subject=order_producer_mail_subject,
                 html_body=html_body,
                 to=to_email,
+                # Only mails actually addressed to the producer carry the
+                # producer: the manual-resend link is meant for him.
+                producer=producer if goes_to_producer else None,
             )
             if wb is not None:
                 if producer.represent_this_buyinggroup and abstract_ws is not None:

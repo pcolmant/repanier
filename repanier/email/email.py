@@ -118,6 +118,9 @@ class RepanierEmail(EmailMultiAlternatives):
         self.permanence = kwargs.pop("permanence", None)
         # For merged opening mails: the list of permanences covered by this mail.
         self.permanences = kwargs.pop("permanences", None)
+        # For producer order mails: lets the EmailLog rows carry the producer,
+        # so the admin can offer a manual resend (mailto: + signed download).
+        self.producer = kwargs.pop("producer", None)
         super().__init__(*args, **kwargs)
 
     def send_email(self):
@@ -150,6 +153,7 @@ class RepanierEmail(EmailMultiAlternatives):
                 customer=customer,
                 recipient_email=email_to,
                 permanence=permanence,
+                producer=self.producer,
                 nature=self.email_nature,
                 status=EmailDeliveryStatus.SENT,
             )
