@@ -165,6 +165,11 @@ class ExportsAccessTest(TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(media, relative)))
 
 
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
 class TaskSelectExportsLinkTest(TestCase):
     """The task select shown on the board carries the exports link, but
     only for the member who holds the task."""

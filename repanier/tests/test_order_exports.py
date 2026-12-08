@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from repanier.admin.configuration import ConfigurationAdmin
+from repanier.const import SaleStatus
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.permanence import Permanence
@@ -96,7 +97,11 @@ class PermanenceExportsViewsTest(TestCase):
         self.addCleanup(self.media.cleanup)
 
         self.permanence = Permanence.objects.create(
-            permanence_date=timezone.now().date()
+            permanence_date=timezone.now().date(),
+            # The download button only exists once the export is served,
+            # i.e. from the order closing on (do not rely on the language
+            # chooser repeating the page url to find "exports/").
+            status=SaleStatus.SEND,
         )
         user = User.objects.create_user(
             username="m@example.org", email="m@example.org", password="x"
