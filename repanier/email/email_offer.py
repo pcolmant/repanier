@@ -85,12 +85,16 @@ def _build_board_task_notice(roles, exports_button_html="", at_closing=False):
     )
 
 
-def _filter_reader_customers(customers, roles_by_customer, config):
+def _filter_reader_customers(customers, roles_by_customer, config, permanence_ids=()):
     """Keep only members likely to read the opening email.
 
     A member is kept if he opened an opening email within the reader window
     (fed by the Brevo webhook), or as a safeguard: recent web sign-in, new
-    account, or registered for a task on one of these permanences.
+    account, registered for a task on one of these permanences, or already
+    purchased on one of them. An order proves engagement with the
+    permanence: at a reopening these are exactly the members who may want
+    to change their order (at the first opening they are excluded anyway
+    by the purchase-after-opened_on rule).
     """
     window_days = config.opening_mail_reader_window_days or 180
     reader_since = timezone.now() - timedelta(days=window_days)
@@ -101,6 +105,13 @@ def _filter_reader_customers(customers, roles_by_customer, config):
             created_at__gte=reader_since,
         ).values_list("customer_id", flat=True)
     )
+    purchaser_ids = set()
+    if permanence_ids:
+        purchaser_ids = set(
+            Purchase.objects.filter(permanence_id__in=permanence_ids).values_list(
+                "customer_id", flat=True
+            )
+        )
     active_since = timezone.now() - timedelta(days=60)
     new_since = timezone.now() - timedelta(days=90)
     kept = []
@@ -108,6 +119,7 @@ def _filter_reader_customers(customers, roles_by_customer, config):
         if (
             customer.id in reader_ids
             or roles_by_customer.get(customer.id)
+            or customer.id in purchaser_ids
             or (customer.user.last_login and customer.user.last_login >= active_since)
             or customer.user.date_joined >= new_since
         ):
@@ -334,7 +346,9 @@ def send_open_orders(permanence_ids):
             all_roles[customer_id].extend(role_list)
     if config.opening_mail_only_to_readers:
         before = len(customers)
-        customers = _filter_reader_customers(customers, all_roles, config)
+        customers = _filter_reader_customers(
+            customers, all_roles, config, permanence_ids=[p.id for p in permanences]
+        )
         logger.info(
             "send_open_orders %s: %s/%s recipients after reader filter",
             permanence_ids,

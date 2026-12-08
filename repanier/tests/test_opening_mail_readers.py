@@ -1,15 +1,21 @@
+import datetime
 from datetime import timedelta
+from decimal import Decimal as D
 from types import SimpleNamespace
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
 
-from repanier.const import EmailDeliveryStatus, EmailNature
+from repanier.const import EmailDeliveryStatus, EmailNature, SaleStatus
 from repanier.email.email_offer import _filter_reader_customers
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.emaillog import EmailLog
+from repanier.models.permanence import Permanence
+from repanier.models.producer import Producer
+from repanier.models.product import Product
+from repanier.models.purchase import Purchase
 
 
 class OpeningMailReaderFilterTest(TestCase):
@@ -97,4 +103,61 @@ class OpeningMailReaderFilterTest(TestCase):
 
     def test_plain_inactive_member_is_excluded(self):
         customer = self.make_customer("ghost", "ghost@example.org")
+        self.assertEqual(_filter_reader_customers([customer], {}, self.config), [])
+
+    def _permanence(self, day):
+        producer = Producer.objects.create(short_profile_name="Ferme %s" % day)
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date(2026, 12, day), status=SaleStatus.OPENED
+        )
+        permanence.producers.add(producer)
+        return permanence, producer
+
+    def _purchase(self, permanence, producer, customer):
+        from repanier.models.invoice import CustomerInvoice
+
+        CustomerInvoice.get_or_create_invoice(
+            permanence_id=permanence.id,
+            customer_id=customer.id,
+            status=SaleStatus.OPENED,
+        )
+        product = Product.objects.create(
+            producer=producer,
+            long_name_v2="Produit",
+            order_unit="100",
+            producer_unit_price=D("2.50"),
+            stock=D("99"),
+            is_into_offer=True,
+        )
+        Purchase.objects.create(
+            permanence=permanence,
+            customer=customer,
+            producer=producer,
+            offer_item=product.get_or_create_offer_item(permanence),
+            quantity_ordered=D("1"),
+        )
+
+    def test_purchaser_on_one_of_the_permanences_is_kept(self):
+        p1, producer = self._permanence(13)
+        customer = self.make_customer("buyer", "buyer@example.org")
+        self._purchase(p1, producer, customer)
+        self.assertEqual(
+            _filter_reader_customers([customer], {}, self.config, permanence_ids=[p1.id]),
+            [customer],
+        )
+
+    def test_purchase_on_another_permanence_does_not_keep(self):
+        p1, producer = self._permanence(13)
+        p2, _ = self._permanence(14)
+        customer = self.make_customer("buyer", "buyer@example.org")
+        self._purchase(p1, producer, customer)
+        self.assertEqual(
+            _filter_reader_customers([customer], {}, self.config, permanence_ids=[p2.id]),
+            [],
+        )
+
+    def test_without_permanence_ids_the_purchase_gate_is_off(self):
+        p1, producer = self._permanence(13)
+        customer = self.make_customer("buyer", "buyer@example.org")
+        self._purchase(p1, producer, customer)
         self.assertEqual(_filter_reader_customers([customer], {}, self.config), [])

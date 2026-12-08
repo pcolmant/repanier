@@ -498,6 +498,32 @@ class SendOpenOrdersTest(TestCase):
         send_open_orders([permanence.id])
         self.assertEqual([m.to[0] for m in mail.outbox], [buyer.user.email])
 
+    def test_reopening_purchaser_before_opened_on_gets_mail_even_if_not_reader(self):
+        # Reopening: opened_on is re-stamped at the new OPENED passage. A
+        # member who purchased before that stamp (during the previous cycle)
+        # is kept by the purchase gate even if he never read an opening mail.
+        opened_on = timezone.now() - datetime.timedelta(minutes=30)
+        permanence = self._permanence(13, opened_on=opened_on)
+        buyer = self._customer("oldbuyer", reader=False)
+        self._purchase(
+            permanence, buyer, updated_on=opened_on - datetime.timedelta(minutes=10)
+        )
+        ghost = self._customer("ghost", reader=False)  # no purchase at all
+        send_open_orders([permanence.id])
+        self.assertEqual([m.to[0] for m in mail.outbox], [buyer.user.email])
+        self.assertNotIn(ghost.user.email, [m.to[0] for m in mail.outbox])
+
+    def test_first_opening_purchaser_after_opened_on_is_excluded_despite_the_gate(self):
+        # First opening: a member who already ordered after opened_on is
+        # excluded by the purchase-after-opened_on rule; the purchase gate
+        # does not rescue him.
+        opened_on = timezone.now() - datetime.timedelta(hours=1)
+        permanence = self._permanence(13, opened_on=opened_on)
+        buyer = self._customer("earlybuyer", reader=False)
+        self._purchase(permanence, buyer)  # is_updated_on = now > opened_on
+        send_open_orders([permanence.id])
+        self.assertEqual([m.to[0] for m in mail.outbox], [])
+
     def test_two_permanences_are_merged_into_one_mail_per_member(self):
         opened_on = timezone.now() - datetime.timedelta(hours=1)
         p1 = self._permanence(13, opened_on=opened_on)
