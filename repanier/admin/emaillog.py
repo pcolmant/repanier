@@ -3,6 +3,7 @@ from urllib.parse import quote
 from django.conf import settings
 from django.contrib import admin
 from django.urls import reverse
+from django.utils import translation
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -43,49 +44,51 @@ def _manual_resend_mailto(email_log):
 
     permanence = email_log.permanence
     producer = email_log.producer
-    subject = "{} - {} - {}".format(
-        settings.REPANIER_SETTINGS_GROUP_NAME,
-        permanence,
-        _("Your order sheet (sent ahead of time)"),
-    )
-    download_link = "{}{}".format(
-        f"https://{settings.ALLOWED_HOSTS[0]}",
-        producer_order_download_url(permanence.id, producer.id),
-    )
-    body = _(
-        "Hello {long_profile_name},\n"
-        "\n"
-        "The group {group_name} is sending you this message ahead of time: "
-        "due to a temporary limitation of our mail delivery service, the "
-        "message containing your order sheet may not reach you in time. "
-        "It is kept but delivered with an unpredictable delay, sometimes "
-        "several days.\n"
-        "\n"
-        "So that you can prepare the market day without waiting, we are "
-        "sending it to you now via the responsible's mailbox.\n"
-        "\n"
-        "Your order sheet for {permanence} is available here:\n"
-        "{download_link}\n"
-        "\n"
-        "This link is valid for 30 days. If you later receive the original, "
-        "identical message, you can simply ignore it: only this document "
-        "counts.\n"
-        "\n"
-        "If you have any questions, reply to this mail or contact your "
-        "usual contacts:\n"
-        "\n"
-        "{signature}\n"
-        "\n"
-        "Thank you for your cooperation!"
-    ).format(
-        long_profile_name=producer.long_profile_name
-        if producer.long_profile_name is not None
-        else producer.short_profile_name,
-        group_name=settings.REPANIER_SETTINGS_GROUP_NAME,
-        permanence=permanence,
-        download_link=download_link,
-        signature=Staff.get_or_create_order_responsible()["signature"],
-    )
+    # Speak the producer's language, like the closing mail does.
+    with translation.override(producer.language):
+        subject = "{} - {} - {}".format(
+            settings.REPANIER_SETTINGS_GROUP_NAME,
+            permanence,
+            _("Your order sheet (sent ahead of time)"),
+        )
+        download_link = "{}{}".format(
+            f"https://{settings.ALLOWED_HOSTS[0]}",
+            producer_order_download_url(permanence.id, producer.id),
+        )
+        body = _(
+            "Hello {long_profile_name},\n"
+            "\n"
+            "The group {group_name} is sending you this message ahead of time: "
+            "due to a temporary limitation of our mail delivery service, the "
+            "message containing your order sheet may not reach you in time. "
+            "It is kept but delivered with an unpredictable delay, sometimes "
+            "several days.\n"
+            "\n"
+            "So that you can prepare the market day without waiting, we are "
+            "sending it to you now via the responsible's mailbox.\n"
+            "\n"
+            "Your order sheet for {permanence} is available here:\n"
+            "{download_link}\n"
+            "\n"
+            "This link is valid for 30 days. If you later receive the original, "
+            "identical message, you can simply ignore it: only this document "
+            "counts.\n"
+            "\n"
+            "If you have any questions, reply to this mail or contact your "
+            "usual contacts:\n"
+            "\n"
+            "{signature}\n"
+            "\n"
+            "Thank you for your cooperation!"
+        ).format(
+            long_profile_name=producer.long_profile_name
+            if producer.long_profile_name is not None
+            else producer.short_profile_name,
+            group_name=settings.REPANIER_SETTINGS_GROUP_NAME,
+            permanence=permanence,
+            download_link=download_link,
+            signature=Staff.get_or_create_order_responsible()["signature"],
+        )
     return "mailto:{}?subject={}&body={}".format(
         email_log.recipient_email, quote(subject), quote(body)
     )

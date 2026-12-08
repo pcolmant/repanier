@@ -262,3 +262,84 @@ class PermanenceMailFilterTest(TestCase):
         self.assertIn(self.opened.id, choice_ids)
         self.assertNotIn(self.old.id, choice_ids)
         self.assertNotIn(self.planned.id, choice_ids)
+
+
+class ProducerLanguageTest(TestCase):
+    """The producer record carries a language code (like the member
+    record), shown right above the address in his admin form, and the
+    mails addressed to him speak his language."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status=SaleStatus.SEND,
+        )
+        cls.dutch_producer = Producer.objects.create(
+            short_profile_name="Boerderij",
+            email="boerderij@example.org",
+            language="nl",
+        )
+        cls.french_producer = Producer.objects.create(
+            short_profile_name="Ferme",
+            email="ferme@example.org",
+            language="fr",
+        )
+        cls.permanence.producers.add(cls.dutch_producer, cls.french_producer)
+
+    def test_language_field_sits_right_above_the_address(self):
+        from django.contrib.admin import AdminSite
+        from django.test import RequestFactory
+
+        from repanier.admin.producer import ProducerAdmin
+        from repanier.models.producer import Producer as ProducerModel
+
+        model_admin = ProducerAdmin(ProducerModel, AdminSite())
+        request = RequestFactory().get("/")
+        for producer in (None, self.dutch_producer):
+            fieldsets = model_admin.get_fieldsets(request, producer)
+            basic_fields = fieldsets[0][1]["fields"]
+            self.assertIn("language", basic_fields)
+            self.assertEqual(
+                basic_fields.index("language"),
+                basic_fields.index("address") - 1,
+            )
+
+    def test_manual_resend_speaks_the_producer_language(self):
+        from repanier.admin.emaillog import _manual_resend_mailto
+        from repanier.models.emaillog import EmailLog as EmailLogModel
+
+        def log_for(producer):
+            return EmailLogModel(
+                recipient_email=producer.email,
+                permanence=self.permanence,
+                producer=producer,
+                nature=EmailNature.ORDER,
+            )
+
+        mailto_dutch = _manual_resend_mailto(log_for(self.dutch_producer))
+        self.assertIn("Beste", mailto_dutch)
+        mailto_french = _manual_resend_mailto(log_for(self.french_producer))
+        self.assertIn("Bonjour", mailto_french)
+
+    def test_closing_mail_is_rendered_in_the_producer_language(self):
+        from unittest.mock import patch
+
+        from django.template import Template
+
+        mail.outbox.clear()
+        captured_languages = []
+        real_render = Template.render
+
+        def capture_render(template_self, context):
+            from django.utils import translation
+
+            captured_languages.append(translation.get_language())
+            return real_render(template_self, context)
+
+        with patch.object(Template, "render", capture_render):
+            email_order(self.permanence.id, everything=True)
+        # Both producers' closing mails were rendered, each in his own
+        # language.
+        self.assertIn("nl", captured_languages)
+        self.assertIn("fr", captured_languages)

@@ -3,6 +3,7 @@ from io import BytesIO
 
 from django.template import Template, Context as TemplateContext
 from django.utils.translation import gettext_lazy as _
+from django.utils import translation
 
 from repanier.const import EMPTY_STRING
 from repanier.const import EmailNature
@@ -204,7 +205,10 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                 "signature": order_responsible["html_signature"],
             }
         )
-        html_body = template.render(context)
+        # The mail template held in the configuration may contain
+        # {% translate %} segments: render it in the producer's language.
+        with translation.override(producer.language):
+            html_body = template.render(context)
 
         # Use prefetched invoices to avoid N+1 query
         producer_invoice = next(

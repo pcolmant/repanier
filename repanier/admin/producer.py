@@ -355,6 +355,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
         ]
         if producer is not None:
             fields_basic += [
+                "language",
                 "address",
                 "city",
                 "picture",
@@ -370,6 +371,7 @@ class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
         else:
             # Do not accept the picture because there is no producer.id for the "upload_to"
             fields_basic += [
+                "language",
                 "address",
                 "city",
                 "memo",
