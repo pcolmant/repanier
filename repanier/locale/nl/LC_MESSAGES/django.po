@@ -5963,3 +5963,6 @@ msgstr "Ongeldig mailvenster. De bestelling is niet geopend."
 
 msgid "Opening mail scheduled for {datetime}"
 msgstr "Openingsmail gepland op {datetime}"
+
+msgid "This change is not possible: the task may have just been taken, or the 24 h unregistration window is over."
+msgstr "Deze wijziging is niet mogelijk: de taak is misschien net opgenomen, of de termijn van 24 u om uit te schrijven is verstreken."

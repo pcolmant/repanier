@@ -1,9 +1,10 @@
-{% load l10n %}{% if editable %}<b><i>
+{% load i18n l10n %}{% if editable %}<b><i>
     <select name="value" id="task{{ task_id|unlocalize }}" onchange="task_ajax({{ task_id|unlocalize }})" class="form-control">
-        {% if own %}<option value="0">---</option><option value="1" selected>{{ my_name }}</option>
+        {% if own %}<option value="1" selected>{{ my_name }}</option>{% if can_unregister %}<option value="0">---</option>{% endif %}
         {% else %}<option value="0" selected>---</option><option value="1">{{ my_name }}</option>{% endif %}
     </select>
 </i></b>
 {% elif own %}<select name="value" id="task{{ task_id|unlocalize }}" class="form-control"><option value="0" selected>{{ other_name }}</option></select>
 {% else %}<select name="value" id="task{{ task_id|unlocalize }}" class="form-control"><option value="0" selected>---</option></select>
 {% endif %}
+{% if exports_url %}<div class="mt-1"><a class="btn btn-sm btn-primary" href="{{ exports_url }}">{% translate "Access the preparation lists to do my task" %}</a></div>{% endif %}

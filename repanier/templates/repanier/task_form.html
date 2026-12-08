@@ -14,6 +14,9 @@
 
             <!-- Colonne de droite : Contenu principal des tâches -->
             <div class="col-12 col-lg-9">
+                <div class="alert alert-warning d-none mb-3" id="task-ko-message" role="alert">
+                    {% translate "This change is not possible: the task may have just been taken, or the 24 h unregistration window is over." %}
+                </div>
                 {% block permanenceboard %}{% spaceless %}
                     {% if permanenceboard_list %}
                         <div class="infinite-container">
@@ -101,6 +104,14 @@
                             return response.json();
                         })
                         .then(result => {
+                            var koBox = document.getElementById("task-ko-message");
+                            if (result.status === "ko" && koBox) {
+                                koBox.classList.remove("d-none");
+                                window.clearTimeout(koBox.dataset.timer);
+                                koBox.dataset.timer = window.setTimeout(function () {
+                                    koBox.classList.add("d-none");
+                                }, 6000);
+                            }
                             for (var key in result) {
                                 if (result.hasOwnProperty(key) && key !== 'status') {
                                     document.querySelectorAll(key).forEach(el => {

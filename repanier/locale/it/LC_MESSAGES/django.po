@@ -6408,3 +6408,6 @@ msgstr "Fascia oraria non valida. L’ordine non è stato aperto."
 
 msgid "Opening mail scheduled for {datetime}"
 msgstr "Email di apertura programmata per {datetime}"
+
+msgid "This change is not possible: the task may have just been taken, or the 24 h unregistration window is over."
+msgstr "Questa modifica non è possibile: il compito è stato forse appena preso, oppure il termine di 24 ore per il ritiro è scaduto."

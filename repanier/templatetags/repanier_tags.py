@@ -177,43 +177,10 @@ def repanier_select_task(context, *args, **kwargs):
                 .first()
             )
             if permanence_board is not None:
-                editable = False
-                own = False
-                render_task = False
-                my_name = EMPTY_STRING
-                other_name = EMPTY_STRING
-                if permanence_board.customer is not None:
-                    own = True
-                    render_task = True
-                    if (
-                        permanence_board.customer_id == customer.id
-                        and permanence_board.permanence.status
-                        <= SaleStatus.CLOSED
-                    ):
-                        # The customer may give his task back while ordering
-                        editable = True
-                        my_name = customer.long_basket_name
-                    else:
-                        # Already taken, or the permanence no longer accepts
-                        # registrations: read-only display
-                        other_name = permanence_board.customer.long_basket_name
-                elif permanence_board.permanence_role.customers_may_register:
-                    render_task = True
-                    if permanence_board.permanence.status <= SaleStatus.CLOSED:
-                        # Free task, the customer may register
-                        editable = True
-                        my_name = customer.long_basket_name
-                if render_task:
-                    result = render_to_string(
-                        "repanier/select_task.html",
-                        {
-                            "task_id": permanence_board.id,
-                            "editable": editable,
-                            "own": own,
-                            "my_name": my_name,
-                            "other_name": other_name,
-                        },
-                    )
+                # Same display rules as the ajax view: one shared renderer.
+                from repanier.views.task_form_ajax import _render_task_select
+
+                result = _render_task_select(customer, permanence_board)
     return result
 
 
