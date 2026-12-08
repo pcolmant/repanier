@@ -6,6 +6,7 @@ from repanier.models.preparation import (
     PreparationSyncEvent,
 )
 from repanier.models.purchase import Purchase
+from repanier.preparation_sync import revoke_preparation_access
 
 
 class ParcelDisposition:
@@ -104,6 +105,12 @@ def promote_preparation_to_accounting(permanence, *, user=None, parcel_dispositi
         )
 
     permanence.calculate_order_amount()
+
+    # The preparation is closed and booked: revoke the prep token so the
+    # snapshot page and the sync endpoint become unreachable. Same
+    # transaction as the invoicing: a rollback of the closing also rolls
+    # the revocation back.
+    revoke_preparation_access(permanence.id)
 
     return {
         "status": "applied",
