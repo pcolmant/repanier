@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 22:18+0000\n"
+"POT-Creation-Date: 2026-12-08 23:03+0000\n"
 "PO-Revision-Date: 2026-12-05 23:57+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
@@ -100,7 +100,7 @@ msgstr "Les totaux d'achat client diffèrent des livres clients en attente."
 #: admin/rule_of_3_per_customer.py:114 admin/rule_of_3_per_product.py:83
 #: cms_toolbar.py:166 models/permanence.py:101 models/producer.py:466
 #: templates/admin/repanier/product/change_list.html:20
-#: views/accounting_exports_view.py:855 xlsx/xlsx_order_customer.py:317
+#: views/accounting_exports_view.py:859 xlsx/xlsx_order_customer.py:317
 msgid "Producers"
 msgstr "Producteurs"
 
@@ -203,12 +203,12 @@ msgstr "Membre"
 #: templates/repanier/admin/closing_zero_invoiced_block.html:9
 #: templates/repanier/customer_invoice_form.html:170
 #: templates/repanier/customer_invoice_form.html:215
-#: views/accounting_exports_view.py:222 views/accounting_exports_view.py:552
-#: views/accounting_exports_view.py:564 views/accounting_exports_view.py:581
-#: views/accounting_exports_view.py:592 views/accounting_exports_view.py:616
-#: views/accounting_exports_view.py:645 views/accounting_exports_view.py:659
-#: views/accounting_exports_view.py:673 views/accounting_exports_view.py:692
-#: views/accounting_exports_view.py:703 views/accounting_exports_view.py:717
+#: views/accounting_exports_view.py:226 views/accounting_exports_view.py:556
+#: views/accounting_exports_view.py:568 views/accounting_exports_view.py:585
+#: views/accounting_exports_view.py:596 views/accounting_exports_view.py:620
+#: views/accounting_exports_view.py:649 views/accounting_exports_view.py:663
+#: views/accounting_exports_view.py:677 views/accounting_exports_view.py:696
+#: views/accounting_exports_view.py:707 views/accounting_exports_view.py:721
 #: xlsx/xlsx_accounting_exports.py:212 xlsx/xlsx_accounting_exports.py:303
 #: xlsx/xlsx_accounting_exports.py:565 xlsx/xlsx_accounting_exports.py:600
 #: xlsx/xlsx_invoice_export.py:110 xlsx/xlsx_offer.py:129
@@ -412,7 +412,7 @@ msgid "The short_basket_name {} is already used by another user."
 msgstr "Ce nom de panier {} est déjà attribué à un autre membre."
 
 #: admin/customer.py:312 admin/customer.py:526 admin/customer.py:566
-#: admin/group.py:139 views/accounting_exports_view.py:780
+#: admin/group.py:139 views/accounting_exports_view.py:784
 msgid "Accounting"
 msgstr "Comptabilisation"
 
@@ -429,12 +429,12 @@ msgstr "Exporter la liste des produits achetés en {}"
 #: templates/repanier/admin/closing_zero_invoiced_block.html:11
 #: templates/repanier/preparation/preparation_page.html:117
 #: templates/repanier/preparation/preparation_page.html:144
-#: views/accounting_exports_view.py:240 views/accounting_exports_view.py:553
-#: views/accounting_exports_view.py:564 views/accounting_exports_view.py:581
-#: views/accounting_exports_view.py:592 views/accounting_exports_view.py:616
-#: views/accounting_exports_view.py:644 views/accounting_exports_view.py:660
-#: views/accounting_exports_view.py:673 views/accounting_exports_view.py:692
-#: views/accounting_exports_view.py:703 views/accounting_exports_view.py:717
+#: views/accounting_exports_view.py:244 views/accounting_exports_view.py:557
+#: views/accounting_exports_view.py:568 views/accounting_exports_view.py:585
+#: views/accounting_exports_view.py:596 views/accounting_exports_view.py:620
+#: views/accounting_exports_view.py:648 views/accounting_exports_view.py:664
+#: views/accounting_exports_view.py:677 views/accounting_exports_view.py:696
+#: views/accounting_exports_view.py:707 views/accounting_exports_view.py:721
 #: xlsx/xlsx_accounting_exports.py:213 xlsx/xlsx_accounting_exports.py:562
 #: xlsx/xlsx_poll.py:113
 msgid "Member"
@@ -508,12 +508,12 @@ msgstr ""
 "Une surcharge de %(surcharge)s%% sur les livraisons \"%(group)s\" est "
 "appliquée%(customer_price)s."
 
-#: admin/emaillog.py:28
+#: admin/emaillog.py:49
 msgid "Your order sheet (sent ahead of time)"
 msgstr "Votre bon de commande (envoyé par avance)"
 
-#: admin/emaillog.py:35
-#, python-brace-format
+#: admin/emaillog.py:56
+#,  python-brace-format
 msgid ""
 "Hello {long_profile_name},\n"
 "\n"
@@ -537,40 +537,17 @@ msgid ""
 "{signature}\n"
 "\n"
 "Thank you for your cooperation!"
-"Bonjour {long_profile_name},\n"
-"\n"
-"Le groupe {group_name} vous envoie ce message par avance : en raison d'une "
-"limitation temporaire de notre service d'envoi de mails, le message "
-"contenant votre bon de commande risque de ne pas vous parvenir à temps. Il "
-"est conservé, mais délivré avec un retard imprévisible, parfois de plusieurs "
-"jours.\n"
-"\n"
-"Pour que vous puissiez préparer la permanence sans attendre, nous vous "
-"l'envoyons dès maintenant via la boîte du responsable.\n"
-"\n"
-"Votre bon de commande pour {permanence} est disponible ici :\n"
-"{download_link}\n"
-"\n"
-"Ce lien est valable 30 jours. Si vous recevez plus tard le message initial, "
-"identique, vous pouvez simplement l'ignorer : seul ce document compte.\n"
-"\n"
-"En cas de question, répondez à ce mail ou contactez vos interlocuteurs "
-"habituels :\n"
-"\n"
-"{signature}\n"
-"\n"
-"Merci pour votre collaboration !"
 msgstr "Bonjour {long_profile_name},\n\nLe groupe {group_name} vous envoie ce message par avance : en raison d'une limitation temporaire de notre service d'envoi de mails, le message contenant votre bon de commande risque de ne pas vous parvenir à temps. Il est conservé, mais délivré avec un retard imprévisible, parfois de plusieurs jours.\n\nPour que vous puissiez préparer la permanence sans attendre, nous vous l'envoyons dès maintenant via la boîte du responsable.\n\nVotre bon de commande pour {permanence} est disponible ici :\n{download_link}\n\nCe lien est valable 30 jours. Si vous recevez plus tard le message initial, identique, vous pouvez simplement l'ignorer : seul ce document compte.\n\nEn cas de question, répondez à ce mail ou contactez vos interlocuteurs habituels :\n\n{signature}\n\nMerci pour votre collaboration !"
 
-#: admin/emaillog.py:111
+#: admin/emaillog.py:132
 msgid "Manual resend"
 msgstr "Renvoi manuel"
 
-#: admin/emaillog.py:130
+#: admin/emaillog.py:151
 msgid "Open in my mailbox"
 msgstr "Ouvrir dans ma messagerie"
 
-#: admin/emaillog.py:132
+#: admin/emaillog.py:153
 msgid "Download the xlsx"
 msgstr "Télécharger le fichier xlsx"
 
@@ -1124,7 +1101,7 @@ msgid "The short_basket_name {} is already used by another producer."
 msgstr "Ce nom {} est déjà attribué à un autre producteur."
 
 #: admin/producer.py:128 templates/repanier/producer_invoice_form.html:84
-#: views/accounting_exports_view.py:787
+#: views/accounting_exports_view.py:791
 msgid "Payment"
 msgstr "Paiement"
 
@@ -1147,7 +1124,7 @@ msgid "The given short_profile_name is used by another producer."
 msgstr "Ce nom abrégé est déjà attribué à un autre producteur."
 
 #: admin/producer.py:235 admin/purchase.py:319
-#: views/accounting_exports_view.py:813
+#: views/accounting_exports_view.py:817
 msgid "Customer rate"
 msgstr "Tarif membre"
 
@@ -1237,7 +1214,7 @@ msgid "In offer"
 msgstr "En offre"
 
 #: admin/purchase.py:98 cms_toolbar.py:160 models/customer.py:610
-#: models/invoice.py:994 views/accounting_exports_view.py:846
+#: models/invoice.py:994 views/accounting_exports_view.py:850
 msgid "Customers"
 msgstr "Membres"
 
@@ -1866,13 +1843,13 @@ msgstr ""
 #: templates/repanier/admin/accounting_exports.html:157
 #: templates/repanier/admin/accounting_exports.html:197
 #: templates/repanier/admin/accounting_exports.html:211
-#: templates/repanier/dashboard.html:61 views/accounting_exports_view.py:201
-#: views/accounting_exports_view.py:552 views/accounting_exports_view.py:563
-#: views/accounting_exports_view.py:580 views/accounting_exports_view.py:591
-#: views/accounting_exports_view.py:615 views/accounting_exports_view.py:645
-#: views/accounting_exports_view.py:660 views/accounting_exports_view.py:672
-#: views/accounting_exports_view.py:692 views/accounting_exports_view.py:703
-#: views/accounting_exports_view.py:717 xlsx/xlsx_accounting_exports.py:209
+#: templates/repanier/dashboard.html:61 views/accounting_exports_view.py:205
+#: views/accounting_exports_view.py:556 views/accounting_exports_view.py:567
+#: views/accounting_exports_view.py:584 views/accounting_exports_view.py:595
+#: views/accounting_exports_view.py:619 views/accounting_exports_view.py:649
+#: views/accounting_exports_view.py:664 views/accounting_exports_view.py:676
+#: views/accounting_exports_view.py:696 views/accounting_exports_view.py:707
+#: views/accounting_exports_view.py:721 xlsx/xlsx_accounting_exports.py:209
 #: xlsx/xlsx_accounting_exports.py:246 xlsx/xlsx_accounting_exports.py:301
 #: xlsx/xlsx_accounting_exports.py:427 xlsx/xlsx_accounting_exports.py:846
 #: xlsx/xlsx_invoice_export.py:103
@@ -2261,9 +2238,6 @@ msgid ""
 "Membership fee bank movements cannot be entered manually or imported. The "
 "membership fee is managed via the Configuration screen and applied "
 "automatically at order closing."
-"Les mouvements bancaires de cotisation ne peuvent être encodés manuellement "
-"ni importés. La cotisation est gérée via l'écran Configuration et appliquée "
-"automatiquement à la clôture des commandes."
 msgstr "Les mouvements bancaires de cotisation ne peuvent être encodés manuellement ni importés. La cotisation est gérée via l'écran Configuration et appliquée automatiquement à la clôture des commandes."
 
 #: models/bankaccount.py:323
@@ -2732,12 +2706,12 @@ msgstr ""
 #: models/customer.py:140 models/customer.py:155 models/group.py:20
 #: models/invoice.py:198 models/lut.py:96 models/producer.py:433
 #: templates/repanier/admin/accounting_exports.html:171
-#: views/accounting_exports_view.py:231 views/accounting_exports_view.py:553
-#: views/accounting_exports_view.py:564 views/accounting_exports_view.py:581
-#: views/accounting_exports_view.py:592 views/accounting_exports_view.py:616
-#: views/accounting_exports_view.py:645 views/accounting_exports_view.py:660
-#: views/accounting_exports_view.py:673 views/accounting_exports_view.py:692
-#: views/accounting_exports_view.py:703 views/accounting_exports_view.py:717
+#: views/accounting_exports_view.py:235 views/accounting_exports_view.py:557
+#: views/accounting_exports_view.py:568 views/accounting_exports_view.py:585
+#: views/accounting_exports_view.py:596 views/accounting_exports_view.py:620
+#: views/accounting_exports_view.py:649 views/accounting_exports_view.py:664
+#: views/accounting_exports_view.py:677 views/accounting_exports_view.py:696
+#: views/accounting_exports_view.py:707 views/accounting_exports_view.py:721
 msgid "Group"
 msgstr "Groupe"
 
@@ -3265,9 +3239,6 @@ msgid ""
 "Timestamp of the last transition to OPENED. The opening mail goes only to "
 "members without a purchase on this permanence updated after this timestamp "
 "(they already saw the current offer)."
-"Horodatage de la dernière transition vers OPENED. Le mail d'ouverture ne "
-"part que vers les membres sans achat sur cette permanence mis à jour après "
-"cet horodatage (ils ont déjà vu l'offre en cours)."
 msgstr "Horodatage de la dernière transition vers OPENED. Le mail d'ouverture ne part que vers les membres sans achat sur cette permanence mis à jour après cet horodatage (ils ont déjà vu l'offre en cours)."
 
 #: models/permanence.py:175
@@ -3291,10 +3262,6 @@ msgid ""
 "Deprecated, kept for history only: no longer used to filter the opening "
 "mail. Since opened_on exists, the opening mail goes to every eligible member "
 "without a purchase updated after the last opening of the permanence."
-"Obsolète, conservé uniquement pour l'historique : ne sert plus à filtrer le "
-"mail d'ouverture. Depuis que opened_on existe, le mail d'ouverture part vers "
-"tout membre éligible sans achat mis à jour après la dernière ouverture de la "
-"permanence."
 msgstr "Obsolète, conservé uniquement pour l'historique : ne sert plus à filtrer le mail d'ouverture. Depuis que opened_on existe, le mail d'ouverture part vers tout membre éligible sans achat mis à jour après la dernière ouverture de la permanence."
 
 #: models/permanence.py:201
@@ -3357,12 +3324,12 @@ msgstr "Offre en paiement"
 
 #: models/permanence_reminder.py:11
 #: templates/repanier/admin/accounting_exports.html:211
-#: views/accounting_exports_view.py:211 views/accounting_exports_view.py:553
-#: views/accounting_exports_view.py:564 views/accounting_exports_view.py:581
-#: views/accounting_exports_view.py:592 views/accounting_exports_view.py:616
-#: views/accounting_exports_view.py:645 views/accounting_exports_view.py:660
-#: views/accounting_exports_view.py:673 views/accounting_exports_view.py:692
-#: views/accounting_exports_view.py:703 views/accounting_exports_view.py:718
+#: views/accounting_exports_view.py:215 views/accounting_exports_view.py:557
+#: views/accounting_exports_view.py:568 views/accounting_exports_view.py:585
+#: views/accounting_exports_view.py:596 views/accounting_exports_view.py:620
+#: views/accounting_exports_view.py:649 views/accounting_exports_view.py:664
+#: views/accounting_exports_view.py:677 views/accounting_exports_view.py:696
+#: views/accounting_exports_view.py:707 views/accounting_exports_view.py:722
 #: xlsx/xlsx_accounting_exports.py:211
 msgid "Offer"
 msgstr "Offre"
@@ -3674,7 +3641,7 @@ msgstr "Achat"
 #: templates/repanier/customer_history_form.html:95
 #: templates/repanier/customer_invoice_form.html:163
 #: templates/repanier/producer_invoice_form.html:45
-#: views/accounting_exports_view.py:826 views/download_customer_invoice.py:43
+#: views/accounting_exports_view.py:830 views/download_customer_invoice.py:43
 msgid "Purchases"
 msgstr "Achats"
 
@@ -4294,8 +4261,8 @@ msgstr "Mes"
 
 #: templates/cms_order_page.html:119 templates/repanier/order_filter.html:55
 #: templates/repanier/preparation/preparation_page.html:47
-#: views/accounting_exports_view.py:123 views/accounting_exports_view.py:225
-#: views/accounting_exports_view.py:291 views/accounting_exports_view.py:320
+#: views/accounting_exports_view.py:131 views/accounting_exports_view.py:229
+#: views/accounting_exports_view.py:295 views/accounting_exports_view.py:324
 msgid "All producers"
 msgstr "Tous les producteurs"
 
@@ -5990,27 +5957,27 @@ msgstr "Inscription aux tâches"
 msgid "History of tasks"
 msgstr "Historique des tâches"
 
-#: tests/test_accounting_exports.py:112 tests/test_accounting_exports.py:136
+#: tests/test_accounting_exports.py:114 tests/test_accounting_exports.py:138
 #: xlsx/xlsx_accounting_exports.py:312
 msgid "Producer closures"
 msgstr "Clôtures producteurs"
 
-#: tests/test_accounting_exports.py:122 tests/test_accounting_exports.py:143
+#: tests/test_accounting_exports.py:124 tests/test_accounting_exports.py:145
 #: xlsx/xlsx_accounting_exports.py:810 xlsx/xlsx_accounting_exports.py:815
 msgid "Account verification"
 msgstr "Vérification du compte"
 
-#: tests/test_accounting_exports.py:123 tests/test_accounting_exports.py:144
+#: tests/test_accounting_exports.py:125 tests/test_accounting_exports.py:146
 #: xlsx/xlsx_accounting_exports.py:660
 msgid "Accounted history"
 msgstr "Historique comptabilisé"
 
-#: tests/test_accounting_exports.py:124 tests/test_accounting_exports.py:145
+#: tests/test_accounting_exports.py:126 tests/test_accounting_exports.py:147
 #: xlsx/xlsx_accounting_exports.py:749 xlsx/xlsx_accounting_exports.py:754
 msgid "In progress (not accounted)"
 msgstr "En cours (non comptabilisé)"
 
-#: tests/test_accounting_exports.py:226 xlsx/xlsx_accounting_exports.py:222
+#: tests/test_accounting_exports.py:228 xlsx/xlsx_accounting_exports.py:222
 msgid "Purchase lines"
 msgstr "Lignes d'achat"
 
@@ -6103,58 +6070,58 @@ msgstr "Les commandes sont clôturées pour votre point de livraison."
 msgid "The orders are closed."
 msgstr "Les commandes sont clôturées."
 
-#: views/accounting_exports_view.py:177 views/accounting_exports_view.py:244
-#: views/accounting_exports_view.py:293 views/accounting_exports_view.py:323
+#: views/accounting_exports_view.py:181 views/accounting_exports_view.py:248
+#: views/accounting_exports_view.py:297 views/accounting_exports_view.py:327
 msgid "All members"
 msgstr "Tous les membres"
 
-#: views/accounting_exports_view.py:195 views/accounting_exports_view.py:553
-#: views/accounting_exports_view.py:564 views/accounting_exports_view.py:581
-#: views/accounting_exports_view.py:592 views/accounting_exports_view.py:616
-#: views/accounting_exports_view.py:645 views/accounting_exports_view.py:660
-#: views/accounting_exports_view.py:673 views/accounting_exports_view.py:692
-#: views/accounting_exports_view.py:703 views/accounting_exports_view.py:717
+#: views/accounting_exports_view.py:199 views/accounting_exports_view.py:557
+#: views/accounting_exports_view.py:568 views/accounting_exports_view.py:585
+#: views/accounting_exports_view.py:596 views/accounting_exports_view.py:620
+#: views/accounting_exports_view.py:649 views/accounting_exports_view.py:664
+#: views/accounting_exports_view.py:677 views/accounting_exports_view.py:696
+#: views/accounting_exports_view.py:707 views/accounting_exports_view.py:721
 msgid "Year"
 msgstr "Année"
 
-#: views/accounting_exports_view.py:205
+#: views/accounting_exports_view.py:209
 msgid "All permanences"
 msgstr "Toutes les permanences"
 
-#: views/accounting_exports_view.py:212
+#: views/accounting_exports_view.py:216
 msgid "Applies to purchase-line exports only."
 msgstr "S'applique uniquement aux exports de lignes d'achat."
 
-#: views/accounting_exports_view.py:216
+#: views/accounting_exports_view.py:220
 msgid "All offers"
 msgstr "Toutes les offres"
 
-#: views/accounting_exports_view.py:234
+#: views/accounting_exports_view.py:238
 msgid "All groups"
 msgstr "Tous les groupes"
 
-#: views/accounting_exports_view.py:250 views/accounting_exports_view.py:553
-#: views/accounting_exports_view.py:564 views/accounting_exports_view.py:581
-#: views/accounting_exports_view.py:592 views/accounting_exports_view.py:616
-#: views/accounting_exports_view.py:645 views/accounting_exports_view.py:660
-#: views/accounting_exports_view.py:673 views/accounting_exports_view.py:692
-#: views/accounting_exports_view.py:703 views/accounting_exports_view.py:717
+#: views/accounting_exports_view.py:254 views/accounting_exports_view.py:557
+#: views/accounting_exports_view.py:568 views/accounting_exports_view.py:585
+#: views/accounting_exports_view.py:596 views/accounting_exports_view.py:620
+#: views/accounting_exports_view.py:649 views/accounting_exports_view.py:664
+#: views/accounting_exports_view.py:677 views/accounting_exports_view.py:696
+#: views/accounting_exports_view.py:707 views/accounting_exports_view.py:721
 msgid "Permanence status"
 msgstr "Statut des permanences"
 
-#: views/accounting_exports_view.py:298
+#: views/accounting_exports_view.py:302
 msgid "All"
 msgstr "Tous"
 
-#: views/accounting_exports_view.py:546
+#: views/accounting_exports_view.py:550
 msgid "Catalogue / Offer"
 msgstr "Catalogue / Offre"
 
-#: views/accounting_exports_view.py:550
+#: views/accounting_exports_view.py:554
 msgid "Customer tariffs"
 msgstr "Tarif membres"
 
-#: views/accounting_exports_view.py:551
+#: views/accounting_exports_view.py:555
 msgid ""
 "Customer price list for selected producer(s), or all producers if none "
 "selected; if a permanence is selected, limited to producers of that "
@@ -6164,11 +6131,11 @@ msgstr ""
 "producteurs si aucun sélectionné ; si une permanence est sélectionnée, "
 "limitée aux producteurs de cette permanence."
 
-#: views/accounting_exports_view.py:561
+#: views/accounting_exports_view.py:565
 msgid "Offer on the order screen"
 msgstr "Offre sur l'écran de commande"
 
-#: views/accounting_exports_view.py:562
+#: views/accounting_exports_view.py:566
 msgid ""
 "Offer export for the selected permanence (same as the permanence offer "
 "export)."
@@ -6176,11 +6143,11 @@ msgstr ""
 "Export de l'offre pour la permanence sélectionnée (identique à l'export "
 "d'offre de la permanence)."
 
-#: views/accounting_exports_view.py:578
+#: views/accounting_exports_view.py:582
 msgid "Member orders"
 msgstr "Commandes membres"
 
-#: views/accounting_exports_view.py:579
+#: views/accounting_exports_view.py:583
 msgid ""
 "Member order export for the selected permanence (opened or closed orders "
 "depending on permanence status)."
@@ -6188,11 +6155,11 @@ msgstr ""
 "Export des commandes membres pour la permanence sélectionnée (commandes "
 "ouvertes ou clôturées selon le statut de la permanence)."
 
-#: views/accounting_exports_view.py:589
+#: views/accounting_exports_view.py:593
 msgid "Producer orders"
 msgstr "Commandes producteurs"
 
-#: views/accounting_exports_view.py:590
+#: views/accounting_exports_view.py:594
 msgid ""
 "Producer order export for the selected permanence (opened or closed orders "
 "depending on permanence status)."
@@ -6200,15 +6167,15 @@ msgstr ""
 "Export des commandes producteurs pour la permanence sélectionnée (commandes "
 "ouvertes ou clôturées selon le statut de la permanence)."
 
-#: views/accounting_exports_view.py:606
+#: views/accounting_exports_view.py:610
 msgid "Producer mails"
 msgstr "Mails producteurs"
 
-#: views/accounting_exports_view.py:613
+#: views/accounting_exports_view.py:617
 msgid "Purchase list (permanence)"
 msgstr "Liste des achats (permanence)"
 
-#: views/accounting_exports_view.py:614
+#: views/accounting_exports_view.py:618
 msgid ""
 "Purchase/preparation list for the selected permanence. Export, edit in "
 "Excel, then re-import before invoicing."
@@ -6216,19 +6183,19 @@ msgstr ""
 "Liste des achats/préparation pour la permanence sélectionnée. Exporter, "
 "modifier dans Excel, puis réimporter avant facturation."
 
-#: views/accounting_exports_view.py:629
+#: views/accounting_exports_view.py:633
 msgid "Re-import modified file"
 msgstr "Réimporter le fichier modifié"
 
-#: views/accounting_exports_view.py:632
+#: views/accounting_exports_view.py:636
 msgid "Preparation / Orders"
 msgstr "Préparation / Commandes"
 
-#: views/accounting_exports_view.py:642 xlsx/xlsx_accounting_exports.py:561
+#: views/accounting_exports_view.py:646 xlsx/xlsx_accounting_exports.py:561
 msgid "Member report"
 msgstr "Rapport membre"
 
-#: views/accounting_exports_view.py:643
+#: views/accounting_exports_view.py:647
 msgid ""
 "Full member history: contact, current balance, accounted invoices with "
 "purchase details, and in-progress/not-accounted items on a second sheet. "
@@ -6238,11 +6205,11 @@ msgstr ""
 "comptabilisées avec détail des achats, et éléments en cours/non "
 "comptabilisés sur une deuxième feuille. Sélectionnez exactement un membre."
 
-#: views/accounting_exports_view.py:657 xlsx/xlsx_accounting_exports.py:599
+#: views/accounting_exports_view.py:661 xlsx/xlsx_accounting_exports.py:599
 msgid "Producer report"
 msgstr "Rapport producteur"
 
-#: views/accounting_exports_view.py:658
+#: views/accounting_exports_view.py:662
 msgid ""
 "Full producer history: contact, current balance, accounted invoices with "
 "sale details, and in-progress/not-accounted items on a second sheet. Select "
@@ -6253,11 +6220,11 @@ msgstr ""
 "comptabilisés sur une deuxième feuille. Sélectionnez exactement un "
 "producteur."
 
-#: views/accounting_exports_view.py:670
+#: views/accounting_exports_view.py:674
 msgid "Accounting report (permanence)"
 msgstr "Rapport comptable (permanence)"
 
-#: views/accounting_exports_view.py:671
+#: views/accounting_exports_view.py:675
 msgid ""
 "Combined accounting report for the selected invoiced permanence: bank, "
 "invoices, and stock."
@@ -6265,47 +6232,47 @@ msgstr ""
 "Rapport comptable combiné pour la permanence facturée sélectionnée : banque, "
 "factures et stock."
 
-#: views/accounting_exports_view.py:680
+#: views/accounting_exports_view.py:684
 msgid "Invoicing / Accounting"
 msgstr "Facturation / Comptabilité"
 
-#: views/accounting_exports_view.py:690
+#: views/accounting_exports_view.py:694
 msgid "Purchases by member"
 msgstr "Achats par membre"
 
-#: views/accounting_exports_view.py:691
+#: views/accounting_exports_view.py:695
 msgid "Purchases by selected member(s), or all members if none selected."
 msgstr ""
 "Achats du ou des membres sélectionnés, ou de tous les membres si aucun n'est "
 "sélectionné."
 
-#: views/accounting_exports_view.py:701
+#: views/accounting_exports_view.py:705
 msgid "Purchases by producer"
 msgstr "Achats par producteur"
 
-#: views/accounting_exports_view.py:702
+#: views/accounting_exports_view.py:706
 msgid "Purchases by selected producer(s), or all producers if none selected."
 msgstr ""
 "Achats du ou des producteurs sélectionnés, ou de tous les producteurs si "
 "aucun n'est sélectionné."
 
-#: views/accounting_exports_view.py:715 xlsx/xlsx_accounting_exports.py:258
+#: views/accounting_exports_view.py:719 xlsx/xlsx_accounting_exports.py:258
 msgid "Preparation trace"
 msgstr "Trace de préparation"
 
-#: views/accounting_exports_view.py:716
+#: views/accounting_exports_view.py:720
 msgid "Preparation events trace for the selected scope."
 msgstr "Traçage des événements de préparation pour le périmètre sélectionné."
 
-#: views/accounting_exports_view.py:726
+#: views/accounting_exports_view.py:730
 msgid "Analysis / Control"
 msgstr "Analyse / Contrôle"
 
-#: views/accounting_exports_view.py:820
+#: views/accounting_exports_view.py:824
 msgid "Preview report"
 msgstr "Prévisualisation"
 
-#: views/accounting_exports_view.py:834
+#: views/accounting_exports_view.py:838
 msgid "Accounting report"
 msgstr "Rapport comptable"
 
