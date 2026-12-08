@@ -39,6 +39,7 @@
           <li><a href="#parametres">Parámetros</a></li>
           <li><a href="#passeport">Pasaporte Repanier</a></li>
           <li><a href="#permanences">Permanencias / ofertas</a></li>
+          <li class="ms-3"><a href="#listes-xlsx">Listas de pedidos (xlsx)</a></li>
           <li><a href="#producteurs">Productores</a></li>
           <li><a href="#produits">Productos y tipos de producto</a></li>
           <li><a href="#modes">Tres casos de uso</a></li>
@@ -321,6 +322,16 @@
           <li><strong>Añadir un imprevisto:</strong> registrar un producto olvidado o una venta de última hora en la caja.</li>
           <li><strong>Marcar como no entregado:</strong> indica que un producto pedido no fue entregado, manteniendo la traza del pedido.</li>
         </ul>
+
+        <h3 id="listes-xlsx">Listas de pedidos (xlsx)</h3>
+        <p>Al cerrar los pedidos, Repanier genera una vez las listas de pedidos Excel (xlsx) de la permanencia. Siguen disponibles:</p>
+        <ul>
+          <li>mediante el botón «Acceder a las listas de preparación para hacer mi tarea» del correo de cierre;</li>
+          <li>en la página de listas de pedidos de la permanencia (<code>/repanier/permanence/&lt;id&gt;/exports/</code>), reservada a los miembros con una tarea en esa permanencia y al equipo de coordinación;</li>
+          <li>bajo el selector de tarea del miembro, en la página de tareas;</li>
+          <li>desde la página de preparación móvil, tras el cierre.</li>
+        </ul>
+        <p>El enlace de descarga es válido durante <strong>30&nbsp;días</strong> y no requiere iniciar sesión. Si los pedidos se reabren o la permanencia se anula, la lista almacenada deja de servirse: se vuelve a generar en el próximo cierre.</p>
       </section>
 
       <section id="fusion" class="mb-5">

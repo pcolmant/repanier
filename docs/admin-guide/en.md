@@ -217,6 +217,17 @@ Menus: **Manage > Offers in preparation** and **Offers history**. A permanence i
 - **Add an unforeseen product:** record a forgotten product or last-minute sale in the cash desk.
 - **Mark as not delivered:** indicates an ordered product was not delivered, while keeping the order trace.
 
+### Order lists (xlsx)
+
+When the orders close, Repanier generates the permanence Excel order lists (xlsx) once. They stay available:
+
+- through the "Access the preparation lists to do my task" button of the closing mail;
+- on the permanence order-lists page (`/repanier/permanence/<id>/exports/`), reserved to members with a task on that permanence and to the coordination staff;
+- below the member task selector, on the tasks page;
+- from the mobile preparation page, after the closing.
+
+The download link is valid for **30 days** and needs no sign in. If the orders reopen or the permanence is cancelled, the stored list is no longer served: it is regenerated at the next closing.
+
 ## Merging permanences
 
 Merging allows you to combine a source permanence into a target permanence. It is mainly used to **reconcile several offers or deliveries into one preparation permanence** before effective preparation.

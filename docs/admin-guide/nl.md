@@ -217,6 +217,17 @@ Menu's: **Beheren > Aanbiedingen in voorbereiding** en **Historiek van aanbiedin
 - **Onvoorzien product toevoegen:** een vergeten product of last-minute verkoop in de kassa encoderen.
 - **Niet geleverd markeren:** geeft aan dat een besteld product niet geleverd werd, terwijl de bestelspoor behouden blijft.
 
+### Bestellijsten (xlsx)
+
+Bij het afsluiten van de bestellingen genereert Repanier één keer de Excel-bestellijsten (xlsx) van de permanentie. Ze blijven beschikbaar:
+
+- via de knop « Toegang tot de voorbereidingslijsten om mijn taak te doen » in de afsluitmail;
+- op de bestellijstpagina van de permanentie (`/repanier/permanence/<id>/exports/`), voorbehouden aan leden met een taak op die permanentie en aan de coördinatie;
+- onder de taakselector van het lid, op de takenpagina;
+- vanuit de mobiele voorbereidingspagina, na de afsluiting.
+
+De downloadlink is **30 dagen** geldig en vraagt geen aanmelding. Als de bestellingen heropend worden of de permanentie geannuleerd is, wordt de opgeslagen lijst niet meer aangeboden: ze wordt opnieuw gegenereerd bij de volgende afsluiting.
+
 ## Permanences samenvoegen
 
 Samenvoegen laat toe een bron-permanence in een doel-permanence op te nemen. Dit dient vooral om **meerdere aanbiedingen of leveringen te groeperen in één voorbereidingspermanence** vóór de effectieve voorbereiding.

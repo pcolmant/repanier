@@ -217,6 +217,17 @@ Menus : **Gérer > Offres en préparation** et **Historique des offres**. Une pe
 - **Ajouter un imprévu :** encoder un produit oublié ou une vente de dernière minute en caisse.
 - **Marquer non livré :** indique qu'un produit commandé n'a pas été livré, tout en conservant la trace de la commande.
 
+### Listes de commande (xlsx)
+
+À la clôture des commandes, Repanier génère une fois les listes de commande Excel (xlsx) de la permanence. Elles restent disponibles :
+
+- via le bouton « Accéder aux listes de préparation » du mail de clôture ;
+- sur la page des listes de la permanence (`/repanier/permanence/<id>/exports/`), réservée aux membres qui ont une tâche sur cette permanence et à l'équipe de coordination ;
+- sous le sélecteur de tâche du membre, sur la page des tâches ;
+- depuis la page de préparation mobile, après la clôture.
+
+Le lien de téléchargement est valable **30 jours** et ne demande pas de connexion. Si les commandes sont rouvertes ou la permanence annulée, la liste stockée n'est plus servie : elle est régénérée à la prochaine clôture.
+
 ## Fusion de permanences
 
 La fusion permet de regrouper une permanence source dans une permanence cible. Elle sert surtout à **réconcilier plusieurs offres ou livraisons en une seule permanence de préparation** avant la préparation effective.

@@ -217,6 +217,17 @@ Menús: **Gestionar > Ofertas en preparación** e **Histórico de ofertas**. Una
 - **Añadir un imprevisto:** registrar un producto olvidado o una venta de última hora en la caja.
 - **Marcar como no entregado:** indica que un producto pedido no fue entregado, manteniendo la traza del pedido.
 
+### Listas de pedidos (xlsx)
+
+Al cerrar los pedidos, Repanier genera una vez las listas de pedidos Excel (xlsx) de la permanencia. Siguen disponibles:
+
+- mediante el botón «Acceder a las listas de preparación para hacer mi tarea» del correo de cierre;
+- en la página de listas de pedidos de la permanencia (`/repanier/permanence/<id>/exports/`), reservada a los miembros con una tarea en esa permanencia y al equipo de coordinación;
+- bajo el selector de tarea del miembro, en la página de tareas;
+- desde la página de preparación móvil, tras el cierre.
+
+El enlace de descarga es válido durante **30 días** y no requiere iniciar sesión. Si los pedidos se reabren o la permanencia se anula, la lista almacenada deja de servirse: se vuelve a generar en el próximo cierre.
+
 ## Fusionar permanencias
 
 La fusión permite integrar una permanencia origen en una permanencia destino. Sirve principalmente para **agrupar varias ofertas o entregas en una sola permanencia de preparación** antes de la preparación efectiva.

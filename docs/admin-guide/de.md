@@ -215,6 +215,17 @@ Menüs: **Verwalten > Angebote in Vorbereitung** und **Angebotshistorie**. Eine 
 - **Unvorhergesehenes hinzufügen:** vergessenes Produkt oder Last-Minute-Verkauf an der Kasse erfassen.
 - **Als nicht geliefert markieren:** zeigt an, dass ein bestelltes Produkt nicht geliefert wurde, behält aber die Bestellspur.
 
+### Bestelllisten (xlsx)
+
+Beim Abschluss der Bestellungen erzeugt Repanier einmalig die Excel-Bestelllisten (xlsx) der Dauerstellung. Sie bleiben verfügbar:
+
+- über die Schaltfläche „Zugang zu den Vorbereitungslisten für meine Aufgabe“ in der Abschluss-Mail;
+- auf der Bestelllistenseite der Dauerstellung (`/repanier/permanence/<id>/exports/`), vorbehalten für Mitglieder mit einer Aufgabe in dieser Dauerstellung und für das Koordinationsteam;
+- unter dem Aufgabenwähler des Mitglieds auf der Aufgabenseite;
+- über die mobile Vorbereitungsseite, nach dem Abschluss.
+
+Der Download-Link ist **30 Tage** gültig und erfordert keine Anmeldung. Werden die Bestellungen wieder geöffnet oder die Dauerstellung storniert, wird die gespeicherte Liste nicht mehr ausgeliefert: sie wird beim nächsten Abschluss neu erzeugt.
+
 ## Permanenzen zusammenführen
 
 Zusammenführen ermöglicht, eine Quell-Permanenz in eine Ziel-Permanenz aufzunehmen. Es dient hauptsächlich dazu, **mehrere Angebote oder Lieferungen vor der eigentlichen Vorbereitung in einer Vorbereitungs-Permanenz zu bündeln**.

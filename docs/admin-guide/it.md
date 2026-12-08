@@ -215,6 +215,17 @@ Menu: **Gestione > Offerte in preparazione** e **Storico offerte**. Una permanen
 - **Aggiungere un imprevisto:** registrare in cassa un prodotto dimenticato o una vendita dell'ultimo minuto.
 - **Segnare come non consegnato:** indica che un prodotto ordinato non è stato consegnato, mantenendo la traccia dell'ordine.
 
+### Liste degli ordini (xlsx)
+
+Alla chiusura degli ordini, Repanier genera una volta sola le liste degli ordini Excel (xlsx) della permanenza. Restano disponibili:
+
+- tramite il pulsante «Accedi agli elenchi di preparazione per fare il mio compito» della mail di chiusura;
+- nella pagina delle liste degli ordini della permanenza (`/repanier/permanence/<id>/exports/`), riservata ai membri con un compito in quella permanenza e al team di coordinamento;
+- sotto il selettore di compito del membro, nella pagina dei compiti;
+- dalla pagina di preparazione mobile, dopo la chiusura.
+
+Il link di download è valido **30 giorni** e non richiede l'accesso. Se gli ordini vengono riaperti o la permanenza annullata, la lista memorizzata non viene più servita: viene rigenerata alla prossima chiusura.
+
 ## Unire le permanenze
 
 L'unione permette di integrare una permanenza sorgente in una permanenza di destinazione. Serve soprattutto a **raggruppare più offerte o consegne in un'unica permanenza di preparazione** prima della preparazione effettiva.
