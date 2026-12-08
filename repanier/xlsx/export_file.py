@@ -61,6 +61,40 @@ def resolve_export_token(token):
         return None
 
 
+# Signed, login-free download of a producer order workbook, used by the
+# manual-resend workflow when the mail provider throttles: the producer
+# (or the responsible preparing the mail) downloads his own order sheet.
+PRODUCER_ORDER_TOKEN_SALT = "repanier-producer-order"
+PRODUCER_ORDER_TOKEN_MAX_AGE = EXPORT_TOKEN_MAX_AGE
+
+
+def make_producer_order_token(permanence_id, producer_id):
+    signer = signing.TimestampSigner(salt=PRODUCER_ORDER_TOKEN_SALT)
+    return signer.sign("{}:{}".format(permanence_id, producer_id))
+
+
+def resolve_producer_order_token(token):
+    """Return (permanence_id, producer_id) carried by a valid token."""
+    signer = signing.TimestampSigner(salt=PRODUCER_ORDER_TOKEN_SALT)
+    try:
+        raw = signer.unsign(token, max_age=PRODUCER_ORDER_TOKEN_MAX_AGE)
+        permanence_id, producer_id = raw.split(":")
+        return int(permanence_id), int(producer_id)
+    except (signing.BadSignature, signing.SignatureExpired, ValueError):
+        return None
+
+
+def producer_order_download_url(permanence_id, producer_id):
+    return reverse(
+        "repanier:producer_order_download",
+        args=(
+            permanence_id,
+            producer_id,
+            make_producer_order_token(permanence_id, producer_id),
+        ),
+    )
+
+
 def permanence_exports_url(permanence):
     return reverse("repanier:permanence_exports", args=(permanence.id,))
 

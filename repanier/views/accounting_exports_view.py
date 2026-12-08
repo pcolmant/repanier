@@ -594,6 +594,16 @@ def _orders_section(request, selected_permanence, stats):
             "count": stats["closed_producer_order_count"] if stats["order_export_ok"] else 0,
             "preview": [],
             "preview_type": "none",
+            "import_url": (
+                "{}?nature__exact=400&permanence__id__exact={}&producer__isempty=0".format(
+                    reverse("admin:repanier_emaillog_changelist"),
+                    selected_permanence.id,
+                )
+                if selected_permanence is not None
+                and selected_permanence.status in (SaleStatus.CLOSED, SaleStatus.SEND)
+                else ""
+            ),
+            "import_label": _("Producer mails"),
         },
     ]
     if AccountingPolicy.accounting_mode() != AccountingMode.SIMPLE_ORDERS:

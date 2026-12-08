@@ -60,6 +60,7 @@ from repanier.views.dashboard_view import dashboard_view
 from repanier.views.permanence_exports_view import (
     permanence_export_download,
     permanence_exports_view,
+    producer_order_download,
 )
 from repanier.views.preparation_view import (
     preparation_page,
@@ -78,6 +79,11 @@ urlpatterns = [
         "permanence/<int:permanence_id>/exports/<str:token>/",
         permanence_export_download,
         name="permanence_export_download",
+    ),
+    path(
+        "permanence/<int:permanence_id>/producer-order/<int:producer_id>/<str:token>/",
+        producer_order_download,
+        name="producer_order_download",
     ),
     path(
         "permanence/<str:token>/prep/",

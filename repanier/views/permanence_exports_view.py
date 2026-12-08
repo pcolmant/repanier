@@ -9,10 +9,14 @@ from django.utils.translation import gettext as _
 from repanier.models.customer import Customer
 from repanier.models.permanence import Permanence
 from repanier.models.permanenceboard import PermanenceBoard
+from repanier.models.producer import Producer
 from repanier.xlsx.export_file import (
+    EXPORT_AVAILABLE_STATUSES,
     export_available,
+    make_producer_order_token,
     permanence_export_download_url,
     resolve_export_token,
+    resolve_producer_order_token,
 )
 
 
@@ -79,5 +83,45 @@ def permanence_export_download(request, permanence_id, token):
         open(path, "rb"),
         as_attachment=True,
         filename=os.path.basename(path),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
+def producer_order_download(request, permanence_id, producer_id, token):
+    """Login-free, signed download of one producer order workbook.
+
+    Used by the manual-resend workflow when the mail provider throttles:
+    the link is handed to the producer (in the mailto: body) or downloaded
+    by the responsible preparing the mail. Regenerated on the fly, so the
+    workbook always reflects the closed order.
+    """
+    from io import BytesIO
+
+    from repanier.xlsx.xlsx_order import generate_producer_xlsx
+
+    resolved = resolve_producer_order_token(token)
+    if resolved is None or resolved != (permanence_id, producer_id):
+        raise Http404(_("Invalid or expired export link."))
+    permanence = get_object_or_404(Permanence, id=permanence_id)
+    # Same guard as the stored export: a reopened or cancelled permanence
+    # must not serve an order sheet through the signed link.
+    if permanence.status not in EXPORT_AVAILABLE_STATUSES:
+        raise Http404(_("No export available for this order."))
+    producer = get_object_or_404(
+        Producer, id=producer_id, permanence=permanence
+    )
+    wb = generate_producer_xlsx(permanence=permanence, producer=producer, wb=None)
+    if wb is None:
+        raise Http404(_("No export available for this order."))
+    filename = "{}-{}-{}.xlsx".format(
+        _("Order"), permanence, producer.short_profile_name
+    )
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    return FileResponse(
+        buffer,
+        as_attachment=True,
+        filename=filename,
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
