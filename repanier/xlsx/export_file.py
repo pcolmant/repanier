@@ -4,9 +4,26 @@ from django.conf import settings
 from django.core import signing
 from django.urls import reverse
 
+from repanier.const import SaleStatus
+
 EXPORT_TOKEN_SALT = "repanier-permanence-export"
 EXPORT_TOKEN_MAX_AGE = 30 * 24 * 3600  # 30 days, in seconds
 EXPORT_DIR = "exports"
+# The order list is generated once at closing time: it stays downloadable
+# while the permanence lives its post-closing life, and disappears as soon
+# as the orders reopen (reopened permanences must not serve a stale list).
+EXPORT_AVAILABLE_STATUSES = (
+    SaleStatus.SEND,
+    SaleStatus.WAIT_FOR_INVOICED,
+    SaleStatus.INVOICED,
+    SaleStatus.ARCHIVED,
+)
+
+
+def export_available(permanence):
+    return bool(permanence.export_xlsx) and (
+        permanence.status in EXPORT_AVAILABLE_STATUSES
+    )
 
 
 def export_storage_dir(permanence_id):

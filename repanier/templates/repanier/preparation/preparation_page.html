@@ -21,6 +21,14 @@
         {% translate "This offer has an uncertain arrival. Check delivery before validating preparation or closing." %}
     </div>
 
+    {% if export_download_url %}
+    <a class="btn btn-outline-secondary mb-3 w-100"
+       style="min-height:44px"
+       href="{{ export_download_url }}">
+        {% translate "Order lists (xlsx)" %}
+    </a>
+    {% endif %}
+
     <button type="button"
             class="btn btn-primary mb-3 w-100"
             style="min-height:44px"

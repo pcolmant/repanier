@@ -12,6 +12,7 @@ from repanier.preparation_sync import (
 )
 from repanier.models.purchase import Purchase
 from repanier.models.distribution import DistributionEvent
+from repanier.xlsx.export_file import permanence_export_download_url, export_available
 
 
 def _uncertain_arrival(permanence):
@@ -40,6 +41,13 @@ def preparation_page(request, token):
                 "snapshot_url": "/permanence/{}/snapshot/".format(token),
                 "sync_url": "/permanence/{}/sync/".format(token),
                 "uncertain_arrival": _uncertain_arrival(permanence),
+                # The xlsx is generated once at closing time: the signed
+                # download link (no login needed) only exists afterwards.
+                "export_download_url": (
+                    permanence_export_download_url(permanence)
+                    if export_available(permanence)
+                    else ""
+                ),
             },
         )
     return JsonResponse(

@@ -664,6 +664,13 @@ class Permanence(models.Model):
         for producer_id in producer_ids:
             self.producers.add(producer_id)
         OfferItemReadOnly.objects.filter(permanence_id=self.id).update(may_order=False)
+        # A permanence back to scheduled must not serve a stale order list:
+        # the export is regenerated at the next closing.
+        Permanence.objects.filter(id=self.id).update(
+            export_xlsx="", export_generated_on=None
+        )
+        self.export_xlsx = ""
+        self.export_generated_on = None
 
     @transaction.atomic
     def close_order(self, everything, deliveries_id=(), send_mail=True):
