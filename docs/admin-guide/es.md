@@ -228,6 +228,17 @@ Al cerrar los pedidos, Repanier genera una vez las listas de pedidos Excel (xlsx
 
 El enlace de descarga es válido durante **30 días** y no requiere iniciar sesión. Si los pedidos se reabren o la permanencia se anula, la lista almacenada deja de servirse: se vuelve a generar en el próximo cierre.
 
+### Reenvío manual de los correos a los productores
+
+En el cierre, cada productor de la permanencia recibe automáticamente su hoja de pedido (xlsx). Si el servicio de envío de correos está temporalmente saturado (cuota del proveedor superada), los correos se conservan pero se entregan con retraso. Para no esperar:
+
+1. Abra **Gestionar → Informe / listas**, seleccione la permanencia (el botón « Correos a los productores » solo aparece durante el cierre — paso 2 — o una vez cerrados los pedidos) y, en la tarjeta **Pedidos a productores**, haga clic en **Correos a los productores**: la lista de correos de cierre se abre, ya filtrada para esa permanencia.
+2. Cada línea de productor ofrece un **reenvío manual**:
+   - **Abrir en mi correo**: su cliente de correo se abre con el destinatario, el asunto y el mensaje ya redactados. El texto explica al productor que el correo se le envía por adelantado y que quizá reciba más tarde el correo original, idéntico, que podrá ignorar;
+   - **Descargar el archivo xlsx**: la hoja de pedido del productor, regenerada a petición. El mensaje ya contiene un enlace de descarga válido durante 30 días; adjuntar el archivo sigue siendo posible si lo prefiere.
+
+El estado de recepción de cada correo (enviado, entregado, error…) es visible en la misma lista.
+
 ## Fusionar permanencias
 
 La fusión permite integrar una permanencia origen en una permanencia destino. Sirve principalmente para **agrupar varias ofertas o entregas en una sola permanencia de preparación** antes de la preparación efectiva.

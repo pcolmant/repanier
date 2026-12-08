@@ -226,6 +226,17 @@ Alla chiusura degli ordini, Repanier genera una volta sola le liste degli ordini
 
 Il link di download è valido **30 giorni** e non richiede l'accesso. Se gli ordini vengono riaperti o la permanenza annullata, la lista memorizzata non viene più servita: viene rigenerata alla prossima chiusura.
 
+### Reinvio manuale delle e-mail ai produttori
+
+Alla chiusura, ogni produttore della permanenza riceve automaticamente il suo foglio d'ordine (xlsx). Se il servizio di invio e-mail è temporaneamente satura (quota del fornitore superata), le e-mail vengono conservate ma consegnate in ritardo. Per non aspettare:
+
+1. Apra **Gestire → Rapporto / liste**, selezioni la permanenza (il pulsante « E-mail ai produttori » compare solo durante la chiusura — passo 2 — o una volta chiusi gli ordini), quindi sulla scheda **Ordini ai produttori** faccia clic su **E-mail ai produttori**: l'elenco delle e-mail di chiusura si apre, già filtrato su questa permanenza.
+2. Ogni riga del produttore offre un **reinvio manuale**:
+   - **Apri nella mia casella di posta**: il suo client di posta si apre con destinatario, oggetto e messaggio già redatti. Il testo spiega al produttore che l'e-mail gli viene inviata in anticipo e che potrebbe ricevere più tardi l'e-mail originale, identica, che potrà ignorare;
+   - **Scarica il file xlsx**: il foglio d'ordine del produttore, rigenerato su richiesta. Il messaggio contiene già un link di download valido 30 giorni; allegare il file resta possibile se lo preferisce.
+
+Lo stato di ricezione di ogni e-mail (inviata, consegnata, errore…) è visibile nello stesso elenco.
+
 ## Unire le permanenze
 
 L'unione permette di integrare una permanenza sorgente in una permanenza di destinazione. Serve soprattutto a **raggruppare più offerte o consegne in un'unica permanenza di preparazione** prima della preparazione effettiva.

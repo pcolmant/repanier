@@ -228,6 +228,17 @@ Menus : **Gérer > Offres en préparation** et **Historique des offres**. Une pe
 
 Le lien de téléchargement est valable **30 jours** et ne demande pas de connexion. Si les commandes sont rouvertes ou la permanence annulée, la liste stockée n'est plus servie : elle est régénérée à la prochaine clôture.
 
+### Renvoi manuel des mails producteurs
+
+À la clôture, chaque producteur de la permanence reçoit automatiquement son bon de commande (xlsx). Si le service d'envoi de mails est momentanément saturé (quota du fournisseur dépassé), les mails sont conservés mais délivrés en retard. Pour ne pas attendre :
+
+1. Ouvrez **Gérer → Rapport / listes**, sélectionnez la permanence (le bouton « Mails producteurs » n'apparaît que pendant la clôture — étape 2 — ou une fois les commandes clôturées), puis sur la carte **Commandes producteurs** cliquez sur **Mails producteurs** : la liste des mails de clôture s'ouvre, déjà filtrée sur cette permanence.
+2. Chaque ligne producteur propose un **Renvoi manuel** :
+   - **Ouvrir dans ma messagerie** : votre client de messagerie s'ouvre avec le destinataire, l'objet et le message déjà rédigés. Le texte explique au producteur que le mail lui est envoyé par avance et qu'il recevra peut-être plus tard le mail original, identique, qu'il pourra ignorer ;
+   - **Télécharger le xlsx** : le bon de commande du producteur, régénéré à la demande. Le message contient déjà un lien de téléchargement valable 30 jours ; joindre le fichier reste possible si vous préférez.
+
+Le statut de réception de chaque mail (envoyé, délivré, erreur…) est visible dans la même liste.
+
 ## Fusion de permanences
 
 La fusion permet de regrouper une permanence source dans une permanence cible. Elle sert surtout à **réconcilier plusieurs offres ou livraisons en une seule permanence de préparation** avant la préparation effective.

@@ -228,6 +228,17 @@ When the orders close, Repanier generates the permanence Excel order lists (xlsx
 
 The download link is valid for **30 days** and needs no sign in. If the orders reopen or the permanence is cancelled, the stored list is no longer served: it is regenerated at the next closing.
 
+### Manual resend of the producer mails
+
+At closing, each producer of the permanence automatically receives his order sheet (xlsx). If the mail delivery service is temporarily saturated (provider quota exceeded), the mails are kept but delivered late. To avoid waiting:
+
+1. Open **Manage → Report / lists**, select the permanence (the "Producer mails" button only appears while the orders are being closed — step 2 — or once they are closed), then on the **Producer orders** card click **Producer mails**: the closing mail list opens, already filtered on that permanence.
+2. Each producer row offers a **manual resend**:
+   - **Open in my mailbox**: your mail client opens with the recipient, subject and message already written. The text tells the producer that the mail is sent ahead of time and that he may later receive the original, identical mail, which he can ignore;
+   - **Download the xlsx**: the producer's order sheet, regenerated on demand. The message already contains a download link valid for 30 days; attaching the file is still possible if you prefer.
+
+The delivery status of each mail (sent, delivered, error…) is visible in the same list.
+
 ## Merging permanences
 
 Merging allows you to combine a source permanence into a target permanence. It is mainly used to **reconcile several offers or deliveries into one preparation permanence** before effective preparation.
