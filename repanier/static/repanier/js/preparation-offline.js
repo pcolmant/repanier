@@ -211,6 +211,32 @@
   }
 
   let activeSynchronization = null;
+
+  // Exponential backoff for the automatic resync of a failing queue:
+  // 5s, 15s, 45s, ... capped at 5 minutes. Reset as soon as the queue is
+  // fully applied or the network comes back.
+  const SYNC_RETRY_BASE_DELAY_MS = 5000;
+  const SYNC_RETRY_MAX_DELAY_MS = 300000;
+  let syncRetryTimer = null;
+  let syncRetryDelay = SYNC_RETRY_BASE_DELAY_MS;
+
+  function resetSyncBackoff() {
+    syncRetryDelay = SYNC_RETRY_BASE_DELAY_MS;
+    if (syncRetryTimer) {
+      clearTimeout(syncRetryTimer);
+      syncRetryTimer = null;
+    }
+  }
+
+  function scheduleSyncRetry() {
+    if (syncRetryTimer) return;
+    syncRetryTimer = setTimeout(() => {
+      syncRetryTimer = null;
+      synchronizeQueue();
+    }, syncRetryDelay);
+    syncRetryDelay = Math.min(syncRetryDelay * 3, SYNC_RETRY_MAX_DELAY_MS);
+  }
+
   function synchronizeQueue() {
     if (!activeSynchronization) {
       activeSynchronization = synchronizeQueueOnce().finally(() => {
@@ -228,6 +254,7 @@
     }
     const events = await readQueueOrdered();
     if (!events.length) {
+      resetSyncBackoff();
       const conflicts = await readConflicts();
       updateState(state, conflicts.length ? "error" : "ready",
         conflicts.length ? "Conflits à traiter" : "À jour");
@@ -298,8 +325,11 @@
           failed = true;
         }
       } catch (error) {
+        // Network error: stop this pass and let the end-of-run block
+        // schedule the automatic retry (exponential backoff).
+        failed = true;
         updateState(state, "offline", "Hors ligne");
-        return;
+        break;
       }
     }
 
@@ -311,6 +341,11 @@
       updateState(state, "error", "Événements en attente ou en conflit");
     } else {
       updateState(state, remaining.length ? "syncing" : "ready", remaining.length ? "En attente" : "À jour");
+    }
+    if (failed || remaining.length) {
+      scheduleSyncRetry();
+    } else {
+      resetSyncBackoff();
     }
   }
 
@@ -780,6 +815,11 @@
     queueDepositReturn,
     queueParcelDisposition,
     queueGroupHandover,
+    syncBackoff: {
+      reset: resetSyncBackoff,
+      currentDelay: () => syncRetryDelay,
+      scheduled: () => syncRetryTimer !== null,
+    },
   };
 
   function getCsrfToken() {
@@ -928,7 +968,10 @@
     }
     if (!state) return;
     window.addEventListener("online", () => {
-      if (snapshotReady) synchronizeQueue();
+      if (snapshotReady) {
+        resetSyncBackoff();
+        synchronizeQueue();
+      }
     });
     window.addEventListener("offline", () => updateState(state, "offline", "Hors ligne"));
     renderConflicts();

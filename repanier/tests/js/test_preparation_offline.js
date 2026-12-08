@@ -140,6 +140,11 @@ function load(options = {}) {
     crypto: { randomUUID: () => `uuid-${++uuid}` },
     navigator: { onLine: options.online ?? false },
     fetch: options.fetch,
+    // Timers are recorded, never fired: the tests assert the backoff
+    // scheduling itself (delay growth, reset) without waiting.
+    setTimeout: (fn, ms) => { context.__retries.push(ms); return context.__retries.length; },
+    clearTimeout: () => {},
+    __retries: [],
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(
@@ -281,4 +286,30 @@ test("render shows ordered quantity for standard, wrapped and group lines", () =
   assert.match(container.innerHTML, /value="3" data-preparation-quantity="2"/);
   assert.match(container.innerHTML, /data-basket-status="lost_in_transit"/);
   assert.doesNotMatch(container.innerHTML, /data-purchase-id="null"/);
+});
+
+test("a failing sync schedules an automatic retry with exponential backoff", async () => {
+  const { api, context } = load({
+    online: true,
+    fetch: async () => { throw new Error("network"); },
+  });
+  await api.enqueueEvent("/sync", { operation: "validate", purchase_id: 1, quantity: "1" });
+  await api.synchronizeQueue();
+  assert.deepEqual(context.__retries, [5000]);
+  assert.equal(api.syncBackoff.scheduled(), true);
+  assert.equal(api.syncBackoff.currentDelay(), 15000);
+  api.syncBackoff.reset();
+  assert.equal(api.syncBackoff.scheduled(), false);
+  assert.equal(api.syncBackoff.currentDelay(), 5000);
+});
+
+test("a fully applied queue resets the backoff", async () => {
+  const { api } = load({
+    online: true,
+    fetch: async () => ({ ok: true, text: async () => JSON.stringify({ result: { status: "applied" } }) }),
+  });
+  await api.enqueueEvent("/sync", { operation: "validate", purchase_id: 1, quantity: "1" });
+  await api.synchronizeQueue();
+  assert.equal(api.syncBackoff.scheduled(), false);
+  assert.equal(api.syncBackoff.currentDelay(), 5000);
 });
