@@ -52,7 +52,7 @@
                                                 <label class="btn btn-outline-primary rounded-pill text-start position-relative" for="{{ checkbox.id_for_label }}">
                                                     {{ checkbox.choice_label|safe }}
                                                     {% if val in suggested_staff_ids or val in extra_customer_ids %}
-                                                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-info border border-light rounded-circle" title="{% translate 'Upcoming permanence' %}">
+                                                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-info border border-light rounded-circle near-permanence-badge d-none" title="{% translate 'Upcoming permanence' %}">
                                                             <span class="visually-hidden">{% translate "Upcoming permanence" %}</span>
                                                         </span>
                                                     {% endif %}
@@ -124,6 +124,8 @@
                                     } else {
                                         i.checked = activeButtons.length ? inActive : false;
                                     }
+                                    const dot = i.closest(".staff-pill-wrapper")?.querySelector(".near-permanence-badge");
+                                    if (dot) dot.classList.toggle("d-none", !inActive);
                                 });
 
                                 permButtons.forEach(btn => {
