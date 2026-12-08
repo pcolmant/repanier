@@ -69,9 +69,10 @@
                     <span class="label">{% translate "Delivery" %}</span>
                     <div class="value">
                         <select id="caisse-permanence-menu" style="font-size:16px; font-weight:600; max-width:100%; width:100%;"
-                                onchange="if(this.value){window.location.href=this.value;}">
+                                data-url-pattern="{% url 'admin:permanence-invoice' 0 %}"
+                                onchange="var id=parseInt(this.value,10); if(id>0){window.location.href=this.getAttribute('data-url-pattern').replace('/0/invoice/', '/'+id+'/invoice/');}">
                             {% for p in caisse_permanences %}
-                                <option value="{% url 'admin:permanence-invoice' p.id %}"{% if p.id == permanence.id %} selected{% endif %}>{{ p }}</option>
+                                <option value="{{ p.id|unlocalize }}"{% if p.id == permanence.id %} selected{% endif %}>{{ p }}</option>
                             {% endfor %}
                         </select>
                     </div>
