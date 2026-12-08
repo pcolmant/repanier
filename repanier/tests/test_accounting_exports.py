@@ -3,7 +3,8 @@ from io import BytesIO
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from openpyxl import load_workbook
 
@@ -15,6 +16,7 @@ from repanier.models.permanence import Permanence
 from repanier.models.offeritem import OfferItem
 from repanier.models.product import Product
 from repanier.models.producer import Producer
+from repanier.tests.test_exports_access import create_staff_member
 from repanier.views.accounting_exports_view import AccountingExportFilterForm
 from repanier.xlsx.xlsx_accounting_exports import (
     AccountingExportFilters,
@@ -235,3 +237,71 @@ class AccountingExportsTest(TestCase):
         movements = filters.bank_movements()
         self.assertEqual(movements.count(), 0)
 
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
+class ExportsRoleAccessTest(TestCase):
+    """The "Report / lists" screen and its autocompletes are open to the
+    order responsible as well as to the invoice responsible, and both may
+    read the EmailLog (producer mails manual resend)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status=SaleStatus.SEND,
+        )
+        cls.order_manager = create_staff_member(
+            "order-manager@example.com",
+            "order-manager@example.com",
+            is_repanier_admin=False,
+            is_order_manager=True,
+        )
+        cls.invoice_manager = create_staff_member(
+            "invoice-manager@example.com",
+            "invoice-manager@example.com",
+            is_repanier_admin=False,
+            is_invoice_manager=True,
+        )
+
+    def setUp(self):
+        from django.contrib.auth.models import Permission
+
+        for user in (self.order_manager, self.invoice_manager):
+            user.user_permissions.add(
+                Permission.objects.get(
+                    content_type__app_label="repanier",
+                    codename="view_emaillog",
+                )
+            )
+
+    def test_order_manager_opens_the_reports_screen(self):
+        self.client.force_login(self.order_manager)
+        response = self.client.get(reverse("repanier:accounting_exports"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_order_manager_permanence_autocomplete_lists_permanences(self):
+        self.client.force_login(self.order_manager)
+        response = self.client.get(
+            reverse("repanier:accounting_export_autocomplete_permanence"),
+            {"q": ""},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(str(self.permanence.id), response.content.decode())
+
+    def test_invoice_manager_opens_the_reports_screen(self):
+        self.client.force_login(self.invoice_manager)
+        response = self.client.get(reverse("repanier:accounting_exports"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_both_roles_read_the_email_log(self):
+        for user in (self.order_manager, self.invoice_manager):
+            self.client.force_login(user)
+            response = self.client.get(
+                reverse("admin:repanier_emaillog_changelist")
+            )
+            self.assertEqual(response.status_code, 200)

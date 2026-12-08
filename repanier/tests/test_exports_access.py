@@ -35,7 +35,9 @@ from repanier.xlsx.export_file import (
 )
 
 
-def create_staff_member(username, email):
+def create_staff_member(
+    username, email, is_repanier_admin=True, is_order_manager=False, is_invoice_manager=False
+):
     """A coordination account exactly like in production: a customer
     profile carrying an active staff responsibility. The Repanier auth
     backend only opens a session for such accounts (or superusers, which
@@ -51,7 +53,9 @@ def create_staff_member(username, email):
     staff = Staff.objects.create(
         customer_responsible=customer,
         is_active=True,
-        is_repanier_admin=True,
+        is_repanier_admin=is_repanier_admin,
+        is_order_manager=is_order_manager,
+        is_invoice_manager=is_invoice_manager,
         long_name_v2="Coordination",
     )
     customer.as_staff = staff

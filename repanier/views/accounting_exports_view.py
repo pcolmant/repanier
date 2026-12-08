@@ -46,14 +46,26 @@ PERMANENCE_EXPORT_STATUSES = [
 ]
 
 
+def _may_access_exports(user):
+    """The report/lists screen and its autocompletes are open to the order
+    responsible as well as to the invoice responsible (and superusers):
+    preparing and closing orders needs the same exports."""
+    return (
+        user.is_staff
+        and (
+            getattr(user, "is_order_manager", False)
+            or getattr(user, "is_invoice_manager", False)
+            or user.is_superuser
+        )
+    )
+
+
 class AccountingExportAutocompletePermanence(autocomplete.Select2QuerySetView):
     model = Permanence
 
     def get_queryset(self):
         user = self.request.user
-        if not user.is_staff or not (
-            getattr(user, "is_invoice_manager", False) or user.is_superuser
-        ):
+        if not _may_access_exports(user):
             return Permanence.objects.none()
         qs = Permanence.objects.filter(status__in=PERMANENCE_EXPORT_STATUSES).order_by(
             "-permanence_date", "-id"
@@ -74,9 +86,7 @@ class AccountingExportAutocompleteOffer(autocomplete.Select2QuerySetView):
 
     def get_queryset(self):
         user = self.request.user
-        if not user.is_staff or not (
-            getattr(user, "is_invoice_manager", False) or user.is_superuser
-        ):
+        if not _may_access_exports(user):
             return OfferItem.objects.none()
         qs = OfferItem.objects.select_related("permanence", "producer").order_by(
             "-permanence__permanence_date", "producer__short_profile_name", "long_name_v2"
@@ -99,9 +109,7 @@ class AccountingExportAutocompleteProducer(autocomplete.Select2QuerySetView):
 
     def get_queryset(self):
         user = self.request.user
-        if not user.is_staff or not (
-            getattr(user, "is_invoice_manager", False) or user.is_superuser
-        ):
+        if not _may_access_exports(user):
             return Producer.objects.none()
         qs = Producer.objects.filter(is_active=True).order_by(
             "-represent_this_buyinggroup", "short_profile_name"
@@ -135,9 +143,7 @@ class AccountingExportAutocompleteGroup(autocomplete.Select2QuerySetView):
 
     def get_queryset(self):
         user = self.request.user
-        if not user.is_staff or not (
-            getattr(user, "is_invoice_manager", False) or user.is_superuser
-        ):
+        if not _may_access_exports(user):
             return Group.objects.none()
         qs = Group.objects.filter(is_active=True, is_group=True).order_by("short_basket_name")
         if self.q:
@@ -150,9 +156,7 @@ class AccountingExportAutocompleteCustomer(autocomplete.Select2QuerySetView):
 
     def get_queryset(self):
         user = self.request.user
-        if not user.is_staff or not (
-            getattr(user, "is_invoice_manager", False) or user.is_superuser
-        ):
+        if not _may_access_exports(user):
             return Customer.objects.none()
         qs = Customer.objects.filter(is_active=True, is_anonymized=False).order_by(
             "-represent_this_buyinggroup", "short_basket_name"
@@ -878,7 +882,7 @@ def _handle_download(request, download, valid, form, filters, selected_permanenc
 @staff_member_required
 def accounting_exports(request):
     user = request.user
-    if not getattr(user, "is_invoice_manager", False) and not user.is_superuser:
+    if not _may_access_exports(user):
         raise Http404
 
     form, filters, valid = _export_form_and_filters(request)
