@@ -218,7 +218,7 @@
 <script>
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-        navigator.serviceWorker.register("{% static 'repanier/sw.js' %}", {
+        navigator.serviceWorker.register("{% static 'repanier/sw.js' %}?v={{ REPANIER_PREPARATION_SW_VERSION }}", {
             scope: window.location.pathname.startsWith("/fr/") ? "/fr/" :
                 window.location.pathname.startsWith("/nl/") ? "/nl/" :
                 window.location.pathname.startsWith("/de/") ? "/de/" : "/"

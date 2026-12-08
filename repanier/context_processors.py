@@ -1,4 +1,5 @@
 from django.conf import settings
+from repanier.const import PREPARATION_SW_VERSION
 from repanier.middleware import get_query_preserved_filters, get_query_filters
 from repanier import apps
 from repanier.accounting_policy import AccountingPolicy
@@ -25,6 +26,7 @@ def repanier_settings(request):
             "REPANIER_USE_INVOICE_BY_BASKET": AccountingPolicy.use_invoice_by_basket(),
             "REPANIER_USE_DEPOSITS": AccountingPolicy.use_deposits(),
             "REPANIER_USE_MOBILE_PREPARATION": AccountingPolicy.use_mobile_preparation(),
+            "REPANIER_PREPARATION_SW_VERSION": PREPARATION_SW_VERSION,
             "REPANIER_MANAGE_ACCOUNTING": AccountingPolicy.manage_accounting(),
             "REPANIER_MANAGE_BANK_ACCOUNT": AccountingPolicy.manage_bank_account(),
             "REPANIER_MANAGE_MEMBER_BALANCES": AccountingPolicy.manage_member_balances(),
@@ -48,6 +50,7 @@ def repanier_settings(request):
             "REPANIER_USE_INVOICE_BY_BASKET": AccountingPolicy.use_invoice_by_basket(),
             "REPANIER_USE_DEPOSITS": AccountingPolicy.use_deposits(),
             "REPANIER_USE_MOBILE_PREPARATION": AccountingPolicy.use_mobile_preparation(),
+            "REPANIER_PREPARATION_SW_VERSION": PREPARATION_SW_VERSION,
             "REPANIER_MANAGE_ACCOUNTING": AccountingPolicy.manage_accounting(),
             "REPANIER_MANAGE_BANK_ACCOUNT": AccountingPolicy.manage_bank_account(),
             "REPANIER_MANAGE_MEMBER_BALANCES": AccountingPolicy.manage_member_balances(),

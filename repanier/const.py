@@ -18,6 +18,11 @@ LIMIT_ORDER_QTY_ITEM = 25
 LIMIT_DISPLAYED_PERMANENCE = 25
 DECIMAL_MAX_STOCK = Decimal("999999")
 REPANIER_MONEY_ZERO = RepanierMoney()
+# Version of the preparation PWA assets cached by the service worker
+# (sw.js derives its cache name from it via the ?v= registration url).
+# Bump it on every release that touches sw.js, preparation.css or
+# preparation-offline.js, else phones keep a stale cached copy.
+PREPARATION_SW_VERSION = "2"
 
 DECIMAL_ZERO = Decimal("0")
 DECIMAL_ONE = Decimal("1")
