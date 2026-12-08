@@ -378,7 +378,7 @@ Das **E-Mail-Protokoll** (Parameter > E-Mail-Protokoll) hält eine technische Sp
 
 ### Eröffnungs-E-Mail: Wer erhält sie?
 
-Die Eröffnungs-E-Mail einer Permanenz geht an **abonnierte** Mitglieder mit **Bestellrecht**, die nicht die Einkaufsgruppe vertreten, die den „**Leser**“-Filter bestehen (mindestens eine Eröffnungs-E-Mail in den letzten 180 Tagen geöffnet, oder Anmeldung in den letzten 60 Tagen, oder Beitritt in den letzten 90 Tagen, oder Aufgabe bei der Permanenz) und die **keine Bestellung auf die Permanenz nach deren letzter Öffnung** haben: Wer bereits bestellt hat, hat das aktuelle Angebot schon gesehen.
+Die Eröffnungs-E-Mail einer Permanenz geht an **abonnierte** Mitglieder mit **Bestellrecht**, die nicht die Einkaufsgruppe vertreten, die den „**Leser**“-Filter bestehen (mindestens eine Eröffnungs-E-Mail in den letzten 180 Tagen geöffnet, oder Anmeldung in den letzten 60 Tagen, oder Beitritt in den letzten 90 Tagen, oder Aufgabe bei der Permanenz, oder eine Bestellung auf eine dieser Permanenzen) und die **keine Bestellung auf die Permanenz nach deren letzter Öffnung** haben: Wer bereits bestellt hat, hat das aktuelle Angebot schon gesehen. Bei einer Wiedereröffnung wird die «letzte Öffnung» neu gestempelt: Käufer des vorherigen Zyklus bestehen daher den Filter (Bestellungs-Ausnahme) und erhalten die E-Mail, um ihre Bestellung ändern zu können; nur Bestellungen nach der Wiedereröffnung werden ausgeschlossen.
 
 Mehrere Permanenzen, die im selben Slot (8:00 / 17:00) geöffnet werden, werden **zu einer einzigen E-Mail pro Mitglied zusammengeführt** (ein Block pro Permanenz). Der verzögerte Versand läuft über die geplante Aufgabe `send_opening_mail_batch`.
 

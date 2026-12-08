@@ -380,7 +380,7 @@ El **registro de correos** (Parámetros > Registro de correos) conserva una traz
 
 ### Correo de apertura: ¿quién lo recibe?
 
-El correo de apertura de una permanencia se envía a los socios **suscritos** que **pueden encargar**, que no representan al grupo de compra, que superan el filtro «**lectores**» (al menos un correo de apertura abierto en los últimos 180 días, o conexión en los últimos 60 días, o alta en los últimos 90 días, o tarea en la permanencia) y que **no tienen ningún encargo en esa permanencia posterior a su última apertura**: un socio que ya encargó ya vio la oferta actual.
+El correo de apertura de una permanencia se envía a los socios **suscritos** que **pueden encargar**, que no representan al grupo de compra, que superan el filtro «**lectores**» (al menos un correo de apertura abierto en los últimos 180 días, o conexión en los últimos 60 días, o alta en los últimos 90 días, o tarea en la permanencia, o un encargo en una de estas permanencias) y que **no tienen ningún encargo en esa permanencia posterior a su última apertura**: un socio que ya encargó ya vio la oferta actual. En una reapertura, la «última apertura» se registra de nuevo: los compradores del ciclo anterior superan por tanto el filtro (puerta «encargo») y reciben el correo para poder modificar su encargo; solo se excluyen los encargos posteriores a la reapertura.
 
 Varias permanencias abiertas en el mismo hueco (8:00 / 17:00) se **fusionan en un único correo por socio** (un bloque por permanencia). El envío diferido lo gestiona la tarea programada `send_opening_mail_batch`.
 

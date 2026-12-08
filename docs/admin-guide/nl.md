@@ -380,7 +380,7 @@ Het **e-maillogboek** (Parameters > E-maillogboek) houdt een technische spoor bi
 
 ### Openingsmail: wie ontvangt ze?
 
-De openingsmail van een permanentie wordt gestuurd naar **geabonneerde** leden die **mogen bestellen**, die de aankoopgroep niet vertegenwoordigen, die door het «**lezers**»-filter geraken (minstens één openingsmail geopend in de laatste 180 dagen, of login in de laatste 60 dagen, of lid geworden in de laatste 90 dagen, of een taak bij de permanentie) en die **geen bestelling op die permanentie na de laatste opening** hebben: een lid dat al bestelde, zag het huidige aanbod al.
+De openingsmail van een permanentie wordt gestuurd naar **geabonneerde** leden die **mogen bestellen**, die de aankoopgroep niet vertegenwoordigen, die door het «**lezers**»-filter geraken (minstens één openingsmail geopend in de laatste 180 dagen, of login in de laatste 60 dagen, of lid geworden in de laatste 90 dagen, of een taak bij de permanentie, of een bestelling op een van deze permanenties) en die **geen bestelling op die permanentie na de laatste opening** hebben: een lid dat al bestelde, zag het huidige aanbod al. Bij een heropening wordt de «laatste opening» opnieuw gestempeld: kopers uit de vorige cyclus geraken daarom door het filter (bestellingspoort) en ontvangen de mail om hun bestelling te kunnen wijzigen; alleen bestellingen na de heropening worden uitgesloten.
 
 Meerdere permanenties die in hetzelfde venster (8:00 / 17:00) geopend worden, worden **samengevoegd tot één mail per lid** (één blok per permanentie). De uitgestelde verzending regelt de geplande taak `send_opening_mail_batch`.
 

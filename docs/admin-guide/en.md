@@ -380,7 +380,7 @@ The **email log** (Parameters > Email log) keeps a technical trace of emails sen
 
 ### Opening mail: who receives it?
 
-The opening mail of a permanence is sent to **subscribed** members who **may order**, who do not represent the buying group, who pass the "**reader**" filter (at least one opening mail opened in the last 180 days, or a sign-in within the last 60 days, or joined within the last 90 days, or a task on the permanence), and who have **no purchase on this permanence after its last opening**: a member who already ordered has already seen the current offer.
+The opening mail of a permanence is sent to **subscribed** members who **may order**, who do not represent the buying group, who pass the "**reader**" filter (at least one opening mail opened in the last 180 days, or a sign-in within the last 60 days, or joined within the last 90 days, or a task on the permanence, or a purchase on one of these permanences), and who have **no purchase on this permanence after its last opening**: a member who already ordered has already seen the current offer. On a reopening, the "last opening" timestamp is re-stamped: buyers from the previous cycle therefore pass the filter (purchase gate) and receive the mail so they can change their order; only purchases after the reopening are excluded.
 
 Several permanences opened on the same slot (8:00 / 17:00) are **merged into a single mail per member** (one block per permanence). Deferred sending is handled by the scheduled task `send_opening_mail_batch`.
 

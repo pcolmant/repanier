@@ -378,7 +378,7 @@ Il **registro email** (Parametri > Registro email) conserva una traccia tecnica 
 
 ### Email di apertura: a chi viene inviata?
 
-L'email di apertura di una permanence viene inviata ai soci **abbonati** che **possono ordinare**, che non rappresentano il gruppo d'acquisto, che superano il filtro «**lettori**» (almeno un'email di apertura aperta negli ultimi 180 giorni, oppure accesso negli ultimi 60 giorni, oppure iscrizione negli ultimi 90 giorni, oppure un compito sulla permanence) e che **non hanno alcun ordine su quella permanence successivo alla sua ultima apertura**: un socio che ha già ordinato ha già visto l'offerta attuale.
+L'email di apertura di una permanence viene inviata ai soci **abbonati** che **possono ordinare**, che non rappresentano il gruppo d'acquisto, che superano il filtro «**lettori**» (almeno un'email di apertura aperta negli ultimi 180 giorni, oppure accesso negli ultimi 60 giorni, oppure iscrizione negli ultimi 90 giorni, oppure un compito sulla permanence, oppure un ordine su una di queste permanence) e che **non hanno alcun ordine su quella permanence successivo alla sua ultima apertura**: un socio che ha già ordinato ha già visto l'offerta attuale. In caso di riapertura, la «ultima apertura» viene riregistrata: gli acquirenti del ciclo precedente superano quindi il filtro (porta «ordine») e ricevono l'email per poter modificare il loro ordine; vengono esclusi solo gli ordini successivi alla riapertura.
 
 Più permanenze aperte nello stesso slot (8:00 / 17:00) vengono **unite in un'unica email per socio** (un blocco per permanence). L'invio differito è gestito dall'attività pianificata `send_opening_mail_batch`.
 

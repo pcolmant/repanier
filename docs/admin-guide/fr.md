@@ -380,7 +380,7 @@ Le **journal des emails** (Paramètres > Journal des emails) garde la trace tech
 
 ### Mail d'ouverture : à qui est-il envoyé ?
 
-Le mail d'ouverture d'une permanence est envoyé aux membres **abonnés** qui **peuvent commander**, qui ne représentent pas le groupe d'achat, qui passent le filtre « **lecteurs** » (au moins un mail d'ouverture ouvert dans les 180 derniers jours, ou une connexion dans les 60 derniers jours, ou une inscription dans les 90 derniers jours, ou une tâche sur la permanence), et qui **n'ont aucune commande sur cette permanence postérieure à sa dernière ouverture** : un membre qui a déjà commandé a déjà vu l'offre en cours.
+Le mail d'ouverture d'une permanence est envoyé aux membres **abonnés** qui **peuvent commander**, qui ne représentent pas le groupe d'achat, qui passent le filtre « **lecteurs** » (au moins un mail d'ouverture ouvert dans les 180 derniers jours, ou une connexion dans les 60 derniers jours, ou une inscription dans les 90 derniers jours, ou une tâche sur la permanence, ou un achat sur l'une de ces permanences), et qui **n'ont aucune commande sur cette permanence postérieure à sa dernière ouverture** : un membre qui a déjà commandé a déjà vu l'offre en cours. Lors d'une réouverture, la « dernière ouverture » est réhorodatée : les acheteurs du cycle précédent passent donc le filtre (porte « achat ») et reçoivent le mail pour pouvoir modifier leur commande ; seuls les achats postérieurs à la réouverture sont exclus.
 
 Plusieurs permanences ouvertes sur le même créneau (8h00 / 17h00) sont **fusionnées en un seul mail par membre** (un bloc par permanence). L'envoi différé est assuré par la tâche planifiée `send_opening_mail_batch`.
 
