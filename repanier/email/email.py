@@ -19,7 +19,7 @@ from django.core import mail
 from django.core.mail import EmailMultiAlternatives, mail_admins
 from django.utils import translation
 from django.utils import timezone
-from django.utils.html import format_html, strip_tags
+from django.utils.html import format_html, format_html_join, strip_tags
 from django.utils.translation import gettext_lazy as _
 
 from repanier.const import EMPTY_STRING, EmailDeliveryStatus, EmailNature
@@ -329,19 +329,46 @@ class RepanierEmail(EmailMultiAlternatives):
             from repanier.accounting_policy import AccountingPolicy
 
             subject = "Start of instance {}".format(settings.ALLOWED_HOSTS[0])
-            body = "\n".join([
-                f"[{settings.REPANIER_SETTINGS_GROUP_NAME} : {settings.ALLOWED_HOSTS[0]}]",
-                f"DJANGO_SETTINGS_LANGUAGE : {settings.DJANGO_SETTINGS_LANGUAGE}",
-                f"DJANGO_SETTINGS_LOGGING : {settings.DJANGO_SETTINGS_LOGGING}",
-                f"REPANIER_SETTINGS_BCC_ALL_EMAIL_TO : {settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO}",
-                f"REPANIER_SETTINGS_BOOTSTRAP_CSS : {settings.REPANIER_SETTINGS_BOOTSTRAP_CSS}",
-                f"REPANIER_SETTINGS_COUNTRY : {settings.REPANIER_SETTINGS_COUNTRY}",
-                f"REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER : {settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER}",
-                f"REPANIER_SETTINGS_ACCOUNTING_MODE : {AccountingPolicy.accounting_mode()}",
-                f"REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO : {settings.REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO}",
-                f"REPANIER_SETTINGS_ROUND_INVOICES : {settings.REPANIER_SETTINGS_ROUND_INVOICES}",
-                f"REPANIER_SETTINGS_SMS_GATEWAY_MAIL : {settings.REPANIER_SETTINGS_SMS_GATEWAY_MAIL}",
-            ])
+            started_on = timezone.localtime()
+            started_label = "{} ({})".format(
+                started_on.strftime("%Y-%m-%d %H:%M:%S %Z"), settings.TIME_ZONE
+            )
+            rows = [
+                ("Instance", "{} : {}".format(settings.REPANIER_SETTINGS_GROUP_NAME, settings.ALLOWED_HOSTS[0])),
+                ("Started on", started_label),
+                ("DJANGO_SETTINGS_LANGUAGE", settings.DJANGO_SETTINGS_LANGUAGE),
+                ("DJANGO_SETTINGS_LOGGING", settings.DJANGO_SETTINGS_LOGGING),
+                ("REPANIER_SETTINGS_BCC_ALL_EMAIL_TO", settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO),
+                ("REPANIER_SETTINGS_BOOTSTRAP_CSS", settings.REPANIER_SETTINGS_BOOTSTRAP_CSS),
+                ("REPANIER_SETTINGS_COUNTRY", settings.REPANIER_SETTINGS_COUNTRY),
+                ("REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER", settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER),
+                ("REPANIER_SETTINGS_ACCOUNTING_MODE", AccountingPolicy.accounting_mode()),
+                ("REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO", settings.REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO),
+                ("REPANIER_SETTINGS_ROUND_INVOICES", settings.REPANIER_SETTINGS_ROUND_INVOICES),
+                ("REPANIER_SETTINGS_SMS_GATEWAY_MAIL", settings.REPANIER_SETTINGS_SMS_GATEWAY_MAIL),
+            ]
+            body = format_html(
+                '<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; '
+                'color: #212529; max-width: 640px;">'
+                '<div style="background-color: #198754; color: #ffffff; padding: 10px 16px; '
+                'border-radius: 8px 8px 0 0; font-size: 16px; font-weight: bold;">'
+                "{subject}"
+                "</div>"
+                '<table role="presentation" cellpadding="6" cellspacing="0" '
+                'style="border-collapse: collapse; width: 100%; '
+                'border: 1px solid #dee2e6; border-top: none; border-radius: 0 0 8px 8px;">'
+                "{rows}"
+                "</table>"
+                "</div>",
+                subject=subject,
+                rows=format_html_join(
+                    "\n",
+                    '<tr style="background-color: {};"><td style="border-bottom: 1px solid #dee2e6; '
+                    'font-weight: bold; white-space: nowrap;">{}</td>'
+                    '<td style="border-bottom: 1px solid #dee2e6; font-family: monospace;">{}</td></tr>',
+                    (("#ffffff" if i % 2 == 0 else "#f8f9fa", key, value) for i, (key, value) in enumerate(rows)),
+                ),
+            )
             RepanierEmail.send_test_email(
                 settings.ADMIN_EMAIL, subject=subject, html_body=body
             )

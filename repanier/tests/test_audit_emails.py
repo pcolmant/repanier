@@ -102,3 +102,42 @@ class AuditEmailsTest(TestCase):
         exit_code, out, err = self.call()
         self.assertEqual(exit_code, 0)
         self.assertIn("1 member accounts audited (1 group accounts)", out)
+
+
+class StartupEmailTest(TestCase):
+    def test_startup_email_carries_a_formatted_startup_time(self):
+        import re
+        from unittest.mock import patch
+
+        from django.conf import settings
+
+        from repanier.email.email import RepanierEmail
+
+        with patch.object(RepanierEmail, "send_test_email") as send:
+            RepanierEmail.send_startup_email("uwsgi")
+        send.assert_called_once()
+        kwargs = send.call_args.kwargs
+        self.assertEqual(
+            kwargs["subject"], "Start of instance {}".format(settings.ALLOWED_HOSTS[0])
+        )
+        html = kwargs["html_body"]
+        # The startup time, formatted and placed in the first rows.
+        self.assertIn("Started on", html)
+        match = re.search(
+            r"Started on</td><td[^>]*>(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \w+ \([^)]+\))",
+            html,
+        )
+        self.assertIsNotNone(match, html)
+        self.assertIn(settings.TIME_ZONE, match.group(1))
+        # The instance identity stays in the mail.
+        self.assertIn(settings.REPANIER_SETTINGS_GROUP_NAME, html)
+        self.assertIn(settings.ALLOWED_HOSTS[0], html)
+
+    def test_startup_email_is_sent_for_uwsgi_only(self):
+        from unittest.mock import patch
+
+        from repanier.email.email import RepanierEmail
+
+        with patch.object(RepanierEmail, "send_test_email") as send:
+            RepanierEmail.send_startup_email("manage.py")
+        send.assert_not_called()
