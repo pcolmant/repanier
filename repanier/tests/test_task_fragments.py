@@ -9,6 +9,7 @@ import datetime
 from django.contrib.auth.models import User
 from django.template import Context, Template
 from django.test import RequestFactory, TestCase
+from django.utils import timezone
 
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
@@ -54,7 +55,7 @@ class TaskFragmentTest(TestCase):
             may_order=True,
         )
 
-    def create_board(self, role, customer=None, status=None):
+    def create_board(self, role, customer=None, status=None, is_registered_on=None):
         if status is not None:
             self.permanence.status = status
             self.permanence.save()
@@ -62,6 +63,7 @@ class TaskFragmentTest(TestCase):
             permanence=self.permanence,
             permanence_role=LUT_PermanenceRole.objects.create(short_name_v2=role),
             customer=customer,
+            is_registered_on=is_registered_on,
         )
 
     def request(self):
@@ -70,12 +72,49 @@ class TaskFragmentTest(TestCase):
         return request
 
     def test_own_task_is_editable_while_ordering(self):
-        board = self.create_board("Permanence", customer=self.customer)
+        board = self.create_board(
+            "Permanence",
+            customer=self.customer,
+            is_registered_on=timezone.now() - datetime.timedelta(hours=2),
+        )
         html = render_tag(self.request(), SELECT_TAG, task=board)
         self.assertIn('id="task{}"'.format(board.id), html)
         self.assertIn("task_ajax({})".format(board.id), html)
         self.assertIn("<b><i>", html)
         self.assertIn('<option value="1" selected>Client Long</option>', html)
+        self.assertIn('<option value="0">---</option>', html)
+
+    def test_own_task_is_read_only_after_the_24h_window(self):
+        board = self.create_board(
+            "Permanence",
+            customer=self.customer,
+            is_registered_on=timezone.now() - datetime.timedelta(days=2),
+        )
+        html = render_tag(self.request(), SELECT_TAG, task=board)
+        self.assertIn("<select", html)
+        self.assertNotIn("task_ajax", html)
+        self.assertIn('<option value="0" selected>Client Long</option>', html)
+
+    def test_own_task_is_editable_while_still_planned(self):
+        board = self.create_board(
+            "Permanence", customer=self.customer, status=SaleStatus.PLANNED
+        )
+        html = render_tag(self.request(), SELECT_TAG, task=board)
+        self.assertIn("task_ajax({})".format(board.id), html)
+        self.assertIn('<option value="1" selected>Client Long</option>', html)
+        self.assertIn('<option value="0">---</option>', html)
+
+    def test_free_task_stays_open_to_registration_until_send(self):
+        board = self.create_board("Permanence", status=SaleStatus.SEND)
+        html = render_tag(self.request(), SELECT_TAG, task=board)
+        self.assertIn("task_ajax({})".format(board.id), html)
+        self.assertIn('<option value="0" selected>---</option>', html)
+
+    def test_free_task_is_read_only_when_being_booked(self):
+        board = self.create_board("Permanence", status=SaleStatus.WAIT_FOR_INVOICED)
+        html = render_tag(self.request(), SELECT_TAG, task=board)
+        self.assertIn("<select", html)
+        self.assertNotIn("task_ajax", html)
 
     def test_foreign_task_is_read_only(self):
         board = self.create_board("Permanence", customer=self.other)

@@ -115,6 +115,19 @@ class PermanenceExportsViewsTest(TestCase):
         self.assertEqual(response.status_code, 302)
 
     def test_exports_page_lists_download_for_member(self):
+        # Since the exports page hands the 30-day login-free signed link,
+        # it is reserved to members with a task on the permanence.
+        from repanier.models.lut import LUT_PermanenceRole
+        from repanier.models.permanenceboard import PermanenceBoard
+
+        PermanenceBoard.objects.create(
+            permanence=self.permanence,
+            permanence_date=self.permanence.permanence_date,
+            permanence_role=LUT_PermanenceRole.objects.create(
+                short_name_v2="Permanence"
+            ),
+            customer=self.customer,
+        )
         self.client.force_login(self.customer.user)
         response = self.client.get(
             reverse("repanier:permanence_exports", args=[self.permanence.id])
@@ -122,7 +135,18 @@ class PermanenceExportsViewsTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "exports/")
 
+    def test_exports_page_refuses_member_without_task(self):
+        self.client.force_login(self.customer.user)
+        response = self.client.get(
+            reverse("repanier:permanence_exports", args=[self.permanence.id])
+        )
+        self.assertEqual(response.status_code, 403)
+
     def test_download_with_valid_token(self):
+        # The export is only served for a closed-offer permanence.
+        Permanence.objects.filter(pk=self.permanence.pk).update(
+            status="500"
+        )
         token = make_export_token(self.permanence)
         response = self.client.get(
             reverse(
