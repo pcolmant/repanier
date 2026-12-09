@@ -238,6 +238,15 @@ class Permanence(models.Model):
             send_customer_changelist_url = "{}?".format(
                 reverse("admin:repanier_customersend_changelist")
             )
+            # The download dot of the order-sheet link: latest download
+            # of each producer on this permanence, in the local timezone.
+            from repanier.models.producer_download import ProducerDownloadEvent
+
+            latest_downloads = {}
+            for event in ProducerDownloadEvent.objects.filter(
+                permanence_id=self.id
+            ).order_by("downloaded_at"):
+                latest_downloads[event.producer_id] = event.downloaded_at
             producers = []
             producers_html = []
             for pi in (
@@ -254,9 +263,20 @@ class Permanence(models.Model):
                     label = "{} ({})".format(
                         pi.producer.short_profile_name, pi.get_total_price_with_tax()
                     )
+                    downloaded_at = latest_downloads.get(pi.producer_id)
+                    dot = EMPTY_STRING
+                    if downloaded_at is not None:
+                        dot = '<span class="producer-download-dot" title="{}"></span> '.format(
+                            _("Downloaded on {}").format(
+                                timezone.localtime(downloaded_at).strftime(
+                                    "%d/%m %H:%M"
+                                )
+                            )
+                        )
                     producers.append(label)
                     producers_html.append(
-                        '<a href="{}permanence={}&producer={}">&nbsp;{}</a>'.format(
+                        '{}<a href="{}permanence={}&producer={}">&nbsp;{}</a>'.format(
+                            dot,
                             changelist_url,
                             self.id,
                             pi.producer_id,

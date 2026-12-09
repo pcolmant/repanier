@@ -113,6 +113,15 @@ def producer_order_download(request, permanence_id, producer_id, token):
     wb = generate_producer_xlsx(permanence=permanence, producer=producer, wb=None)
     if wb is None:
         raise Http404(_("No export available for this order."))
+    # Acknowledgment trail: each successful download tells the
+    # preparation team the producer took his order into account
+    # (green dot in the offers in preparation screen) and feeds the
+    # dashboard heatmap of the download moments.
+    from repanier.models.producer_download import ProducerDownloadEvent
+
+    ProducerDownloadEvent.objects.create(
+        permanence=permanence, producer=producer
+    )
     filename = "{}-{}-{}.xlsx".format(
         _("Order"), permanence, producer.short_profile_name
     )

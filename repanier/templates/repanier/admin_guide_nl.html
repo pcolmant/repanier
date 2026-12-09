@@ -35,7 +35,8 @@
           <li><a href="#sondages">Peilingen / beslissingen</a></li>
           <li><a href="#permanences">Permanences / aanbiedingen</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Bestellijsten (xlsx)</a></li>
-          <li class="ms-3"><a href="#renvoi-mails-producteurs">Mails aan de producenten handmatig opnieuw versturen</a></li>
+          <li class="ms-3"><a href="#renvoi-mails-producteurs">Mails aan de producenten handmatig opnieuw versturen</a>
+          <li class="ms-3"><a href="#suivi-telechargements-producteurs">Opvolging downloads producenten</a></li></li>
           <li><a href="#fusion">Permanences samenvoegen</a></li>
           <li><a href="#producteurs">Producenten</a></li>
           <li><a href="#produits">Producten en producttypes</a></li>
@@ -310,17 +311,23 @@
         <p>De downloadlink is <strong>30&nbsp;dagen</strong> geldig en vraagt geen aanmelding. Als de bestellingen heropend worden of de permanentie geannuleerd is, wordt de opgeslagen lijst niet meer aangeboden: ze wordt opnieuw gegenereerd bij de volgende afsluiting.</p>
 
         <h3 id="renvoi-mails-producteurs">Mails aan de producenten handmatig opnieuw versturen</h3>
-        <p>Bij de afsluiting ontvangt elke producent van de permanentie automatisch zijn bestelfiche (xlsx). Als de maildienst tijdelijk verzadigd is (quotum van de provider overschreden), worden de mails bewaard maar met vertraging geleverd. Om niet te wachten:</p>
+        <p>Bij de afsluiting ontvangt elke producent van de permanentie automatisch een mail met een <strong>downloadknop</strong> voor zijn bestelfiche: geen bijlage meer (lichtere mails, betere aflevering), en het gedownloade document is altijd up-to-date, opnieuw gegenereerd op vraag. Als de maildienst tijdelijk verzadigd is (quotum van de provider overschreden), worden de mails bewaard maar met vertraging geleverd. Om niet te wachten:</p>
         <ol>
           <li>Open <strong>Beheren &gt; Rapport / lijsten</strong>, selecteer de permanentie (de knop «&nbsp;Mails aan de producenten&nbsp;» verschijnt enkel tijdens de afsluiting — stap 2 — of eens de bestellingen afgesloten zijn), klik op de kaart <strong>Bestellingen producenten</strong> op <strong>Mails aan de producenten</strong>: de lijst van afsluitmails opent, al gefilterd op deze permanentie.</li>
           <li>Elke producentregel biedt een <strong>Handmatige herzending</strong> aan:
             <ul>
-              <li><strong>Openen in mijn postvak</strong>: uw mailprogramma opent met ontvanger, onderwerp en bericht al geschreven. De tekst legt aan de producent uit dat de mail vooraf wordt toegezonden en dat hij later mogelijk het oorspronkelijke, identieke bericht ontvangt, dat hij kan negeren;</li>
-              <li><strong>Het xlsx-bestand downloaden</strong>: de bestelfiche van de producent, opnieuw gegenereerd op vraag. Het bericht bevat al een downloadlink die 30&nbsp;dagen geldig is; het bestand toevoegen blijft mogelijk indien u dat verkiest.</li>
+              <li><strong>Open mijn postvak</strong>: uw mailprogramma opent met ontvanger, onderwerp en bericht al geschreven. De tekst legt aan de producent uit dat de mail vooraf wordt toegezonden en dat hij later mogelijk het oorspronkelijke, identieke bericht ontvangt, dat hij kan negeren;</li>
+              <li><strong>Het xlsx-bestand downloaden</strong>: de bestelfiche van de producent, opnieuw gegenereerd op vraag. De mail van de producent bevat deze zelfde knop al; de link is 30&nbsp;dagen geldig.</li>
             </ul>
           </li>
         </ol>
         <p>De ontvangststatus van elke mail (verzonden, geleverd, fout...) is zichtbaar in dezelfde lijst.</p>
+      <h3 id="suivi-telechargements-producteurs">Opvolging van de downloads door producenten</h3>
+        <p>Elke download van een bestelfiche via de getekende link wordt geregistreerd:</p>
+        <ul>
+          <li>in <strong>Aanbiedingen in voorbereiding</strong> verschijnt een <strong>groene stip</strong> naast de naam van elke producent die zijn document al heeft opgehaald (houd de muis erop voor datum en uur). Een ontbrekende stip wijst de producenten aan die u moeten opvolgen: daarvoor is de handmatige herzending hierboven;</li>
+          <li>in het <strong>dashboard</strong> toont de kaart «&nbsp;Downloads van bestelbonnen&nbsp;» per weekdag en per tijdslot van 2&nbsp;uur het moment van de eerste download van elke producent (rol van 90&nbsp;dagen). Een piek laat op de avond of in het weekend suggereert om het afsluituur te verplaatsen.</li>
+        </ul>
       </section>
 
       <section id="fusion" class="mb-5">

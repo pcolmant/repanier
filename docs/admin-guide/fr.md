@@ -230,14 +230,21 @@ Le lien de téléchargement est valable **30 jours** et ne demande pas de connex
 
 ### Renvoi manuel des mails producteurs
 
-À la clôture, chaque producteur de la permanence reçoit automatiquement son bon de commande (xlsx). Si le service d'envoi de mails est momentanément saturé (quota du fournisseur dépassé), les mails sont conservés mais délivrés en retard. Pour ne pas attendre :
+À la clôture, chaque producteur de la permanence reçoit automatiquement un mail avec un **bouton de téléchargement** de son bon de commande : plus de pièce jointe (mails plus légers, meilleure délivrabilité), et le document téléchargé est toujours à jour, régénéré à la demande. Si le service d'envoi de mails est momentanément saturé (quota du fournisseur dépassé), les mails sont conservés mais délivrés en retard. Pour ne pas attendre :
 
 1. Ouvrez **Gérer → Rapport / listes**, sélectionnez la permanence (le bouton « Mails producteurs » n'apparaît que pendant la clôture — étape 2 — ou une fois les commandes clôturées), puis sur la carte **Commandes producteurs** cliquez sur **Mails producteurs** : la liste des mails de clôture s'ouvre, déjà filtrée sur cette permanence.
 2. Chaque ligne producteur propose un **Renvoi manuel** :
-   - **Ouvrir dans ma messagerie** : votre client de messagerie s'ouvre avec le destinataire, l'objet et le message déjà rédigés. Le texte explique au producteur que le mail lui est envoyé par avance et qu'il recevra peut-être plus tard le mail original, identique, qu'il pourra ignorer ;
-   - **Télécharger le xlsx** : le bon de commande du producteur, régénéré à la demande. Le message contient déjà un lien de téléchargement valable 30 jours ; joindre le fichier reste possible si vous préférez.
+   - **Ouvrir ma messagerie** : votre client de messagerie s'ouvre avec le destinataire, l'objet et le message déjà rédigés. Le texte explique au producteur que le mail lui est envoyé par avance et qu'il recevra peut-être plus tard le mail original, identique, qu'il pourra ignorer ;
+   - **Télécharger le xlsx** : le bon de commande du producteur, régénéré à la demande. Le mail du producteur contient déjà ce même bouton ; le lien est valable 30 jours.
 
 Le statut de réception de chaque mail (envoyé, délivré, erreur…) est visible dans la même liste.
+
+### Suivi des téléchargements producteurs
+
+Chaque téléchargement d'un bon de commande via le lien signé est enregistré :
+
+- dans **Offres en préparation**, un **point vert** apparaît à côté du nom de chaque producteur qui a récupéré son document (survolez-le pour voir la date et l'heure). L'absence de point identifie les producteurs à relancer : le renvoi manuel ci-dessus est fait pour ça ;
+- dans le **tableau de bord**, la carte « Téléchargements des commandes producteurs » montre, par jour de la semaine et par tranche de 2 h, le moment du premier téléchargement de chaque producteur (90 jours glissants). Un pic en soirée ou le week-end suggère de décaler l'heure de clôture.
 
 ## Fusion de permanences
 

@@ -228,14 +228,21 @@ Der Download-Link ist **30 Tage** gültig und erfordert keine Anmeldung. Werden 
 
 ### Besteller-Mails manuell erneut senden
 
-Beim Abschluss erhält jeder Erzeuger der Dauerstellung automatisch sein Bestellblatt (xlsx). Ist der Mailversand vorübergehend überlastet (Kontingent des Anbieters überschritten), werden die Mails aufbewahrt, aber verspätet zugestellt. Um nicht zu warten:
+Beim Abschluss erhält jeder Erzeuger der Dauerstellung automatisch eine Mail mit einer **Download-Schaltfläche** für sein Bestellblatt: keine Anlage mehr (leichtere Mails, bessere Zustellbarkeit), und das heruntergeladene Dokument ist immer aktuell, auf Anforderung neu erzeugt. Ist der Mailversand vorübergehend überlastet (Kontingent des Anbieters überschritten), werden die Mails aufbewahrt, aber verspätet zugestellt. Um nicht zu warten:
 
 1. Öffnen Sie **Verwalten → Bericht / Listen**, wählen Sie die Dauerstellung (die Schaltfläche « Erzeuger-Mails » erscheint nur während des Abschlusses — Schritt 2 — oder sobald die Bestellungen geschlossen sind) und klicken Sie auf der Karte **Erzeuger-Bestellungen** auf **Erzeuger-Mails**: die Liste der Abschluss-Mails öffnet sich, bereits auf diese Dauerstellung gefiltert.
 2. Jede Erzeugerzeile bietet eine **manuelle erneute Zustellung** an:
-   - **In meinem Postfach öffnen**: Ihr Mailprogramm öffnet sich mit Empfänger, Betreff und bereits geschriebenem Nachrichtentext. Der Text erklärt dem Erzeuger, dass die Mail vorsorglich zugestellt wird und dass er später möglicherweise die ursprüngliche, identische Mail erhält, die er ignorieren kann;
-   - **Die xlsx-Datei herunterladen**: das Bestellblatt des Erzeugers, auf Anforderung neu erzeugt. Die Nachricht enthält bereits einen 30 Tage gültigen Download-Link; das Beifügen der Datei bleibt möglich, wenn Sie es bevorzugen.
+   - **Im Postfach öffnen**: Ihr Mailprogramm öffnet sich mit Empfänger, Betreff und bereits geschriebenem Nachrichtentext. Der Text erklärt dem Erzeuger, dass die Mail vorsorglich zugestellt wird und dass er später möglicherweise die ursprüngliche, identische Mail erhält, die er ignorieren kann;
+   - **Die xlsx-Datei herunterladen**: das Bestellblatt des Erzeugers, auf Anforderung neu erzeugt. Die Mail des Erzeugers enthält diese Schaltfläche bereits; der Link ist 30 Tage gültig.
 
 Der Zustellstatus jeder Mail (gesendet, zugestellt, Fehler...) ist in derselben Liste sichtbar.
+
+### Verfolgung der Erzeuger-Downloads
+
+Jeder Download eines Bestellblatts über den signierten Link wird erfasst:
+
+- in **Angebote in Vorbereitung** erscheint neben dem Namen jedes Erzeugers, der sein Dokument bereits abgerufen hat, ein **grüner Punkt** (darauf zeigen für Datum und Uhrzeit). Ein fehlender Punkt markiert die zu erinnernden Erzeuger: dafür ist die manuelle erneute Zustellung oben da;
+- im **Dashboard** zeigt die Karte "Downloads der Bestelllisten" nach Wochentag und 2-Stunden-Zeitfenster, wann jeder Erzeuger sein Bestellblatt erstmals heruntergeladen hat (rollierende 90 Tage). Ein Höhepunkt am späten Abend oder am Wochenende legt eine Verschiebung des Bestellschlusses nahe.
 
 ## Permanenzen zusammenführen
 

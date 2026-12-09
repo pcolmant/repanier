@@ -1,7 +1,7 @@
 import datetime
 from decimal import Decimal
 
-from django.db.models import Sum
+from django.db.models import Sum, Min
 
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
@@ -138,6 +138,58 @@ def get_group_status_context(request=None):
         "group_projection_value": group_projection_value,
         "group_projection_date": bank_anchor_date,
         "group_projection_level": group_projection_level,
+    }
+
+
+def _producer_download_heatmap(days=90):
+    """Weekday x 2-hour-slot grid of the FIRST download of each
+    (producer, permanence) pair over the last `days` days: one producer
+    clicking ten times must not weight ten times. Buckets are taken in
+    the local timezone - the reading is "when do producers actually
+    fetch their order sheet", to decide where to move the closing."""
+    from repanier.models.producer_download import ProducerDownloadEvent
+    from django.utils import formats
+
+    slots = [(6, 8), (8, 10), (10, 12), (12, 14), (14, 16), (16, 18), (18, 20), (20, 22)]
+    since = timezone.now() - datetime.timedelta(days=days)
+    first_events = (
+        ProducerDownloadEvent.objects.filter(downloaded_at__gte=since)
+        .values("producer_id", "permanence_id")
+        .annotate(first=Min("downloaded_at"))
+    )
+    grid = [[0] * len(slots) for _ in range(7)]
+    for event in first_events:
+        local = timezone.localtime(event["first"])
+        weekday = local.isoweekday() - 1  # 0 = Monday
+        hour = local.hour
+        for col, (start, end) in enumerate(slots):
+            if start <= hour < end:
+                grid[weekday][col] += 1
+                break
+    max_cell = max((max(row) for row in grid), default=0)
+    # 2024-01-01 is a Monday: it only serves to get the localized day
+    # names from the active format module.
+    monday = datetime.date(2024, 1, 1)
+    rows = []
+    for i, row in enumerate(grid):
+        cells = []
+        for count in row:
+            if count == 0 or max_cell == 0:
+                level = 0
+            else:
+                level = min(4, 1 + int(3 * count / max_cell))
+            cells.append({"count": count, "level": level})
+        rows.append(
+            {
+                "label": formats.date_format(monday + datetime.timedelta(days=i), "l"),
+                "cells": cells,
+            }
+        )
+    return {
+        "rows": rows,
+        "hours": ["{}h".format(start) for start, _ in slots],
+        "total": sum(sum(row) for row in grid),
+        "days": days,
     }
 
 
@@ -511,6 +563,7 @@ def dashboard_view(request):
         "group_projection_level": group_projection_level if show_finance else None,
         "member_cards": member_cards,
         "dynamic_cards": dynamic_cards,
+        "download_heatmap": _producer_download_heatmap(),
         "alerts": deduped_alerts[:8],
         "show_finance": show_finance,
         "show_member_finance": show_member_finance,

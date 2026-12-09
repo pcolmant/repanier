@@ -230,14 +230,21 @@ De downloadlink is **30 dagen** geldig en vraagt geen aanmelding. Als de bestell
 
 ### Mails aan de producenten handmatig opnieuw versturen
 
-Bij de afsluiting ontvangt elke producent van de permanentie automatisch zijn bestelfiche (xlsx). Als de maildienst tijdelijk verzadigd is (quotum van de provider overschreden), worden de mails bewaard maar met vertraging geleverd. Om niet te wachten:
+Bij de afsluiting ontvangt elke producent van de permanentie automatisch een mail met een **downloadknop** voor zijn bestelfiche: geen bijlage meer (lichtere mails, betere aflevering), en het gedownloade document is altijd up-to-date, opnieuw gegenereerd op vraag. Als de maildienst tijdelijk verzadigd is (quotum van de provider overschreden), worden de mails bewaard maar met vertraging geleverd. Om niet te wachten:
 
 1. Open **Beheren → Rapport / lijsten**, selecteer de permanentie (de knop « Mails aan de producenten » verschijnt enkel tijdens de afsluiting — stap 2 — of eens de bestellingen afgesloten zijn), klik op de kaart **Bestellingen producenten** op **Mails aan de producenten**: de lijst van afsluitmails opent, al gefilterd op deze permanentie.
 2. Elke producentregel biedt een **Handmatige herzending** aan:
-   - **Openen in mijn postvak**: uw mailprogramma opent met ontvanger, onderwerp en bericht al geschreven. De tekst legt aan de producent uit dat de mail vooraf wordt toegezonden en dat hij later mogelijk het oorspronkelijke, identieke bericht ontvangt, dat hij kan negeren;
-   - **Het xlsx-bestand downloaden**: de bestelfiche van de producent, opnieuw gegenereerd op vraag. Het bericht bevat al een downloadlink die 30 dagen geldig is; het bestand toevoegen blijft mogelijk indien u dat verkiest.
+   - **Open mijn postvak**: uw mailprogramma opent met ontvanger, onderwerp en bericht al geschreven. De tekst legt aan de producent uit dat de mail vooraf wordt toegezonden en dat hij later mogelijk het oorspronkelijke, identieke bericht ontvangt, dat hij kan negeren;
+   - **Het xlsx-bestand downloaden**: de bestelfiche van de producent, opnieuw gegenereerd op vraag. De mail van de producent bevat deze zelfde knop al; de link is 30 dagen geldig.
 
 De ontvangststatus van elke mail (verzonden, geleverd, fout...) is zichtbaar in dezelfde lijst.
+
+### Opvolging van de downloads door producenten
+
+Elke download van een bestelfiche via de getekende link wordt geregistreerd:
+
+- in **Aanbiedingen in voorbereiding** verschijnt een **groene stip** naast de naam van elke producent die zijn document al heeft opgehaald (houd de muis erop voor datum en uur). Een ontbrekende stip wijst de producenten aan die u moeten opvolgen: daarvoor is de handmatige herzending hierboven;
+- in het **dashboard** toont de kaart "Downloads van bestelbonnen" per weekdag en per tijdslot van 2 uur het moment van de eerste download van elke producent (rol van 90 dagen). Een piek laat op de avond of in het weekend suggereert om het afsluituur te verplaatsen.
 
 ## Permanences samenvoegen
 

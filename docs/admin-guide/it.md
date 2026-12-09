@@ -228,14 +228,21 @@ Il link di download è valido **30 giorni** e non richiede l'accesso. Se gli ord
 
 ### Reinvio manuale delle e-mail ai produttori
 
-Alla chiusura, ogni produttore della permanenza riceve automaticamente il suo foglio d'ordine (xlsx). Se il servizio di invio e-mail è temporaneamente satura (quota del fornitore superata), le e-mail vengono conservate ma consegnate in ritardo. Per non aspettare:
+Alla chiusura, ogni produttore della permanenza riceve automaticamente un'e-mail con un **pulsante di download** del suo foglio d'ordine: niente più allegato (e-mail più leggere, migliore consegnabilità) e il documento scaricato è sempre aggiornato, rigenerato su richiesta. Se il servizio di invio e-mail è temporaneamente satura (quota del fornitore superata), le e-mail vengono conservate ma consegnate in ritardo. Per non aspettare:
 
 1. Apra **Gestire → Rapporto / liste**, selezioni la permanenza (il pulsante « E-mail ai produttori » compare solo durante la chiusura — passo 2 — o una volta chiusi gli ordini), quindi sulla scheda **Ordini ai produttori** faccia clic su **E-mail ai produttori**: l'elenco delle e-mail di chiusura si apre, già filtrato su questa permanenza.
 2. Ogni riga del produttore offre un **reinvio manuale**:
-   - **Apri nella mia casella di posta**: il suo client di posta si apre con destinatario, oggetto e messaggio già redatti. Il testo spiega al produttore che l'e-mail gli viene inviata in anticipo e che potrebbe ricevere più tardi l'e-mail originale, identica, che potrà ignorare;
-   - **Scarica il file xlsx**: il foglio d'ordine del produttore, rigenerato su richiesta. Il messaggio contiene già un link di download valido 30 giorni; allegare il file resta possibile se lo preferisce.
+   - **Apri la casella**: il suo client di posta si apre con destinatario, oggetto e messaggio già redatti. Il testo spiega al produttore che l'e-mail gli viene inviata in anticipo e che potrebbe ricevere più tardi l'e-mail originale, identica, che potrà ignorare;
+   - **Scarica il file xlsx**: il foglio d'ordine del produttore, rigenerato su richiesta. L'e-mail del produttore contiene già questo stesso pulsante; il link è valido 30 giorni.
 
 Lo stato di ricezione di ogni e-mail (inviata, consegnata, errore…) è visibile nello stesso elenco.
+
+### Tracciamento dei download dei produttori
+
+Ogni download di un foglio d'ordine tramite il link firmato viene registrato:
+
+- in **Offerte in preparazione**, accanto al nome di ogni produttore che ha già ritirato il suo documento compare un **punto verde** (passare sopra con il mouse per data e ora). Un punto assente individua i produttori da sollecitare: a questo serve il reinvio manuale qui sopra;
+- nel **dashboard**, la scheda "Download dei fogli d'ordine" mostra, per giorno della settimana e fascia di 2 ore, il momento del primo download di ogni produttore (90 giorni scorrevoli). Un picco a tarda sera o nel fine settimana suggerisce di spostare l'ora di chiusura.
 
 ## Unire le permanenze
 

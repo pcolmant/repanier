@@ -36,7 +36,8 @@
           <li><a href="#parametres">Parameters</a></li>
           <li><a href="#permanences">Permanences / offers</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Order lists (xlsx)</a></li>
-          <li class="ms-3"><a href="#renvoi-mails-producteurs">Manual resend of the producer mails</a></li>
+          <li class="ms-3"><a href="#renvoi-mails-producteurs">Manual resend of the producer mails</a>
+          <li class="ms-3"><a href="#suivi-telechargements-producteurs">Producer download tracking</a></li></li>
           <li><a href="#sondages">Polls / decisions</a></li>
           <li><a href="#producteurs">Producers</a></li>
           <li><a href="#produits">Products and product types</a></li>
@@ -335,17 +336,23 @@
         <p>The download link is valid for <strong>30 days</strong> and needs no sign in. If the orders reopen or the permanence is cancelled, the stored list is no longer served: it is regenerated at the next closing.</p>
 
         <h3 id="renvoi-mails-producteurs">Manual resend of the producer mails</h3>
-        <p>At closing, each producer of the permanence automatically receives his order sheet (xlsx). If the mail delivery service is temporarily saturated (provider quota exceeded), the mails are kept but delivered late. To avoid waiting:</p>
+        <p>At closing, each producer of the permanence automatically receives an email with a <strong>download button</strong> for his order sheet: no more attachment (lighter mails, better deliverability), and the downloaded file is always up to date, regenerated on demand. If the mail delivery service is temporarily saturated (provider quota exceeded), the mails are kept but delivered late. To avoid waiting:</p>
         <ol>
           <li>Open <strong>Manage &gt; Report / lists</strong>, select the permanence (the "Producer mails" button only appears while the orders are being closed — step 2 — or once they are closed), then on the <strong>Producer orders</strong> card click <strong>Producer mails</strong>: the closing mail list opens, already filtered on that permanence.</li>
           <li>Each producer row offers a <strong>manual resend</strong>:
             <ul>
-              <li><strong>Open in my mailbox</strong>: your mail client opens with the recipient, subject and message already written. The text tells the producer that the mail is sent ahead of time and that he may later receive the original, identical mail, which he can ignore;</li>
-              <li><strong>Download the xlsx</strong>: the producer's order sheet, regenerated on demand. The message already contains a download link valid for 30&nbsp;days; attaching the file is still possible if you prefer.</li>
+              <li><strong>Open my mailbox</strong>: your mail client opens with the recipient, subject and message already written. The text tells the producer that the mail is sent ahead of time and that he may later receive the original, identical mail, which he can ignore;</li>
+              <li><strong>Download the xlsx</strong>: the producer's order sheet, regenerated on demand. The producer's email already carries this very button; the link is valid for 30&nbsp;days.</li>
             </ul>
           </li>
         </ol>
         <p>The delivery status of each mail (sent, delivered, error…) is visible in the same list.</p>
+      <h3 id="suivi-telechargements-producteurs">Producer download tracking</h3>
+        <p>Every download of an order sheet through the signed link is recorded:</p>
+        <ul>
+          <li>in <strong>Offers in preparation</strong>, a <strong>green dot</strong> appears next to the name of each producer who fetched his document (hover it to see the date and time). A missing dot flags the producers to remind: the manual resend above is made for that;</li>
+          <li>in the <strong>dashboard</strong>, the "Producer order downloads" card shows, by weekday and 2-hour slot, when each producer downloaded his sheet for the first time (rolling 90&nbsp;days). A late-evening or weekend peak suggests moving the closing time.</li>
+        </ul>
       </section>
 
       <section id="fusion" class="mb-5">

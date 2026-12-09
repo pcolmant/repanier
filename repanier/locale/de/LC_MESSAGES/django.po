@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 08:33+0100\n"
+"POT-Creation-Date: 2026-12-09 08:37+0100\n"
 "PO-Revision-Date: 2026-12-04 11:24+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
@@ -117,7 +117,7 @@ msgstr "Nur erfasst"
 
 #: admin/admin_filter.py:40 admin/admin_filter.py:74 admin/admin_filter.py:102
 #: models/deliveryboard.py:32 models/invoice.py:36 models/permanence.py:87
-#: models/permanence.py:1809
+#: models/permanence.py:1829
 #: templates/repanier/admin/accounting_exports.html:157
 #: templates/repanier/admin/accounting_exports.html:197
 #: xlsx/xlsx_accounting_exports.py:253 xlsx/xlsx_accounting_exports.py:304
@@ -195,7 +195,8 @@ msgstr "Kunde"
 #: admin/purchase.py:306 models/bankaccount.py:31 models/bankaccount.py:434
 #: models/emaillog.py:49 models/invoice.py:767 models/invoice.py:895
 #: models/item.py:24 models/producer.py:436 models/producer.py:465
-#: models/purchase.py:65 templates/admin/repanier/product/change_list.html:34
+#: models/producer_download.py:20 models/purchase.py:65
+#: templates/admin/repanier/product/change_list.html:34
 #: templates/repanier/admin/accounting_exports.html:157
 #: templates/repanier/admin/accounting_exports.html:184
 #: templates/repanier/admin/accounting_exports.html:211
@@ -637,7 +638,7 @@ msgstr "Von den Produzenten beanspruchter Betrag"
 #: admin/group.py:160 admin/group.py:161
 #: templates/repanier/admin/closing_adjust_oob.html:9
 #: templates/repanier/admin/confirm_invoice.html:215
-#: templates/repanier/dashboard.html:100 templates/repanier/who_is_who.html:28
+#: templates/repanier/dashboard.html:108 templates/repanier/who_is_who.html:28
 msgid "Members"
 msgstr "Mitglieder"
 
@@ -710,7 +711,7 @@ msgid "Action performed."
 msgstr "Aktion durchgeführt."
 
 #: admin/permanence_done.py:472 admin/permanence_done.py:1843
-#: admin/permanence_done.py:1912 models/permanence.py:1886
+#: admin/permanence_done.py:1912 models/permanence.py:1906
 msgid "Offers in payment"
 msgstr "Angebot in Zahlung"
 
@@ -935,7 +936,7 @@ msgstr "Die Verteilung ist zurück im Status \"Geplant\"."
 #: admin/permanence_in_preparation.py:627
 #: admin/permanence_in_preparation.py:662
 #: admin/permanence_in_preparation.py:698 cms_toolbar.py:171
-#: models/permanence.py:1879
+#: models/permanence.py:1899
 #: templates/repanier/admin/confirm_cancel_permanence.html:8
 #: templates/repanier/admin/confirm_close_order.html:8
 #: templates/repanier/admin/confirm_generate_permanence.html:13
@@ -1456,7 +1457,7 @@ msgstr "Dashboard"
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: cms_toolbar.py:112 models/permanence.py:566
+#: cms_toolbar.py:112 models/permanence.py:586
 msgid "Tasks"
 msgstr "Aufgaben"
 
@@ -1872,11 +1873,11 @@ msgstr ""
 "Manuelle Bewegung: Gruppeneinnahme. Kein Mitglied/Produzent, nur Einzahlung, "
 "keine Geschäftsrechnung."
 
-#: const.py:306 models/emaillog.py:41 models/purchase.py:245
-#: templates/repanier/admin/accounting_exports.html:157
+#: const.py:306 models/emaillog.py:41 models/producer_download.py:14
+#: models/purchase.py:245 templates/repanier/admin/accounting_exports.html:157
 #: templates/repanier/admin/accounting_exports.html:197
 #: templates/repanier/admin/accounting_exports.html:211
-#: templates/repanier/dashboard.html:61 views/accounting_exports_view.py:205
+#: templates/repanier/dashboard.html:69 views/accounting_exports_view.py:205
 #: views/accounting_exports_view.py:556 views/accounting_exports_view.py:567
 #: views/accounting_exports_view.py:584 views/accounting_exports_view.py:595
 #: views/accounting_exports_view.py:619 views/accounting_exports_view.py:649
@@ -1898,7 +1899,7 @@ msgid "Delivery"
 msgstr "Lieferung"
 
 #: const.py:309 email/email_order.py:37 models/poll.py:66
-#: views/btn_confirm_order_ajax.py:38 views/permanence_exports_view.py:117
+#: views/btn_confirm_order_ajax.py:38 views/permanence_exports_view.py:126
 msgid "Order"
 msgstr "Bestellung"
 
@@ -2923,7 +2924,7 @@ msgstr "Vorheriger Saldo"
 msgid "Accounted for incl. VAT"
 msgstr "Gebucht inkl. MwSt"
 
-#: models/invoice.py:49 models/permanence.py:420 models/permanence.py:445
+#: models/invoice.py:49 models/permanence.py:440 models/permanence.py:465
 msgid "Total amount"
 msgstr "Gesamtbetrag inkl. MwSt"
 
@@ -3313,57 +3314,61 @@ msgstr ""
 msgid "Offers from"
 msgstr "Angebot von"
 
-#: models/permanence.py:342
+#: models/permanence.py:270
+msgid "Downloaded on {}"
+msgstr "Heruntergeladen am {}"
+
+#: models/permanence.py:362
 msgid "Orders from"
 msgstr "Bestellungen von"
 
-#: models/permanence.py:356
+#: models/permanence.py:376
 msgid "Edit purchases"
 msgstr "Die Verkäufe bearbeiten"
 
-#: models/permanence.py:495
+#: models/permanence.py:515
 msgid "Purchases by"
 msgstr "Einkäufe von"
 
-#: models/permanence.py:503 models/permanence.py:506
+#: models/permanence.py:523 models/permanence.py:526
 msgid "Manage purchases"
 msgstr "Verwaltung der Einkäufe"
 
-#: models/permanence.py:1477
+#: models/permanence.py:1497
 #, python-format
 msgid "Delivery %(current_site)s - %(permanence)s. Thanks!"
 msgstr "Lieferung %(current_site)s - %(permanence)s. Danke!"
 
-#: models/permanence.py:1484
+#: models/permanence.py:1504
 #, python-format
 msgid ""
 "Deliveries %(current_site)s - up to the %(permanence)s (included). Thanks!"
 msgstr ""
 "Lieferungen %(current_site)s - bis einschließlich der %(permanence)s. Danke!"
 
-#: models/permanence.py:1507
+#: models/permanence.py:1527
 #, python-format
 msgid "Correction %(producer)s"
 msgstr "Korrektur %(producer)s"
 
-#: models/permanence.py:1755
+#: models/permanence.py:1775
 msgid "Error, call helpdesk"
 msgstr "Fehler: kontaktieren Sie Ihren Helpdesk"
 
-#: models/permanence.py:1791
+#: models/permanence.py:1811
 #, python-brace-format
 msgid "Opening mail scheduled for {datetime}"
 msgstr "Eröffnungsmail geplant für {datetime}"
 
-#: models/permanence.py:1827
+#: models/permanence.py:1847
 msgid "Sales"
 msgstr "Verkäufe"
 
-#: models/permanence.py:1878
+#: models/permanence.py:1898
 msgid "Offer in preparation"
 msgstr "Angebot in Vorbereitung"
 
-#: models/permanence.py:1885
+#: models/permanence.py:1905
 msgid "Offer in payment"
 msgstr "Angebot in Zahlung"
 
@@ -3602,6 +3607,18 @@ msgstr "PRODUZENT"
 #: xlsx/xlsx_order_producer.py:521 xlsx/xlsx_order_producer.py:548
 msgid "excl. VAT"
 msgstr "ohne MwSt"
+
+#: models/producer_download.py:25
+msgid "Downloaded at"
+msgstr "Heruntergeladen am"
+
+#: models/producer_download.py:31
+msgid "Producer download event"
+msgstr "Download eines Produzenten"
+
+#: models/producer_download.py:32
+msgid "Producer download events"
+msgstr "Downloads von Produzenten"
 
 #: models/product.py:28
 msgid "Offer_description"
@@ -4422,21 +4439,21 @@ msgstr ""
 "prüfen, bevor gehandelt wird."
 
 #: templates/repanier/_group_status_block.html:30
-#: templates/repanier/_group_status_block.html:33 views/dashboard_view.py:364
+#: templates/repanier/_group_status_block.html:33 views/dashboard_view.py:416
 msgid "Last bank total recorded in Repanier."
 msgstr "Zuletzt in Repanier erfasster Bank-Gesamtbetrag."
 
-#: templates/repanier/_group_status_block.html:31 views/dashboard_view.py:361
+#: templates/repanier/_group_status_block.html:31 views/dashboard_view.py:413
 msgid "Bank balance (anchor)"
 msgstr "Bank-Saldo (Anker)"
 
 #: templates/repanier/_group_status_block.html:36
-#: templates/repanier/_group_status_block.html:39 views/dashboard_view.py:373
+#: templates/repanier/_group_status_block.html:39 views/dashboard_view.py:425
 msgid "Estimated group amount minus customer purchases not yet invoiced."
 msgstr ""
 "Geschätzter Gruppenbetrag minus noch nicht abgerechnete Verbrauchereinkäufe."
 
-#: templates/repanier/_group_status_block.html:37 views/dashboard_view.py:370
+#: templates/repanier/_group_status_block.html:37 views/dashboard_view.py:422
 msgid "Projection after invoicing (cautious)"
 msgstr "Prognose nach Abrechnung (vorsichtig)"
 
@@ -5130,11 +5147,11 @@ msgstr "Einkäufe anderer Mitglieder"
 msgid "Previous balance on"
 msgstr "Vorheriger Kontostand am"
 
-#: templates/repanier/dashboard.html:35 views/dashboard_view.py:503
+#: templates/repanier/dashboard.html:43 views/dashboard_view.py:555
 msgid "Coordinator dashboard"
 msgstr "Koordinator-Dashboard"
 
-#: templates/repanier/dashboard.html:36
+#: templates/repanier/dashboard.html:44
 msgid ""
 "A quick overview of financial, member and group dynamics alerts. Each card "
 "links to a targeted list or action."
@@ -5142,35 +5159,35 @@ msgstr ""
 "Ein schneller Überblick über Finanz-, Mitglieder- und Gruppendynamik-"
 "Warnungen. Jede Karte führt zu einer gezielten Liste oder Aktion."
 
-#: templates/repanier/dashboard.html:39
+#: templates/repanier/dashboard.html:47
 msgid "Priority alerts"
 msgstr "Prioritätswarnungen"
 
-#: templates/repanier/dashboard.html:50
+#: templates/repanier/dashboard.html:58
 msgid "No priority alerts detected."
 msgstr "Keine Prioritätswarnungen erkannt."
 
-#: templates/repanier/dashboard.html:57
+#: templates/repanier/dashboard.html:65
 msgid "Understaffed upcoming permanences"
 msgstr "Kommende unterbesetzte Permanenzen"
 
-#: templates/repanier/dashboard.html:62
+#: templates/repanier/dashboard.html:70
 msgid "Task roles without assignee"
 msgstr "Aufgaben/Rollen ohne Zuweisung"
 
-#: templates/repanier/dashboard.html:63
+#: templates/repanier/dashboard.html:71
 msgid "Action"
 msgstr "Aktion"
 
-#: templates/repanier/dashboard.html:75
+#: templates/repanier/dashboard.html:83
 msgid "Go to management screen"
 msgstr "Zum Verwaltungsbildschirm gehen"
 
-#: templates/repanier/dashboard.html:84
+#: templates/repanier/dashboard.html:92
 msgid "Finances"
 msgstr "Finanzen"
 
-#: templates/repanier/dashboard.html:85
+#: templates/repanier/dashboard.html:93
 msgid ""
 "Visible to authorized accounting roles. Amounts and balances are indicators; "
 "verify details before taking action."
@@ -5178,9 +5195,32 @@ msgstr ""
 "Nur für berechtigte Buchhaltungsrollen sichtbar. Beträge und Salden sind "
 "Indikatoren; Details vor Maßnahmen prüfen."
 
-#: templates/repanier/dashboard.html:113
+#: templates/repanier/dashboard.html:121
 msgid "Group dynamics"
 msgstr "Gruppendynamik"
+
+#: templates/repanier/dashboard.html:135
+msgid "Producer order downloads"
+msgstr "Downloads der Bestelllisten"
+
+#: templates/repanier/dashboard.html:136
+msgid ""
+"First download of each producer order sheet, by weekday and time slot. A hot "
+"spot late in the day or on the weekend may mean the closing should be moved."
+msgstr "Erster Download jeder Bestellliste, nach Wochentag und Zeitfenster. Ein Höhepunkt am späten Abend oder am Wochenende kann bedeuten, dass der Bestellschluss verschoben werden sollte."
+
+#: templates/repanier/dashboard.html:143
+msgid "downloads"
+msgstr "Downloads"
+
+#: templates/repanier/dashboard.html:146
+#, python-format
+msgid "%(total)s first download(s) recorded in the last %(days)s days."
+msgstr "%(total)s erster Download(s) in den letzten %(days)s Tagen erfasst."
+
+#: templates/repanier/dashboard.html:148
+msgid "No download recorded yet."
+msgstr "Noch kein Download erfasst."
 
 #: templates/repanier/email/poll_invitation.html:4
 msgid "Friendly reminder: we haven't received your response yet."
@@ -6339,73 +6379,73 @@ msgstr "Buchhaltungsbericht"
 msgid "No customer associated with this invoice."
 msgstr "Kein Kunde mit dieser Rechnung verbunden."
 
-#: views/dashboard_view.py:200
+#: views/dashboard_view.py:252
 msgid "Active members"
 msgstr "Aktive Mitglieder"
 
-#: views/dashboard_view.py:202
+#: views/dashboard_view.py:254
 msgid ""
 "Active, non-anonymized customers excluding the buying group representative."
 msgstr "Aktive, nicht anonymisierte Kunden ohne Vertreter der Einkaufsgruppe."
 
-#: views/dashboard_view.py:207
+#: views/dashboard_view.py:259
 msgid "Never logged in"
 msgstr "Nie angemeldet"
 
-#: views/dashboard_view.py:209
+#: views/dashboard_view.py:261
 msgid "Active members whose user account has never logged in."
 msgstr "Aktive Mitglieder, deren Benutzerkonto sich nie angemeldet hat."
 
-#: views/dashboard_view.py:214
+#: views/dashboard_view.py:266
 msgid "No login in 90 days"
 msgstr "Keine Anmeldung seit 90 Tagen"
 
-#: views/dashboard_view.py:216
+#: views/dashboard_view.py:268
 msgid "Active members whose last login is older than 90 days."
 msgstr ""
 "Aktive Mitglieder, deren letzte Anmeldung mehr als 90 Tage zurückliegt."
 
-#: views/dashboard_view.py:221
+#: views/dashboard_view.py:273
 msgid "Invalid email / bounce"
 msgstr "Ungültige E-Mail / Bounce"
 
-#: views/dashboard_view.py:223
+#: views/dashboard_view.py:275
 msgid "Customers marked with an invalid email address."
 msgstr "Kunden, die mit einer ungültigen E-Mail-Adresse markiert sind."
 
-#: views/dashboard_view.py:228
+#: views/dashboard_view.py:280
 msgid "No recent order (60 days)"
 msgstr "Keine aktuelle Bestellung (60 Tage)"
 
-#: views/dashboard_view.py:230
+#: views/dashboard_view.py:282
 msgid ""
 "Active members who may order but have no confirmed order in the last 60 days."
 msgstr ""
 "Aktive bestellberechtigte Mitglieder ohne bestätigte Bestellung in den "
 "letzten 60 Tagen."
 
-#: views/dashboard_view.py:235
+#: views/dashboard_view.py:287
 msgid "Expired membership fee"
 msgstr "Abgelaufener Mitgliedsbeitrag"
 
-#: views/dashboard_view.py:237
+#: views/dashboard_view.py:289
 msgid "Members whose membership fee validity date is in the past."
 msgstr "Mitglieder, deren Mitgliedsbeitrags-Gültigkeit abgelaufen ist."
 
-#: views/dashboard_view.py:242 views/dashboard_view.py:481
+#: views/dashboard_view.py:294 views/dashboard_view.py:533
 msgid "Recent signups (30 days)"
 msgstr "Neue Anmeldungen (30 Tage)"
 
-#: views/dashboard_view.py:244
+#: views/dashboard_view.py:296
 msgid "Members whose user account was created in the last 30 days."
 msgstr ""
 "Mitglieder, deren Benutzerkonto in den letzten 30 Tagen erstellt wurde."
 
-#: views/dashboard_view.py:349
+#: views/dashboard_view.py:401
 msgid "How to read these numbers"
 msgstr "So lesen Sie diese Zahlen"
 
-#: views/dashboard_view.py:351
+#: views/dashboard_view.py:403
 #, fuzzy
 #| msgid ""
 #| "Take the snapshot at the same cut-off: after invoicing, when all bank "
@@ -6417,14 +6457,14 @@ msgstr ""
 "Erstellen Sie die Momentaufnahme zum gleichen Stichtag: nach der Abrechnung, "
 "wenn alle Bankbewegungen bis zu diesem Datum erfasst sind."
 
-#: views/dashboard_view.py:352
+#: views/dashboard_view.py:404
 #, fuzzy
 #| msgid ""
 #| "Bank balance (anchor): last recorded bank total at that cut-off date."
 msgid "Bank balance (anchor) = last recorded bank total at the cut-off date."
 msgstr "Bank-Saldo (Anker): zuletzt erfasster Bank-Gesamtbetrag zum Stichtag."
 
-#: views/dashboard_view.py:353
+#: views/dashboard_view.py:405
 #, fuzzy
 #| msgid ""
 #| "Members balance total: sum of all member balances (positive = the group "
@@ -6436,7 +6476,7 @@ msgstr ""
 "Summe der Mitgliedersalden: Summe aller Mitgliedersalden (positiv = die "
 "Gruppe schuldet dem Mitglied; negativ = das Mitglied schuldet der Gruppe)."
 
-#: views/dashboard_view.py:354
+#: views/dashboard_view.py:406
 #, fuzzy
 #| msgid ""
 #| "Estimated group amount = bank balance (anchor) - members balance total. "
@@ -6451,7 +6491,7 @@ msgstr ""
 "Dies ist die Referenzvereinbarung der Gruppe, wenn dieselbe Stichtagsregel "
 "konsequent angewendet wird."
 
-#: views/dashboard_view.py:355
+#: views/dashboard_view.py:407
 #, fuzzy
 #| msgid ""
 #| "Purchases not yet invoiced are pending/future and are not included in "
@@ -6462,60 +6502,60 @@ msgstr ""
 "Noch nicht abgerechnete Einkäufe sind offen/zukünftig und nicht in dieser "
 "Momentaufnahme enthalten."
 
-#: views/dashboard_view.py:379 views/dashboard_view.py:419
+#: views/dashboard_view.py:431 views/dashboard_view.py:471
 msgid "Debtor members"
 msgstr "Schuldner-Mitglieder"
 
-#: views/dashboard_view.py:381
+#: views/dashboard_view.py:433
 msgid "Active members with a negative balance (they owe the group)."
 msgstr "Aktive Mitglieder mit negativem Saldo (sie schulden der Gruppe)."
 
-#: views/dashboard_view.py:386
+#: views/dashboard_view.py:438
 msgid "Producers to pay"
 msgstr "Zu zahlende Erzeuger"
 
-#: views/dashboard_view.py:388
+#: views/dashboard_view.py:440
 msgid ""
 "Active producers with a negative recorded balance (amount due to producer)."
 msgstr ""
 "Aktive Erzeuger mit negativem erfasstem Saldo (an den Erzeuger geschuldeter "
 "Betrag)."
 
-#: views/dashboard_view.py:393
+#: views/dashboard_view.py:445
 msgid "Membership fees expired"
 msgstr "Abgelaufene Mitgliedsbeiträge"
 
-#: views/dashboard_view.py:395
+#: views/dashboard_view.py:447
 msgid "Members whose membership fee validity has expired."
 msgstr "Mitglieder, deren Mitgliedsbeitrag abgelaufen ist."
 
-#: views/dashboard_view.py:400
+#: views/dashboard_view.py:452
 msgid "Membership fees expiring (30 days)"
 msgstr "In 30 Tagen ablaufende Mitgliedsbeiträge"
 
-#: views/dashboard_view.py:402
+#: views/dashboard_view.py:454
 msgid "Members whose membership fee expires within 30 days."
 msgstr "Mitglieder, deren Mitgliedsbeitrag innerhalb von 30 Tagen abläuft."
 
-#: views/dashboard_view.py:407
+#: views/dashboard_view.py:459
 msgid "Permanences to close/invoice"
 msgstr "Zu schließende/abzurechnende Permanenzen"
 
-#: views/dashboard_view.py:409
+#: views/dashboard_view.py:461
 msgid "Permanences waiting for send/close/invoice steps."
 msgstr "Permanenzen, die auf Senden/Schließen/Abrechnung warten."
 
-#: views/dashboard_view.py:421
+#: views/dashboard_view.py:473
 msgid ""
 "Active members with a negative balance (visible only with accounting access)."
 msgstr ""
 "Aktive Mitglieder mit negativem Saldo (nur mit Buchhaltungszugang sichtbar)."
 
-#: views/dashboard_view.py:467
+#: views/dashboard_view.py:519
 msgid "Upcoming task registrations"
 msgstr "Anstehende Aufgabenanmeldungen"
 
-#: views/dashboard_view.py:469
+#: views/dashboard_view.py:521
 msgid ""
 "Filled task roles / roles with at least one assignment in the next 5 "
 "upcoming permanences. Roles with no assignee are considered understaffed."
@@ -6523,21 +6563,21 @@ msgstr ""
 "Besetzte Aufgabenrollen / Rollen mit mindestens einer Zuweisung in den "
 "nächsten 5 Permanenzen. Rollen ohne Zuweisung gelten als unterbesetzt."
 
-#: views/dashboard_view.py:474
+#: views/dashboard_view.py:526
 msgid "Next understaffed permanence"
 msgstr "Nächste unterbesetzte Permanenz"
 
-#: views/dashboard_view.py:475 views/dashboard_view.py:491 xlsx/xlsx_poll.py:41
+#: views/dashboard_view.py:527 views/dashboard_view.py:543 xlsx/xlsx_poll.py:41
 msgid "None"
 msgstr "Keine"
 
-#: views/dashboard_view.py:476
+#: views/dashboard_view.py:528
 msgid ""
 "Next upcoming permanence with at least one task role having no assignee."
 msgstr ""
 "Nächste kommende Permanenz mit mindestens einer Aufgabenrolle ohne Zuweisung."
 
-#: views/dashboard_view.py:483
+#: views/dashboard_view.py:535
 msgid "New member accounts created in the last 30 days."
 msgstr "Neue Mitgliederkonten, die in den letzten 30 Tagen erstellt wurden."
 

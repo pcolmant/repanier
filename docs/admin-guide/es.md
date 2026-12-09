@@ -230,14 +230,21 @@ El enlace de descarga es válido durante **30 días** y no requiere iniciar sesi
 
 ### Reenvío manual de los correos a los productores
 
-En el cierre, cada productor de la permanencia recibe automáticamente su hoja de pedido (xlsx). Si el servicio de envío de correos está temporalmente saturado (cuota del proveedor superada), los correos se conservan pero se entregan con retraso. Para no esperar:
+En el cierre, cada productor de la permanencia recibe automáticamente un correo con un **botón de descarga** de su hoja de pedido: sin adjunto (correos más ligeros, mejor entregabilidad) y el documento descargado siempre está actualizado, regenerado a petición. Si el servicio de envío de correos está temporalmente saturado (cuota del proveedor superada), los correos se conservan pero se entregan con retraso. Para no esperar:
 
 1. Abra **Gestionar → Informe / listas**, seleccione la permanencia (el botón « Correos a los productores » solo aparece durante el cierre — paso 2 — o una vez cerrados los pedidos) y, en la tarjeta **Pedidos a productores**, haga clic en **Correos a los productores**: la lista de correos de cierre se abre, ya filtrada para esa permanencia.
 2. Cada línea de productor ofrece un **reenvío manual**:
-   - **Abrir en mi correo**: su cliente de correo se abre con el destinatario, el asunto y el mensaje ya redactados. El texto explica al productor que el correo se le envía por adelantado y que quizá reciba más tarde el correo original, idéntico, que podrá ignorar;
-   - **Descargar el archivo xlsx**: la hoja de pedido del productor, regenerada a petición. El mensaje ya contiene un enlace de descarga válido durante 30 días; adjuntar el archivo sigue siendo posible si lo prefiere.
+   - **Abrir mi correo**: su cliente de correo se abre con el destinatario, el asunto y el mensaje ya redactados. El texto explica al productor que el correo se le envía por adelantado y que quizá reciba más tarde el correo original, idéntico, que podrá ignorar;
+   - **Descargar el archivo xlsx**: la hoja de pedido del productor, regenerada a petición. El correo del productor ya contiene este mismo botón; el enlace es válido durante 30 días.
 
 El estado de recepción de cada correo (enviado, entregado, error…) es visible en la misma lista.
+
+### Seguimiento de las descargas de los productores
+
+Cada descarga de una hoja de pedido mediante el enlace firmado queda registrada:
+
+- en **Ofertas en preparación**, un **punto verde** aparece junto al nombre de cada productor que ya recuperó su documento (pase el ratón para ver la fecha y la hora). La ausencia de punto identifica a los productores que hay que recordar: para eso sirve el reenvío manual de arriba;
+- en el **panel**, la tarjeta "Descargas de las hojas de pedido" muestra, por día de la semana y franja de 2 horas, el momento de la primera descarga de cada productor (90 días rodantes). Un pico a última hora o el fin de semana sugiere retrasar la hora de cierre.
 
 ## Fusionar permanencias
 

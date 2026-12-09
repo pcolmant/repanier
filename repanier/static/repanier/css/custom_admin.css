@@ -56,6 +56,18 @@ div.repanier-button-row {
     /*align-items: baseline;*/
 }
 
+/* Green dot next to a producer name in the offers in preparation
+   screen: his order sheet has been downloaded through the signed
+   link of his closing mail. */
+span.producer-download-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #198754;
+    vertical-align: middle;
+}
+
 a.repanier-a-info:link, a.repanier-a-info:link:visited {
     background-color: var(--info-background-color);
     color: var(--info-text-color);

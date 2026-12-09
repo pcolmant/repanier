@@ -230,14 +230,21 @@ The download link is valid for **30 days** and needs no sign in. If the orders r
 
 ### Manual resend of the producer mails
 
-At closing, each producer of the permanence automatically receives his order sheet (xlsx). If the mail delivery service is temporarily saturated (provider quota exceeded), the mails are kept but delivered late. To avoid waiting:
+At closing, each producer of the permanence automatically receives an email with a **download button** for his order sheet: no more attachment (lighter mails, better deliverability), and the downloaded file is always up to date, regenerated on demand. If the mail delivery service is temporarily saturated (provider quota exceeded), the mails are kept but delivered late. To avoid waiting:
 
 1. Open **Manage → Report / lists**, select the permanence (the "Producer mails" button only appears while the orders are being closed — step 2 — or once they are closed), then on the **Producer orders** card click **Producer mails**: the closing mail list opens, already filtered on that permanence.
 2. Each producer row offers a **manual resend**:
-   - **Open in my mailbox**: your mail client opens with the recipient, subject and message already written. The text tells the producer that the mail is sent ahead of time and that he may later receive the original, identical mail, which he can ignore;
-   - **Download the xlsx**: the producer's order sheet, regenerated on demand. The message already contains a download link valid for 30 days; attaching the file is still possible if you prefer.
+   - **Open my mailbox**: your mail client opens with the recipient, subject and message already written. The text tells the producer that the mail is sent ahead of time and that he may later receive the original, identical mail, which he can ignore;
+   - **Download the xlsx**: the producer's order sheet, regenerated on demand. The producer's email already carries this very button; the link is valid for 30 days.
 
 The delivery status of each mail (sent, delivered, error…) is visible in the same list.
+
+### Producer download tracking
+
+Every download of an order sheet through the signed link is recorded:
+
+- in **Offers in preparation**, a **green dot** appears next to the name of each producer who fetched his document (hover it to see the date and time). A missing dot flags the producers to remind: the manual resend above is made for that;
+- in the **dashboard**, the "Producer order downloads" card shows, by weekday and 2-hour slot, when each producer downloaded his sheet for the first time (rolling 90 days). A late-evening or weekend peak suggests moving the closing time.
 
 ## Merging permanences
 

@@ -35,7 +35,8 @@
           <li><a href="#passeport">Passaporto Repanier</a></li>
           <li><a href="#permanences">Permanenze / offerte</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Liste degli ordini (xlsx)</a></li>
-          <li class="ms-3"><a href="#renvoi-mails-producteurs">Reinvio manuale delle e-mail ai produttori</a></li>
+          <li class="ms-3"><a href="#renvoi-mails-producteurs">Reinvio manuale delle e-mail ai produttori</a>
+          <li class="ms-3"><a href="#suivi-telechargements-producteurs">Tracciamento dei download</a></li></li>
           <li><a href="#produits">Prodotti e tipi di prodotto</a></li>
           <li><a href="#producteurs">Produttori</a></li>
           <li><a href="#exports">Report / elenchi</a></li>
@@ -309,17 +310,23 @@
         <p>Il link di download è valido <strong>30&nbsp;giorni</strong> e non richiede l'accesso. Se gli ordini vengono riaperti o la permanenza annullata, la lista memorizzata non viene più servita: viene rigenerata alla prossima chiusura.</p>
 
         <h3 id="renvoi-mails-producteurs">Reinvio manuale delle e-mail ai produttori</h3>
-        <p>Alla chiusura, ogni produttore della permanenza riceve automaticamente il suo foglio d'ordine (xlsx). Se il servizio di invio e-mail è temporaneamente satura (quota del fornitore superata), le e-mail vengono conservate ma consegnate in ritardo. Per non aspettare:</p>
+        <p>Alla chiusura, ogni produttore della permanenza riceve automaticamente un'e-mail con un <strong>pulsante di download</strong> del suo foglio d'ordine: niente più allegato (e-mail più leggere, migliore consegnabilità) e il documento scaricato è sempre aggiornato, rigenerato su richiesta. Se il servizio di invio e-mail è temporaneamente satura (quota del fornitore superata), le e-mail vengono conservate ma consegnate in ritardo. Per non aspettare:</p>
         <ol>
           <li>Apra <strong>Gestire &gt; Rapporto / liste</strong>, selezioni la permanenza (il pulsante «&nbsp;E-mail ai produttori&nbsp;» compare solo durante la chiusura — passo 2 — o una volta chiusi gli ordini), quindi sulla scheda <strong>Ordini ai produttori</strong> faccia clic su <strong>E-mail ai produttori</strong>: l'elenco delle e-mail di chiusura si apre, già filtrato su questa permanenza.</li>
           <li>Ogni riga del produttore offre un <strong>reinvio manuale</strong>:
             <ul>
-              <li><strong>Apri nella mia casella di posta</strong>: il suo client di posta si apre con destinatario, oggetto e messaggio già redatti. Il testo spiega al produttore che l'e-mail gli viene inviata in anticipo e che potrebbe ricevere più tardi l'e-mail originale, identica, che potrà ignorare;</li>
-              <li><strong>Scarica il file xlsx</strong>: il foglio d'ordine del produttore, rigenerato su richiesta. Il messaggio contiene già un link di download valido 30&nbsp;giorni; allegare il file resta possibile se lo preferisce.</li>
+              <li><strong>Apri la casella</strong>: il suo client di posta si apre con destinatario, oggetto e messaggio già redatti. Il testo spiega al produttore che l'e-mail gli viene inviata in anticipo e che potrebbe ricevere più tardi l'e-mail originale, identica, che potrà ignorare;</li>
+              <li><strong>Scarica il file xlsx</strong>: il foglio d'ordine del produttore, rigenerato su richiesta. L'e-mail del produttore contiene già questo stesso pulsante; il link è valido 30&nbsp;giorni.</li>
             </ul>
           </li>
         </ol>
         <p>Lo stato di ricezione di ogni e-mail (inviata, consegnata, errore…) è visibile nello stesso elenco.</p>
+      <h3 id="suivi-telechargements-producteurs">Tracciamento dei download dei produttori</h3>
+        <p>Ogni download di un foglio d'ordine tramite il link firmato viene registrato:</p>
+        <ul>
+          <li>in <strong>Offerte in preparazione</strong>, accanto al nome di ogni produttore che ha già ritirato il suo documento compare un <strong>punto verde</strong> (passare sopra con il mouse per data e ora). Un punto assente individua i produttori da sollecitare: a questo serve il reinvio manuale qui sopra;</li>
+          <li>nel <strong>dashboard</strong>, la scheda «&nbsp;Download dei fogli d'ordine&nbsp;» mostra, per giorno della settimana e fascia di 2&nbsp;ore, il momento del primo download di ogni produttore (90&nbsp;giorni scorrevoli). Un picco a tarda sera o nel fine settimana suggerisce di spostare l'ora di chiusura.</li>
+        </ul>
       </section>
 
       <section id="fusion" class="mb-5">

@@ -40,7 +40,8 @@
           <li><a href="#passeport">Pasaporte Repanier</a></li>
           <li><a href="#permanences">Permanencias / ofertas</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Listas de pedidos (xlsx)</a></li>
-          <li class="ms-3"><a href="#renvoi-mails-producteurs">Reenvío manual de los correos a los productores</a></li>
+          <li class="ms-3"><a href="#renvoi-mails-producteurs">Reenvío manual de los correos a los productores</a>
+          <li class="ms-3"><a href="#suivi-telechargements-producteurs">Seguimiento de descargas</a></li></li>
           <li><a href="#producteurs">Productores</a></li>
           <li><a href="#produits">Productos y tipos de producto</a></li>
           <li><a href="#modes">Tres casos de uso</a></li>
@@ -335,17 +336,23 @@
         <p>El enlace de descarga es válido durante <strong>30&nbsp;días</strong> y no requiere iniciar sesión. Si los pedidos se reabren o la permanencia se anula, la lista almacenada deja de servirse: se vuelve a generar en el próximo cierre.</p>
 
         <h3 id="renvoi-mails-producteurs">Reenvío manual de los correos a los productores</h3>
-        <p>En el cierre, cada productor de la permanencia recibe automáticamente su hoja de pedido (xlsx). Si el servicio de envío de correos está temporalmente saturado (cuota del proveedor superada), los correos se conservan pero se entregan con retraso. Para no esperar:</p>
+        <p>En el cierre, cada productor de la permanencia recibe automáticamente un correo con un <strong>botón de descarga</strong> de su hoja de pedido: sin adjunto (correos más ligeros, mejor entregabilidad) y el documento descargado siempre está actualizado, regenerado a petición. Si el servicio de envío de correos está temporalmente saturado (cuota del proveedor superada), los correos se conservan pero se entregan con retraso. Para no esperar:</p>
         <ol>
           <li>Abra <strong>Gestionar &gt; Informe / listas</strong>, seleccione la permanencia (el botón «&nbsp;Correos a los productores&nbsp;» solo aparece durante el cierre — paso 2 — o una vez cerrados los pedidos) y, en la tarjeta <strong>Pedidos a productores</strong>, haga clic en <strong>Correos a los productores</strong>: la lista de correos de cierre se abre, ya filtrada para esa permanencia.</li>
           <li>Cada línea de productor ofrece un <strong>reenvío manual</strong>:
             <ul>
-              <li><strong>Abrir en mi correo</strong>: su cliente de correo se abre con el destinatario, el asunto y el mensaje ya redactados. El texto explica al productor que el correo se le envía por adelantado y que quizá reciba más tarde el correo original, idéntico, que podrá ignorar;</li>
-              <li><strong>Descargar el archivo xlsx</strong>: la hoja de pedido del productor, regenerada a petición. El mensaje ya contiene un enlace de descarga válido durante 30&nbsp;días; adjuntar el archivo sigue siendo posible si lo prefiere.</li>
+              <li><strong>Abrir mi correo</strong>: su cliente de correo se abre con el destinatario, el asunto y el mensaje ya redactados. El texto explica al productor que el correo se le envía por adelantado y que quizá reciba más tarde el correo original, idéntico, que podrá ignorar;</li>
+              <li><strong>Descargar el archivo xlsx</strong>: la hoja de pedido del productor, regenerada a petición. El correo del productor ya contiene este mismo botón; el enlace es válido durante 30&nbsp;días.</li>
             </ul>
           </li>
         </ol>
         <p>El estado de recepción de cada correo (enviado, entregado, error…) es visible en la misma lista.</p>
+      <h3 id="suivi-telechargements-producteurs">Seguimiento de las descargas de los productores</h3>
+        <p>Cada descarga de una hoja de pedido mediante el enlace firmado queda registrada:</p>
+        <ul>
+          <li>en <strong>Ofertas en preparación</strong>, un <strong>punto verde</strong> aparece junto al nombre de cada productor que ya recuperó su documento (pase el ratón para ver la fecha y la hora). La ausencia de punto identifica a los productores que hay que recordar: para eso sirve el reenvío manual de arriba;</li>
+          <li>en el <strong>panel</strong>, la tarjeta «&nbsp;Descargas de las hojas de pedido&nbsp;» muestra, por día de la semana y franja de 2&nbsp;horas, el momento de la primera descarga de cada productor (90&nbsp;días rodantes). Un pico a última hora o el fin de semana sugiere retrasar la hora de cierre.</li>
+        </ul>
       </section>
 
       <section id="fusion" class="mb-5">
