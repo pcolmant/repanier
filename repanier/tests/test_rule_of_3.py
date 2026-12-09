@@ -13,7 +13,7 @@ import datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from repanier.const import DECIMAL_ZERO, OrderUnit, SaleStatus, Vat
 from repanier.models.configuration import Configuration
@@ -153,6 +153,7 @@ class DistributeRuleOf3PureTest(SimpleTestCase):
         self.assertEqual(sum(line_totals), D("33.00"))
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class RuleOf3ThroughPurchasesTest(TestCase):
     """End to end: the treasurer applies the rule of 3 after the
     distribution, as the OfferItemSend admin screen does."""

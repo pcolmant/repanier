@@ -14,7 +14,7 @@ import datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from repanier.const import DECIMAL_ZERO, OrderUnit, SaleStatus, Vat
@@ -83,6 +83,7 @@ def build_journey_to_send(product_kwargs=None, customer_kwargs=None):
     return customer, producer, permanence, offer_item, product
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class MembershipFeeForcedAtCloseTest(TestCase):
     def test_outdated_member_is_charged_the_fee_at_close(self):
         customer, producer, permanence, offer_item, product = build_journey_to_send(
@@ -169,6 +170,7 @@ class MembershipFeeForcedAtCloseTest(TestCase):
         )
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class PcKgWeightBillingTest(TestCase):
     """Ordered by the piece, billed by weight - sausages, cordons bleus..."""
 

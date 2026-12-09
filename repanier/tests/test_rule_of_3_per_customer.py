@@ -11,7 +11,7 @@ import datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from repanier.admin.rule_of_3_per_customer import get_invoiced_unit_price
 from repanier.const import DECIMAL_ZERO, RoundUpTo, SaleStatus, Vat
@@ -54,6 +54,7 @@ class DistributeRuleOf3DepositTest(SimpleTestCase):
         self.assertEqual(sum(line_totals), D("9.00"))
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class RuleOf3PerCustomerEndToEndTest(TestCase):
     """Open a permanence, order deposit bearing products, close it, then
     apply the rule of 3 exactly as the per customer admin screen does."""

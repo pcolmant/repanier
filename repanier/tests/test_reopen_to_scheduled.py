@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
@@ -28,6 +28,7 @@ def utc_today():
     return timezone.now().date()
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class ReopenToScheduledTest(TestCase):
     def setUp(self):
         cache.clear()

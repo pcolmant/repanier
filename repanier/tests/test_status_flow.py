@@ -10,7 +10,7 @@ import datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from repanier.const import SaleStatus, Vat
 from repanier.models.configuration import Configuration
@@ -25,6 +25,7 @@ from repanier.tools import create_or_update_one_cart_item
 D = Decimal
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class ClosureJourneyTest(TestCase):
     @classmethod
     def setUpTestData(cls):
