@@ -2084,7 +2084,7 @@ msgid ""
 "Registered task(s): %(roles)s. Don't forget to place your own order before "
 "closing."
 msgstr ""
-"Tarea(s) inscrita(s): %(roles)s. No olvide realizar su propio pedido antes "
+"Tarea(s) inscrita(s): %(roles)s. No olvide preparar su propia cesta antes "
 "del cierre."
 
 #: email/email_offer.py:82
@@ -2098,7 +2098,7 @@ msgstr "Acceder a las listas de preparación para hacer mi tarea"
 
 #: email/email_offer.py:210 email/email_reminder.py:75
 msgid "Place my order now"
-msgstr "Hacer mi pedido ahora"
+msgstr "Preparar mi cesta ahora"
 
 #: email/email_offer.py:268
 msgid ""
@@ -2113,7 +2113,7 @@ msgstr "Recordarme antes del cierre de pedidos (si no he pedido)"
 
 #: email/email_offer.py:398
 msgid "Several orders are now open"
-msgstr "Varios pedidos están ahora abiertos"
+msgstr "Varias cestas están ahora abiertas"
 
 #: email/email_order.py:76
 #: templates/repanier/preparation/preparation_page.html:28
@@ -2164,7 +2164,7 @@ msgstr ""
 #: email/email_reminder.py:67
 #, python-format
 msgid "Hello, there is still time to place an order for %(perm)s."
-msgstr "Hola, aún hay tiempo para realizar un pedido para %(perm)s."
+msgstr "Hola, todavía está a tiempo de preparar su cesta para %(perm)s."
 
 #: email/email_reminder.py:71
 #, python-format
@@ -3065,8 +3065,8 @@ msgstr "Seleccione un punto de entrega"
 #: models/invoice.py:585 views/delivery_select_ajax.py:82
 msgid "No delivery point is open for you. You cannot place an order."
 msgstr ""
-"Ningún punto de entrega está abierto para usted. No puede realizar un "
-"pedido."
+"Ningún punto de entrega está abierto para usted. No puede preparar una "
+"cesta."
 
 #: models/invoice.py:601
 #, python-format
@@ -3075,7 +3075,7 @@ msgid ""
 "orders of less than %(min_transport)s."
 msgstr ""
 "Los gastos de envío para este punto de entrega ascienden a %(transport)s "
-"para pedidos de menos de %(min_transport)s."
+"para cestas de menos de %(min_transport)s."
 
 #: models/invoice.py:609
 #, python-format
@@ -4443,7 +4443,7 @@ msgstr "Elija una franja de recogida"
 
 #: templates/cms_order_page.html:398
 msgid "Your order is being processed..."
-msgstr "Su pedido se está procesando..."
+msgstr "Su cesta se está procesando..."
 
 #: templates/django_mptt_admin/grid_view_old.html:7
 msgid "Tree view"
@@ -5490,7 +5490,7 @@ msgstr "Descargar la última confirmación (Excel)"
 
 #: templates/repanier/order_confirmation_box.html:65
 msgid "➜ Go to the confirmation step of my order."
-msgstr "➜ Ir al paso de confirmación de mi pedido."
+msgstr "➜ Ir al paso de confirmación de mi cesta."
 
 #: templates/repanier/order_form.html:19 templates/repanier/task_form.html:69
 msgid "Back to top"
@@ -5963,8 +5963,8 @@ msgid ""
 "You no longer receive the general mails of the group. Your order "
 "confirmations keep arriving: they follow your orders."
 msgstr ""
-"Ya no recibe los correos generales del grupo. Sus confirmaciones de pedido "
-"siguen llegando: acompañan a sus pedidos."
+"Ya no recibe los correos generales del grupo. Las confirmaciones de su cesta"
+" siguen llegando: acompañan a sus cestas."
 
 #: templates/repanier/registration/unsubscribe.html:19
 msgid "Receive the mails again"
@@ -5986,7 +5986,7 @@ msgid ""
 "order has not been completed when we send it."
 msgstr ""
 "Para <strong>%(perm)s</strong>, solo le enviaremos un recordatorio por "
-"correo si su pedido no se ha completado cuando lo enviemos."
+"correo si su cesta no se ha completado cuando la enviemos."
 
 #: templates/repanier/reminder_confirmed.html:27
 msgid "Scheduled reminder"
@@ -6259,12 +6259,12 @@ msgstr "piezas"
 #: tools.py:195
 #, python-brace-format
 msgid "The amount of your order is {amount}."
-msgstr "El importe de su pedido es {amount}."
+msgstr "El importe de su cesta es {amount}."
 
 #: tools.py:212
 #, python-brace-format
 msgid "Including this order, your account balance is {balance}."
-msgstr "Incluyendo este pedido, el saldo de su cuenta es {balance}."
+msgstr "Incluyendo esta cesta, el saldo de su cuenta es {balance}."
 
 #: tools.py:220
 #, python-brace-format
@@ -6300,7 +6300,8 @@ msgstr "Cerrado"
 #: tools.py:738
 msgid "You can change the order quantities as long as the orders are open."
 msgstr ""
-"Puede cambiar las cantidades pedidas mientras los pedidos estén abiertos."
+"Puede cambiar los productos y las cantidades de su cesta mientras los "
+"pedidos estén abiertos."
 
 #: tools.py:746
 msgid "The orders are closed for your delivery point."
@@ -6718,7 +6719,7 @@ msgstr "Mi idioma"
 
 #: views/my_profile_view.py:24
 msgid "The mails of my orders speak this language."
-msgstr "Los correos de mis pedidos usan este idioma."
+msgstr "Los correos de mis cestas usan este idioma."
 
 #: views/my_profile_view.py:29
 msgid "Zero waste family"
@@ -7366,7 +7367,7 @@ msgstr "Total con IVA"
 
 #: xlsx/xlsx_order_customer.py:100 xlsx/xlsx_order_customer.py:166
 msgid "⚠ This order isn't confirmed"
-msgstr "⚠ Este pedido no está confirmado"
+msgstr "⚠ Esta cesta no está confirmada"
 
 #: xlsx/xlsx_order_customer.py:225
 msgid "Permanence Board Member List"
@@ -7378,7 +7379,7 @@ msgstr "Lista de miembros del personal"
 
 #: xlsx/xlsx_order_customer.py:337
 msgid "Minimum order amount not reached"
-msgstr "Importe mínimo de pedido no alcanzado"
+msgstr "Importe mínimo de la cesta no alcanzado"
 
 #: xlsx/xlsx_order_customer.py:393
 msgid "Label"

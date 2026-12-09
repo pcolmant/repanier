@@ -2106,8 +2106,8 @@ msgid ""
 "Registered task(s): %(roles)s. Don't forget to place your own order before "
 "closing."
 msgstr ""
-"Eingetragene Aufgabe(n): %(roles)s. Vergessen Sie nicht, vor Bestellschluss "
-"Ihre eigene Bestellung aufzugeben."
+"Eingetragene Aufgabe(n): %(roles)s. Vergessen Sie nicht, Ihren eigenen "
+"Warenkorb zu füllen, bevor die Bestellung geschlossen wird."
 
 #: email/email_offer.py:82
 msgid "Reminder: you are registered for a task for this permanence!"
@@ -2120,7 +2120,7 @@ msgstr "Zu den Vorbereitungslisten gehen, um meine Aufgabe zu erledigen"
 
 #: email/email_offer.py:210 email/email_reminder.py:75
 msgid "Place my order now"
-msgstr "Jetzt bestellen"
+msgstr "Warenkorb jetzt zusammenstellen"
 
 #: email/email_offer.py:268
 msgid ""
@@ -2136,7 +2136,7 @@ msgstr "Vor Bestellschluss erinnern (wenn ich noch nicht bestellt habe)"
 
 #: email/email_offer.py:398
 msgid "Several orders are now open"
-msgstr "Mehrere Bestellungen sind jetzt geöffnet"
+msgstr "Mehrere Warenkörbe sind jetzt geöffnet"
 
 #: email/email_order.py:76
 #: templates/repanier/preparation/preparation_page.html:28
@@ -2188,7 +2188,8 @@ msgstr ""
 #: email/email_reminder.py:67
 #, python-format
 msgid "Hello, there is still time to place an order for %(perm)s."
-msgstr "Guten Tag, Sie können noch für %(perm)s bestellen."
+msgstr ""
+"Guten Tag, Sie können Ihren Warenkorb für %(perm)s noch zusammenstellen."
 
 #: email/email_reminder.py:71
 #, python-format
@@ -3098,7 +3099,9 @@ msgstr "Wählen Sie einen Lieferpunkt"
 
 #: models/invoice.py:585 views/delivery_select_ajax.py:82
 msgid "No delivery point is open for you. You cannot place an order."
-msgstr "Sie können nicht bestellen, weil kein Lieferpunkt für Sie offen ist."
+msgstr ""
+"Kein Lieferpunkt ist für Sie offen: Sie können keinen Warenkorb "
+"zusammenstellen."
 
 #: models/invoice.py:601
 #, python-format
@@ -3107,7 +3110,7 @@ msgid ""
 "orders of less than %(min_transport)s."
 msgstr ""
 "Die Versandkosten für diesen Lieferpunkt betragen %(transport)s für "
-"Bestellungen unter %(min_transport)s."
+"Warenkörbe unter %(min_transport)s."
 
 #: models/invoice.py:609
 #, python-format
@@ -4485,7 +4488,7 @@ msgstr "Wählen Sie ein Abholzeitfenster"
 
 #: templates/cms_order_page.html:398
 msgid "Your order is being processed..."
-msgstr "Ihre Bestellung wird verarbeitet..."
+msgstr "Ihr Warenkorb wird verarbeitet..."
 
 #: templates/django_mptt_admin/grid_view_old.html:7
 msgid "Tree view"
@@ -5546,7 +5549,7 @@ msgstr "Letzte Bestätigung herunterladen (Excel)"
 
 #: templates/repanier/order_confirmation_box.html:65
 msgid "➜ Go to the confirmation step of my order."
-msgstr "➜ Zum Bestätigungsschritt meiner Bestellung gehen."
+msgstr "➜ Zum Bestätigungsschritt meines Warenkorbs gehen."
 
 #: templates/repanier/order_form.html:19 templates/repanier/task_form.html:69
 msgid "Back to top"
@@ -6022,8 +6025,9 @@ msgid ""
 "You no longer receive the general mails of the group. Your order "
 "confirmations keep arriving: they follow your orders."
 msgstr ""
-"Sie erhalten die allgemeinen E-Mails der Gruppe nicht mehr. Ihre "
-"Bestellbestätigungen kommen weiterhin an: Sie folgen Ihren Bestellungen."
+"Sie erhalten die allgemeinen E-Mails der Gruppe nicht mehr. Die "
+"Bestätigungen Ihres Warenkorbs kommen weiterhin an: Sie folgen Ihrem "
+"Warenkorb."
 
 #: templates/repanier/registration/unsubscribe.html:19
 msgid "Receive the mails again"
@@ -6045,7 +6049,7 @@ msgid ""
 "order has not been completed when we send it."
 msgstr ""
 "Für <strong>%(perm)s</strong> senden wir Ihnen nur dann eine Erinnerung per "
-"E-Mail, wenn Ihre Bestellung zum Versandzeitpunkt noch nicht abgeschlossen "
+"E-Mail, wenn Ihr Warenkorb zum Versandzeitpunkt noch nicht abgeschlossen "
 "ist."
 
 #: templates/repanier/reminder_confirmed.html:27
@@ -6321,12 +6325,12 @@ msgstr "Stücke"
 #: tools.py:195
 #, python-brace-format
 msgid "The amount of your order is {amount}."
-msgstr "Der Betrag Ihrer Bestellung beträgt {amount}."
+msgstr "Der Betrag Ihres Warenkorbs beträgt {amount}."
 
 #: tools.py:212
 #, python-brace-format
 msgid "Including this order, your account balance is {balance}."
-msgstr "Inklusive dieser Bestellung beträgt der Saldo Ihres Kontos {balance}."
+msgstr "Inklusive dieses Warenkorbs beträgt der Saldo Ihres Kontos {balance}."
 
 #: tools.py:220
 #, python-brace-format
@@ -6362,7 +6366,7 @@ msgstr "Geschlossen"
 #: tools.py:738
 msgid "You can change the order quantities as long as the orders are open."
 msgstr ""
-"Sie können die bestellten Produkte und Mengen ändern, solange die "
+"Sie können die Produkte und Mengen Ihres Warenkorbs ändern, solange die "
 "Bestellungen offen sind."
 
 #: tools.py:746
@@ -6780,7 +6784,7 @@ msgstr "Meine Sprache"
 
 #: views/my_profile_view.py:24
 msgid "The mails of my orders speak this language."
-msgstr "Die E-Mails zu meinen Bestellungen sind in dieser Sprache verfasst."
+msgstr "Die E-Mails zu meinem Warenkorb sind in dieser Sprache verfasst."
 
 #: views/my_profile_view.py:29
 msgid "Zero waste family"
@@ -7433,7 +7437,7 @@ msgstr "Gesamt inkl. MwSt"
 
 #: xlsx/xlsx_order_customer.py:100 xlsx/xlsx_order_customer.py:166
 msgid "⚠ This order isn't confirmed"
-msgstr "⚠ Diese Bestellung ist nicht bestätigt"
+msgstr "⚠ Dieser Warenkorb ist nicht bestätigt"
 
 #: xlsx/xlsx_order_customer.py:225
 msgid "Permanence Board Member List"
@@ -7445,7 +7449,7 @@ msgstr "Verwaltungsteam"
 
 #: xlsx/xlsx_order_customer.py:337
 msgid "Minimum order amount not reached"
-msgstr "Mindestbestellbetrag nicht erreicht"
+msgstr "Mindestbetrag des Warenkorbs nicht erreicht"
 
 #: xlsx/xlsx_order_customer.py:393
 msgid "Label"
