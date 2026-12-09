@@ -4,6 +4,6 @@
 {% block breadcrumbs %}
     <div class="breadcrumbs">
         {% translate 'Manage' %}
-        &rsaquo; {% translate "Purchases" %}{% if PERMANENCE %} &rsaquo; {{ PERMANENCE }}{% endif %}{% if DELIVERY_POINT %} &rsaquo; {{ DELIVERY_POINT }}{% endif %}
+        &rsaquo; {% translate "Purchases" %}{% if PERMANENCE %} &rsaquo; {{ PERMANENCE }}{% endif %}{% if DELIVERY_POINT %} &rsaquo; {{ DELIVERY_POINT }}{% endif %}{% if CONFIRMATION %} &rsaquo; <span{% if CONFIRMATION_SEAL %} title="{% translate 'Confirmation seal' %} : {{ CONFIRMATION_SEAL }}…"{% endif %}>{{ CONFIRMATION }}</span>{% endif %}
     </div>
 {% endblock %}

@@ -16,7 +16,7 @@ from django.db.models import F, Sum
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
 
-from repanier.const import DECIMAL_ZERO, SaleStatus
+from repanier.const import DECIMAL_ZERO, EMPTY_STRING, SaleStatus
 from repanier.fields.RepanierMoneyField import RepanierMoney
 
 ALLOWED_MERGE_TARGET_STATUSES = {
@@ -304,6 +304,17 @@ def _move_or_merge_purchase(purchase, target, target_offer_item, customer_invoic
 
     if target_customer_invoice is None or target_producer_invoice is None:
         raise PermanenceMergeError(_("A purchase is missing its invoice link. Merge is blocked."))
+
+    if target_customer_invoice.order_seal:
+        # The merge changes the content of the target invoice (moved or
+        # cumulated purchases): its seal no longer reflects it and is
+        # invalidated. The confirmation boolean is kept.
+        target_customer_invoice.order_confirmed_at = None
+        target_customer_invoice.order_confirmed_by = EMPTY_STRING
+        target_customer_invoice.order_seal = EMPTY_STRING
+        target_customer_invoice.save(
+            update_fields=["order_confirmed_at", "order_confirmed_by", "order_seal"]
+        )
 
     existing = Purchase.objects.filter(
         customer_id=purchase.customer_id,

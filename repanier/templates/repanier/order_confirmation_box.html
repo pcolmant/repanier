@@ -20,7 +20,13 @@
                 <span id="pickup_slot_error" role="alert"></span>
             {% endif %}
             {% if is_order_confirm_send %}
-                <p><span class="text-success">{{ email_sent_to }}</span></p>
+                <p>
+                    <span class="badge text-bg-success"><i class="bi bi-patch-check" aria-hidden="true"></i> {% translate "Order confirmed" %}{% if order_confirmed_at_display %} {% blocktranslate with datetime=order_confirmed_at_display %}on {{ datetime }}{% endblocktranslate %}{% endif %}</span>
+                </p>
+                {% if download_url %}
+                    <a href="{{ download_url }}" class="btn btn-info" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download my confirmation (Excel)" %}</a><br>
+                {% endif %}
+                <p class="small text-muted">{{ email_sent_to }}</p>
             {% endif %}
             {% if warning_unconfirmed_orders %}
                 <span class="text-danger">{% translate "⚠ Unconfirmed orders will be cancelled." %}</span><br>
@@ -32,6 +38,9 @@
                 <button id="btn_confirm_order" class="btn btn-info{% if confirm_disabled %} disabled{% endif %}" onclick="btn_receive_order_email();">
                     <span class="bi bi-floppy" aria-hidden="true"></span>&nbsp;&nbsp;{{ confirm_button_label }}
                 </button>
+                {% if confirm_disabled and confirm_disabled_reason %}
+                    <div class="small text-muted mt-1">{{ confirm_disabled_reason }}</div>
+                {% endif %}
             {% endif %}
             {% if show_history %}
                 <a href="{% url 'repanier:customer_history_view' customer_id %}" class="btn btn-info" target="_blank">{% translate "History" %}</a>

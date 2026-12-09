@@ -18,6 +18,7 @@ from repanier.views.delivery_ajax import delivery_ajax
 from repanier.views.delivery_select_ajax import delivery_select_ajax
 from repanier.views.display_status_ajax import display_status
 from repanier.views.download_customer_invoice import download_customer_invoice
+from repanier.views.download_order_confirmation import download_order_confirmation
 from repanier.views.forms import (
     AuthRepanierSetPasswordForm,
     AuthRepanierPasswordResetForm,
@@ -306,6 +307,11 @@ urlpatterns = [
         "dowload-customer-invoice/<int:customer_invoice_id>/",
         download_customer_invoice,
         name="download_customer_invoice",
+    ),
+    path(
+        "download-order-confirmation/<int:customer_invoice_id>/",
+        download_order_confirmation,
+        name="download_order_confirmation",
     ),
     path(
         "unsubscribe/<str:customer_id>/<token>/",

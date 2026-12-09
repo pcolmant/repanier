@@ -129,10 +129,7 @@ class ConfirmationBoxWithForcedConfirmationTest(ConfirmationBoxFixtureMixin, Tes
         customer_invoice, permanence = self.build_fixture()
         fragment = self._confirmation_box(customer_invoice, permanence, True)
         self.assertIn('id="btn_confirm_order"', fragment)
-        self.assertIn(
-            "➜ Confirm this order and receive an email containing its summary.",
-            fragment,
-        )
+        self.assertIn("Confirm my order", fragment)
         self.assertIn("Unconfirmed orders will be cancelled.", fragment)
 
     def test_closed_permanence_locks_the_go_to_basket_link(self):

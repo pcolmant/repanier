@@ -77,6 +77,11 @@ class SaleStatus(models.TextChoices):
     CANCELLED = "950", _("Cancelled")
 
 
+class OrderConfirmedBy(models.TextChoices):
+    MEMBER = "member", _("Member")
+    ADMIN = "admin", _("Staff")
+
+
 class PreparationStatus(models.TextChoices):
     ORDERED = "ordered", _("Ordered")
     PREPARED = "prepared", _("Prepared")

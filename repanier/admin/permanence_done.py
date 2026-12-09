@@ -34,7 +34,7 @@ from repanier.admin.tools import (
     get_back_to_change_list_url,
 )
 from django.conf import settings
-from repanier.const import BankMovement, DECIMAL_ZERO, EMPTY_STRING, OrderUnit, RoundUpTo, SaleStatus
+from repanier.const import BankMovement, DECIMAL_ZERO, EMPTY_STRING, OrderConfirmedBy, OrderUnit, RoundUpTo, SaleStatus
 from repanier.fields.RepanierMoneyField import RepanierMoney
 from repanier.middleware import add_filter
 from repanier.models.bankaccount import BankAccount
@@ -1232,7 +1232,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                         if delivery is not None:
                             customer_invoice.set_order_delivery(delivery)
                         customer_invoice.calculate_order_amount()
-                        customer_invoice.confirm_order()
+                        customer_invoice.confirm_order(actor=OrderConfirmedBy.ADMIN)
                         customer_invoice.save()
                     permanence.calculate_order_amount()
 

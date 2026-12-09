@@ -11,11 +11,13 @@ from django.db.models import Q
 from django.forms.widgets import TextInput
 from django.http import HttpResponseRedirect
 from django.urls import reverse, path
+from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
 from django.conf import settings
-from repanier.const import DECIMAL_ZERO, EMPTY_STRING, SaleStatus
+from repanier.const import DECIMAL_ZERO, EMPTY_STRING, OrderConfirmedBy, SaleStatus
 from repanier.middleware import (
     get_request_params,
     set_threading_local,
@@ -417,7 +419,7 @@ class PurchaseAdmin(admin.ModelAdmin):
         "get_quantity",
         "get_selling_price",
     ]
-    list_select_related = ("permanence", "customer")
+    list_select_related = ("permanence", "customer", "customer_invoice")
     list_per_page = 16
     list_max_show_all = 16
     ordering = (
@@ -570,12 +572,49 @@ class PurchaseAdmin(admin.ModelAdmin):
         if purchase is None:
             delivery_point = None
             permanence = None
+            confirmation = EMPTY_STRING
+            confirmation_seal = EMPTY_STRING
         else:
             delivery_point = purchase.get_delivery_display()
             permanence = purchase.get_permanence_display()
+            # The changelist is always scoped to one customer of one
+            # permanence: show on which basis the orders of this member
+            # are confirmed (member or staff, and when).
+            query_params = get_request_params()
+            customer_invoice = (
+                purchase.customer_invoice
+                if query_params.get("customer")
+                else None
+            )
+            if (
+                customer_invoice is not None
+                and customer_invoice.is_order_confirm_send
+            ):
+                if customer_invoice.order_confirmed_at is not None:
+                    confirmed_at = date_format(
+                        timezone.localtime(customer_invoice.order_confirmed_at),
+                        "DATETIME_FORMAT",
+                    )
+                    if customer_invoice.order_confirmed_by == OrderConfirmedBy.ADMIN:
+                        confirmation = _("Confirmed by the staff on {}").format(
+                            confirmed_at
+                        )
+                    else:
+                        confirmation = _("Confirmed by the member on {}").format(
+                            confirmed_at
+                        )
+                    confirmation_seal = customer_invoice.order_seal[:12]
+                else:
+                    confirmation = _("Order confirmed")
+                    confirmation_seal = EMPTY_STRING
+            else:
+                confirmation = _("Order not confirmed")
+                confirmation_seal = EMPTY_STRING
         extra_context = {
             "PERMANENCE": permanence,
             "DELIVERY_POINT": delivery_point,
+            "CONFIRMATION": confirmation,
+            "CONFIRMATION_SEAL": confirmation_seal,
         }
         view.context_data.update(extra_context)
 
@@ -607,7 +646,7 @@ class PurchaseAdmin(admin.ModelAdmin):
             ).first()
             if customer_invoice is not None:
                 customer_invoice.calculate_order_amount()
-                customer_invoice.confirm_order()
+                customer_invoice.confirm_order(actor=OrderConfirmedBy.ADMIN)
                 customer_invoice.save()
                 user_message_level = messages.INFO
                 user_message = _("Order confirmed")
@@ -686,7 +725,7 @@ class PurchaseAdmin(admin.ModelAdmin):
         customer_invoice.status = status
         customer_invoice.set_order_delivery(delivery)
         customer_invoice.calculate_order_amount()
-        customer_invoice.confirm_order()
+        customer_invoice.confirm_order(actor=OrderConfirmedBy.ADMIN)
         customer_invoice.save()
 
         set_threading_local("purchase_saved", purchase)

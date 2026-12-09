@@ -4,8 +4,10 @@ from django.core.validators import MinValueValidator
 from django.db import transaction
 from django.db.models import F, Sum, Q, DecimalField
 from django.template.loader import render_to_string
-from django.utils.formats import number_format
+from django.urls import reverse
+from django.utils.formats import date_format, number_format
 from django.utils.html import format_html
+from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
@@ -17,6 +19,7 @@ from repanier.const import (
     DECIMAL_ZERO,
     EMPTY_STRING,
     LUT_BANK_NOTE,
+    OrderConfirmedBy,
     RoundUpTo,
     SaleStatus,
 )
@@ -166,6 +169,20 @@ class CustomerInvoice(Invoice):
     # - order confirmed (if REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER) and mail send to XYZ
     is_order_confirm_send = models.BooleanField(
         _("Confirmation of the order send"), choices=settings.LUT_CONFIRM, default=False
+    )
+    order_confirmed_at = models.DateTimeField(
+        _("Order confirmed at"), null=True, blank=True, default=None
+    )
+    # "member" or "admin": who laid the confirmation. A category, never
+    # a personal name (the confirmation must survive anonymization).
+    order_confirmed_by = models.CharField(
+        _("Order confirmed by"), max_length=10, blank=True, default=EMPTY_STRING
+    )
+    # SHA-256 of the canonical snapshot of the confirmed order: the
+    # proof that the downloaded / mailed document reflects the basket
+    # confirmed at order_confirmed_at.
+    order_seal = models.CharField(
+        _("Order seal"), max_length=64, blank=True, default=EMPTY_STRING
     )
     invoice_sort_order = models.IntegerField(
         _("Accounting entry sort order"), default=None, blank=True, null=True, db_index=True
@@ -368,6 +385,7 @@ class CustomerInvoice(Invoice):
                 else PickupSlot.objects.none()
             )
             confirm_button_label = EMPTY_STRING
+            confirm_disabled_reason = EMPTY_STRING
             if self.is_order_confirm_send:
                 # Nothing to confirm: only the basket page keeps a link
                 # to the history.
@@ -386,14 +404,35 @@ class CustomerInvoice(Invoice):
                 )
                 if is_basket:
                     if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
-                        confirm_button_label = _(
-                            "➜ Confirm this order and receive an email containing its summary."
-                        )
+                        confirm_button_label = _("Confirm my order")
                     else:
                         confirm_button_label = _(
                             "Receive an email containing this order summary."
                         )
+                if is_basket and self.is_confirm_disabled(permanence):
+                    # An explicit reason under the disabled button.
+                    if self.status != SaleStatus.OPENED:
+                        confirm_disabled_reason = _("Orders are closed.")
+                    elif permanence.with_delivery_point and self.delivery is None:
+                        confirm_disabled_reason = _("Choose a delivery point first.")
+                    else:
+                        confirm_disabled_reason = _(
+                            "Add a product to your basket first."
+                        )
                 email_sent_to = EMPTY_STRING
+
+            if self.order_confirmed_at is not None:
+                order_confirmed_at_display = date_format(
+                    timezone.localtime(self.order_confirmed_at), "DATETIME_FORMAT"
+                )
+            else:
+                order_confirmed_at_display = EMPTY_STRING
+            if self.may_download_order_confirmation:
+                download_url = reverse(
+                    "repanier:download_order_confirmation", args=(self.id,)
+                )
+            else:
+                download_url = EMPTY_STRING
 
             confirm_box = render_to_string(
                 "repanier/order_confirmation_box.html",
@@ -404,6 +443,9 @@ class CustomerInvoice(Invoice):
                     "delivery_message": mark_safe(delivery_message),
                     "is_order_confirm_send": self.is_order_confirm_send,
                     "email_sent_to": email_sent_to,
+                    "order_confirmed_at_display": order_confirmed_at_display,
+                    "download_url": download_url,
+                    "confirm_disabled_reason": confirm_disabled_reason,
                     "warning_unconfirmed_orders": bool(
                         settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
                         and not self.is_order_confirm_send
@@ -505,22 +547,82 @@ class CustomerInvoice(Invoice):
         return msg_delivery
 
     @transaction.atomic
-    def confirm_order(self):
+    def confirm_order(self, actor=OrderConfirmedBy.MEMBER):
+        from repanier.models.purchase import PurchaseWoReceiver
+
         if not self.is_order_confirm_send:
             # Change of confirmation status
-            from repanier.models.purchase import PurchaseWoReceiver
-
             PurchaseWoReceiver.objects.filter(customer_invoice__id=self.id).update(
                 quantity_confirmed=F("quantity_ordered")
             )
-        # Recalculate transport cost
+        # Lay the seal: the caller persists the invoice. Re-confirming
+        # (admin paths) re-signs with a fresh timestamp and seal.
         self.is_order_confirm_send = True
+        self.order_confirmed_at = timezone.now()
+        self.order_confirmed_by = actor
+        self.order_seal = self._compute_order_seal()
+
+    def _compute_order_seal(self):
+        """SHA-256 of the canonical snapshot of the confirmed order.
+
+        The snapshot is the source of truth of what "confirmed" means:
+        the invoice context (delivery, pickup slot, price list
+        multiplier, paying customer) and every ordered line, sorted by
+        offer item, with its quantity, customer unit price, unit deposit
+        and order unit. No translated label: the seal must be stable
+        across languages and renderings.
+        """
+        import hashlib
+        import json
+
+        from repanier.apps import REPANIER_SETTINGS_CURRENCY_XLSX
+        from repanier.models.purchase import PurchaseWoReceiver
+
+        lines = []
+        purchases = (
+            PurchaseWoReceiver.objects.filter(
+                customer_invoice_id=self.id, quantity_ordered__gt=DECIMAL_ZERO
+            )
+            .select_related("offer_item")
+            .order_by("offer_item_id")
+        )
+        for purchase in purchases:
+            offer_item = purchase.offer_item
+            lines.append(
+                [
+                    purchase.offer_item_id,
+                    purchase.producer_id,
+                    str(purchase.quantity_ordered),
+                    str(offer_item.get_customer_unit_price(self.price_list_multiplier)),
+                    str(offer_item.unit_deposit.amount),
+                    str(offer_item.order_unit),
+                ]
+            )
+        payload = {
+            "permanence": self.permanence_id,
+            "customer": self.customer_id,
+            "customer_charged": self.customer_charged_id,
+            "delivery": self.delivery_id,
+            "pickup_slot": self.pickup_slot_id,
+            "price_list_multiplier": str(self.price_list_multiplier),
+            "currency": str(REPANIER_SETTINGS_CURRENCY_XLSX or ""),
+            "lines": lines,
+        }
+        return hashlib.sha256(
+            json.dumps(payload, sort_keys=True).encode("utf-8")
+        ).hexdigest()
 
     @transaction.atomic
     def cancel_confirm_order(self):
         if self.is_order_confirm_send:
             # Change of confirmation status
             self.is_order_confirm_send = False
+            # The seal dies with the confirmation: no stale timestamp
+            # and no stale seal may survive a modification. Callers
+            # saving with update_fields must include all four fields.
+            self.order_confirmed_at = None
+            self.order_confirmed_by = EMPTY_STRING
+            self.order_seal = EMPTY_STRING
             return True
         else:
             # No change of confirmation status
@@ -537,7 +639,12 @@ class CustomerInvoice(Invoice):
             permanence_id=permanence_id,
             is_order_confirm_send=True,
             is_group=False,
-        ).update(is_order_confirm_send=False)
+        ).update(
+            is_order_confirm_send=False,
+            order_confirmed_at=None,
+            order_confirmed_by=EMPTY_STRING,
+            order_seal=EMPTY_STRING,
+        )
 
     @transaction.atomic
     def set_order_delivery(self, delivery):
@@ -764,6 +871,15 @@ class CustomerInvoice(Invoice):
         return self.delivery.get_delivery_display()
 
     get_delivery_display.short_description = _("Delivery point")
+
+    @property
+    def may_download_order_confirmation(self):
+        """The member may download the confirmed order only while the
+        document still reflects the sealed snapshot: the export reads
+        quantity_ordered up to WAIT_FOR_SEND, and at SEND the copied
+        invoiced quantities match. Beyond SEND (booked) the document
+        would diverge from the seal."""
+        return bool(self.order_seal) and self.status <= SaleStatus.SEND
 
     def __str__(self):
         return "{}, {}".format(self.customer, self.permanence)
