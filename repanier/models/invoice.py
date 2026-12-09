@@ -19,6 +19,7 @@ from repanier.const import (
     DECIMAL_ZERO,
     EMPTY_STRING,
     LUT_BANK_NOTE,
+    ORDER_CONFIRMATION_GRACE,
     OrderConfirmedBy,
     RoundUpTo,
     SaleStatus,
@@ -180,9 +181,18 @@ class CustomerInvoice(Invoice):
     )
     # SHA-256 of the canonical snapshot of the confirmed order: the
     # proof that the downloaded / mailed document reflects the basket
-    # confirmed at order_confirmed_at.
+    # confirmed at order_confirmed_at. Kept when the confirmation is
+    # cancelled by a modification: it stays the reference of the last
+    # member confirmation (the confirmed floor).
     order_seal = models.CharField(
         _("Order seal"), max_length=64, blank=True, default=EMPTY_STRING
+    )
+    # When the unconfirmed part of the order (the delta above the
+    # confirmed floor) stops reserving stock: last modification +
+    # ORDER_CONFIRMATION_GRACE. Null = no countdown (confirmed order,
+    # reopened round, or legacy invoice awaiting its lazy deadline).
+    reservation_expires_at = models.DateTimeField(
+        _("Reservation expires at"), null=True, blank=True, default=None, db_index=True
     )
     invoice_sort_order = models.IntegerField(
         _("Accounting entry sort order"), default=None, blank=True, null=True, db_index=True
@@ -434,6 +444,41 @@ class CustomerInvoice(Invoice):
             else:
                 download_url = EMPTY_STRING
 
+            # Reservation countdown: mirrors the server-side rule - the
+            # unconfirmed delta (above the confirmed floor) stops
+            # reserving stock one hour after the last modification.
+            reservation_deadline_iso = EMPTY_STRING
+            reservation_url = EMPTY_STRING
+            has_confirmed_floor = False
+            if (
+                not self.is_order_confirm_send
+                and self.status == SaleStatus.OPENED
+                and settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
+            ):
+                if self.reservation_expires_at is None and self.has_purchase:
+                    # Invoice from before the countdown existed: start
+                    # its countdown now.
+                    from repanier.tools import refresh_reservation_deadline
+
+                    refresh_reservation_deadline(self.id)
+                    self.refresh_from_db(
+                        fields=["reservation_expires_at"]
+                    )
+                if self.reservation_expires_at is not None:
+                    reservation_deadline_iso = self.reservation_expires_at.isoformat()
+                    reservation_url = "{}?pe={}&ba={}".format(
+                        reverse("repanier:reservation_status_ajax"),
+                        permanence.id,
+                        1 if is_basket else 0,
+                    )
+                    from repanier.models.purchase import PurchaseWoReceiver
+
+                    has_confirmed_floor = (
+                        PurchaseWoReceiver.objects.filter(customer_invoice_id=self.id)
+                        .aggregate(sum_floor=Sum("quantity_confirmed"))["sum_floor"]
+                        or DECIMAL_ZERO
+                    ) > DECIMAL_ZERO
+
             confirm_box = render_to_string(
                 "repanier/order_confirmation_box.html",
                 {
@@ -446,6 +491,9 @@ class CustomerInvoice(Invoice):
                     "order_confirmed_at_display": order_confirmed_at_display,
                     "download_url": download_url,
                     "confirm_disabled_reason": confirm_disabled_reason,
+                    "reservation_deadline_iso": reservation_deadline_iso,
+                    "reservation_url": reservation_url,
+                    "has_confirmed_floor": has_confirmed_floor,
                     "warning_unconfirmed_orders": bool(
                         settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
                         and not self.is_order_confirm_send
@@ -550,17 +598,26 @@ class CustomerInvoice(Invoice):
     def confirm_order(self, actor=OrderConfirmedBy.MEMBER):
         from repanier.models.purchase import PurchaseWoReceiver
 
-        if not self.is_order_confirm_send:
-            # Change of confirmation status
-            PurchaseWoReceiver.objects.filter(customer_invoice__id=self.id).update(
-                quantity_confirmed=F("quantity_ordered")
-            )
-        # Lay the seal: the caller persists the invoice. Re-confirming
-        # (admin paths) re-signs with a fresh timestamp and seal.
+        # The floor always follows the confirmed quantities: the admin
+        # re-signing a confirmed order revalidates the new quantities.
+        PurchaseWoReceiver.objects.filter(customer_invoice__id=self.id).update(
+            quantity_confirmed=F("quantity_ordered")
+        )
+        # Lay the seal: the caller persists the invoice. Re-signing the
+        # same basket keeps the original timestamp: the equality of the
+        # seal proves the content is unchanged since that confirmation.
+        new_seal = self._compute_order_seal()
         self.is_order_confirm_send = True
-        self.order_confirmed_at = timezone.now()
-        self.order_confirmed_by = actor
-        self.order_seal = self._compute_order_seal()
+        if self.order_seal and new_seal == self.order_seal:
+            # Same content as the last confirmation: the previous
+            # timestamp stays the proof.
+            pass
+        else:
+            self.order_confirmed_at = timezone.now()
+            self.order_confirmed_by = actor
+            self.order_seal = new_seal
+        # The whole basket is confirmed: no reservation countdown.
+        self.reservation_expires_at = None
 
     def _compute_order_seal(self):
         """SHA-256 of the canonical snapshot of the confirmed order.
@@ -615,35 +672,94 @@ class CustomerInvoice(Invoice):
     @transaction.atomic
     def cancel_confirm_order(self):
         if self.is_order_confirm_send:
-            # Change of confirmation status
+            # Change of confirmation status. The seal and its timestamp
+            # are kept: they remain the reference of the last member
+            # confirmation, i.e. of the confirmed floor. The previously
+            # confirmed quantities keep reserving the stock; the
+            # unconfirmed delta gets its own countdown.
             self.is_order_confirm_send = False
-            # The seal dies with the confirmation: no stale timestamp
-            # and no stale seal may survive a modification. Callers
-            # saving with update_fields must include all four fields.
-            self.order_confirmed_at = None
-            self.order_confirmed_by = EMPTY_STRING
-            self.order_seal = EMPTY_STRING
+            self.reservation_expires_at = timezone.now() + ORDER_CONFIRMATION_GRACE
             return True
         else:
             # No change of confirmation status
             return False
 
+    @property
+    def is_reservation_expired(self):
+        if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
+            # Without the forced confirmation, an unconfirmed order is
+            # never provisional: nothing expires.
+            return False
+        return (
+            not self.is_order_confirm_send
+            and not self.is_group
+            and self.reservation_expires_at is not None
+            and self.reservation_expires_at < timezone.now()
+        )
+
+    def _revert_to_floor(self):
+        """Bring every purchase back to its confirmed floor: the
+        unconfirmed delta dies, the previously confirmed quantities
+        survive. A never confirmed order has a zero floor: everything
+        is cancelled. Returns True when something was reverted."""
+        from repanier.models.purchase import PurchaseWoReceiver
+
+        reverted = False
+        for purchase in PurchaseWoReceiver.objects.filter(
+            customer_invoice_id=self.id
+        ).select_for_update():
+            if purchase.quantity_ordered > purchase.quantity_confirmed:
+                purchase.set_quantity(purchase.quantity_confirmed)
+                purchase.set_comment(_("Unconfirmed qty removed"))
+                purchase.save()
+                reverted = True
+        self.calculate_order_amount()
+        self.reservation_expires_at = None
+        return reverted
+
+    @transaction.atomic
+    def expire_reservation(self):
+        """The reservation countdown ran out: the unconfirmed delta
+        stops reserving stock and is reverted to the confirmed floor.
+
+        If the reverted content hashes back to the kept seal, the
+        confirmation is restored with its original timestamp: the order
+        is exactly the one the member confirmed, nothing new was
+        agreed. Returns "restored", "reverted" or None (nothing to do).
+        """
+        if self.is_group or self.is_order_confirm_send:
+            return None
+        # Lock the row: a member coming back and a concurrent countdown
+        # may reach the same invoice at the same moment.
+        locked = CustomerInvoice.objects.select_for_update().get(pk=self.pk)
+        if locked.is_order_confirm_send or not locked.is_reservation_expired:
+            return None
+        self.reservation_expires_at = locked.reservation_expires_at
+        reverted = self._revert_to_floor()
+        result = "reverted"
+        if reverted and self.order_seal and self._compute_order_seal() == self.order_seal:
+            # The reverted order is byte-for-byte the one the member
+            # last confirmed: restore that confirmation.
+            self.is_order_confirm_send = True
+            result = "restored"
+        self.save()
+        return result
+
     @classmethod
     def cancel_all_confirmations(cls, permanence_id):
         """Reopen flows (back to scheduled, reopen to scheduled, reopen
         of a closed order): the orders become modifiable again, so the
-        member confirmations no longer reflect the current state and
-        must be cancelled. The members confirm again; a fresh
-        confirmation floor is then laid."""
+        confirmation flag is cancelled. The confirmed floor and the
+        last seal survive: the previously confirmed quantities keep
+        reserving the stock, and a member re-confirming an unchanged
+        basket keeps his original timestamp (same seal)."""
         return cls.objects.filter(
             permanence_id=permanence_id,
             is_order_confirm_send=True,
             is_group=False,
         ).update(
             is_order_confirm_send=False,
-            order_confirmed_at=None,
-            order_confirmed_by=EMPTY_STRING,
-            order_seal=EMPTY_STRING,
+            reservation_expires_at=None,
         )
 
     @transaction.atomic
@@ -834,12 +950,22 @@ class CustomerInvoice(Invoice):
         )
 
     def cancel_if_unconfirmed(self, send_mail=True):
+        """Closing: the unconfirmed delta dies, the confirmed floor
+        survives (the confirmed quantities go to the producer). The
+        cancellation mail is only sent when the whole order dies."""
         if (
             settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
             and not self.is_order_confirm_send
             and self.has_purchase
         ):
-            if send_mail:
+            from repanier.models.purchase import PurchaseWoReceiver
+
+            has_floor = (
+                PurchaseWoReceiver.objects.filter(customer_invoice_id=self.id)
+                .aggregate(sum_floor=Sum("quantity_confirmed"))["sum_floor"]
+                or DECIMAL_ZERO
+            ) > DECIMAL_ZERO
+            if send_mail and not has_floor:
                 from repanier.email.email_order import export_order_2_1_customer
 
                 filename = "{}-{}.xlsx".format(_("Cancelled order"), self.permanence)
@@ -848,9 +974,12 @@ class CustomerInvoice(Invoice):
                     self.customer, filename, self.permanence, cancel_order=True
                 )
 
-            self.cancel()
+            self._revert_to_floor()
+            self.save()
 
     def cancel(self):
+        """Whole order wipe (no delivery point chosen, shell
+        cancellation): the confirmed floor dies with it."""
         from repanier.models.purchase import PurchaseWoReceiver
 
         purchase_qs = PurchaseWoReceiver.objects.filter(customer_invoice_id=self.id)
@@ -864,6 +993,10 @@ class CustomerInvoice(Invoice):
                     number_format(a_purchase.quantity_ordered, 4)
                 ),
             )
+        PurchaseWoReceiver.objects.filter(customer_invoice_id=self.id).update(
+            quantity_confirmed=DECIMAL_ZERO
+        )
+        self.reservation_expires_at = None
 
     def get_delivery_display(self):
         if self.delivery is None:
@@ -875,11 +1008,17 @@ class CustomerInvoice(Invoice):
     @property
     def may_download_order_confirmation(self):
         """The member may download the confirmed order only while the
+        order is actually confirmed (the seal alone would offer the
+        last confirmed content of a since-modified order) and while the
         document still reflects the sealed snapshot: the export reads
         quantity_ordered up to WAIT_FOR_SEND, and at SEND the copied
         invoiced quantities match. Beyond SEND (booked) the document
         would diverge from the seal."""
-        return bool(self.order_seal) and self.status <= SaleStatus.SEND
+        return (
+            self.is_order_confirm_send
+            and bool(self.order_seal)
+            and self.status <= SaleStatus.SEND
+        )
 
     def __str__(self):
         return "{}, {}".format(self.customer, self.permanence)

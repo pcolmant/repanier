@@ -20,6 +20,7 @@ from repanier.tools import (
     sboolean,
     sint,
     get_str_selected_value,
+    get_request_expired_reservations,
 )
 
 register = template.Library()
@@ -198,7 +199,7 @@ def repanier_btn_like(context, *args, **kwargs):
     )
 
 
-def bootstrap_offer_item(offer_item, user):
+def bootstrap_offer_item(offer_item, user, request=None):
     purchase = (
         PurchaseWoReceiver.objects.filter(
             customer_id=user.customer_id,
@@ -207,6 +208,15 @@ def bootstrap_offer_item(offer_item, user):
         .only("quantity_ordered")
         .first()
     )
+    expired_delta = DECIMAL_ZERO
+    if request is not None and purchase is not None:
+        # One grouped query per screen, memoized on the request: the
+        # expired unconfirmed reservations of the other members no
+        # longer block the stock.
+        _, expired_reservations = get_request_expired_reservations(
+            request, offer_item.permanence_id, user.customer_id
+        )
+        expired_delta = expired_reservations.get(offer_item.id, DECIMAL_ZERO)
     if purchase is not None:
         is_open = purchase.status == SaleStatus.OPENED
         offer_item = purchase.offer_item
@@ -223,6 +233,7 @@ def bootstrap_offer_item(offer_item, user):
             purchase.quantity_ordered,
             unit_price_amount=unit_price_amount,
             is_open=is_open,
+            expired_delta=expired_delta,
         )
     else:
         is_open = ProducerInvoice.objects.filter(
@@ -247,7 +258,7 @@ def repanier_custom_quantity_dropdown(context, offer_item):
     request = context["request"]
     user = request.user
 
-    str_current_qty, is_open = bootstrap_offer_item(offer_item, user)
+    str_current_qty, is_open = bootstrap_offer_item(offer_item, user, request=request)
 
     return {
         'offer_item_id': str(offer_item.id),

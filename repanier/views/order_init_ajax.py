@@ -77,6 +77,11 @@ def order_init_ajax(request):
     if customer_invoice is None:
         raise Http404
 
+    # The member is back: if his reservation countdown ran out during
+    # his absence, the unconfirmed delta is reverted to his confirmed
+    # floor right away (the stock was already free for the others).
+    customer_invoice.expire_reservation()
+
     if (
         permanence.status == SaleStatus.OPENED
         and customer_invoice.status == SaleStatus.OPENED

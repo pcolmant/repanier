@@ -69,9 +69,15 @@ class OfferItem(Item):
     may_order = models.BooleanField(_("May order"), default=True)
     manage_production = models.BooleanField(default=False)
 
-    def get_q_alert(self, q_previous_order=DECIMAL_ZERO):
+    def get_q_alert(self, q_previous_order=DECIMAL_ZERO, expired_delta=None):
+        # expired_delta: unconfirmed reservations whose countdown ran
+        # out - they no longer block the stock.
+        if expired_delta is None:
+            expired_delta = DECIMAL_ZERO
         return self.product.get_q_alert(
-            quantity_invoiced=self.quantity_invoiced - q_previous_order
+            quantity_invoiced=self.quantity_invoiced
+            - q_previous_order
+            - expired_delta
         )
 
     def get_quantity_invoiced(self):

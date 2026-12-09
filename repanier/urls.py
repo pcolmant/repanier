@@ -19,6 +19,7 @@ from repanier.views.delivery_select_ajax import delivery_select_ajax
 from repanier.views.display_status_ajax import display_status
 from repanier.views.download_customer_invoice import download_customer_invoice
 from repanier.views.download_order_confirmation import download_order_confirmation
+from repanier.views.reservation_status_ajax import reservation_status_ajax
 from repanier.views.forms import (
     AuthRepanierSetPasswordForm,
     AuthRepanierPasswordResetForm,
@@ -219,6 +220,7 @@ urlpatterns = [
     path("ajax/order-name/", customer_name_ajax, name="order_name"),
     path("ajax/home-info/", home_info_ajax, name="home_info"),
     path("ajax/order-init/", order_init_ajax, name="order_init_ajax"),
+    path("ajax/reservation-status/", reservation_status_ajax, name="reservation_status_ajax"),
     path("ajax/pickup-slot/", select_pickup_slot, name="select_pickup_slot"),
     path("ajax/order-select/", order_select_ajax, name="order_select_ajax"),
     path("ajax/delivery-select/", delivery_select_ajax, name="delivery_select_ajax"),

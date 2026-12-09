@@ -11,7 +11,7 @@ from urllib.request import urlopen
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Sum, ExpressionWrapper, DecimalField
 from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
@@ -242,14 +242,14 @@ def payment_message(customer, permanence, customer_invoice):
 
 
 def get_html_selected_value(
-    offer_item, quantity_ordered, unit_price_amount, is_open=True
+    offer_item, quantity_ordered, unit_price_amount, is_open=True, expired_delta=None
 ):
     if offer_item is not None:
         product = offer_item.product
         if quantity_ordered <= const.DECIMAL_ZERO:
             if is_open:
                 q_min = product.customer_minimum_order_quantity
-                q_alert = offer_item.get_q_alert()
+                q_alert = offer_item.get_q_alert(expired_delta=expired_delta)
                 if q_min <= q_alert:
                     label = "---"
                 else:
@@ -276,14 +276,14 @@ def get_html_selected_value(
 
 
 def get_str_selected_value(
-    offer_item, quantity_ordered, unit_price_amount, is_open=True
+    offer_item, quantity_ordered, unit_price_amount, is_open=True, expired_delta=None
 ):
     if offer_item is not None:
         product = offer_item.product
         if quantity_ordered <= const.DECIMAL_ZERO:
             if is_open:
                 q_min = product.customer_minimum_order_quantity
-                q_alert = offer_item.get_q_alert()
+                q_alert = offer_item.get_q_alert(expired_delta=expired_delta)
                 if q_min <= q_alert:
                     label = "---"
                 else:
@@ -305,6 +305,92 @@ def get_str_selected_value(
     else:
         str = const.EMPTY_STRING
     return str
+
+
+def get_expired_reservations(
+    permanence_id, offer_item_id=None, exclude_customer_invoice_id=None
+):
+    """Unconfirmed deltas (above the confirmed floor) whose reservation
+    countdown ran out: they no longer block the stock. When
+    order confirmation is not forced, nothing ever expires.
+
+    offer_item_id=None returns {offer_item_id: delta} for the whole
+    permanence in one grouped query; otherwise the delta of the single
+    offer item.
+    """
+    if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
+        return {} if offer_item_id is None else const.DECIMAL_ZERO
+
+    from repanier.models.invoice import CustomerInvoice
+    from repanier.models.purchase import PurchaseWoReceiver
+
+    qs = PurchaseWoReceiver.objects.filter(
+        permanence_id=permanence_id,
+        status=const.SaleStatus.OPENED,
+        customer_invoice__is_order_confirm_send=False,
+        customer_invoice__is_group=False,
+        customer_invoice__reservation_expires_at__isnull=False,
+        customer_invoice__reservation_expires_at__lt=timezone.now(),
+    )
+    if exclude_customer_invoice_id is not None:
+        qs = qs.exclude(customer_invoice_id=exclude_customer_invoice_id)
+    delta = ExpressionWrapper(
+        F("quantity_ordered") - F("quantity_confirmed"),
+        output_field=DecimalField(max_digits=9, decimal_places=4),
+    )
+    if offer_item_id is not None:
+        result = qs.filter(offer_item_id=offer_item_id).aggregate(
+            delta=Sum(delta, output_field=DecimalField(max_digits=9, decimal_places=4))
+        )
+        return result["delta"] or const.DECIMAL_ZERO
+    return {
+        row["offer_item_id"]: row["delta"] or const.DECIMAL_ZERO
+        for row in qs.values("offer_item_id").annotate(
+            delta=Sum(delta, output_field=DecimalField(max_digits=9, decimal_places=4))
+        )
+    }
+
+
+def get_request_expired_reservations(request, permanence_id, customer_id):
+    """Memoized on the request for the order screen: one grouped query
+    however many offer items it displays, excluding the member's own
+    reservation (order_init reverts it on arrival)."""
+    cache_map = getattr(request, "_repanier_expired_reservations", None)
+    if cache_map is not None and permanence_id in cache_map:
+        return cache_map[permanence_id]
+    from repanier.models.invoice import CustomerInvoice
+
+    invoice_id = (
+        CustomerInvoice.objects.filter(
+            permanence_id=permanence_id, customer_id=customer_id
+        )
+        .values_list("id", flat=True)
+        .first()
+    )
+    entry = (
+        invoice_id,
+        get_expired_reservations(
+            permanence_id, exclude_customer_invoice_id=invoice_id
+        ),
+    )
+    if cache_map is None:
+        cache_map = {}
+    cache_map[permanence_id] = entry
+    try:
+        request._repanier_expired_reservations = cache_map
+    except AttributeError:
+        # A stub request without attribute setting (tests)
+        pass
+    return entry
+
+
+def refresh_reservation_deadline(customer_invoice_id):
+    """A member modification restarts the reservation countdown."""
+    from repanier.models.invoice import CustomerInvoice
+
+    CustomerInvoice.objects.filter(
+        id=customer_invoice_id, is_order_confirm_send=False
+    ).update(reservation_expires_at=timezone.now() + const.ORDER_CONFIRMATION_GRACE)
 
 
 def create_or_update_one_purchase(
@@ -358,12 +444,26 @@ def create_or_update_one_purchase(
             status=status,
         ).exists()
         if permanence_is_opened:
+            customer_invoice_id = (
+                CustomerInvoice.objects.filter(
+                    permanence_id=offer_item.permanence_id, customer_id=customer_id
+                )
+                .values_list("id", flat=True)
+                .first()
+            )
+            expired_delta = get_expired_reservations(
+                offer_item.permanence_id,
+                offer_item_id=offer_item.id,
+                exclude_customer_invoice_id=customer_invoice_id,
+            )
             if offer_item.stock > const.DECIMAL_ZERO:
                 if purchase is not None:
                     q_previous_order = purchase.quantity_ordered
                 else:
                     q_previous_order = const.DECIMAL_ZERO
-                q_alert = offer_item.get_q_alert(q_previous_order=q_previous_order)
+                q_alert = offer_item.get_q_alert(
+                    q_previous_order=q_previous_order, expired_delta=expired_delta
+                )
                 if q_previous_order > q_order:
                     # if the customer decreases the reserved quantity
                     # and the stock has been decreased in the management interface
@@ -371,7 +471,7 @@ def create_or_update_one_purchase(
                     if q_alert < q_order:
                         q_alert = q_order
             else:
-                q_alert = offer_item.get_q_alert()
+                q_alert = offer_item.get_q_alert(expired_delta=expired_delta)
             if purchase is not None:
                 purchase.set_comment(comment)
                 if q_order <= q_alert:
@@ -397,6 +497,9 @@ def create_or_update_one_purchase(
                     status=status,
                     comment=comment,
                 )
+            # A member modification restarts the reservation countdown
+            # of the unconfirmed part.
+            refresh_reservation_deadline(customer_invoice_id)
             return purchase, True
         else:
             return purchase, False

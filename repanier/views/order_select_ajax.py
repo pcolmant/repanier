@@ -16,7 +16,7 @@ from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.purchase import PurchaseWoReceiver
-from repanier.tools import sint
+from repanier.tools import sint, get_expired_reservations
 
 @never_cache
 @require_GET
@@ -66,7 +66,15 @@ def order_select_ajax(request):
             q_previous_order = DECIMAL_ZERO
 
         if status == SaleStatus.OPENED and product.stock > DECIMAL_ZERO:
-            q_alert = offer_item.get_q_alert() + q_previous_order
+            # The member's own expired reservation has been reverted on
+            # arrival (order_init); the other members' expired ones no
+            # longer block the stock.
+            expired_delta = get_expired_reservations(
+                offer_item.permanence_id,
+                offer_item_id=offer_item.id,
+                exclude_customer_invoice_id=customer_invoice.id,
+            )
+            q_alert = offer_item.get_q_alert(expired_delta=expired_delta) + q_previous_order
         else:
             q_alert = offer_item.get_q_alert()
 

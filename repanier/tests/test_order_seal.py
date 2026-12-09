@@ -56,40 +56,52 @@ class OrderSealTest(AjaxFixtureMixin, TestCase):
         invoice = self._order(D("2"))
         self._confirm(invoice)
         first_seal = invoice.order_seal
-        # Re-signing the same basket yields the same content hash (the
-        # timestamp changes, the seal does not).
+        first_confirmed_at = invoice.order_confirmed_at
+        # Re-signing the same basket yields the same content hash and
+        # keeps the original timestamp: the equality of the seal proves
+        # the content is unchanged since that confirmation.
         self._confirm(invoice)
         self.assertEqual(invoice.order_seal, first_seal)
-        # A bigger basket yields a different seal.
+        self.assertEqual(invoice.order_confirmed_at, first_confirmed_at)
+        # A bigger basket yields a different seal and a fresh timestamp.
         self._order(D("3"))
         self._confirm(invoice)
         self.assertNotEqual(invoice.order_seal, first_seal)
+        self.assertGreater(invoice.order_confirmed_at, first_confirmed_at)
 
     def test_admin_confirmation_is_signed_as_admin(self):
         invoice = self._order()
         self._confirm(invoice)
+        self.assertEqual(invoice.order_confirmed_by, OrderConfirmedBy.MEMBER)
+        # The staff changes the quantities: his save re-signs the order.
+        self._order(D("5"))
         self._confirm(invoice, actor=OrderConfirmedBy.ADMIN)
         self.assertEqual(invoice.order_confirmed_by, OrderConfirmedBy.ADMIN)
 
-    def test_cancel_confirm_order_clears_the_whole_seal(self):
+    def test_cancel_confirm_order_keeps_the_seal_as_the_floor_reference(self):
         invoice = self._order()
         self._confirm(invoice)
+        confirmed_at = invoice.order_confirmed_at
+        seal = invoice.order_seal
         self.assertTrue(invoice.cancel_confirm_order())
         invoice.save()
         invoice.refresh_from_db()
         self.assertFalse(invoice.is_order_confirm_send)
-        self.assertIsNone(invoice.order_confirmed_at)
-        self.assertEqual(invoice.order_confirmed_by, "")
-        self.assertEqual(invoice.order_seal, "")
+        # The seal and its timestamp survive: they remain the reference
+        # of the confirmed floor. The countdown is armed.
+        self.assertEqual(invoice.order_seal, seal)
+        self.assertEqual(invoice.order_confirmed_at, confirmed_at)
+        self.assertIsNotNone(invoice.reservation_expires_at)
 
-    def test_cancel_all_confirmations_clears_the_seal_too(self):
+    def test_cancel_all_confirmations_keeps_the_seal_and_the_floor(self):
         invoice = self._order()
         self._confirm(invoice)
+        seal = invoice.order_seal
         CustomerInvoice.cancel_all_confirmations(self.permanence.id)
         invoice.refresh_from_db()
         self.assertFalse(invoice.is_order_confirm_send)
-        self.assertIsNone(invoice.order_confirmed_at)
-        self.assertEqual(invoice.order_seal, "")
+        self.assertEqual(invoice.order_seal, seal)
+        self.assertIsNone(invoice.reservation_expires_at)
 
 
 @override_settings(

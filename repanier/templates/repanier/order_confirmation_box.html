@@ -31,6 +31,22 @@
             {% if warning_unconfirmed_orders %}
                 <span class="text-danger">{% translate "⚠ Unconfirmed orders will be cancelled." %}</span><br>
             {% endif %}
+            {% if reservation_deadline_iso %}
+                <div class="small{% if has_confirmed_floor %} mt-1{% endif %}" role="timer">
+                    {% if has_confirmed_floor %}
+                        {% translate "Your changes are not confirmed: they will be cancelled in" %}
+                        <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}"></span>
+                        <span class="text-muted">{% translate "(your previously confirmed quantities remain reserved)" %}</span>
+                    {% else %}
+                        {% translate "Your unconfirmed basket will be cancelled and the stock released in" %}
+                        <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}"></span>
+                    {% endif %}
+                </div>
+            {% elif has_confirmed_floor and not is_order_confirm_send %}
+                <div class="small mt-1">
+                    {% blocktranslate with datetime=order_confirmed_at_display %}Your order was modified after your confirmation of {{ datetime }}: your previously confirmed quantities remain reserved.{% endblocktranslate %}
+                </div>
+            {% endif %}
             {% if goto_basket %}
                 <a href="{{ order_url }}?is_basket=yes" class="btn btn-info{% if confirm_disabled %} disabled{% endif %}">{% translate "➜ Go to the confirmation step of my order." %}</a>
             {% endif %}

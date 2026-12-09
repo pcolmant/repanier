@@ -13,6 +13,7 @@ from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.permanence import Permanence
 from repanier.tools import (
     create_or_update_one_cart_item,
+    get_expired_reservations,
     sint,
     sboolean,
     my_basket,
@@ -68,6 +69,11 @@ def order_ajax(request):
                 unit_price_amount = (customer_unit_price + unit_deposit).quantize(
                     RoundUpTo.TWO_DECIMALS
                 )
+                expired_delta = get_expired_reservations(
+                    offer_item.permanence_id,
+                    offer_item_id=offer_item.id,
+                    exclude_customer_invoice_id=purchase.customer_invoice_id,
+                )
                 json_dict[
                     "#offer_item{}".format(offer_item.id)
                 ] = get_str_selected_value(
@@ -75,6 +81,7 @@ def order_ajax(request):
                     purchase.quantity_ordered,
                     unit_price_amount=unit_price_amount,
                     is_open=True,
+                    expired_delta=expired_delta,
                 )
             else:
                 json_dict[
