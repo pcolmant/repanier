@@ -18,6 +18,23 @@ from repanier.fields.RepanierMoneyField import ModelRepanierMoneyField
 
 logger = logging.getLogger(__name__)
 
+# Default body of the order confirmation email. Since phase 2 the
+# confirmation carries no attachment: the member downloads his sealed
+# confirmation himself (the link requires to be signed in). Used at the
+# first init, by the data migration for existing sites, and as the
+# fallback when a site left the field empty.
+ORDER_CONFIRMATION_MAIL_DEFAULT = """
+    Bonjour {{ long_basket_name }},<br>
+    <br>
+    Votre commande pour la {{ permanence_link }} est <b>confirmée</b>. Vous pouvez télécharger son récapitulatif à tout moment : {{ confirmation_download_link }} (connexion à votre compte requise).<br>
+    <br>
+    {{ last_balance }}<br>
+    {{ order_amount }}<br>
+    {% if payment_needed %}{{ payment_needed }}<br>
+    {% endif %}<br>
+    {{ signature }}
+    """
+
 
 class Configuration(models.Model):
 
@@ -169,6 +186,15 @@ class Configuration(models.Model):
         default=EMPTY_STRING,
         blank=True,
     )
+    order_confirmation_mail_v2 = HTMLField(
+        _("Content of the order confirmation email sent to the member who confirmed"),
+        help_text=_(
+            "No attachment: the member downloads his confirmation himself via the link. Leave empty to use the default text."
+        ),
+        configuration="CKEDITOR_SETTINGS_MODEL2",
+        default=EMPTY_STRING,
+        blank=True,
+    )
     cancel_order_customer_mail_v2 = HTMLField(
         _(
             "Content of the email in case of cancellation of the order sent to the consumers concerned"
@@ -259,6 +285,17 @@ class Configuration(models.Model):
             raise ValidationError(
                 mark_safe("{} : {}".format(self.order_customer_mail_v2, error_str))
             )
+        if self.order_confirmation_mail_v2:
+            try:
+                Template(self.order_confirmation_mail_v2)
+            except Exception as error_str:
+                raise ValidationError(
+                    mark_safe(
+                        "{} : {}".format(
+                            self.order_confirmation_mail_v2, error_str
+                        )
+                    )
+                )
         try:
             Template(self.order_staff_mail_v2)
         except Exception as error_str:
@@ -594,6 +631,7 @@ class Configuration(models.Model):
             <br>
             {{ signature }}
             """
+        self.order_confirmation_mail_v2 = ORDER_CONFIRMATION_MAIL_DEFAULT
         self.cancel_order_customer_mail_v2 = """
             Bonjour {{ long_basket_name }},<br>
             <br>

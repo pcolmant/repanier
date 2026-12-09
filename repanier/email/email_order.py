@@ -419,10 +419,21 @@ def export_order_2_1_customer(
     if customer_invoice is not None:
         if order_responsible is None:
             order_responsible = Staff.get_or_create_order_responsible()
-        wb = generate_customer_xlsx(
-            permanence=permanence, customer_invoice=customer_invoice
-        )[0]
-        if wb is not None:
+        # No attachment since phase 2 when the member confirmed: he
+        # downloads his sealed confirmation himself (login required).
+        # The closing summary sent to a NOT confirmed order (simple
+        # orders mode, or unconfirmed at the closing) keeps the
+        # transactional attachment: no seal, no self-download there.
+        may_self_download = (
+            not cancel_order and customer_invoice.is_order_confirm_send
+        )
+        if may_self_download:
+            wb = None
+        else:
+            wb = generate_customer_xlsx(
+                permanence=permanence, customer_invoice=customer_invoice
+            )[0]
+        if wb is not None or may_self_download:
             to_email = [customer.user.email]  # user is prefetched via select_related
             if customer_invoice.delivery is not None:
                 delivery_point = customer_invoice.delivery  # delivery is prefetched
@@ -453,6 +464,18 @@ def export_order_2_1_customer(
                     settings.REPANIER_SETTINGS_GROUP_NAME,
                     permanence,
                 )
+            elif may_self_download:
+                from repanier.models.configuration import (
+                    ORDER_CONFIRMATION_MAIL_DEFAULT,
+                )
+
+                order_customer_mail = (
+                    config.order_confirmation_mail_v2
+                    or ORDER_CONFIRMATION_MAIL_DEFAULT
+                )
+                order_customer_mail_subject = "{} - {}".format(
+                    settings.REPANIER_SETTINGS_GROUP_NAME, permanence
+                )
             else:
                 order_customer_mail = config.order_customer_mail_v2
                 order_customer_mail_subject = "{} - {}".format(
@@ -473,6 +496,16 @@ def export_order_2_1_customer(
                             permanence,
                         )
                     ),
+                    "confirmation_download_link": mark_safe(
+                        '<a href="https://{}{}">{}</a>'.format(
+                            settings.ALLOWED_HOSTS[0],
+                            reverse(
+                                "repanier:download_order_confirmation",
+                                args=(customer_invoice.id,),
+                            ),
+                            _("Download my confirmation (Excel)"),
+                        )
+                    ),
                     "last_balance_link": mark_safe(
                         '<a href="https://{}{}">{}</a>'.format(
                             settings.ALLOWED_HOSTS[0],
@@ -490,7 +523,7 @@ def export_order_2_1_customer(
             html_body = template.render(context)
 
             email = RepanierEmail(
-                email_nature=EmailNature.ORDER,
+                email_nature=EmailNature.ORDER_CONFIRM,
                 permanence=permanence,
                 subject=order_customer_mail_subject,
                 html_body=html_body,
@@ -498,13 +531,14 @@ def export_order_2_1_customer(
                 show_customer_may_unsubscribe=False,
                 send_even_if_unsubscribed=True,
             )
-            buffer = BytesIO()
-            wb.save(buffer)
-            buffer.seek(0)
-            email.attach(
-                filename,
-                buffer.getvalue(),
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            )
+            if wb is not None:
+                buffer = BytesIO()
+                wb.save(buffer)
+                buffer.seek(0)
+                email.attach(
+                    filename,
+                    buffer.getvalue(),
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
 
             email.send_email()

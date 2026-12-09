@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:50+0100\n"
+"POT-Creation-Date: 2026-12-09 12:45+0100\n"
 "PO-Revision-Date: 2026-12-04 11:24+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
@@ -177,8 +177,8 @@ msgstr ""
 #: admin/bankaccount.py:293 admin/permanence_done.py:64 admin/purchase.py:279
 #: admin/rule_of_3_per_product.py:130 models/bankaccount.py:38
 #: models/bankaccount.py:462 models/customer.py:609 models/emaillog.py:29
-#: models/invoice.py:145 models/invoice.py:149 models/invoice.py:1308
-#: models/invoice.py:1409 models/permanence_reminder.py:17
+#: models/invoice.py:145 models/invoice.py:149 models/invoice.py:1318
+#: models/invoice.py:1419 models/permanence_reminder.py:17
 #: models/permanenceboard.py:10 models/purchase.py:68
 #: templates/admin/repanier/customersend/change_form.html:7
 #: templates/admin/repanier/offeritemsend/change_form.html:7
@@ -193,7 +193,7 @@ msgstr "Kunde"
 
 #: admin/bankaccount.py:306 admin/forms.py:145 admin/permanence_done.py:69
 #: admin/purchase.py:308 models/bankaccount.py:31 models/bankaccount.py:434
-#: models/emaillog.py:49 models/invoice.py:1183 models/invoice.py:1311
+#: models/emaillog.py:49 models/invoice.py:1193 models/invoice.py:1321
 #: models/item.py:24 models/producer.py:436 models/producer.py:465
 #: models/producer_download.py:20 models/purchase.py:65
 #: templates/admin/repanier/product/change_list.html:34
@@ -337,11 +337,11 @@ msgstr "Datum"
 msgid "Comment"
 msgstr "Kommentar"
 
-#: admin/configuration.py:12 models/configuration.py:124
+#: admin/configuration.py:12 models/configuration.py:141
 msgid "Home site"
 msgstr "Mit der Schaltfläche \"Home\" verknüpfte URL der Bestellwebsite"
 
-#: admin/configuration.py:17 models/configuration.py:25
+#: admin/configuration.py:17 models/configuration.py:42
 msgid "Name of the group"
 msgstr "Name der Gruppe"
 
@@ -352,7 +352,7 @@ msgstr "Name der Gruppe"
 msgid "Email"
 msgstr "E-Mail"
 
-#: admin/configuration.py:31 models/configuration.py:129
+#: admin/configuration.py:31 models/configuration.py:146
 msgid "Label to be shown on orders"
 msgstr "Auf den Bestellungen angezeigtes Label"
 
@@ -369,7 +369,7 @@ msgid "Orders and participation"
 msgstr "Bestellungen und Teilnahme"
 
 #: admin/configuration.py:112 const.py:136 const.py:148 const.py:235
-#: const.py:245 models/configuration.py:108 models/producer.py:161
+#: const.py:245 models/configuration.py:125 models/producer.py:161
 msgid "Membership fee"
 msgstr "Mitgliedsbeitrag"
 
@@ -610,7 +610,7 @@ msgstr "Zahlungsdatum"
 msgid "File to import"
 msgstr "Zu importierende Datei"
 
-#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:1207
+#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:1217
 #: templates/repanier/admin/confirm_invoice.html:202
 msgid "Accounting reference"
 msgstr "Buchhaltungsreferenz"
@@ -626,13 +626,13 @@ msgstr "Buchhaltungsreferenz"
 msgid "Short name"
 msgstr "Kurzname"
 
-#: admin/forms.py:162 models/invoice.py:1192
+#: admin/forms.py:162 models/invoice.py:1202
 #: templates/repanier/admin/confirm_invoice.html:110
 #: templates/repanier/admin/confirm_invoice.html:191
 msgid "Amount due as calculated by Repanier"
 msgstr "Geschuldeter Betrag, wie von Repanier berechnet"
 
-#: admin/forms.py:169 models/invoice.py:1198
+#: admin/forms.py:169 models/invoice.py:1208
 #: templates/repanier/admin/closing_adjust_basket_partial.html:47
 #: templates/repanier/admin/closing_adjust_offer_partial.html:81
 #: templates/repanier/admin/confirm_invoice.html:114
@@ -924,7 +924,7 @@ msgstr ""
 "%(name)s %(number)s mit dem Verwendungszweck %(communication)s."
 
 #: admin/permanence_in_preparation.py:530 admin/purchase.py:292
-#: models/deliveryboard.py:18 models/invoice.py:1154 models/lut.py:136
+#: models/deliveryboard.py:18 models/invoice.py:1164 models/lut.py:136
 #: models/purchase.py:252
 #: templates/repanier/bootstrap5_delivery_dropdown.html:11
 #: templates/repanier/customer_invoice_form.html:121
@@ -956,14 +956,17 @@ msgid "Please confirm the action: back to scheduled"
 msgstr "Bitte bestätigen Sie die Aktion: zurück auf geplant."
 
 #: admin/permanence_in_preparation.py:634
-#: admin/permanence_in_preparation.py:690 tests/test_reopen_to_scheduled.py:191
-#: tests/test_reopen_to_scheduled.py:225
+#: admin/permanence_in_preparation.py:690 tests/test_reopen_to_scheduled.py:192
+#: tests/test_reopen_to_scheduled.py:226
 msgid ""
 "The confirmed orders keep their confirmation: they are re-signed on the "
 "basis of the current quantities. The members may modify their order again."
-msgstr "Die bestätigten Bestellungen behalten ihre Bestätigung: sie werden auf Basis der aktuellen Mengen neu versiegelt. Die Mitglieder können ihre Bestellung wieder ändern."
+msgstr ""
+"Die bestätigten Bestellungen behalten ihre Bestätigung: sie werden auf Basis "
+"der aktuellen Mengen neu versiegelt. Die Mitglieder können ihre Bestellung "
+"wieder ändern."
 
-#: admin/permanence_in_preparation.py:684 tests/test_reopen_to_scheduled.py:131
+#: admin/permanence_in_preparation.py:684 tests/test_reopen_to_scheduled.py:132
 msgid "This operation is not usual."
 msgstr "Dieser Vorgang ist nicht üblich."
 
@@ -981,7 +984,10 @@ msgstr ""
 msgid ""
 "This permanence is a child of a split payment chain: reopening it breaks the "
 "link with the parent permanence, it becomes an independent offer."
-msgstr "Diese Permanence ist ein Kind einer gespaltenen Zahlungskette: ihre Wiedereröffnung trennt die Verbindung zur übergeordneten Permanence, sie wird ein unabhängiges Angebot."
+msgstr ""
+"Diese Permanence ist ein Kind einer gespaltenen Zahlungskette: ihre "
+"Wiedereröffnung trennt die Verbindung zur übergeordneten Permanence, sie "
+"wird ein unabhängiges Angebot."
 
 #: admin/permanence_in_preparation.py:711
 msgid "The permanence has been cancelled."
@@ -1264,7 +1270,7 @@ msgid "In offer"
 msgstr "Im Angebot"
 
 #: admin/purchase.py:100 cms_toolbar.py:160 models/customer.py:610
-#: models/invoice.py:1410 views/accounting_exports_view.py:850
+#: models/invoice.py:1420 views/accounting_exports_view.py:850
 msgid "Customers"
 msgstr "Kunden"
 
@@ -1283,7 +1289,18 @@ msgstr "Vorbereitete Menge"
 msgid "Qty"
 msgstr "Menge"
 
-#: admin/purchase.py:441 models/item.py:28 models/lut.py:175
+#: admin/purchase.py:347
+msgid "Confirm this order after saving"
+msgstr "Diese Bestellung nach dem Speichern bestätigen"
+
+#: admin/purchase.py:351
+msgid ""
+"Signed by you as the responsible. Leave unchecked to cancel the confirmation "
+"of a confirmed order: the seal stays as the reference of the confirmed "
+"quantities."
+msgstr "Von Ihnen als Verantwortlichem signiert. Zum Entfernen der Markierung abhaken, um die Bestätigung einer bestätigten Bestellung zu löschen: das Siegel bleibt die Referenz der bestätigten Mengen."
+
+#: admin/purchase.py:457 models/item.py:28 models/lut.py:175
 #: templates/repanier/admin/accounting_exports.html:226
 #: templates/repanier/admin/closing_products_partial.html:45
 #: templates/repanier/customer_invoice_form.html:170
@@ -1293,38 +1310,38 @@ msgstr "Menge"
 msgid "Department"
 msgstr "Abteilung"
 
-#: admin/purchase.py:449 models/item.py:390
+#: admin/purchase.py:465 models/item.py:390
 msgid "Customer tariff"
 msgstr "Kundentarif"
 
-#: admin/purchase.py:596
+#: admin/purchase.py:612
 msgid "Confirmation to check"
 msgstr "Bestätigung zu prüfen"
 
-#: admin/purchase.py:608
+#: admin/purchase.py:624
 msgid "Confirmed by the staff on {}"
 msgstr "Vom Personal bestätigt am {}"
 
-#: admin/purchase.py:612
+#: admin/purchase.py:628
 msgid "Confirmed by the member on {}"
 msgstr "Vom Mitglied bestätigt am {}"
 
-#: admin/purchase.py:617 admin/purchase.py:661
+#: admin/purchase.py:633 admin/purchase.py:677
 #: templates/repanier/order_confirmation_box.html:24
 msgid "Order confirmed"
 msgstr "Bestellung bestätigt"
 
-#: admin/purchase.py:620
+#: admin/purchase.py:636
 #, fuzzy
 #| msgid "Order confirmed"
 msgid "Order not confirmed"
 msgstr "Bestellung nicht bestätigt"
 
-#: admin/purchase.py:649
+#: admin/purchase.py:665
 msgid "Action cancelled by the system."
 msgstr "Aktion vom System abgebrochen."
 
-#: admin/purchase.py:664
+#: admin/purchase.py:680
 msgid "Nothing to confirm."
 msgstr "Nichts zu bestätigen."
 
@@ -1341,7 +1358,7 @@ msgstr "Angebotsartikel"
 msgid "Producer amount invoiced"
 msgstr "Vom Produzenten abgerechnet"
 
-#: admin/rule_of_3_per_customer.py:243 models/invoice.py:1326
+#: admin/rule_of_3_per_customer.py:243 models/invoice.py:1336
 #: models/offeritem.py:50
 msgid "Accounted to the customer incl. VAT"
 msgstr "Beim Kunden gebucht inkl. MwSt"
@@ -1363,7 +1380,7 @@ msgstr "Einkaufspreis"
 msgid "Apply these prices to the catalogue product"
 msgstr "Diese Preise auf das Katalogprodukt anwenden"
 
-#: admin/rule_of_3_per_product.py:195 models/invoice.py:1318
+#: admin/rule_of_3_per_product.py:195 models/invoice.py:1328
 msgid "Producer amount booked"
 msgstr "Für den Produzenten gebucht"
 
@@ -1491,7 +1508,7 @@ msgstr "Parameter ..."
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: cms_toolbar.py:107 models/configuration.py:630
+#: cms_toolbar.py:107 models/configuration.py:668
 msgid "Configuration"
 msgstr "Konfiguration"
 
@@ -2155,9 +2172,14 @@ msgstr ""
 msgid "History"
 msgstr "Verlauf"
 
-#: email/email_order.py:452
+#: email/email_order.py:457
 msgid "⚠ Order cancelled"
 msgstr "⚠ Bestellung storniert"
+
+#: email/email_order.py:495 templates/repanier/customer_history_form.html:41
+#: templates/repanier/order_confirmation_box.html:27
+msgid "Download my confirmation (Excel)"
+msgstr "Meine Bestätigung herunterladen (Excel)"
 
 #: email/email_reminder.py:62
 #, python-format
@@ -2182,7 +2204,7 @@ msgid "Reminder: orders for %(perm)s close at %(hour)s"
 msgstr "Erinnerung: Bestellschluss für %(perm)s ist um %(hour)s"
 
 #: models/bankaccount.py:24 models/deliveryboard.py:24 models/invoice.py:34
-#: models/invoice.py:1314 models/offeritem.py:28 models/permanenceboard.py:18
+#: models/invoice.py:1324 models/offeritem.py:28 models/permanenceboard.py:18
 #: models/purchase.py:51 xlsx/xlsx_accounting_exports.py:613
 msgid "Sale"
 msgstr "Verkauf"
@@ -2200,7 +2222,7 @@ msgid "Account balance status"
 msgstr "Status des Kontosaldis"
 
 #: models/bankaccount.py:80 models/bankaccount.py:88 models/invoice.py:120
-#: models/invoice.py:1175 models/invoice.py:1301
+#: models/invoice.py:1185 models/invoice.py:1311
 #: models/order_confirmation.py:23 models/purchase.py:79 models/purchase.py:87
 #: templates/repanier/producer_invoice_form.html:21
 #: templates/repanier/producer_invoice_form.html:23
@@ -2340,62 +2362,62 @@ msgstr "Nummer der Banktransaktion"
 msgid "Bank account transaction"
 msgstr "Kontobewegung"
 
-#: models/configuration.py:30 models/customer.py:40 models/staff.py:42
+#: models/configuration.py:47 models/customer.py:40 models/staff.py:42
 msgid "Sign in attempt counter"
 msgstr "Zähler der Anmeldeversuche"
 
-#: models/configuration.py:38 models/customer.py:49
+#: models/configuration.py:55 models/customer.py:49
 msgid "Sign in locked on"
 msgstr "Anmeldung gesperrt am"
 
-#: models/configuration.py:44 models/customer.py:117 models/staff.py:73
+#: models/configuration.py:61 models/customer.py:117 models/staff.py:73
 msgid "Password reset on"
 msgstr "Passwort zurückgesetzt am"
 
-#: models/configuration.py:50
+#: models/configuration.py:67
 msgid "Offers name"
 msgstr "Name des Angebots"
 
-#: models/configuration.py:56
+#: models/configuration.py:73
 msgid "Currency"
 msgstr "Währung"
 
-#: models/configuration.py:59
+#: models/configuration.py:76
 msgid "Alert the customer after this number of weeks without participation"
 msgstr "Den Kunden nach dieser Anzahl Wochen ohne Teilnahme warnen"
 
-#: models/configuration.py:60
+#: models/configuration.py:77
 msgid "0 means: never display a pop-up."
 msgstr "0 bedeutet: nie einen Hinweis anzeigen."
 
-#: models/configuration.py:67
+#: models/configuration.py:84
 msgid "Send each customer an email with the orders of the whole group"
 msgstr ""
 "Sende jedem Kunden eine E-Mail mit den Bestellungen der gesamten Gruppe"
 
-#: models/configuration.py:70
+#: models/configuration.py:87
 msgid "Send an order distribution email to members registered for a task"
 msgstr ""
 "Eine E-Mail mit der Ausgabe der Bestellung an die für eine Aufgabe "
 "eingeschriebenen Mitglieder senden"
 
-#: models/configuration.py:73
+#: models/configuration.py:90
 msgid "Enable accounting module"
 msgstr "Das Buchhaltungsmodul aktivieren"
 
-#: models/configuration.py:75
+#: models/configuration.py:92
 msgid "Allow the anonymous visitor to see the customer order screen"
 msgstr "Dem anonymen Besucher das Kundenbestellschirm zeigen"
 
-#: models/configuration.py:78
+#: models/configuration.py:95
 msgid "Display the \"who's who\""
 msgstr "Das \"Wer ist wer\" anzeigen"
 
-#: models/configuration.py:81
+#: models/configuration.py:98
 msgid "Automatic closing time"
 msgstr "Uhrzeit für den automatischen Bestellschluss"
 
-#: models/configuration.py:83
+#: models/configuration.py:100
 msgid ""
 "Fixed time of day at which orders close when an automatic closing date is "
 "set on an offer."
@@ -2403,51 +2425,51 @@ msgstr ""
 "Uhrzeit des Bestellschlusses, wenn für ein Angebot ein automatisches "
 "Schlussdatum festgelegt ist."
 
-#: models/configuration.py:90
+#: models/configuration.py:107
 msgid "Reminder delay before closing (in hours)"
 msgstr "Vorlaufzeit der Erinnerung vor Bestellschluss (in Stunden)"
 
-#: models/configuration.py:91
+#: models/configuration.py:108
 msgid "0 means: no automatic reminder before closing."
 msgstr "Der Wert 0 deaktiviert die automatische Erinnerung vor Bestellschluss."
 
-#: models/configuration.py:95
+#: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
 msgstr ""
 "Die Erinnerung vor Bestellschluss nur an Mitglieder senden, die auf "
 "„Erinnern“ geklickt haben"
 
-#: models/configuration.py:99 models/producer.py:70
+#: models/configuration.py:116 models/producer.py:70
 msgid "Bank account"
 msgstr "Bankkonto"
 
-#: models/configuration.py:102 models/customer.py:93 models/producer.py:73
+#: models/configuration.py:119 models/customer.py:93 models/producer.py:73
 msgid "VAT id"
 msgstr "USt-IdNr."
 
-#: models/configuration.py:111
+#: models/configuration.py:128
 msgid "Membership fee duration"
 msgstr "Abdeckung in Monaten"
 
-#: models/configuration.py:112
+#: models/configuration.py:129
 msgid "Number of months. 0 means: no membership fee."
 msgstr ""
 "Anzahl der durch den Mitgliedsbeitrag abgedeckten Monate. 0 bedeutet: kein "
 "Mitgliedsbeitrag."
 
-#: models/configuration.py:119
+#: models/configuration.py:136
 msgid "Forced membership fee on"
 msgstr "Erzwungener Mitgliedsbeitrag am"
 
-#: models/configuration.py:120
+#: models/configuration.py:137
 msgid "Force a compulsory membership fee from this date."
 msgstr "Ab diesem Datum einen Pflicht-Mitgliedsbeitrag erzwingen."
 
-#: models/configuration.py:135
+#: models/configuration.py:152
 msgid "How to register"
 msgstr "Meldung, die erklärt, wie ein \"Kunden\"-Konto erstellt wird"
 
-#: models/configuration.py:142
+#: models/configuration.py:159
 #: templates/repanier/admin/confirm_open_order.html:52
 msgid ""
 "Contents of the order opening email sent to consumers authorized to order"
@@ -2455,11 +2477,11 @@ msgstr ""
 "Inhalt der E-Mail zur Öffnung der Bestellungen, gesendet an die "
 "bestellberechtigten Kunden"
 
-#: models/configuration.py:149
+#: models/configuration.py:166
 msgid "Send the order opening email only to members who read their emails"
 msgstr "Eröffnungs-E-Mail nur an Mitglieder senden, die ihre E-Mails lesen"
 
-#: models/configuration.py:152
+#: models/configuration.py:169
 msgid ""
 "Members who opened an email within the reader window, who signed in "
 "recently, new members, and members registered for a task still receive the "
@@ -2470,11 +2492,11 @@ msgstr ""
 "Aufgabe eingetragen sind, erhalten die Eröffnungs-E-Mail immer. Nur durch "
 "einen Django-Superuser änderbar."
 
-#: models/configuration.py:158
+#: models/configuration.py:175
 msgid "Reader window (days) for the order opening email"
 msgstr "Lesefenster (Tage) für die Eröffnungs-E-Mail"
 
-#: models/configuration.py:162
+#: models/configuration.py:179
 msgid ""
 "A member who opened an email within this number of days is considered a "
 "reader."
@@ -2482,12 +2504,23 @@ msgstr ""
 "Ein Mitglied, das innerhalb dieser Anzahl Tage eine E-Mail geöffnet hat, "
 "gilt als Leser."
 
-#: models/configuration.py:166
+#: models/configuration.py:183
 msgid "Content of the order confirmation email sent to the consumers concerned"
 msgstr ""
 "Inhalt der Bestellbestätigungs-E-Mail, gesendet an die betroffenen Kunden"
 
-#: models/configuration.py:174
+#: models/configuration.py:190
+msgid ""
+"Content of the order confirmation email sent to the member who confirmed"
+msgstr "Inhalt der Bestellbestätigungs-E-Mail an das Mitglied, das bestätigt hat"
+
+#: models/configuration.py:192
+msgid ""
+"No attachment: the member downloads his confirmation himself via the link. "
+"Leave empty to use the default text."
+msgstr "Kein Anhang: das Mitglied lädt seine Bestätigung selbst über den Link herunter. Leer lassen, um den Standardtext zu verwenden."
+
+#: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
 msgid ""
 "Content of the email in case of cancellation of the order sent to the "
@@ -2496,7 +2529,7 @@ msgstr ""
 "Inhalt der E-Mail bei Stornierung der Bestellung, gesendet an die "
 "betroffenen Kunden"
 
-#: models/configuration.py:183
+#: models/configuration.py:209
 msgid ""
 "Content of the order distribution email sent to the members enrolled to a "
 "task"
@@ -2504,17 +2537,17 @@ msgstr ""
 "Inhalt der E-Mail mit der Ausgabe der Bestellungen, gesendet an die für eine "
 "Aufgabe eingeschriebenen Mitglieder"
 
-#: models/configuration.py:191
+#: models/configuration.py:217
 msgid "Content of the order confirmation email sent to the producers concerned"
 msgstr ""
 "Inhalt der Bestellbestätigungs-E-Mail, gesendet an die betroffenen "
 "Produzenten"
 
-#: models/configuration.py:198
+#: models/configuration.py:224
 msgid "Accounting mode"
 msgstr "Buchhaltungsmodus"
 
-#: models/configuration.py:203
+#: models/configuration.py:229
 msgid ""
 "Adapts the accounting workflow, closing screens and toolbar menus to the "
 "group's organization."
@@ -2522,55 +2555,55 @@ msgstr ""
 "Passt den Buchhaltungsablauf, Abschlussmasken und Werkzeugleistenmenüs an "
 "die Organisation der Gruppe an."
 
-#: models/configuration.py:207
+#: models/configuration.py:233
 msgid "Enable member groups / delivery points"
 msgstr "Mitgliedergruppen / Lieferstellen aktivieren"
 
-#: models/configuration.py:210
+#: models/configuration.py:236
 msgid ""
 "Displays group and delivery point management in the toolbar and order forms."
 msgstr ""
 "Zeigt die Verwaltung von Gruppen und Lieferstellen in der Werkzeugleiste und "
 "den Bestellformularen an."
 
-#: models/configuration.py:214
+#: models/configuration.py:240
 msgid "Enable producers preparation by basket"
 msgstr "Vorbereitung durch Erzeuger nach Korb aktivieren"
 
-#: models/configuration.py:217
+#: models/configuration.py:243
 msgid "Displays the 'preparation by basket' option on producer records."
 msgstr ""
 "Zeigt die Option «Vorbereitung nach Korb» bei den Erzeugerdatensätzen an."
 
-#: models/configuration.py:221
+#: models/configuration.py:247
 msgid "Enable returnable deposits"
 msgstr "Pfand aktivieren"
 
-#: models/configuration.py:224
+#: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
 msgstr ""
 "Zeigt Pfandfelder und -spalten bei Produkten, Bestellungen und Exporten an."
 
-#: models/configuration.py:228
+#: models/configuration.py:254
 msgid "Enable mobile preparation"
 msgstr "Mobile Vorbereitung aktivieren"
 
-#: models/configuration.py:231
+#: models/configuration.py:257
 msgid "Enables the signed GSM preparation page."
 msgstr "Aktiviert die signierte GSM-Vorbereitungsseite."
 
-#: models/configuration.py:242
+#: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
 msgstr ""
 "Vorbereitung nach Korb kann im einfachen Bestellmodus nicht aktiviert werden."
 
-#: models/configuration.py:246
+#: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
 msgstr ""
 "Mobile Vorbereitung kann im einfachen Bestellmodus nicht für den Abschluss "
 "verwendet werden."
 
-#: models/configuration.py:402 templates/admin/cms/page/tree/base_PCO.html:23
+#: models/configuration.py:439 templates/admin/cms/page/tree/base_PCO.html:23
 #: templates/admin/delete_confirmation.html:9
 #: templates/admin/delete_selected_confirmation.html:9
 #: templates/repanier/registration/unsubscribe.html:14
@@ -2578,131 +2611,131 @@ msgstr ""
 msgid "Home"
 msgstr "Startseite"
 
-#: models/configuration.py:482
+#: models/configuration.py:519
 msgid "Vegetable"
 msgstr "Gemüse"
 
-#: models/configuration.py:484
+#: models/configuration.py:521
 msgid "Fruit"
 msgstr "Obst"
 
-#: models/configuration.py:485
+#: models/configuration.py:522
 msgid "Bakery"
 msgstr "Bäckerei"
 
-#: models/configuration.py:487
+#: models/configuration.py:524
 msgid "Flour"
 msgstr "Mehl"
 
-#: models/configuration.py:490
+#: models/configuration.py:527
 msgid "Bread"
 msgstr "Brot"
 
-#: models/configuration.py:493
+#: models/configuration.py:530
 msgid "Pastry"
 msgstr "Gebäck"
 
-#: models/configuration.py:496
+#: models/configuration.py:533
 msgid "Butchery"
 msgstr "Fleischerei"
 
-#: models/configuration.py:499
+#: models/configuration.py:536
 msgid "Delicatessen"
 msgstr "Wurstwaren"
 
-#: models/configuration.py:502
+#: models/configuration.py:539
 msgid "Chicken"
 msgstr "Geflügel"
 
-#: models/configuration.py:505
+#: models/configuration.py:542
 msgid "Pork"
 msgstr "Schweinefleisch"
 
-#: models/configuration.py:508
+#: models/configuration.py:545
 msgid "Beef"
 msgstr "Rindfleisch"
 
-#: models/configuration.py:511
+#: models/configuration.py:548
 msgid "Beef and pork"
 msgstr "Schweine- und Rindfleisch"
 
-#: models/configuration.py:514
+#: models/configuration.py:551
 msgid "Lamb"
 msgstr "Lammfleisch"
 
-#: models/configuration.py:517
+#: models/configuration.py:554
 msgid "Grocery"
 msgstr "Lebensmittel"
 
-#: models/configuration.py:520
+#: models/configuration.py:557
 msgid "Cookie"
 msgstr "Keks"
 
-#: models/configuration.py:523
+#: models/configuration.py:560
 msgid "Creamery"
 msgstr "Molkerei"
 
-#: models/configuration.py:526
+#: models/configuration.py:563
 msgid "Dairy"
 msgstr "Milchprodukte"
 
-#: models/configuration.py:529
+#: models/configuration.py:566
 msgid "Cow cheese"
 msgstr "Kuhkäse"
 
-#: models/configuration.py:532
+#: models/configuration.py:569
 msgid "Goat cheese"
 msgstr "Ziegenkäse"
 
-#: models/configuration.py:535
+#: models/configuration.py:572
 msgid "Sheep cheese"
 msgstr "Schafskäse"
 
-#: models/configuration.py:538
+#: models/configuration.py:575
 msgid "Mixed cheese"
 msgstr "Mischkäse"
 
-#: models/configuration.py:541
+#: models/configuration.py:578
 msgid "Icecream"
 msgstr "Speiseeis"
 
-#: models/configuration.py:544
+#: models/configuration.py:581
 msgid "Cup of icecream"
 msgstr "Eis pro Becher"
 
-#: models/configuration.py:547
+#: models/configuration.py:584
 msgid "Icecream per liter"
 msgstr "Eis pro Liter"
 
-#: models/configuration.py:550
+#: models/configuration.py:587
 msgid "Icecream in frisco"
 msgstr "Eis im Frisco"
 
-#: models/configuration.py:552
+#: models/configuration.py:589
 msgid "Drink"
 msgstr "Getränk"
 
-#: models/configuration.py:554
+#: models/configuration.py:591
 msgid "Juice"
 msgstr "Saft"
 
-#: models/configuration.py:557
+#: models/configuration.py:594
 msgid "Coffee"
 msgstr "Kaffee"
 
-#: models/configuration.py:560
+#: models/configuration.py:597
 msgid "Tea"
 msgstr "Tee"
 
-#: models/configuration.py:563
+#: models/configuration.py:600
 msgid "Herbal tea"
 msgstr "Kräutertee"
 
-#: models/configuration.py:566
+#: models/configuration.py:603
 msgid "Wine"
 msgstr "Wein"
 
-#: models/configuration.py:631
+#: models/configuration.py:669
 msgid "Configurations"
 msgstr "Konfiguration"
 
@@ -3028,7 +3061,7 @@ msgstr "Reservierung läuft ab am"
 msgid "Reservation extended at"
 msgstr "Reservierung läuft ab am"
 
-#: models/invoice.py:203 models/invoice.py:1204
+#: models/invoice.py:203 models/invoice.py:1214
 msgid "Accounting entry sort order"
 msgstr "Sortierreihenfolge des Buchungseintrags"
 
@@ -3106,28 +3139,28 @@ msgstr "Die Versandkosten für diesen Lieferpunkt betragen %(transport)s."
 msgid "Unconfirmed qty removed"
 msgstr "Nicht bestätigte Menge entfernt"
 
-#: models/invoice.py:1119
+#: models/invoice.py:1125
 msgid "Cancelled order"
 msgstr "Stornierte Bestellung"
 
-#: models/invoice.py:1140
+#: models/invoice.py:1150
 msgid "Qty not confirmed : {}"
 msgstr "Menge nicht bestätigt: {}"
 
-#: models/invoice.py:1176 models/invoice.py:1302
+#: models/invoice.py:1186 models/invoice.py:1312
 #: xlsx/xlsx_purchase_export.py:88
 msgid "Accounting entries"
 msgstr "Buchungen"
 
-#: models/invoice.py:1189
+#: models/invoice.py:1199
 msgid "To be booked"
 msgstr "Zu buchen"
 
-#: models/invoice.py:1319 models/invoice.py:1327
+#: models/invoice.py:1329 models/invoice.py:1337
 msgid "Total selling amount vat included"
 msgstr "Beim Kunden abgerechnet pro Stück oder pro kg, inkl. MwSt"
 
-#: models/invoice.py:1338 models/offeritem.py:133 models/purchase.py:216
+#: models/invoice.py:1348 models/offeritem.py:133 models/purchase.py:216
 msgid "Line amount"
 msgstr "Zeilensumme"
 
@@ -5155,11 +5188,6 @@ msgstr "Ausstehend"
 #: templates/repanier/customer_invoice_form.html:107
 msgid "Pending purchase"
 msgstr "Einkäufe in Bearbeitung"
-
-#: templates/repanier/customer_history_form.html:41
-#: templates/repanier/order_confirmation_box.html:27
-msgid "Download my confirmation (Excel)"
-msgstr "Meine Bestätigung herunterladen (Excel)"
 
 #: templates/repanier/customer_history_form.html:47
 #: templates/repanier/customer_history_form.html:103

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:50+0100\n"
+"POT-Creation-Date: 2026-12-09 12:45+0100\n"
 "PO-Revision-Date: 2026-12-04 11:24+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
@@ -174,8 +174,8 @@ msgstr ""
 #: admin/bankaccount.py:293 admin/permanence_done.py:64 admin/purchase.py:279
 #: admin/rule_of_3_per_product.py:130 models/bankaccount.py:38
 #: models/bankaccount.py:462 models/customer.py:609 models/emaillog.py:29
-#: models/invoice.py:145 models/invoice.py:149 models/invoice.py:1308
-#: models/invoice.py:1409 models/permanence_reminder.py:17
+#: models/invoice.py:145 models/invoice.py:149 models/invoice.py:1318
+#: models/invoice.py:1419 models/permanence_reminder.py:17
 #: models/permanenceboard.py:10 models/purchase.py:68
 #: templates/admin/repanier/customersend/change_form.html:7
 #: templates/admin/repanier/offeritemsend/change_form.html:7
@@ -190,7 +190,7 @@ msgstr "Klant"
 
 #: admin/bankaccount.py:306 admin/forms.py:145 admin/permanence_done.py:69
 #: admin/purchase.py:308 models/bankaccount.py:31 models/bankaccount.py:434
-#: models/emaillog.py:49 models/invoice.py:1183 models/invoice.py:1311
+#: models/emaillog.py:49 models/invoice.py:1193 models/invoice.py:1321
 #: models/item.py:24 models/producer.py:436 models/producer.py:465
 #: models/producer_download.py:20 models/purchase.py:65
 #: templates/admin/repanier/product/change_list.html:34
@@ -333,11 +333,11 @@ msgstr "Datum"
 msgid "Comment"
 msgstr "Commentaar"
 
-#: admin/configuration.py:12 models/configuration.py:124
+#: admin/configuration.py:12 models/configuration.py:141
 msgid "Home site"
 msgstr "Met de knop \"Home\" verbonden URL van de bestelsite"
 
-#: admin/configuration.py:17 models/configuration.py:25
+#: admin/configuration.py:17 models/configuration.py:42
 msgid "Name of the group"
 msgstr "Naam van de groep"
 
@@ -348,7 +348,7 @@ msgstr "Naam van de groep"
 msgid "Email"
 msgstr "E-mail"
 
-#: admin/configuration.py:31 models/configuration.py:129
+#: admin/configuration.py:31 models/configuration.py:146
 msgid "Label to be shown on orders"
 msgstr "Label dat op de bestellingen wordt vermeld"
 
@@ -365,7 +365,7 @@ msgid "Orders and participation"
 msgstr "Bestellingen en deelname"
 
 #: admin/configuration.py:112 const.py:136 const.py:148 const.py:235
-#: const.py:245 models/configuration.py:108 models/producer.py:161
+#: const.py:245 models/configuration.py:125 models/producer.py:161
 msgid "Membership fee"
 msgstr "Lidgeld"
 
@@ -602,7 +602,7 @@ msgstr "Betaaldatum"
 msgid "File to import"
 msgstr "Te importeren bestand"
 
-#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:1207
+#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:1217
 #: templates/repanier/admin/confirm_invoice.html:202
 msgid "Accounting reference"
 msgstr "Boekhoudreferentie"
@@ -618,13 +618,13 @@ msgstr "Boekhoudreferentie"
 msgid "Short name"
 msgstr "Korte naam"
 
-#: admin/forms.py:162 models/invoice.py:1192
+#: admin/forms.py:162 models/invoice.py:1202
 #: templates/repanier/admin/confirm_invoice.html:110
 #: templates/repanier/admin/confirm_invoice.html:191
 msgid "Amount due as calculated by Repanier"
 msgstr "Verschuldigd bedrag zoals berekend door Repanier"
 
-#: admin/forms.py:169 models/invoice.py:1198
+#: admin/forms.py:169 models/invoice.py:1208
 #: templates/repanier/admin/closing_adjust_basket_partial.html:47
 #: templates/repanier/admin/closing_adjust_offer_partial.html:81
 #: templates/repanier/admin/confirm_invoice.html:114
@@ -915,7 +915,7 @@ msgstr ""
 "%(number)s met mededeling %(communication)s."
 
 #: admin/permanence_in_preparation.py:530 admin/purchase.py:292
-#: models/deliveryboard.py:18 models/invoice.py:1154 models/lut.py:136
+#: models/deliveryboard.py:18 models/invoice.py:1164 models/lut.py:136
 #: models/purchase.py:252
 #: templates/repanier/bootstrap5_delivery_dropdown.html:11
 #: templates/repanier/customer_invoice_form.html:121
@@ -947,14 +947,17 @@ msgid "Please confirm the action: back to scheduled"
 msgstr "Bevestig a.u.b. de actie: terug naar gepland."
 
 #: admin/permanence_in_preparation.py:634
-#: admin/permanence_in_preparation.py:690 tests/test_reopen_to_scheduled.py:191
-#: tests/test_reopen_to_scheduled.py:225
+#: admin/permanence_in_preparation.py:690 tests/test_reopen_to_scheduled.py:192
+#: tests/test_reopen_to_scheduled.py:226
 msgid ""
 "The confirmed orders keep their confirmation: they are re-signed on the "
 "basis of the current quantities. The members may modify their order again."
-msgstr "De bevestigde bestellingen behouden hun bevestiging: ze worden opnieuw verzegeld op basis van de huidige hoeveelheden. De leden kunnen hun bestelling opnieuw wijzigen."
+msgstr ""
+"De bevestigde bestellingen behouden hun bevestiging: ze worden opnieuw "
+"verzegeld op basis van de huidige hoeveelheden. De leden kunnen hun "
+"bestelling opnieuw wijzigen."
 
-#: admin/permanence_in_preparation.py:684 tests/test_reopen_to_scheduled.py:131
+#: admin/permanence_in_preparation.py:684 tests/test_reopen_to_scheduled.py:132
 msgid "This operation is not usual."
 msgstr "Deze bewerking is niet gebruikelijk."
 
@@ -972,7 +975,10 @@ msgstr ""
 msgid ""
 "This permanence is a child of a split payment chain: reopening it breaks the "
 "link with the parent permanence, it becomes an independent offer."
-msgstr "Deze permanence is het kind van een gesplitste betalingsketen: bij heropening wordt de link met de moederpermanence verbroken en wordt ze een onafhankelijk aanbod."
+msgstr ""
+"Deze permanence is het kind van een gesplitste betalingsketen: bij "
+"heropening wordt de link met de moederpermanence verbroken en wordt ze een "
+"onafhankelijk aanbod."
 
 #: admin/permanence_in_preparation.py:711
 msgid "The permanence has been cancelled."
@@ -1253,7 +1259,7 @@ msgid "In offer"
 msgstr "In aanbod"
 
 #: admin/purchase.py:100 cms_toolbar.py:160 models/customer.py:610
-#: models/invoice.py:1410 views/accounting_exports_view.py:850
+#: models/invoice.py:1420 views/accounting_exports_view.py:850
 msgid "Customers"
 msgstr "Klanten"
 
@@ -1272,7 +1278,18 @@ msgstr "Voorbereide hoeveelheid"
 msgid "Qty"
 msgstr "Hvh"
 
-#: admin/purchase.py:441 models/item.py:28 models/lut.py:175
+#: admin/purchase.py:347
+msgid "Confirm this order after saving"
+msgstr "Deze bestelling bevestigen na het opslaan"
+
+#: admin/purchase.py:351
+msgid ""
+"Signed by you as the responsible. Leave unchecked to cancel the confirmation "
+"of a confirmed order: the seal stays as the reference of the confirmed "
+"quantities."
+msgstr "Getekend door u als verantwoordelijke. Vink uit om de bevestiging van een bevestigde bestelling te annuleren: het zegel blijft de referentie van de bevestigde hoeveelheden."
+
+#: admin/purchase.py:457 models/item.py:28 models/lut.py:175
 #: templates/repanier/admin/accounting_exports.html:226
 #: templates/repanier/admin/closing_products_partial.html:45
 #: templates/repanier/customer_invoice_form.html:170
@@ -1282,38 +1299,38 @@ msgstr "Hvh"
 msgid "Department"
 msgstr "Afdeling"
 
-#: admin/purchase.py:449 models/item.py:390
+#: admin/purchase.py:465 models/item.py:390
 msgid "Customer tariff"
 msgstr "Klantentarief"
 
-#: admin/purchase.py:596
+#: admin/purchase.py:612
 msgid "Confirmation to check"
 msgstr "Bevestiging te controleren"
 
-#: admin/purchase.py:608
+#: admin/purchase.py:624
 msgid "Confirmed by the staff on {}"
 msgstr "Bevestigd door de beheerder op {}"
 
-#: admin/purchase.py:612
+#: admin/purchase.py:628
 msgid "Confirmed by the member on {}"
 msgstr "Bevestigd door het lid op {}"
 
-#: admin/purchase.py:617 admin/purchase.py:661
+#: admin/purchase.py:633 admin/purchase.py:677
 #: templates/repanier/order_confirmation_box.html:24
 msgid "Order confirmed"
 msgstr "Bestelling bevestigd"
 
-#: admin/purchase.py:620
+#: admin/purchase.py:636
 #, fuzzy
 #| msgid "Order confirmed"
 msgid "Order not confirmed"
 msgstr "Bestelling niet bevestigd"
 
-#: admin/purchase.py:649
+#: admin/purchase.py:665
 msgid "Action cancelled by the system."
 msgstr "Actie geannuleerd door het systeem."
 
-#: admin/purchase.py:664
+#: admin/purchase.py:680
 msgid "Nothing to confirm."
 msgstr "Niets te bevestigen."
 
@@ -1330,7 +1347,7 @@ msgstr "Aanboditem"
 msgid "Producer amount invoiced"
 msgstr "Gefactureerd door de producent"
 
-#: admin/rule_of_3_per_customer.py:243 models/invoice.py:1326
+#: admin/rule_of_3_per_customer.py:243 models/invoice.py:1336
 #: models/offeritem.py:50
 msgid "Accounted to the customer incl. VAT"
 msgstr "Geboekt bij de klant incl. btw"
@@ -1352,7 +1369,7 @@ msgstr "Aankoopprijs"
 msgid "Apply these prices to the catalogue product"
 msgstr "Deze prijzen toepassen op het catalogusproduct"
 
-#: admin/rule_of_3_per_product.py:195 models/invoice.py:1318
+#: admin/rule_of_3_per_product.py:195 models/invoice.py:1328
 msgid "Producer amount booked"
 msgstr "Geboekt voor de producent"
 
@@ -1477,7 +1494,7 @@ msgstr "Parameters ..."
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: cms_toolbar.py:107 models/configuration.py:630
+#: cms_toolbar.py:107 models/configuration.py:668
 msgid "Configuration"
 msgstr "Configuratie"
 
@@ -2144,9 +2161,14 @@ msgstr ""
 msgid "History"
 msgstr "Historiek"
 
-#: email/email_order.py:452
+#: email/email_order.py:457
 msgid "⚠ Order cancelled"
 msgstr "⚠ Bestelling geannuleerd"
+
+#: email/email_order.py:495 templates/repanier/customer_history_form.html:41
+#: templates/repanier/order_confirmation_box.html:27
+msgid "Download my confirmation (Excel)"
+msgstr "Mijn bevestiging downloaden (Excel)"
 
 #: email/email_reminder.py:62
 #, python-format
@@ -2171,7 +2193,7 @@ msgid "Reminder: orders for %(perm)s close at %(hour)s"
 msgstr "Herinnering: bestellen voor %(perm)s kan tot %(hour)s"
 
 #: models/bankaccount.py:24 models/deliveryboard.py:24 models/invoice.py:34
-#: models/invoice.py:1314 models/offeritem.py:28 models/permanenceboard.py:18
+#: models/invoice.py:1324 models/offeritem.py:28 models/permanenceboard.py:18
 #: models/purchase.py:51 xlsx/xlsx_accounting_exports.py:613
 msgid "Sale"
 msgstr "Verkoop"
@@ -2189,7 +2211,7 @@ msgid "Account balance status"
 msgstr "Status van het rekeningsaldo"
 
 #: models/bankaccount.py:80 models/bankaccount.py:88 models/invoice.py:120
-#: models/invoice.py:1175 models/invoice.py:1301
+#: models/invoice.py:1185 models/invoice.py:1311
 #: models/order_confirmation.py:23 models/purchase.py:79 models/purchase.py:87
 #: templates/repanier/producer_invoice_form.html:21
 #: templates/repanier/producer_invoice_form.html:23
@@ -2326,61 +2348,61 @@ msgstr "Nummer van de bankverrichting"
 msgid "Bank account transaction"
 msgstr "Rekeninguittreksel"
 
-#: models/configuration.py:30 models/customer.py:40 models/staff.py:42
+#: models/configuration.py:47 models/customer.py:40 models/staff.py:42
 msgid "Sign in attempt counter"
 msgstr "Teller van aanmeldingspogingen"
 
-#: models/configuration.py:38 models/customer.py:49
+#: models/configuration.py:55 models/customer.py:49
 msgid "Sign in locked on"
 msgstr "Aanmelden vergrendeld op"
 
-#: models/configuration.py:44 models/customer.py:117 models/staff.py:73
+#: models/configuration.py:61 models/customer.py:117 models/staff.py:73
 msgid "Password reset on"
 msgstr "Wachtwoord opnieuw ingesteld op"
 
-#: models/configuration.py:50
+#: models/configuration.py:67
 msgid "Offers name"
 msgstr "Naam van het aanbod"
 
-#: models/configuration.py:56
+#: models/configuration.py:73
 msgid "Currency"
 msgstr "Munt"
 
-#: models/configuration.py:59
+#: models/configuration.py:76
 msgid "Alert the customer after this number of weeks without participation"
 msgstr "De klant waarschuwen na dit aantal weken zonder deelname"
 
-#: models/configuration.py:60
+#: models/configuration.py:77
 msgid "0 means: never display a pop-up."
 msgstr "0 betekent: nooit een melding weergeven."
 
-#: models/configuration.py:67
+#: models/configuration.py:84
 msgid "Send each customer an email with the orders of the whole group"
 msgstr "Stuur elke klant een e-mail met de bestellingen van de hele groep"
 
-#: models/configuration.py:70
+#: models/configuration.py:87
 msgid "Send an order distribution email to members registered for a task"
 msgstr ""
 "Een mail sturen met de bedeling van de bestelling naar de leden die op een "
 "taak ingeschreven zijn"
 
-#: models/configuration.py:73
+#: models/configuration.py:90
 msgid "Enable accounting module"
 msgstr "De boekhoudmodule activeren"
 
-#: models/configuration.py:75
+#: models/configuration.py:92
 msgid "Allow the anonymous visitor to see the customer order screen"
 msgstr "De anonieme bezoeker het klantbestelscherm laten zien"
 
-#: models/configuration.py:78
+#: models/configuration.py:95
 msgid "Display the \"who's who\""
 msgstr "Het \"wie is wie\" tonen"
 
-#: models/configuration.py:81
+#: models/configuration.py:98
 msgid "Automatic closing time"
 msgstr "Tijdstip van automatische bestelsluiting"
 
-#: models/configuration.py:83
+#: models/configuration.py:100
 msgid ""
 "Fixed time of day at which orders close when an automatic closing date is "
 "set on an offer."
@@ -2388,52 +2410,52 @@ msgstr ""
 "Tijdstip waarop bestellen sluit als voor een aanbod een automatische "
 "sluitingsdatum is ingesteld."
 
-#: models/configuration.py:90
+#: models/configuration.py:107
 msgid "Reminder delay before closing (in hours)"
 msgstr "Tijd tussen herinnering en bestelsluiting (in uren)"
 
-#: models/configuration.py:91
+#: models/configuration.py:108
 msgid "0 means: no automatic reminder before closing."
 msgstr ""
 "Met de waarde 0 schakel je de automatische herinnering vóór de "
 "bestelsluiting uit."
 
-#: models/configuration.py:95
+#: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
 msgstr ""
 "Stuur de herinnering vóór de bestelsluiting alleen naar leden die op "
 "‘Herinner me’ hebben geklikt"
 
-#: models/configuration.py:99 models/producer.py:70
+#: models/configuration.py:116 models/producer.py:70
 msgid "Bank account"
 msgstr "Bankrekening"
 
-#: models/configuration.py:102 models/customer.py:93 models/producer.py:73
+#: models/configuration.py:119 models/customer.py:93 models/producer.py:73
 msgid "VAT id"
 msgstr "Btw-nummer"
 
-#: models/configuration.py:111
+#: models/configuration.py:128
 msgid "Membership fee duration"
 msgstr "Dekking in maanden"
 
-#: models/configuration.py:112
+#: models/configuration.py:129
 msgid "Number of months. 0 means: no membership fee."
 msgstr ""
 "Aantal maanden dat door het lidgeld wordt gedekt. 0 betekent: geen lidgeld."
 
-#: models/configuration.py:119
+#: models/configuration.py:136
 msgid "Forced membership fee on"
 msgstr "Geforceerd lidgeld op"
 
-#: models/configuration.py:120
+#: models/configuration.py:137
 msgid "Force a compulsory membership fee from this date."
 msgstr "Een verplicht lidgeld afdwingen vanaf deze datum."
 
-#: models/configuration.py:135
+#: models/configuration.py:152
 msgid "How to register"
 msgstr "Bericht om uit te leggen hoe een \"klant\"account wordt aangemaakt"
 
-#: models/configuration.py:142
+#: models/configuration.py:159
 #: templates/repanier/admin/confirm_open_order.html:52
 msgid ""
 "Contents of the order opening email sent to consumers authorized to order"
@@ -2441,11 +2463,11 @@ msgstr ""
 "Inhoud van de mail bij het openen van de bestellingen, verstuurd aan de "
 "klanten die mogen bestellen"
 
-#: models/configuration.py:149
+#: models/configuration.py:166
 msgid "Send the order opening email only to members who read their emails"
 msgstr "De openingsmail enkel naar leden sturen die hun e-mails lezen"
 
-#: models/configuration.py:152
+#: models/configuration.py:169
 msgid ""
 "Members who opened an email within the reader window, who signed in "
 "recently, new members, and members registered for a task still receive the "
@@ -2456,11 +2478,11 @@ msgstr ""
 "ontvangen de openingsmail altijd. Alleen te wijzigen door een Django-"
 "supergebruiker."
 
-#: models/configuration.py:158
+#: models/configuration.py:175
 msgid "Reader window (days) for the order opening email"
 msgstr "Leesvenster (dagen) voor de openingsmail"
 
-#: models/configuration.py:162
+#: models/configuration.py:179
 msgid ""
 "A member who opened an email within this number of days is considered a "
 "reader."
@@ -2468,13 +2490,24 @@ msgstr ""
 "Een lid dat binnen dit aantal dagen een e-mail heeft geopend, wordt als "
 "lezer beschouwd."
 
-#: models/configuration.py:166
+#: models/configuration.py:183
 msgid "Content of the order confirmation email sent to the consumers concerned"
 msgstr ""
 "Inhoud van de mail met de orderbevestiging, verstuurd aan de betrokken "
 "klanten"
 
-#: models/configuration.py:174
+#: models/configuration.py:190
+msgid ""
+"Content of the order confirmation email sent to the member who confirmed"
+msgstr "Inhoud van de orderbevestigingsmail verzonden naar het lid dat bevestigde"
+
+#: models/configuration.py:192
+msgid ""
+"No attachment: the member downloads his confirmation himself via the link. "
+"Leave empty to use the default text."
+msgstr "Geen bijlage: het lid downloadt zelf zijn bevestiging via de link. Laat leeg om de standaardtekst te gebruiken."
+
+#: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
 msgid ""
 "Content of the email in case of cancellation of the order sent to the "
@@ -2483,7 +2516,7 @@ msgstr ""
 "Inhoud van de mail bij annulering van de bestelling, verstuurd aan de "
 "betrokken klanten"
 
-#: models/configuration.py:183
+#: models/configuration.py:209
 msgid ""
 "Content of the order distribution email sent to the members enrolled to a "
 "task"
@@ -2491,17 +2524,17 @@ msgstr ""
 "Inhoud van de mail met de bedeling van de bestellingen, verstuurd aan de "
 "leden die op een taak ingeschreven zijn"
 
-#: models/configuration.py:191
+#: models/configuration.py:217
 msgid "Content of the order confirmation email sent to the producers concerned"
 msgstr ""
 "Inhoud van de mail met de orderbevestiging, verstuurd aan de betrokken "
 "producenten"
 
-#: models/configuration.py:198
+#: models/configuration.py:224
 msgid "Accounting mode"
 msgstr "Boekhoudmodus"
 
-#: models/configuration.py:203
+#: models/configuration.py:229
 msgid ""
 "Adapts the accounting workflow, closing screens and toolbar menus to the "
 "group's organization."
@@ -2509,56 +2542,56 @@ msgstr ""
 "Past de boekhoudkundige workflow, afsluitschermen en werkbalkmenu's aan aan "
 "de organisatie van de groep."
 
-#: models/configuration.py:207
+#: models/configuration.py:233
 msgid "Enable member groups / delivery points"
 msgstr "Ledengroepen / leveringspunten inschakelen"
 
-#: models/configuration.py:210
+#: models/configuration.py:236
 msgid ""
 "Displays group and delivery point management in the toolbar and order forms."
 msgstr ""
 "Geeft beheer van groepen en leveringspunten weer in de werkbalk en "
 "bestelformulieren."
 
-#: models/configuration.py:214
+#: models/configuration.py:240
 msgid "Enable producers preparation by basket"
 msgstr "Voorbereiding door producenten per mand inschakelen"
 
-#: models/configuration.py:217
+#: models/configuration.py:243
 msgid "Displays the 'preparation by basket' option on producer records."
 msgstr "Geeft de optie 'voorbereiding per mand' weer op producentenfiches."
 
-#: models/configuration.py:221
+#: models/configuration.py:247
 msgid "Enable returnable deposits"
 msgstr "Statiegeld inschakelen"
 
-#: models/configuration.py:224
+#: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
 msgstr ""
 "Geeft statiegeldvelden en -kolommen weer op producten, bestellingen en "
 "exports."
 
-#: models/configuration.py:228
+#: models/configuration.py:254
 msgid "Enable mobile preparation"
 msgstr "Mobiele voorbereiding inschakelen"
 
-#: models/configuration.py:231
+#: models/configuration.py:257
 msgid "Enables the signed GSM preparation page."
 msgstr "Schakelt de ondertekende GSM-voorbereidingspagina in."
 
-#: models/configuration.py:242
+#: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
 msgstr ""
 "Voorbereiding per mand kan niet worden ingeschakeld in de eenvoudige "
 "bestelmodus."
 
-#: models/configuration.py:246
+#: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
 msgstr ""
 "Mobiele voorbereiding kan niet worden gebruikt voor afsluiting in de "
 "eenvoudige bestelmodus."
 
-#: models/configuration.py:402 templates/admin/cms/page/tree/base_PCO.html:23
+#: models/configuration.py:439 templates/admin/cms/page/tree/base_PCO.html:23
 #: templates/admin/delete_confirmation.html:9
 #: templates/admin/delete_selected_confirmation.html:9
 #: templates/repanier/registration/unsubscribe.html:14
@@ -2566,131 +2599,131 @@ msgstr ""
 msgid "Home"
 msgstr "Home"
 
-#: models/configuration.py:482
+#: models/configuration.py:519
 msgid "Vegetable"
 msgstr "Groente"
 
-#: models/configuration.py:484
+#: models/configuration.py:521
 msgid "Fruit"
 msgstr "Fruit"
 
-#: models/configuration.py:485
+#: models/configuration.py:522
 msgid "Bakery"
 msgstr "Bakkerij"
 
-#: models/configuration.py:487
+#: models/configuration.py:524
 msgid "Flour"
 msgstr "Bloem"
 
-#: models/configuration.py:490
+#: models/configuration.py:527
 msgid "Bread"
 msgstr "Brood"
 
-#: models/configuration.py:493
+#: models/configuration.py:530
 msgid "Pastry"
 msgstr "Gebak"
 
-#: models/configuration.py:496
+#: models/configuration.py:533
 msgid "Butchery"
 msgstr "Slagerij"
 
-#: models/configuration.py:499
+#: models/configuration.py:536
 msgid "Delicatessen"
 msgstr "Charcuterie"
 
-#: models/configuration.py:502
+#: models/configuration.py:539
 msgid "Chicken"
 msgstr "Pluimvee"
 
-#: models/configuration.py:505
+#: models/configuration.py:542
 msgid "Pork"
 msgstr "Varkensvlees"
 
-#: models/configuration.py:508
+#: models/configuration.py:545
 msgid "Beef"
 msgstr "Rundsvlees"
 
-#: models/configuration.py:511
+#: models/configuration.py:548
 msgid "Beef and pork"
 msgstr "Varkens- en rundsvlees"
 
-#: models/configuration.py:514
+#: models/configuration.py:551
 msgid "Lamb"
 msgstr "Lamsvlees"
 
-#: models/configuration.py:517
+#: models/configuration.py:554
 msgid "Grocery"
 msgstr "Kruidenierswaren"
 
-#: models/configuration.py:520
+#: models/configuration.py:557
 msgid "Cookie"
 msgstr "Koekje"
 
-#: models/configuration.py:523
+#: models/configuration.py:560
 msgid "Creamery"
 msgstr "Zuivel"
 
-#: models/configuration.py:526
+#: models/configuration.py:563
 msgid "Dairy"
 msgstr "Melkproducten"
 
-#: models/configuration.py:529
+#: models/configuration.py:566
 msgid "Cow cheese"
 msgstr "Koeienkaas"
 
-#: models/configuration.py:532
+#: models/configuration.py:569
 msgid "Goat cheese"
 msgstr "Geitenkaas"
 
-#: models/configuration.py:535
+#: models/configuration.py:572
 msgid "Sheep cheese"
 msgstr "Schapenkaas"
 
-#: models/configuration.py:538
+#: models/configuration.py:575
 msgid "Mixed cheese"
 msgstr "Gemengde kaas"
 
-#: models/configuration.py:541
+#: models/configuration.py:578
 msgid "Icecream"
 msgstr "Ijs"
 
-#: models/configuration.py:544
+#: models/configuration.py:581
 msgid "Cup of icecream"
 msgstr "Ijs per coupe"
 
-#: models/configuration.py:547
+#: models/configuration.py:584
 msgid "Icecream per liter"
 msgstr "Ijs per liter"
 
-#: models/configuration.py:550
+#: models/configuration.py:587
 msgid "Icecream in frisco"
 msgstr "Ijs in frisco"
 
-#: models/configuration.py:552
+#: models/configuration.py:589
 msgid "Drink"
 msgstr "Drank"
 
-#: models/configuration.py:554
+#: models/configuration.py:591
 msgid "Juice"
 msgstr "Sap"
 
-#: models/configuration.py:557
+#: models/configuration.py:594
 msgid "Coffee"
 msgstr "Koffie"
 
-#: models/configuration.py:560
+#: models/configuration.py:597
 msgid "Tea"
 msgstr "Thee"
 
-#: models/configuration.py:563
+#: models/configuration.py:600
 msgid "Herbal tea"
 msgstr "Kruidenthee"
 
-#: models/configuration.py:566
+#: models/configuration.py:603
 msgid "Wine"
 msgstr "Wijn"
 
-#: models/configuration.py:631
+#: models/configuration.py:669
 msgid "Configurations"
 msgstr "Configuratie"
 
@@ -3015,7 +3048,7 @@ msgstr "Reservatie vervalt op"
 msgid "Reservation extended at"
 msgstr "Reservatie vervalt op"
 
-#: models/invoice.py:203 models/invoice.py:1204
+#: models/invoice.py:203 models/invoice.py:1214
 msgid "Accounting entry sort order"
 msgstr "Sorteervolgorde van de boeking"
 
@@ -3094,28 +3127,28 @@ msgstr "De verzendkosten voor dit leveringspunt bedragen %(transport)s."
 msgid "Unconfirmed qty removed"
 msgstr "Niet-bevestigde hoeveelheid verwijderd"
 
-#: models/invoice.py:1119
+#: models/invoice.py:1125
 msgid "Cancelled order"
 msgstr "Geannuleerde bestelling"
 
-#: models/invoice.py:1140
+#: models/invoice.py:1150
 msgid "Qty not confirmed : {}"
 msgstr "Hvh niet bevestigd : {}"
 
-#: models/invoice.py:1176 models/invoice.py:1302
+#: models/invoice.py:1186 models/invoice.py:1312
 #: xlsx/xlsx_purchase_export.py:88
 msgid "Accounting entries"
 msgstr "Boekingen"
 
-#: models/invoice.py:1189
+#: models/invoice.py:1199
 msgid "To be booked"
 msgstr "Te boeken"
 
-#: models/invoice.py:1319 models/invoice.py:1327
+#: models/invoice.py:1329 models/invoice.py:1337
 msgid "Total selling amount vat included"
 msgstr "Aan de klant gefactureerd per stuk of per kg, incl. btw"
 
-#: models/invoice.py:1338 models/offeritem.py:133 models/purchase.py:216
+#: models/invoice.py:1348 models/offeritem.py:133 models/purchase.py:216
 msgid "Line amount"
 msgstr "Totaal van de regel"
 
@@ -5129,11 +5162,6 @@ msgstr "In afwachting"
 #: templates/repanier/customer_invoice_form.html:107
 msgid "Pending purchase"
 msgstr "Aankopen in behandeling"
-
-#: templates/repanier/customer_history_form.html:41
-#: templates/repanier/order_confirmation_box.html:27
-msgid "Download my confirmation (Excel)"
-msgstr "Mijn bevestiging downloaden (Excel)"
 
 #: templates/repanier/customer_history_form.html:47
 #: templates/repanier/customer_history_form.html:103

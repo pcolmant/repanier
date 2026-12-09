@@ -343,6 +343,14 @@ class PurchaseForm(forms.ModelForm):
         required=True,
         initial=None,
     )
+    confirm_after_save = forms.BooleanField(
+        label=_("Confirm this order after saving"),
+        required=False,
+        initial=False,
+        help_text=_(
+            "Signed by you as the responsible. Leave unchecked to cancel the confirmation of a confirmed order: the seal stays as the reference of the confirmed quantities."
+        ),
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -367,6 +375,11 @@ class PurchaseForm(forms.ModelForm):
             ).first()
             if customer_invoice is not None:
                 delivery_point_id = customer_invoice.delivery_id
+                # Pre-checked only when the order is already confirmed:
+                # saving re-signs it by default.
+                self.fields["confirm_after_save"].initial = (
+                    customer_invoice.is_order_confirm_send
+                )
             else:
                 delivery_point_id = None
             producer_id = query_params.get("producer", None)
@@ -376,6 +389,9 @@ class PurchaseForm(forms.ModelForm):
             quantity_field.initial = purchase.get_quantity()
             permanence_id = purchase.permanence_id
             delivery_point_id = purchase.customer_invoice.delivery
+            self.fields["confirm_after_save"].initial = (
+                purchase.customer_invoice.is_order_confirm_send
+            )
 
         # permanence_field.widget = forms.HiddenInput()
         permanence_field.widget.attrs["readonly"] = True
@@ -686,6 +702,7 @@ class PurchaseAdmin(admin.ModelAdmin):
             "offer_item",
             "quantity",
             "comment",
+            "confirm_after_save",
         ]
 
     def get_readonly_fields(self, request, purchase=None):
@@ -734,7 +751,15 @@ class PurchaseAdmin(admin.ModelAdmin):
         customer_invoice.status = status
         customer_invoice.set_order_delivery(delivery)
         customer_invoice.calculate_order_amount()
-        customer_invoice.confirm_order(actor=OrderConfirmedBy.ADMIN)
+        if form.cleaned_data.get("confirm_after_save"):
+            # Explicit re-signing by the responsible: the confirmation
+            # follows the modified quantities.
+            customer_invoice.confirm_order(actor=OrderConfirmedBy.ADMIN)
+        elif customer_invoice.is_order_confirm_send:
+            # Saved without re-signing: same rule as a member
+            # modification — the confirmation flag is cancelled, the
+            # seal stays as the reference of the confirmed floor.
+            customer_invoice.cancel_confirm_order()
         customer_invoice.save()
 
         set_threading_local("purchase_saved", purchase)
