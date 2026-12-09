@@ -164,7 +164,7 @@ class ReopenToScheduledTest(TestCase):
         self.assertEqual(purchase1.quantity_ordered, D("2"))
         self.assertEqual(purchase2.quantity_ordered, D("3"))
 
-    def test_reopen_to_scheduled_cancels_member_confirmations(self):
+    def test_reopen_to_scheduled_keeps_member_confirmations(self):
         permanence = self._create_permanence()
         task_order.open_order(permanence.id, send_mail=False)
         self._open_and_order(permanence, self.customer, self.product, D("2"))
@@ -174,6 +174,8 @@ class ReopenToScheduledTest(TestCase):
         customer_invoice.confirm_order()
         customer_invoice.save()
         self.assertTrue(customer_invoice.is_order_confirm_send)
+        confirmed_at = customer_invoice.order_confirmed_at
+        seal = customer_invoice.order_seal
 
         self._close_to_send(permanence)
         if permanence.status != SaleStatus.SEND:
@@ -186,7 +188,7 @@ class ReopenToScheduledTest(TestCase):
             response,
             escape(
                 _(
-                    "The member order confirmations will be cancelled: the members will have to confirm their order again."
+                    "The confirmed orders keep their confirmation: they are re-signed on the basis of the current quantities. The members may modify their order again."
                 )
             ),
         )
@@ -195,9 +197,13 @@ class ReopenToScheduledTest(TestCase):
             url, {"apply": "1", "action": "reopen_to_scheduled"}, follow=True, secure=True
         )
         customer_invoice.refresh_from_db()
-        self.assertFalse(customer_invoice.is_order_confirm_send)
+        # Unchanged content: the confirmation is kept with its original
+        # timestamp, the seal is untouched.
+        self.assertTrue(customer_invoice.is_order_confirm_send)
+        self.assertEqual(customer_invoice.order_seal, seal)
+        self.assertEqual(customer_invoice.order_confirmed_at, confirmed_at)
 
-    def test_back_to_scheduled_cancels_member_confirmations(self):
+    def test_back_to_scheduled_keeps_member_confirmations(self):
         permanence = self._create_permanence()
         task_order.open_order(permanence.id, send_mail=False)
         self._open_and_order(permanence, self.customer, self.product, D("1"))
@@ -207,6 +213,8 @@ class ReopenToScheduledTest(TestCase):
         customer_invoice.confirm_order()
         customer_invoice.save()
         self.assertTrue(customer_invoice.is_order_confirm_send)
+        confirmed_at = customer_invoice.order_confirmed_at
+        seal = customer_invoice.order_seal
 
         url = reverse("admin:permanence-back-to-scheduled", args=[permanence.id])
         response = self.client.get(url, secure=True)
@@ -214,7 +222,7 @@ class ReopenToScheduledTest(TestCase):
             response,
             escape(
                 _(
-                    "The member order confirmations will be cancelled: the members will have to confirm their order again."
+                    "The confirmed orders keep their confirmation: they are re-signed on the basis of the current quantities. The members may modify their order again."
                 )
             ),
         )
@@ -225,7 +233,9 @@ class ReopenToScheduledTest(TestCase):
         permanence.refresh_from_db()
         self.assertEqual(permanence.status, SaleStatus.PLANNED, self._messages(response))
         customer_invoice.refresh_from_db()
-        self.assertFalse(customer_invoice.is_order_confirm_send)
+        self.assertTrue(customer_invoice.is_order_confirm_send)
+        self.assertEqual(customer_invoice.order_seal, seal)
+        self.assertEqual(customer_invoice.order_confirmed_at, confirmed_at)
 
     def test_automatic_closing_cannot_be_reactivated_after_reopen(self):
         permanence = self._create_permanence()

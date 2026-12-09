@@ -305,6 +305,11 @@ DATABASES = {
         "PASSWORD": DJANGO_SETTINGS_DATABASE_PASSWORD,
         "HOST": DJANGO_SETTINGS_DATABASE_HOST,
         "PORT": DJANGO_SETTINGS_DATABASE_PORT,  # Set to empty string for default.
+        # The test database must match the encoding of the real
+        # database: JSON values may contain non-ASCII characters, and
+        # PostgreSQL refuses Unicode escapes when the server encoding
+        # is SQL_ASCII (the template1 default).
+        "TEST": {"CHARSET": "UTF8", "TEMPLATE": "template0"},
     }
 }
 

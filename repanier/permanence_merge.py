@@ -500,6 +500,12 @@ def merge_permanence(target, source):
     target.calculate_order_amount()
     target.save()
 
+    # The merge changed the content of the confirmed orders (moved or
+    # cumulated purchases): re-sign them on the basis of the merged
+    # quantities. The seals cleared during the moves are replaced by a
+    # fresh admin seal, recorded in the journal.
+    CustomerInvoice.re_sign_all_confirmations(target.id)
+
     # Clean up source: if no purchases, delete shell like cancel_prepared.
     from repanier.models.deliveryboard import DeliveryBoard
     from repanier.models.permanenceboard import PermanenceBoard

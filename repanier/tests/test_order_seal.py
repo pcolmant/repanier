@@ -1,6 +1,7 @@
 """The confirmation seal: timestamp, author and snapshot hash laid by
-confirm_order, cleared by cancel_confirm_order and by the reopen flows,
-and enforced by the member download view.
+confirm_order, kept as the floor reference by cancel_confirm_order,
+re-signed by the reopen flows and the admin paths, and enforced by the
+member download view.
 """
 import datetime
 from decimal import Decimal as D
@@ -11,6 +12,7 @@ from django.urls import reverse
 from repanier.const import OrderConfirmedBy, SaleStatus, Vat
 from repanier.models.configuration import Configuration
 from repanier.models.invoice import CustomerInvoice
+from repanier.models.purchase import PurchaseWoReceiver
 from repanier.tools import create_or_update_one_cart_item
 from repanier.tests.test_ajax_views import AjaxFixtureMixin
 
@@ -93,15 +95,38 @@ class OrderSealTest(AjaxFixtureMixin, TestCase):
         self.assertEqual(invoice.order_confirmed_at, confirmed_at)
         self.assertIsNotNone(invoice.reservation_expires_at)
 
-    def test_cancel_all_confirmations_keeps_the_seal_and_the_floor(self):
+    def test_re_sign_all_confirmations_keeps_the_confirmation(self):
         invoice = self._order()
         self._confirm(invoice)
         seal = invoice.order_seal
-        CustomerInvoice.cancel_all_confirmations(self.permanence.id)
+        confirmed_at = invoice.order_confirmed_at
+        CustomerInvoice.re_sign_all_confirmations(self.permanence.id)
         invoice.refresh_from_db()
-        self.assertFalse(invoice.is_order_confirm_send)
+        # Unchanged content: the confirmation is kept as is, with its
+        # original timestamp and author.
+        self.assertTrue(invoice.is_order_confirm_send)
         self.assertEqual(invoice.order_seal, seal)
-        self.assertIsNone(invoice.reservation_expires_at)
+        self.assertEqual(invoice.order_confirmed_at, confirmed_at)
+        self.assertEqual(invoice.order_confirmed_by, OrderConfirmedBy.MEMBER)
+
+    def test_re_sign_all_confirmations_re_signs_modified_quantities(self):
+        invoice = self._order()
+        self._confirm(invoice)
+        member_seal = invoice.order_seal
+        confirmed_at = invoice.order_confirmed_at
+        # The admin modified the quantities at the closing (admin path,
+        # the confirmation is not cancelled), then the permanence is
+        # reopened: the confirmation is kept but re-signed by the
+        # admin with the new quantities.
+        PurchaseWoReceiver.objects.filter(customer_invoice_id=invoice.id).update(
+            quantity_ordered=D("5")
+        )
+        CustomerInvoice.re_sign_all_confirmations(self.permanence.id)
+        invoice.refresh_from_db()
+        self.assertTrue(invoice.is_order_confirm_send)
+        self.assertNotEqual(invoice.order_seal, member_seal)
+        self.assertGreater(invoice.order_confirmed_at, confirmed_at)
+        self.assertEqual(invoice.order_confirmed_by, OrderConfirmedBy.ADMIN)
 
 
 @override_settings(

@@ -36,5 +36,6 @@ from .preparation import (
 )
 from .distribution import Offer, DistributionEvent, PickupSlot
 from .producer_download import ProducerDownloadEvent
+from .order_confirmation import OrderConfirmation
 from .product_alias import ProductAlias
 from .poll import Poll, PollChoice, PollResponse  # noqa: F401

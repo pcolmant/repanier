@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:44+0100\n"
+"POT-Creation-Date: 2026-12-09 11:50+0100\n"
 "PO-Revision-Date: 2026-12-03 23:29+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -19,42 +19,42 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: common_settings.py:558
+#: common_settings.py:563
 msgid "django CMS guide"
 msgstr ""
 
-#: common_settings.py:1049
+#: common_settings.py:1054
 msgid "Internal page with menu on left"
 msgstr ""
 
-#: common_settings.py:1050
+#: common_settings.py:1055
 msgid "Internal page"
 msgstr ""
 
-#: common_settings.py:1051
+#: common_settings.py:1056
 msgid "Home page"
 msgstr ""
 
-#: common_settings.py:1113
+#: common_settings.py:1118
 msgid "Hero"
 msgstr ""
 
-#: common_settings.py:1121
+#: common_settings.py:1126
 msgid "Column 1"
 msgstr ""
 
-#: common_settings.py:1129
+#: common_settings.py:1134
 msgid "Column 2"
 msgstr ""
 
-#: common_settings.py:1137
+#: common_settings.py:1142
 msgid "Column 3"
 msgstr ""
 
-#: common_settings.py:1145
+#: common_settings.py:1150
 msgid "Content"
 msgstr ""
 
-#: common_settings.py:1162
+#: common_settings.py:1167
 msgid "Footer"
 msgstr ""

@@ -18,7 +18,10 @@ from repanier.views.delivery_ajax import delivery_ajax
 from repanier.views.delivery_select_ajax import delivery_select_ajax
 from repanier.views.display_status_ajax import display_status
 from repanier.views.download_customer_invoice import download_customer_invoice
-from repanier.views.download_order_confirmation import download_order_confirmation
+from repanier.views.download_order_confirmation import (
+    download_order_confirmation,
+    download_order_confirmation_entry,
+)
 from repanier.views.reservation_status_ajax import (
     reservation_extend_ajax,
     reservation_status_ajax,
@@ -318,6 +321,11 @@ urlpatterns = [
         "download-order-confirmation/<int:customer_invoice_id>/",
         download_order_confirmation,
         name="download_order_confirmation",
+    ),
+    path(
+        "download-last-order-confirmation/<int:customer_invoice_id>/",
+        download_order_confirmation_entry,
+        name="download_order_confirmation_entry",
     ),
     path(
         "unsubscribe/<str:customer_id>/<token>/",

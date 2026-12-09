@@ -448,6 +448,18 @@ class CustomerInvoice(Invoice):
                 )
             else:
                 download_url = EMPTY_STRING
+            # Modified after its confirmation: the last sealed
+            # document stays available from the journal.
+            last_confirmation_url = EMPTY_STRING
+            if not self.is_order_confirm_send and self.order_confirmed_at is not None:
+                from repanier.models.order_confirmation import OrderConfirmation
+
+                if OrderConfirmation.objects.filter(
+                    customer_invoice_id=self.id
+                ).exists():
+                    last_confirmation_url = reverse(
+                        "repanier:download_order_confirmation_entry", args=(self.id,)
+                    )
 
             # Reservation countdown: mirrors the server-side rule - the
             # unconfirmed delta (above the confirmed floor) stops
@@ -508,6 +520,7 @@ class CustomerInvoice(Invoice):
                     "email_sent_to": email_sent_to,
                     "order_confirmed_at_display": order_confirmed_at_display,
                     "download_url": download_url,
+                    "last_confirmation_url": last_confirmation_url,
                     "confirm_disabled_reason": confirm_disabled_reason,
                     "reservation_deadline_iso": reservation_deadline_iso,
                     "reservation_url": reservation_url,
@@ -630,63 +643,127 @@ class CustomerInvoice(Invoice):
         self.is_order_confirm_send = True
         if self.order_seal and new_seal == self.order_seal:
             # Same content as the last confirmation: the previous
-            # timestamp stays the proof.
+            # timestamp stays the proof, no new journal entry.
             pass
         else:
             self.order_confirmed_at = timezone.now()
             self.order_confirmed_by = actor
             self.order_seal = new_seal
+            self._record_confirmation()
         # The whole basket is confirmed: no reservation countdown.
         self.reservation_expires_at = None
 
-    def _compute_order_seal(self):
-        """SHA-256 of the canonical snapshot of the confirmed order.
+    def _record_confirmation(self):
+        """Append the confirmation to the journal (never updated nor
+        deleted)."""
+        from repanier.models.order_confirmation import OrderConfirmation
 
-        The snapshot is the source of truth of what "confirmed" means:
-        the invoice context (delivery, pickup slot, price list
+        OrderConfirmation.record(
+            self,
+            actor=self.order_confirmed_by,
+            seal=self.order_seal,
+            confirmed_at=self.order_confirmed_at,
+            snapshot=self._order_snapshot()[1],
+        )
+
+    def has_superseded_member_confirmation(self):
+        """A member confirmation exists in the journal and the current
+        seal (laid by the admin, or re-signed on a reopen) differs from
+        it: the responsible should check the order with the member."""
+        from repanier.models.order_confirmation import OrderConfirmation
+
+        return bool(self.order_seal) and OrderConfirmation.objects.filter(
+            customer_invoice_id=self.id,
+            confirmed_by=OrderConfirmedBy.MEMBER,
+        ).exclude(seal=self.order_seal).exists()
+
+    def _order_snapshot(self):
+        """Canonical snapshot of the order: (canonical, display).
+
+        The canonical payload is the source of truth hashed by the
+        seal: the invoice context (delivery, pickup slot, price list
         multiplier, paying customer) and every ordered line, sorted by
-        offer item, with its quantity, customer unit price, unit deposit
-        and order unit. No translated label: the seal must be stable
-        across languages and renderings.
-        """
-        import hashlib
-        import json
+        offer item, with its quantity, customer unit price, unit
+        deposit and order unit. No translated label: the seal must be
+        stable across languages and renderings.
 
+        The display snapshot adds the labels (permanence, customer,
+        producer, product names): excluded from the seal, it feeds the
+        journal and the "download the last confirmation" workbook.
+        """
         from repanier.apps import REPANIER_SETTINGS_CURRENCY_XLSX
         from repanier.models.purchase import PurchaseWoReceiver
 
         lines = []
+        display_lines = []
         purchases = (
             PurchaseWoReceiver.objects.filter(
-                customer_invoice_id=self.id, quantity_ordered__gt=DECIMAL_ZERO
+                Q(quantity_ordered__gt=DECIMAL_ZERO)
+                | Q(quantity_invoiced__gt=DECIMAL_ZERO),
+                customer_invoice_id=self.id,
             )
-            .select_related("offer_item")
+            .select_related("offer_item", "offer_item__producer")
             .order_by("offer_item_id")
         )
         for purchase in purchases:
             offer_item = purchase.offer_item
+            unit_price = offer_item.get_customer_unit_price(
+                self.price_list_multiplier
+            )
+            deposit = offer_item.unit_deposit.amount
+            # The effective quantity: ordered while the orders are
+            # open, invoiced from the sending on (the admin may have
+            # adjusted it, e.g. with the rule of 3). A re-signing at
+            # the SEND status seals the adjusted quantities.
+            quantity = purchase.get_producer_quantity()
             lines.append(
                 [
                     purchase.offer_item_id,
                     purchase.producer_id,
-                    str(purchase.quantity_ordered),
-                    str(offer_item.get_customer_unit_price(self.price_list_multiplier)),
-                    str(offer_item.unit_deposit.amount),
+                    str(quantity),
+                    str(unit_price),
+                    str(deposit),
                     str(offer_item.order_unit),
                 ]
             )
-        payload = {
-            "permanence": self.permanence_id,
-            "customer": self.customer_id,
-            "customer_charged": self.customer_charged_id,
-            "delivery": self.delivery_id,
-            "pickup_slot": self.pickup_slot_id,
+            display_lines.append(
+                {
+                    "offer_item_id": purchase.offer_item_id,
+                    "long_name": offer_item.long_name_v2,
+                    "producer": offer_item.producer.short_profile_name,
+                    "quantity": str(quantity),
+                    "unit_price": str(unit_price),
+                    "unit_deposit": str(deposit),
+                    "order_unit": str(offer_item.order_unit),
+                    "order_unit_label": offer_item.get_order_unit_display(),
+                }
+            )
+        header = {
+            "permanence_id": self.permanence_id,
+            "customer_id": self.customer_id,
+            "customer_charged_id": self.customer_charged_id,
+            "delivery_id": self.delivery_id,
+            "pickup_slot_id": self.pickup_slot_id,
             "price_list_multiplier": str(self.price_list_multiplier),
             "currency": str(REPANIER_SETTINGS_CURRENCY_XLSX or ""),
-            "lines": lines,
         }
+        canonical = dict(header, lines=lines)
+        display = dict(
+            header,
+            lines=display_lines,
+            permanence=str(self.permanence),
+            customer=str(self.customer),
+        )
+        return canonical, display
+
+    def _compute_order_seal(self):
+        """SHA-256 of the canonical snapshot of the confirmed order."""
+        import hashlib
+        import json
+
+        canonical, _ = self._order_snapshot()
         return hashlib.sha256(
-            json.dumps(payload, sort_keys=True).encode("utf-8")
+            json.dumps(canonical, sort_keys=True).encode("utf-8")
         ).hexdigest()
 
     @transaction.atomic
@@ -757,6 +834,15 @@ class CustomerInvoice(Invoice):
         return reverted
 
     @transaction.atomic
+    def _restore_confirmation_if_sealed(self):
+        """After a revert to the floor: when the remaining content is
+        byte-for-byte the one the member last confirmed, the
+        confirmation is restored with its original timestamp."""
+        if self.order_seal and self._compute_order_seal() == self.order_seal:
+            self.is_order_confirm_send = True
+            return True
+        return False
+
     def expire_reservation(self):
         """The reservation countdown ran out: the unconfirmed delta
         stops reserving stock and is reverted to the confirmed floor.
@@ -776,29 +862,52 @@ class CustomerInvoice(Invoice):
         self.reservation_expires_at = locked.reservation_expires_at
         reverted = self._revert_to_floor()
         result = "reverted"
-        if reverted and self.order_seal and self._compute_order_seal() == self.order_seal:
-            # The reverted order is byte-for-byte the one the member
-            # last confirmed: restore that confirmation.
-            self.is_order_confirm_send = True
+        if reverted and self._restore_confirmation_if_sealed():
             result = "restored"
         self.save()
         return result
 
     @classmethod
-    def cancel_all_confirmations(cls, permanence_id):
-        """Reopen flows (back to scheduled, reopen to scheduled, reopen
-        of a closed order): the orders become modifiable again, so the
-        confirmation flag is cancelled. The confirmed floor and the
-        last seal survive: the previously confirmed quantities keep
-        reserving the stock, and a member re-confirming an unchanged
-        basket keeps his original timestamp (same seal)."""
-        return cls.objects.filter(
-            permanence_id=permanence_id,
+    def re_sign_confirmations(cls, customer_invoice_ids):
+        """Admin paths that modify the purchases outside of the member
+        order screens (rule of 3, cash register adjustments): the
+        confirmed invoices of the set are re-signed by the admin, the
+        same way as a reopen. A seal that still matches the content is
+        kept untouched, with its original timestamp."""
+        re_signed = 0
+        for customer_invoice in cls.objects.filter(
+            id__in=list(customer_invoice_ids),
             is_order_confirm_send=True,
             is_group=False,
-        ).update(
-            is_order_confirm_send=False,
-            reservation_expires_at=None,
+        ):
+            before = customer_invoice.order_seal
+            customer_invoice.confirm_order(actor=OrderConfirmedBy.ADMIN)
+            if customer_invoice.order_seal != before:
+                customer_invoice.save(
+                    update_fields=[
+                        "order_confirmed_at",
+                        "order_confirmed_by",
+                        "order_seal",
+                        "reservation_expires_at",
+                    ]
+                )
+                re_signed += 1
+        return re_signed
+
+    @classmethod
+    def re_sign_all_confirmations(cls, permanence_id):
+        """Reopen flows (back to scheduled, reopen to scheduled, reopen
+        of a closed order): the confirmed orders keep their
+        confirmation, re-signed on the basis of the current quantities
+        (the admin may have modified them at the closing). A seal that
+        still matches the content is kept untouched, with its original
+        timestamp; the others are re-signed by the admin. The members
+        may modify their order again, which cancels the confirmation
+        flag but keeps the seal as the reference of the floor."""
+        return cls.re_sign_confirmations(
+            cls.objects.filter(permanence_id=permanence_id).values_list(
+                "id", flat=True
+            )
         )
 
     @transaction.atomic
@@ -980,6 +1089,12 @@ class CustomerInvoice(Invoice):
             customer_id=self.customer_id,
             customer_charged_id=self.customer_charged_id,
             delivery_id=self.delivery_id,
+            # The confirmation flag is carried. The seal itself is set
+            # by the caller (invoice generation), computed from the
+            # actual content of the child: the moved purchases, with
+            # the timestamp and the author inherited from the parent
+            # confirmation. The child may be reopened on its own, so it
+            # needs its own seal.
             is_order_confirm_send=self.is_order_confirm_send,
             price_list_multiplier=self.price_list_multiplier,
             transport=DECIMAL_ZERO,  # Do not invoice transport twice
@@ -1014,6 +1129,10 @@ class CustomerInvoice(Invoice):
                 )
 
             self._revert_to_floor()
+            # The surviving content is the confirmed floor: when it is
+            # byte-for-byte the sealed order, the confirmation is back
+            # and the seal stays displayed at the SEND status.
+            self._restore_confirmation_if_sealed()
             self.save()
 
     def cancel(self):

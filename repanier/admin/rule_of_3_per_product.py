@@ -558,3 +558,12 @@ class OfferItemSendAdmin(admin.ModelAdmin):
 
         # Important : linked with (1*)
         offer_item.permanence.calculate_order_amount()
+        # The admin adjusted the invoiced quantities: re-sign the
+        # confirmed invoices touching this offer item.
+        from repanier.models.invoice import CustomerInvoice
+
+        CustomerInvoice.re_sign_confirmations(
+            Purchase.objects.filter(offer_item=offer_item)
+            .values_list("customer_invoice_id", flat=True)
+            .distinct()
+        )

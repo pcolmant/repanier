@@ -505,3 +505,14 @@ class CustomerSendAdmin(admin.ModelAdmin):
         for purchase_form in formset:
             if purchase_form.has_changed() and purchase_form.repanier_is_valid:
                 purchase_form.instance.save()
+        # The admin adjusted the invoiced quantities: re-sign the
+        # confirmed invoice of this customer producer invoice.
+        from repanier.models.invoice import CustomerInvoice
+
+        CustomerInvoice.re_sign_confirmations(
+            Purchase.objects.filter(
+                customer_producer_invoice=customer_producer_invoice
+            )
+            .values_list("customer_invoice_id", flat=True)
+            .distinct()
+        )

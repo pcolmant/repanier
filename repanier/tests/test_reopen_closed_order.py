@@ -67,11 +67,12 @@ class ReopenClosedOrderCommandTest(TestCase):
             ).exists()
         )
 
-    def test_reopen_cancels_member_confirmations(self):
+    def test_reopen_keeps_member_confirmations(self):
         out = StringIO()
         call_command("reopen_closed_order", str(self.permanence.id), stdout=out)
-        self.assertIn("confirmations cancelled: 1", out.getvalue())
-        self.assertFalse(
+        self.assertIn("confirmations re-signed: 1", out.getvalue())
+        # The confirmed orders keep their confirmation.
+        self.assertTrue(
             CustomerInvoice.objects.filter(
                 permanence_id=self.permanence.id, is_order_confirm_send=True
             ).exists()

@@ -588,6 +588,15 @@ class PurchaseAdmin(admin.ModelAdmin):
             )
             if (
                 customer_invoice is not None
+                and customer_invoice.has_superseded_member_confirmation()
+            ):
+                # The member confirmed, then the staff or a re-signing
+                # modified the confirmed content: worth a check with
+                # the member.
+                confirmation = _("Confirmation to check")
+                confirmation_seal = customer_invoice.order_seal[:12]
+            elif (
+                customer_invoice is not None
                 and customer_invoice.is_order_confirm_send
             ):
                 if customer_invoice.order_confirmed_at is not None:

@@ -117,10 +117,9 @@ def back_to_scheduled(permanence):
 
     permanence.back_to_scheduled()
     permanence.set_status(old_status=SaleStatus.OPENED, new_status=SaleStatus.PLANNED)
-    # The orders become modifiable again: the member confirmations no
-    # longer reflect the current state. The members confirm again when
-    # the orders are reopened.
-    CustomerInvoice.cancel_all_confirmations(permanence.id)
+    # The confirmed orders keep their confirmation, re-signed on the
+    # basis of the current quantities.
+    CustomerInvoice.re_sign_all_confirmations(permanence.id)
 
 
 def automatically_closed():

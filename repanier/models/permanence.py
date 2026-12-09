@@ -933,12 +933,14 @@ class Permanence(models.Model):
                 permanence_id=self.id, producer_id__in=producers_to_move
             ).update(permanence_id=new_permanence.id)
 
+            child_pairs = []
             for old_customer_invoice in CustomerInvoice.objects.filter(
                     permanence_id=self.id, customer_id__in=customers_to_move
             ):
                 new_customer_invoice = old_customer_invoice.create_child(
                     new_permanence=new_permanence
                 )
+                child_pairs.append((old_customer_invoice, new_customer_invoice))
                 PurchaseWoReceiver.objects.filter(
                     customer_invoice_id=old_customer_invoice.id,
                     producer_id__in=producers_to_move,
@@ -949,6 +951,31 @@ class Permanence(models.Model):
                 )
 
             new_permanence.calculate_order_amount()
+
+            # A confirmed order keeps its confirmation in its child:
+            # the child may be reopened on its own, so it carries its
+            # own seal, computed from its actual content (the moved
+            # purchases), with the timestamp and the author inherited
+            # from the confirmation of the parent order.
+            for old_customer_invoice, new_customer_invoice in child_pairs:
+                if old_customer_invoice.order_seal:
+                    new_customer_invoice.order_confirmed_at = (
+                        old_customer_invoice.order_confirmed_at
+                    )
+                    new_customer_invoice.order_confirmed_by = (
+                        old_customer_invoice.order_confirmed_by
+                    )
+                    new_customer_invoice.order_seal = (
+                        new_customer_invoice._compute_order_seal()
+                    )
+                    new_customer_invoice._record_confirmation()
+                    new_customer_invoice.save(
+                        update_fields=[
+                            "order_confirmed_at",
+                            "order_confirmed_by",
+                            "order_seal",
+                        ]
+                    )
 
         self.calculate_order_amount()
 

@@ -631,7 +631,7 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 "permanence": permanence,
                 "action_checkbox_name": ACTION_CHECKBOX_NAME,
                 "confirmation_message": _(
-                    "The member order confirmations will be cancelled: the members will have to confirm their order again."
+                    "The confirmed orders keep their confirmation: they are re-signed on the basis of the current quantities. The members may modify their order again."
                 ),
             },
         )
@@ -645,9 +645,19 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             permanence.set_status(
                 old_status=old_status, new_status=SaleStatus.PLANNED, everything=True
             )
-            # The orders become modifiable again: cancel the member
-            # confirmations, they no longer reflect the current state.
-            CustomerInvoice.cancel_all_confirmations(permanence.id)
+            # The confirmed orders keep their confirmation, re-signed
+            # on the basis of the current quantities.
+            CustomerInvoice.re_sign_all_confirmations(permanence.id)
+            # A child permanence (order split at the invoicing)
+            # reopened for ordering becomes an independent offer:
+            # keeping the link with its booked parent would mix two
+            # lifecycles and keep the reopened offer out of the member
+            # menus.
+            if permanence.master_permanence_id is not None:
+                Permanence.objects.filter(id=permanence.id).update(
+                    master_permanence=None
+                )
+                permanence.master_permanence = None
             DeliveryBoard.objects.filter(
                 permanence_id=permanence.id
             ).update(status=SaleStatus.PLANNED, is_updated_on=timezone.now())
@@ -677,7 +687,15 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                     "Automatic closing will be disabled for this offer. It must be closed manually."
                 ),
                 "confirmation_message": _(
-                    "The member order confirmations will be cancelled: the members will have to confirm their order again."
+                    "The confirmed orders keep their confirmation: they are re-signed on the basis of the current quantities. The members may modify their order again."
+                )
+                + (
+                    " "
+                    + _(
+                        "This permanence is a child of a split payment chain: reopening it breaks the link with the parent permanence, it becomes an independent offer."
+                    )
+                    if permanence.master_permanence_id is not None
+                    else ""
                 ),
             },
         )

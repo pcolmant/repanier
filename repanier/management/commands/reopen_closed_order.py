@@ -164,14 +164,24 @@ class Command(BaseCommand):
         customer_invoice_qs.update(status=new_status)
         producer_invoice_qs.update(status=new_status)
         delivery_board_qs.update(status=new_status, is_updated_on=timezone.now())
-        # The orders become modifiable again: the member confirmations
-        # no longer reflect the current state and are cancelled.
-        cancelled_confirmations = CustomerInvoice.cancel_all_confirmations(
+        # The confirmed orders keep their confirmation, re-signed on
+        # the basis of the current quantities.
+        re_signed_confirmations = CustomerInvoice.re_sign_all_confirmations(
             permanence_id
         )
         self.stdout.write(
-            f"  confirmations cancelled: {cancelled_confirmations}"
+            f"  confirmations re-signed: {re_signed_confirmations}"
         )
+
+        # A child permanence (order split at the invoicing) reopened
+        # for ordering becomes an independent offer: keeping the link
+        # with its booked parent would mix two lifecycles and keep the
+        # reopened offer out of the member menus.
+        if permanence.master_permanence_id is not None:
+            Permanence.objects.filter(id=permanence_id).update(
+                master_permanence=None
+            )
+            self.stdout.write("  master_permanence link broken (child made independent)")
 
         Permanence.objects.filter(id=permanence_id).update(
             status=new_status,

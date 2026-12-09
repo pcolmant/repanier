@@ -50,6 +50,9 @@
                 <div class="small mt-1">
                     {% blocktranslate with datetime=order_confirmed_at_display %}Your order was modified after your confirmation of {{ datetime }}: your previously confirmed quantities remain reserved.{% endblocktranslate %}
                 </div>
+                {% if last_confirmation_url %}
+                    <a href="{{ last_confirmation_url }}" class="btn btn-info btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download the last confirmation (Excel)" %}</a>
+                {% endif %}
             {% endif %}
             {% if goto_basket %}
                 <a href="{{ order_url }}?is_basket=yes" class="btn btn-info{% if confirm_disabled %} disabled{% endif %}">{% translate "➜ Go to the confirmation step of my order." %}</a>

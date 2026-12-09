@@ -301,6 +301,37 @@ class PermanenceMergeTest(TestCase):
         )
         self.assertEqual(purchase.quantity_ordered, Decimal("3"))
 
+    def test_merge_re_signs_the_confirmed_target(self):
+        from repanier.models.order_confirmation import OrderConfirmation
+        from repanier.const import OrderConfirmedBy
+
+        target = self.create_permanence("Target", status=SaleStatus.SEND)
+        source = self.create_permanence("Source", status=SaleStatus.SEND)
+        target_oi = self.create_offer_item(target, qty=Decimal("1"))
+        source_oi = self.create_offer_item(source, qty=Decimal("2"))
+        self.create_purchase(target, target_oi, qty=Decimal("1"))
+        self.create_purchase(source, source_oi, qty=Decimal("2"))
+        customer_invoice = CustomerInvoice.objects.get(
+            permanence=target, customer=self.customer
+        )
+        customer_invoice.confirm_order()
+        customer_invoice.save()
+        member_seal = customer_invoice.order_seal
+
+        merge_permanence(target, source)
+
+        customer_invoice.refresh_from_db()
+        # The merge cumulated the purchases (1 + 2): the confirmation
+        # of the target is kept but re-signed by the admin on the
+        # merged content, and the journal keeps both entries.
+        self.assertTrue(customer_invoice.is_order_confirm_send)
+        self.assertNotEqual(customer_invoice.order_seal, member_seal)
+        self.assertEqual(customer_invoice.order_confirmed_by, OrderConfirmedBy.ADMIN)
+        entries = OrderConfirmation.objects.filter(customer_invoice_id=customer_invoice.id)
+        self.assertEqual(entries.count(), 2)
+        self.assertEqual(entries.first().confirmed_by, OrderConfirmedBy.ADMIN)
+        self.assertEqual(entries.first().snapshot["lines"][0]["quantity"], "3.0000")
+
     def test_merge_blocks_opened_target(self):
         target = self.create_permanence("Target", status=SaleStatus.OPENED)
         source = self.create_permanence("Source", status=SaleStatus.OPENED)
