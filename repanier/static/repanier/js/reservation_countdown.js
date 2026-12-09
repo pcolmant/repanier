@@ -89,9 +89,11 @@
     }
 
     function initCountdowns(root) {
-        (root || document)
-            .querySelectorAll("[data-reservation-deadline]")
-            .forEach(startCountdown);
+        var scoped = root || document;
+        if (scoped.matches && scoped.matches("[data-reservation-deadline]")) {
+            startCountdown(scoped);
+        }
+        scoped.querySelectorAll("[data-reservation-deadline]").forEach(startCountdown);
     }
 
     document.addEventListener("click", function (event) {
@@ -110,9 +112,19 @@
     } else {
         initCountdowns(document);
     }
-    // The confirmation box is swapped by the order / delivery / pickup
-    // AJAX fragments: re-arm the countdowns they carry.
-    document.addEventListener("htmx:afterSwap", function (event) {
-        initCountdowns(event.target);
-    });
+    // The confirmation box carrying the countdown is injected by plain
+    // innerHTML through the AJAX paths (order init, an order change, a
+    // delivery or pickup selection, the reservation status/extend
+    // answers): none of them fires an HTMX swap. Watch the DOM and arm
+    // the countdowns of whatever subtree arrives (the callback no-ops
+    // on subtrees without a deadline).
+    new MutationObserver(function (mutations) {
+        mutations.forEach(function (mutation) {
+            mutation.addedNodes.forEach(function (node) {
+                if (node.nodeType === 1) {
+                    initCountdowns(node);
+                }
+            });
+        });
+    }).observe(document.body, { childList: true, subtree: true });
 })();
