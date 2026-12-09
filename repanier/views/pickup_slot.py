@@ -36,5 +36,8 @@ def select_pickup_slot(request):
     if invoice.pickup_slot_id != slot.id:
         invoice.set_pickup_slot(slot)
         if invoice.cancel_confirm_order():
-            invoice.save(update_fields=["is_order_confirm_send"])
+            # Full save: any field added to the confirmation (seal)
+            # must be cleared here too - a partial update_fields would
+            # leave a stale confirmation behind.
+            invoice.save()
     return JsonResponse({"selected": slot.id})

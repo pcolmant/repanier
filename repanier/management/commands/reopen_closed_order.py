@@ -133,6 +133,9 @@ class Command(BaseCommand):
             "customer_invoices": customer_invoice_qs.count(),
             "producer_invoices": producer_invoice_qs.count(),
             "delivery_boards": delivery_board_qs.count(),
+            "confirmed_orders": customer_invoice_qs.filter(
+                is_order_confirm_send=True, is_group=False
+            ).count(),
         }
 
         self.stdout.write(
@@ -161,6 +164,14 @@ class Command(BaseCommand):
         customer_invoice_qs.update(status=new_status)
         producer_invoice_qs.update(status=new_status)
         delivery_board_qs.update(status=new_status, is_updated_on=timezone.now())
+        # The orders become modifiable again: the member confirmations
+        # no longer reflect the current state and are cancelled.
+        cancelled_confirmations = CustomerInvoice.cancel_all_confirmations(
+            permanence_id
+        )
+        self.stdout.write(
+            f"  confirmations cancelled: {cancelled_confirmations}"
+        )
 
         Permanence.objects.filter(id=permanence_id).update(
             status=new_status,

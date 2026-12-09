@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 08:59+0100\n"
+"POT-Creation-Date: 2026-12-09 09:41+0100\n"
 "PO-Revision-Date: 2026-12-04 11:24+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
@@ -174,8 +174,8 @@ msgstr ""
 #: admin/bankaccount.py:293 admin/permanence_done.py:64 admin/purchase.py:277
 #: admin/rule_of_3_per_product.py:130 models/bankaccount.py:38
 #: models/bankaccount.py:462 models/customer.py:609 models/emaillog.py:29
-#: models/invoice.py:141 models/invoice.py:145 models/invoice.py:892
-#: models/invoice.py:993 models/permanence_reminder.py:17
+#: models/invoice.py:141 models/invoice.py:145 models/invoice.py:905
+#: models/invoice.py:1006 models/permanence_reminder.py:17
 #: models/permanenceboard.py:10 models/purchase.py:68
 #: templates/admin/repanier/customersend/change_form.html:7
 #: templates/admin/repanier/offeritemsend/change_form.html:7
@@ -190,7 +190,7 @@ msgstr "Klant"
 
 #: admin/bankaccount.py:306 admin/forms.py:145 admin/permanence_done.py:69
 #: admin/purchase.py:306 models/bankaccount.py:31 models/bankaccount.py:434
-#: models/emaillog.py:49 models/invoice.py:767 models/invoice.py:895
+#: models/emaillog.py:49 models/invoice.py:780 models/invoice.py:908
 #: models/item.py:24 models/producer.py:436 models/producer.py:465
 #: models/producer_download.py:20 models/purchase.py:65
 #: templates/admin/repanier/product/change_list.html:34
@@ -589,6 +589,7 @@ msgid "Permanence to merge into this one"
 msgstr "Uitdelingsronde om in deze samen te voegen"
 
 #: admin/forms.py:74
+#, python-format
 msgid "Source permanence to merge into %(target)s"
 msgstr "Bronpermanentie om samen te voegen in %(target)s"
 
@@ -601,7 +602,7 @@ msgstr "Betaaldatum"
 msgid "File to import"
 msgstr "Te importeren bestand"
 
-#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:791
+#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:804
 #: templates/repanier/admin/confirm_invoice.html:202
 msgid "Accounting reference"
 msgstr "Boekhoudreferentie"
@@ -617,13 +618,13 @@ msgstr "Boekhoudreferentie"
 msgid "Short name"
 msgstr "Korte naam"
 
-#: admin/forms.py:162 models/invoice.py:776
+#: admin/forms.py:162 models/invoice.py:789
 #: templates/repanier/admin/confirm_invoice.html:110
 #: templates/repanier/admin/confirm_invoice.html:191
 msgid "Amount due as calculated by Repanier"
 msgstr "Verschuldigd bedrag zoals berekend door Repanier"
 
-#: admin/forms.py:169 models/invoice.py:782
+#: admin/forms.py:169 models/invoice.py:795
 #: templates/repanier/admin/closing_adjust_basket_partial.html:47
 #: templates/repanier/admin/closing_adjust_offer_partial.html:81
 #: templates/repanier/admin/confirm_invoice.html:114
@@ -789,12 +790,12 @@ msgstr "Bevestig a.u.b. de actie: de levering herstellen."
 msgid "GSM preparation"
 msgstr "GSM-voorbereiding"
 
-#: admin/permanence_done.py:1977 admin/permanence_in_preparation.py:870
-#: admin/permanence_in_preparation.py:912
+#: admin/permanence_done.py:1977 admin/permanence_in_preparation.py:879
+#: admin/permanence_in_preparation.py:921
 msgid "To archive"
 msgstr "Archiveren"
 
-#: admin/permanence_done.py:1991 admin/permanence_in_preparation.py:925
+#: admin/permanence_done.py:1991 admin/permanence_in_preparation.py:934
 msgid "Cancel the delivery"
 msgstr "Levering annuleren"
 
@@ -914,7 +915,7 @@ msgstr ""
 "%(number)s met mededeling %(communication)s."
 
 #: admin/permanence_in_preparation.py:530 admin/purchase.py:290
-#: models/deliveryboard.py:18 models/invoice.py:753 models/lut.py:136
+#: models/deliveryboard.py:18 models/invoice.py:766 models/lut.py:136
 #: models/purchase.py:252
 #: templates/repanier/bootstrap5_delivery_dropdown.html:11
 #: templates/repanier/customer_invoice_form.html:121
@@ -924,13 +925,13 @@ msgid "Delivery point"
 msgstr "Leveringspunt"
 
 #: admin/permanence_in_preparation.py:617
-#: admin/permanence_in_preparation.py:652
+#: admin/permanence_in_preparation.py:658
 msgid "The permanence is back to \"Scheduled\"."
 msgstr "De uitdeling is terug naar de status \"Gepland\"."
 
 #: admin/permanence_in_preparation.py:627
-#: admin/permanence_in_preparation.py:662
-#: admin/permanence_in_preparation.py:698 cms_toolbar.py:171
+#: admin/permanence_in_preparation.py:668
+#: admin/permanence_in_preparation.py:707 cms_toolbar.py:171
 #: models/permanence.py:1899
 #: templates/repanier/admin/confirm_cancel_permanence.html:8
 #: templates/repanier/admin/confirm_close_order.html:8
@@ -941,15 +942,22 @@ msgid "Offers in preparation"
 msgstr "Aanbod in voorbereiding"
 
 #: admin/permanence_in_preparation.py:629
-#: admin/permanence_in_preparation.py:664
+#: admin/permanence_in_preparation.py:670
 msgid "Please confirm the action: back to scheduled"
 msgstr "Bevestig a.u.b. de actie: terug naar gepland."
 
-#: admin/permanence_in_preparation.py:668 tests/test_reopen_to_scheduled.py:131
+#: admin/permanence_in_preparation.py:634
+#: admin/permanence_in_preparation.py:680
+msgid ""
+"The member order confirmations will be cancelled: the members will have to "
+"confirm their order again."
+msgstr "De orderbevestigingen van de leden worden geannuleerd: de leden moeten hun bestelling opnieuw bevestigen."
+
+#: admin/permanence_in_preparation.py:674 tests/test_reopen_to_scheduled.py:131
 msgid "This operation is not usual."
 msgstr "Deze bewerking is niet gebruikelijk."
 
-#: admin/permanence_in_preparation.py:670
+#: admin/permanence_in_preparation.py:676
 msgid ""
 "The intention is to resume orders where they were for an offer that can be "
 "extended. Automatic closing will be disabled for this offer. It must be "
@@ -959,59 +967,59 @@ msgstr ""
 "dat kan worden verlengd. De automatische sluiting wordt uitgeschakeld voor "
 "dit aanbod. Het moet verplicht handmatig worden gesloten."
 
-#: admin/permanence_in_preparation.py:684
+#: admin/permanence_in_preparation.py:693
 msgid "The permanence has been cancelled."
 msgstr "De uitdeling werd geannuleerd."
 
-#: admin/permanence_in_preparation.py:686
+#: admin/permanence_in_preparation.py:695
 msgid "The permanence has been deleted."
 msgstr "De uitdeling werd verwijderd."
 
-#: admin/permanence_in_preparation.py:724
+#: admin/permanence_in_preparation.py:733
 msgid "Nothing to do."
 msgstr "Niets te doen."
 
-#: admin/permanence_in_preparation.py:726
+#: admin/permanence_in_preparation.py:735
 msgid "{} duplicate created."
 msgstr "{} duplicaat aangemaakt."
 
-#: admin/permanence_in_preparation.py:728
+#: admin/permanence_in_preparation.py:737
 msgid "{} duplicates created."
 msgstr "{} duplicata aangemaakt."
 
-#: admin/permanence_in_preparation.py:775
+#: admin/permanence_in_preparation.py:784
 #, python-format
 msgid "Permanence '%(source)s' merged into '%(target)s'."
 msgstr "Uitdelingsronde '%(source)s' is samengevoegd in '%(target)s'."
 
-#: admin/permanence_in_preparation.py:805
+#: admin/permanence_in_preparation.py:814
 #: templates/repanier/admin/confirm_merge_permanence.html:41
 msgid "Merge"
 msgstr "Samenvoegen"
 
-#: admin/permanence_in_preparation.py:823 admin/product.py:587
+#: admin/permanence_in_preparation.py:832 admin/product.py:587
 #: admin/product.py:795
 msgid "Duplicate"
 msgstr "Dupliceren"
 
-#: admin/permanence_in_preparation.py:827
+#: admin/permanence_in_preparation.py:836
 msgid "Open orders"
 msgstr "Bestellingen openen"
 
-#: admin/permanence_in_preparation.py:831
+#: admin/permanence_in_preparation.py:840
 msgid "Cancel this permanence"
 msgstr "Aanbod annuleren"
 
-#: admin/permanence_in_preparation.py:844
+#: admin/permanence_in_preparation.py:853
 msgid "Modify the offer"
 msgstr "Aanbod wijzigen"
 
-#: admin/permanence_in_preparation.py:848
+#: admin/permanence_in_preparation.py:857
 msgid "Close orders"
 msgstr "Bestellingen sluiten"
 
-#: admin/permanence_in_preparation.py:880
-#: admin/permanence_in_preparation.py:923
+#: admin/permanence_in_preparation.py:889
+#: admin/permanence_in_preparation.py:932
 msgid "Resume orders"
 msgstr "Bestellingen hervatten"
 
@@ -1238,7 +1246,7 @@ msgid "In offer"
 msgstr "In aanbod"
 
 #: admin/purchase.py:98 cms_toolbar.py:160 models/customer.py:610
-#: models/invoice.py:994 views/accounting_exports_view.py:850
+#: models/invoice.py:1007 views/accounting_exports_view.py:850
 msgid "Customers"
 msgstr "Klanten"
 
@@ -1296,7 +1304,7 @@ msgstr "Aanboditem"
 msgid "Producer amount invoiced"
 msgstr "Gefactureerd door de producent"
 
-#: admin/rule_of_3_per_customer.py:243 models/invoice.py:910
+#: admin/rule_of_3_per_customer.py:243 models/invoice.py:923
 #: models/offeritem.py:50
 msgid "Accounted to the customer incl. VAT"
 msgstr "Geboekt bij de klant incl. btw"
@@ -1318,7 +1326,7 @@ msgstr "Aankoopprijs"
 msgid "Apply these prices to the catalogue product"
 msgstr "Deze prijzen toepassen op het catalogusproduct"
 
-#: admin/rule_of_3_per_product.py:195 models/invoice.py:902
+#: admin/rule_of_3_per_product.py:195 models/invoice.py:915
 msgid "Producer amount booked"
 msgstr "Geboekt voor de producent"
 
@@ -1890,7 +1898,7 @@ msgid "Delivery"
 msgstr "Levering"
 
 #: const.py:309 email/email_order.py:37 models/poll.py:66
-#: views/btn_confirm_order_ajax.py:38 views/permanence_exports_view.py:126
+#: views/btn_confirm_order_ajax.py:49 views/permanence_exports_view.py:126
 msgid "Order"
 msgstr "Bestelling"
 
@@ -2129,7 +2137,7 @@ msgid "Reminder: orders for %(perm)s close at %(hour)s"
 msgstr "Herinnering: bestellen voor %(perm)s kan tot %(hour)s"
 
 #: models/bankaccount.py:24 models/deliveryboard.py:24 models/invoice.py:30
-#: models/invoice.py:898 models/offeritem.py:28 models/permanenceboard.py:18
+#: models/invoice.py:911 models/offeritem.py:28 models/permanenceboard.py:18
 #: models/purchase.py:51 xlsx/xlsx_accounting_exports.py:613
 msgid "Sale"
 msgstr "Verkoop"
@@ -2147,7 +2155,7 @@ msgid "Account balance status"
 msgstr "Status van het rekeningsaldo"
 
 #: models/bankaccount.py:80 models/bankaccount.py:88 models/invoice.py:116
-#: models/invoice.py:759 models/invoice.py:885 models/purchase.py:79
+#: models/invoice.py:772 models/invoice.py:898 models/purchase.py:79
 #: models/purchase.py:87 templates/repanier/producer_invoice_form.html:21
 #: templates/repanier/producer_invoice_form.html:23
 msgid "Accounting entry"
@@ -2950,7 +2958,7 @@ msgstr "Afhaaltijdslot"
 msgid "Confirmation of the order send"
 msgstr "Bevestiging van de bestelling verzonden"
 
-#: models/invoice.py:171 models/invoice.py:788
+#: models/invoice.py:171 models/invoice.py:801
 msgid "Accounting entry sort order"
 msgstr "Sorteervolgorde van de boeking"
 
@@ -3005,27 +3013,27 @@ msgstr ""
 msgid "The shipping costs for this delivery point amount to %(transport)s."
 msgstr "De verzendkosten voor dit leveringspunt bedragen %(transport)s."
 
-#: models/invoice.py:725
+#: models/invoice.py:738
 msgid "Cancelled order"
 msgstr "Geannuleerde bestelling"
 
-#: models/invoice.py:743
+#: models/invoice.py:756
 msgid "Qty not confirmed : {}"
 msgstr "Hvh niet bevestigd : {}"
 
-#: models/invoice.py:760 models/invoice.py:886 xlsx/xlsx_purchase_export.py:88
+#: models/invoice.py:773 models/invoice.py:899 xlsx/xlsx_purchase_export.py:88
 msgid "Accounting entries"
 msgstr "Boekingen"
 
-#: models/invoice.py:773
+#: models/invoice.py:786
 msgid "To be booked"
 msgstr "Te boeken"
 
-#: models/invoice.py:903 models/invoice.py:911
+#: models/invoice.py:916 models/invoice.py:924
 msgid "Total selling amount vat included"
 msgstr "Aan de klant gefactureerd per stuk of per kg, incl. btw"
 
-#: models/invoice.py:922 models/offeritem.py:127 models/purchase.py:216
+#: models/invoice.py:935 models/offeritem.py:127 models/purchase.py:216
 msgid "Line amount"
 msgstr "Totaal van de regel"
 
@@ -4172,7 +4180,7 @@ msgstr ""
 
 #: templates/admin/delete_confirmation.html:41
 #: templates/admin/delete_selected_confirmation.html:46
-#: templates/repanier/admin/confirm_action.html:26
+#: templates/repanier/admin/confirm_action.html:31
 #: templates/repanier/admin/confirm_cancel_permanence.html:28
 #: templates/repanier/admin/confirm_close_order.html:20
 #: templates/repanier/admin/confirm_duplicate_product.html:27
@@ -4670,7 +4678,7 @@ msgstr "Annuleren"
 msgid "Ordered lines with zero invoiced quantity"
 msgstr "Bestelde lijnen met gefactureerde hoeveelheid nul"
 
-#: templates/repanier/admin/confirm_action.html:27
+#: templates/repanier/admin/confirm_action.html:32
 #: templates/repanier/admin/confirm_cancel_permanence.html:29
 #: templates/repanier/admin/confirm_close_order.html:25
 #: templates/repanier/admin/confirm_duplicate_product.html:28

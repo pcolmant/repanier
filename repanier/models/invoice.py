@@ -526,6 +526,19 @@ class CustomerInvoice(Invoice):
             # No change of confirmation status
             return False
 
+    @classmethod
+    def cancel_all_confirmations(cls, permanence_id):
+        """Reopen flows (back to scheduled, reopen to scheduled, reopen
+        of a closed order): the orders become modifiable again, so the
+        member confirmations no longer reflect the current state and
+        must be cancelled. The members confirm again; a fresh
+        confirmation floor is then laid."""
+        return cls.objects.filter(
+            permanence_id=permanence_id,
+            is_order_confirm_send=True,
+            is_group=False,
+        ).update(is_order_confirm_send=False)
+
     @transaction.atomic
     def set_order_delivery(self, delivery):
         # Don't use delivery_id because it won't reload customer_invoice.delivery

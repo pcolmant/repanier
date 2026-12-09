@@ -3,6 +3,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET
 
+from repanier.const import SaleStatus
 from repanier.email.email_order import export_order_2_1_customer
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
@@ -20,8 +21,14 @@ def btn_confirm_order_ajax(request):
     permanence_id = sint(request.GET.get("permanence", 0))
     permanence = Permanence.objects.filter(id=permanence_id).first()
     permanence_ok_or_404(permanence)
+    if permanence.status != SaleStatus.OPENED:
+        # The confirm step exists only while the orders are opened: the
+        # server applies the same rule as the disabled button.
+        raise Http404
     user_id = request.user.id
     customer = Customer.can_place_an_order.filter(user_id=user_id).first()
+    if customer is None:
+        raise Http404
     translation.activate(customer.language)
     customer_invoice = CustomerInvoice.objects.filter(
         permanence_id=permanence_id,
@@ -30,6 +37,10 @@ def btn_confirm_order_ajax(request):
         is_group=False,
     ).first()
     if customer_invoice is None:
+        raise Http404
+    # Same rule as the UI: no confirmation without an order and, on a
+    # permanence with delivery points, without a chosen delivery.
+    if customer_invoice.is_confirm_disabled(permanence):
         raise Http404
     # customer_invoice.calculate_order_amount()
     customer_invoice.confirm_order()

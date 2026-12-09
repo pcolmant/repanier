@@ -164,6 +164,69 @@ class ReopenToScheduledTest(TestCase):
         self.assertEqual(purchase1.quantity_ordered, D("2"))
         self.assertEqual(purchase2.quantity_ordered, D("3"))
 
+    def test_reopen_to_scheduled_cancels_member_confirmations(self):
+        permanence = self._create_permanence()
+        task_order.open_order(permanence.id, send_mail=False)
+        self._open_and_order(permanence, self.customer, self.product, D("2"))
+        customer_invoice = CustomerInvoice.objects.get(
+            permanence=permanence, customer=self.customer
+        )
+        customer_invoice.confirm_order()
+        customer_invoice.save()
+        self.assertTrue(customer_invoice.is_order_confirm_send)
+
+        self._close_to_send(permanence)
+        if permanence.status != SaleStatus.SEND:
+            permanence.set_status(old_status=permanence.status, new_status=SaleStatus.SEND)
+            permanence.refresh_from_db()
+
+        url = reverse("admin:permanence-reopen-to-scheduled", args=[permanence.id])
+        response = self.client.get(url, secure=True)
+        self.assertContains(
+            response,
+            escape(
+                _(
+                    "The member order confirmations will be cancelled: the members will have to confirm their order again."
+                )
+            ),
+        )
+
+        self.client.post(
+            url, {"apply": "1", "action": "reopen_to_scheduled"}, follow=True, secure=True
+        )
+        customer_invoice.refresh_from_db()
+        self.assertFalse(customer_invoice.is_order_confirm_send)
+
+    def test_back_to_scheduled_cancels_member_confirmations(self):
+        permanence = self._create_permanence()
+        task_order.open_order(permanence.id, send_mail=False)
+        self._open_and_order(permanence, self.customer, self.product, D("1"))
+        customer_invoice = CustomerInvoice.objects.get(
+            permanence=permanence, customer=self.customer
+        )
+        customer_invoice.confirm_order()
+        customer_invoice.save()
+        self.assertTrue(customer_invoice.is_order_confirm_send)
+
+        url = reverse("admin:permanence-back-to-scheduled", args=[permanence.id])
+        response = self.client.get(url, secure=True)
+        self.assertContains(
+            response,
+            escape(
+                _(
+                    "The member order confirmations will be cancelled: the members will have to confirm their order again."
+                )
+            ),
+        )
+
+        self.client.post(
+            url, {"apply": "1", "action": "back_to_scheduled"}, follow=True, secure=True
+        )
+        permanence.refresh_from_db()
+        self.assertEqual(permanence.status, SaleStatus.PLANNED, self._messages(response))
+        customer_invoice.refresh_from_db()
+        self.assertFalse(customer_invoice.is_order_confirm_send)
+
     def test_automatic_closing_cannot_be_reactivated_after_reopen(self):
         permanence = self._create_permanence()
         task_order.open_order(permanence.id, send_mail=False)

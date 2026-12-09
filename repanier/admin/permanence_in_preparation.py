@@ -630,6 +630,9 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 "action": "back_to_scheduled",
                 "permanence": permanence,
                 "action_checkbox_name": ACTION_CHECKBOX_NAME,
+                "confirmation_message": _(
+                    "The member order confirmations will be cancelled: the members will have to confirm their order again."
+                ),
             },
         )
 
@@ -642,6 +645,9 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             permanence.set_status(
                 old_status=old_status, new_status=SaleStatus.PLANNED, everything=True
             )
+            # The orders become modifiable again: cancel the member
+            # confirmations, they no longer reflect the current state.
+            CustomerInvoice.cancel_all_confirmations(permanence.id)
             DeliveryBoard.objects.filter(
                 permanence_id=permanence.id
             ).update(status=SaleStatus.PLANNED, is_updated_on=timezone.now())
@@ -669,6 +675,9 @@ class PermanenceInPreparationAdmin(SaleAdmin):
                 "warning_message": _(
                     "The intention is to resume orders where they were for an offer that can be extended. "
                     "Automatic closing will be disabled for this offer. It must be closed manually."
+                ),
+                "confirmation_message": _(
+                    "The member order confirmations will be cancelled: the members will have to confirm their order again."
                 ),
             },
         )

@@ -35,6 +35,7 @@ class ReopenClosedOrderCommandTest(TestCase):
             customer=customer,
             customer_charged=customer,
             status=SaleStatus.SEND,
+            is_order_confirm_send=True,
         )
         ProducerInvoice.objects.create(
             permanence=self.permanence,
@@ -63,6 +64,16 @@ class ReopenClosedOrderCommandTest(TestCase):
         self.assertTrue(
             ProducerInvoice.objects.filter(
                 permanence_id=self.permanence.id, status=SaleStatus.OPENED
+            ).exists()
+        )
+
+    def test_reopen_cancels_member_confirmations(self):
+        out = StringIO()
+        call_command("reopen_closed_order", str(self.permanence.id), stdout=out)
+        self.assertIn("confirmations cancelled: 1", out.getvalue())
+        self.assertFalse(
+            CustomerInvoice.objects.filter(
+                permanence_id=self.permanence.id, is_order_confirm_send=True
             ).exists()
         )
 
