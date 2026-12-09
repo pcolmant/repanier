@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 08:53+0100\n"
+"POT-Creation-Date: 2026-12-09 08:59+0100\n"
 "PO-Revision-Date: 2026-12-04 08:17+0100\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
@@ -191,7 +191,7 @@ msgstr ""
 msgid "Customer"
 msgstr "Cliente"
 
-#: admin/bankaccount.py:306 admin/forms.py:138 admin/permanence_done.py:69
+#: admin/bankaccount.py:306 admin/forms.py:145 admin/permanence_done.py:69
 #: admin/purchase.py:306 models/bankaccount.py:31 models/bankaccount.py:434
 #: models/emaillog.py:49 models/invoice.py:767 models/invoice.py:895
 #: models/item.py:24 models/producer.py:436 models/producer.py:465
@@ -592,21 +592,25 @@ msgstr ""
 msgid "Permanence to merge into this one"
 msgstr "Permanenza da unire a questa"
 
-#: admin/forms.py:101 models/permanence.py:98
+#: admin/forms.py:74
+msgid "Source permanence to merge into %(target)s"
+msgstr "Permanenza di origine da accorpare in %(target)s"
+
+#: admin/forms.py:108 models/permanence.py:98
 #: templates/repanier/admin/confirm_invoice.html:100
 msgid "Payment date"
 msgstr "Data di pagamento"
 
-#: admin/forms.py:122 admin/forms.py:127 admin/forms.py:132
+#: admin/forms.py:129 admin/forms.py:134 admin/forms.py:139
 msgid "File to import"
 msgstr "File da importare"
 
-#: admin/forms.py:135 admin/forms.py:169 models/invoice.py:791
+#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:791
 #: templates/repanier/admin/confirm_invoice.html:202
 msgid "Accounting reference"
 msgstr "Riferimento contabile"
 
-#: admin/forms.py:152 admin/permanence_in_preparation.py:334
+#: admin/forms.py:159 admin/permanence_in_preparation.py:334
 #: admin/permanence_in_preparation.py:335
 #: admin/permanence_in_preparation.py:498
 #: admin/permanence_in_preparation.py:501
@@ -617,13 +621,13 @@ msgstr "Riferimento contabile"
 msgid "Short name"
 msgstr "Nome breve"
 
-#: admin/forms.py:155 models/invoice.py:776
+#: admin/forms.py:162 models/invoice.py:776
 #: templates/repanier/admin/confirm_invoice.html:110
 #: templates/repanier/admin/confirm_invoice.html:191
 msgid "Amount due as calculated by Repanier"
 msgstr "Importo dovuto come calcolato da Repanier"
 
-#: admin/forms.py:162 models/invoice.py:782
+#: admin/forms.py:169 models/invoice.py:782
 #: templates/repanier/admin/closing_adjust_basket_partial.html:47
 #: templates/repanier/admin/closing_adjust_offer_partial.html:81
 #: templates/repanier/admin/confirm_invoice.html:114

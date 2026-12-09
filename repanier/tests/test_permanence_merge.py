@@ -571,3 +571,29 @@ class PermanenceMergeInvoiceCycleTest(TestCase):
 
         self.invoice(target)
         self.assertEqual(target.status, SaleStatus.INVOICED)
+
+class MergePermanenceFormLabelTest(TestCase):
+    """The merge screen select names the target permanence: "Permanence
+    source to merge into <target>" instead of a vague "into this one"."""
+
+    def test_label_carries_the_target_name(self):
+        from repanier.admin.forms import MergePermanenceForm
+
+        target = Permanence.objects.create(
+            short_name_v2="Target permanence",
+            permanence_date=datetime.date(2026, 6, 1),
+        )
+        form = MergePermanenceForm(target_permanence=target)
+        label = str(form.fields["source_permanence"].label)
+        self.assertIn("Target permanence", label)
+        self.assertNotIn("this one", label)
+
+    def test_label_falls_back_without_target(self):
+        from django.utils import translation
+
+        from repanier.admin.forms import MergePermanenceForm
+
+        form = MergePermanenceForm()
+        with translation.override("en"):
+            label = str(form.fields["source_permanence"].label)
+        self.assertIn("this one", label)

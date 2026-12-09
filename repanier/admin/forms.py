@@ -67,6 +67,13 @@ class MergePermanenceForm(forms.Form):
 
         from repanier.models.permanence import Permanence
 
+        if self.target_permanence is not None:
+            # Name the target in the label: "the target" alone reads
+            # ambiguously on the confirmation screen.
+            self.fields["source_permanence"].label = _(
+                "Source permanence to merge into %(target)s"
+            ) % {"target": self.target_permanence.get_permanence_display()}
+
         qs = Permanence.objects.none()
         if self.target_permanence is not None:
             from django.db.models import Count
