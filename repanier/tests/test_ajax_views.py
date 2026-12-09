@@ -90,7 +90,7 @@ class MyBalanceAjaxTest(TestCase):
         self.client.login(username="balance@example.com", password="x")
         response = self.client.get(reverse("repanier:my_balance"), follow=True)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.content.decode("utf-8"), str(gettext("History")))
+        self.assertEqual(response.content.decode("utf-8"), str(gettext("Basket history")))
 
 
 @override_settings(SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)

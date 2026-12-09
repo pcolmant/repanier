@@ -1,7 +1,7 @@
 {% load i18n %}{% if user.is_authenticated %}
-    {% if permanence_id > 0 %}
-        <li id="li_my_basket" style="display:none;" class="nav-item dropdown">
-            <a href="{% url 'repanier:order_view' permanence_id %}?is_basket=yes" class="btn btn-success"><span id="my_basket"></span></a>
+    {% if basket_url %}
+        <li id="li_my_basket"{% if not basket_visible %} style="display:none;"{% endif %} class="nav-item dropdown">
+            <a href="{{ basket_url }}" class="btn btn-success"><span id="my_basket">{{ basket_html }}</span></a>
         </li>
     {% endif %}
     <li id="li_my_name" class="nav-item dropdown">
@@ -13,7 +13,7 @@
             {% endif %}
             {% if user.customer_id %}
                 <li><a class="dropdown-item" href="{% url 'repanier:my_profile_view' %}">{% translate "My profile" %}</a></li>
-                <li><a class="dropdown-item" href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}">{{ my_balance|safe }}</a></li>
+                <li><a class="dropdown-item" href="{{ history_url }}">{% translate "Basket history" %}</a></li>
                 <li><hr class="dropdown-divider"></li>
             {% endif %}
             <li><a class="dropdown-item" href="{% url 'repanier:logout' %}">{% translate "Logout" %}</a></li>

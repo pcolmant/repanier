@@ -17,11 +17,13 @@ from repanier.models.invoice import CustomerInvoice, ProducerInvoice
 from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.purchase import PurchaseWoReceiver
 from repanier.tools import (
+    my_basket,
     sboolean,
     sint,
     get_str_selected_value,
     get_request_expired_reservations,
 )
+from repanier.fields.RepanierMoneyField import RepanierMoney
 
 register = template.Library()
 
@@ -45,12 +47,71 @@ def repanier_user(context, *args, **kwargs):
     request = context["request"]
     user = request.user
     p_permanence_id = sint(kwargs.get("permanence_id", 0))
+    # The basket shortcut toggles: on the plain order screen it leads to
+    # the basket screen, and on the basket screen it comes back to the
+    # plain order screen.
+    basket_url = None
+    basket_html = None
+    history_url = None
+    basket_permanence_id = p_permanence_id
+    if user.is_authenticated and user.customer_id is not None:
+        customer_invoice = None
+        if p_permanence_id > 0:
+            # The order screens pass their permanence, and the member
+            # basket screens (invoice, history) receive it as a third
+            # URL segment: the basket follows the permanence he came
+            # from. Render the content server-side: the navbar shows
+            # the real amount from the first paint, no empty-then-filled
+            # flash waiting for the AJAX fragment.
+            customer_invoice = CustomerInvoice.objects.filter(
+                permanence_id=p_permanence_id, customer_id=user.customer_id
+            ).first()
+            if customer_invoice is not None and customer_invoice.status <= SaleStatus.SEND:
+                basket_html = mark_safe(
+                    my_basket(
+                        customer_invoice.is_order_confirm_send,
+                        customer_invoice.get_total_price_with_tax(),
+                    )["#my_basket"]
+                )
+        # The history link carries the permanence along, so the member
+        # keeps the basket of the order screen he came from while
+        # browsing his baskets.
+        if basket_permanence_id > 0:
+            history_url = reverse(
+                "repanier:customer_history_view",
+                args=(user.customer_id, basket_permanence_id),
+            )
+        else:
+            history_url = reverse(
+                "repanier:customer_history_view", args=(user.customer_id,)
+            )
+    if basket_permanence_id > 0:
+        order_path = reverse("repanier:order_view", args=(basket_permanence_id,))
+        # The basket shortcut toggles: on the plain order screen it leads
+        # to the basket screen, and on the basket screen it comes back to
+        # the plain order screen.
+        if request.path == order_path and sboolean(request.GET.get("is_basket", False)):
+            basket_url = order_path
+        else:
+            basket_url = f"{order_path}?is_basket=yes"
+    # A real amount computed server-side is shown at once; the neutral
+    # placeholder stays hidden until the order screens reveal it (their
+    # cart JS also fills the real amount).
+    basket_visible = basket_html is not None
+    if basket_html is None:
+        # Neutral placeholder (cart and zero amount) with the same
+        # markup as the AJAX fragment.
+        basket_html = mark_safe(my_basket(False, RepanierMoney(DECIMAL_ZERO))["#my_basket"])
     return render_to_string(
         "repanier/user_menu.html",
         {
             "user": user,
             "user_label": user_display_name(user),
             "permanence_id": p_permanence_id,
+            "basket_url": basket_url,
+            "basket_html": basket_html,
+            "basket_visible": basket_visible,
+            "history_url": history_url,
             "display_who_is_who": REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
             # Same query as before: only customers see their balance in the menu
             "my_balance": (
@@ -95,42 +156,10 @@ def user_display_name(user) -> str:
 
 
 def history_label(request) -> str:
-    user = request.user
-    if not user.is_authenticated or not user.customer_id:
-        return "{}".format(_("History"))
-
-    last_customer_invoice = (
-        CustomerInvoice.objects.filter(
-            customer_id=user.customer_id,
-            invoice_sort_order__isnull=False,
-            status__lte=SaleStatus.INVOICED,
-        )
-        .only("balance", "date_balance")
-        .order_by("-invoice_sort_order")
-        .first()
-    )
-    if last_customer_invoice is not None:
-        if last_customer_invoice.balance < DECIMAL_ZERO:
-            my_balance = _(
-                'My balance : <font color="red">%(balance)s</font> at %(date)s'
-            ) % {
-                "balance": last_customer_invoice.balance,
-                "date": last_customer_invoice.date_balance.strftime(
-                    settings.DJANGO_SETTINGS_DATE
-                ),
-            }
-        else:
-            my_balance = _(
-                'My balance : <font color="green">%(balance)s</font> at %(date)s'
-            ) % {
-                "balance": last_customer_invoice.balance,
-                "date": last_customer_invoice.date_balance.strftime(
-                    settings.DJANGO_SETTINGS_DATE
-                ),
-            }
-    else:
-        my_balance = "{}".format(_("History"))
-    return my_balance
+    """The menu entry leading to the member history: the balance itself
+    is a detail of the history screen. Distinct from the task history
+    entry which lives in the same menus."""
+    return "{}".format(_("Basket history"))
 
 
 @register.simple_tag(takes_context=False)
@@ -371,5 +400,21 @@ def show_permanence_menu(context, permanence_id=0):
     return {
         'items': items,
         'request': request,
-        'my_balance': mark_safe(history_label(request))
+        'my_balance': mark_safe(history_label(request)),
+        # The history link carries the permanence being browsed, so the
+        # navbar basket keeps following it on the member basket screens.
+        'history_url': (
+            reverse(
+                "repanier:customer_history_view",
+                args=(request.user.customer_id, permanence_id),
+            )
+            if request.user.is_authenticated
+            and request.user.customer_id
+            and permanence_id > 0
+            else reverse(
+                "repanier:customer_history_view", args=(request.user.customer_id,)
+            )
+            if request.user.is_authenticated and request.user.customer_id
+            else None
+        ),
     }

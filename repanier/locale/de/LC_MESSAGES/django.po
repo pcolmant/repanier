@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:11+0100\n"
+"POT-Creation-Date: 2026-12-09 15:48+0100\n"
 "PO-Revision-Date: 2026-12-04 11:24+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
@@ -179,8 +179,8 @@ msgstr ""
 #: admin/bankaccount.py:293 admin/permanence_done.py:64 admin/purchase.py:279
 #: admin/rule_of_3_per_product.py:130 models/bankaccount.py:38
 #: models/bankaccount.py:462 models/customer.py:609 models/emaillog.py:29
-#: models/invoice.py:145 models/invoice.py:149 models/invoice.py:1324
-#: models/invoice.py:1425 models/permanence_reminder.py:17
+#: models/invoice.py:145 models/invoice.py:149 models/invoice.py:1314
+#: models/invoice.py:1415 models/permanence_reminder.py:17
 #: models/permanenceboard.py:10 models/purchase.py:68
 #: templates/admin/repanier/customersend/change_form.html:7
 #: templates/admin/repanier/offeritemsend/change_form.html:7
@@ -195,7 +195,7 @@ msgstr "Kunde"
 
 #: admin/bankaccount.py:306 admin/forms.py:145 admin/permanence_done.py:69
 #: admin/purchase.py:308 models/bankaccount.py:31 models/bankaccount.py:434
-#: models/emaillog.py:49 models/invoice.py:1199 models/invoice.py:1327
+#: models/emaillog.py:49 models/invoice.py:1189 models/invoice.py:1317
 #: models/item.py:24 models/producer.py:436 models/producer.py:465
 #: models/producer_download.py:20 models/purchase.py:65
 #: templates/admin/repanier/product/change_list.html:34
@@ -601,7 +601,7 @@ msgstr "Zahlungsdatum"
 msgid "File to import"
 msgstr "Zu importierende Datei"
 
-#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:1223
+#: admin/forms.py:142 admin/forms.py:176 models/invoice.py:1213
 #: templates/repanier/admin/confirm_invoice.html:202
 msgid "Accounting reference"
 msgstr "Buchhaltungsreferenz"
@@ -617,13 +617,13 @@ msgstr "Buchhaltungsreferenz"
 msgid "Short name"
 msgstr "Kurzname"
 
-#: admin/forms.py:162 models/invoice.py:1208
+#: admin/forms.py:162 models/invoice.py:1198
 #: templates/repanier/admin/confirm_invoice.html:110
 #: templates/repanier/admin/confirm_invoice.html:191
 msgid "Amount due as calculated by Repanier"
 msgstr "Geschuldeter Betrag, wie von Repanier berechnet"
 
-#: admin/forms.py:169 models/invoice.py:1214
+#: admin/forms.py:169 models/invoice.py:1204
 #: templates/repanier/admin/closing_adjust_basket_partial.html:47
 #: templates/repanier/admin/closing_adjust_offer_partial.html:81
 #: templates/repanier/admin/confirm_invoice.html:114
@@ -915,7 +915,7 @@ msgstr ""
 "%(name)s %(number)s mit dem Verwendungszweck %(communication)s."
 
 #: admin/permanence_in_preparation.py:530 admin/purchase.py:292
-#: models/deliveryboard.py:18 models/invoice.py:1170 models/lut.py:136
+#: models/deliveryboard.py:18 models/invoice.py:1160 models/lut.py:136
 #: models/purchase.py:252
 #: templates/repanier/bootstrap5_delivery_dropdown.html:11
 #: templates/repanier/customer_invoice_form.html:121
@@ -1263,7 +1263,7 @@ msgid "In offer"
 msgstr "Im Angebot"
 
 #: admin/purchase.py:100 cms_toolbar.py:160 models/customer.py:610
-#: models/invoice.py:1426 views/accounting_exports_view.py:850
+#: models/invoice.py:1416 views/accounting_exports_view.py:850
 msgid "Customers"
 msgstr "Kunden"
 
@@ -1352,7 +1352,7 @@ msgstr "Angebotsartikel"
 msgid "Producer amount invoiced"
 msgstr "Vom Produzenten abgerechnet"
 
-#: admin/rule_of_3_per_customer.py:243 models/invoice.py:1342
+#: admin/rule_of_3_per_customer.py:243 models/invoice.py:1332
 #: models/offeritem.py:50
 msgid "Accounted to the customer incl. VAT"
 msgstr "Beim Kunden gebucht inkl. MwSt"
@@ -1374,7 +1374,7 @@ msgstr "Einkaufspreis"
 msgid "Apply these prices to the catalogue product"
 msgstr "Diese Preise auf das Katalogprodukt anwenden"
 
-#: admin/rule_of_3_per_product.py:195 models/invoice.py:1334
+#: admin/rule_of_3_per_product.py:195 models/invoice.py:1324
 msgid "Producer amount booked"
 msgstr "Für den Produzenten gebucht"
 
@@ -2155,7 +2155,8 @@ msgstr ""
 "⚠ Keine E-Mail an unseren Produzenten {} gesendet, weil der "
 "Mindestbestellwert nicht erreicht wurde."
 
-#: email/email_order.py:365 templates/repanier/customer_history_form.html:10
+#: email/email_order.py:365 templates/menu/permanence_sidebar.html:21
+#: templates/repanier/customer_history_form.html:10
 #: templates/repanier/customer_invoice_form.html:39
 #: templates/repanier/member_guide_de.html:38
 #: templates/repanier/member_guide_en.html:38
@@ -2163,8 +2164,7 @@ msgstr ""
 #: templates/repanier/member_guide_fr.html:38
 #: templates/repanier/member_guide_it.html:38
 #: templates/repanier/member_guide_nl.html:38
-#: templates/repanier/order_confirmation_box.html:77
-#: templatetags/repanier_tags.py:100 templatetags/repanier_tags.py:132
+#: templates/repanier/user_menu.html:16 templatetags/repanier_tags.py:100
 #: tests/test_ajax_views.py:93 tests/test_user_menu.py:74
 msgid "History"
 msgstr "Verlauf"
@@ -2202,7 +2202,7 @@ msgid "Reminder: orders for %(perm)s close at %(hour)s"
 msgstr "Erinnerung: Bestellschluss für %(perm)s ist um %(hour)s"
 
 #: models/bankaccount.py:24 models/deliveryboard.py:24 models/invoice.py:34
-#: models/invoice.py:1330 models/offeritem.py:28 models/permanenceboard.py:18
+#: models/invoice.py:1320 models/offeritem.py:28 models/permanenceboard.py:18
 #: models/purchase.py:51 xlsx/xlsx_accounting_exports.py:613
 msgid "Sale"
 msgstr "Verkauf"
@@ -2220,7 +2220,7 @@ msgid "Account balance status"
 msgstr "Status des Kontosaldis"
 
 #: models/bankaccount.py:80 models/bankaccount.py:88 models/invoice.py:120
-#: models/invoice.py:1191 models/invoice.py:1317
+#: models/invoice.py:1181 models/invoice.py:1307
 #: models/order_confirmation.py:23 models/purchase.py:79 models/purchase.py:87
 #: templates/repanier/producer_invoice_form.html:21
 #: templates/repanier/producer_invoice_form.html:23
@@ -3049,7 +3049,7 @@ msgstr "Reservierung läuft ab am"
 msgid "Reservation extended at"
 msgstr "Reservierung verlängert am"
 
-#: models/invoice.py:203 models/invoice.py:1220
+#: models/invoice.py:203 models/invoice.py:1210
 msgid "Accounting entry sort order"
 msgstr "Sortierreihenfolge des Buchungseintrags"
 
@@ -3073,37 +3073,37 @@ msgstr ""
 msgid "Membership fee valid until, before this permanence"
 msgstr "Mitgliedsbeitrag gültig bis, vor dieser Ausgabe"
 
-#: models/invoice.py:422
+#: models/invoice.py:419
 msgid "Confirm my order"
 msgstr "Meinen Warenkorb bestätigen"
 
-#: models/invoice.py:425
+#: models/invoice.py:422
 msgid "Receive an email containing this order summary."
 msgstr "Eine E-Mail mit der Zusammenfassung dieses Warenkorbs erhalten."
 
-#: models/invoice.py:430
+#: models/invoice.py:427
 msgid "Orders are closed."
 msgstr "Die Bestellungen sind geschlossen."
 
-#: models/invoice.py:432
+#: models/invoice.py:429
 msgid "Choose a delivery point first."
 msgstr "Wählen Sie zuerst einen Abholpunkt."
 
-#: models/invoice.py:435
+#: models/invoice.py:432
 msgid "Add a product to your basket first."
 msgstr "Fügen Sie zuerst ein Produkt zu Ihrem Warenkorb hinzu."
 
-#: models/invoice.py:578 views/delivery_select_ajax.py:85
+#: models/invoice.py:568 views/delivery_select_ajax.py:85
 msgid "Please select a delivery point"
 msgstr "Wählen Sie einen Lieferpunkt"
 
-#: models/invoice.py:585 views/delivery_select_ajax.py:82
+#: models/invoice.py:575 views/delivery_select_ajax.py:82
 msgid "No delivery point is open for you. You cannot place an order."
 msgstr ""
 "Kein Lieferpunkt ist für Sie offen: Sie können keinen Warenkorb "
 "zusammenstellen."
 
-#: models/invoice.py:601
+#: models/invoice.py:591
 #, python-format
 msgid ""
 "The shipping costs for this delivery point amount to %(transport)s for "
@@ -3112,37 +3112,37 @@ msgstr ""
 "Die Versandkosten für diesen Lieferpunkt betragen %(transport)s für "
 "Warenkörbe unter %(min_transport)s."
 
-#: models/invoice.py:609
+#: models/invoice.py:599
 #, python-format
 msgid "The shipping costs for this delivery point amount to %(transport)s."
 msgstr "Die Versandkosten für diesen Lieferpunkt betragen %(transport)s."
 
-#: models/invoice.py:831
+#: models/invoice.py:821
 msgid "Unconfirmed qty removed"
 msgstr "Nicht bestätigte Menge entfernt"
 
-#: models/invoice.py:1131
+#: models/invoice.py:1121
 msgid "Cancelled order"
 msgstr "Stornierte Bestellung"
 
-#: models/invoice.py:1156
+#: models/invoice.py:1146
 msgid "Qty not confirmed : {}"
 msgstr "Menge nicht bestätigt: {}"
 
-#: models/invoice.py:1192 models/invoice.py:1318
+#: models/invoice.py:1182 models/invoice.py:1308
 #: xlsx/xlsx_purchase_export.py:88
 msgid "Accounting entries"
 msgstr "Buchungen"
 
-#: models/invoice.py:1205
+#: models/invoice.py:1195
 msgid "To be booked"
 msgstr "Zu buchen"
 
-#: models/invoice.py:1335 models/invoice.py:1343
+#: models/invoice.py:1325 models/invoice.py:1333
 msgid "Total selling amount vat included"
 msgstr "Beim Kunden abgerechnet pro Stück oder pro kg, inkl. MwSt"
 
-#: models/invoice.py:1354 models/offeritem.py:133 models/purchase.py:216
+#: models/invoice.py:1344 models/offeritem.py:133 models/purchase.py:216
 msgid "Line amount"
 msgstr "Zeilensumme"
 
@@ -4468,7 +4468,7 @@ msgstr "Um eine größere Menge zu bestellen, kontaktieren Sie Ihre "
 #: templates/repanier/communication_confirm_order.html:19
 #: templates/repanier/communication_permanence_board.html:6
 #: templates/repanier/communication_permanence_board.html:25
-#: templates/repanier/order_confirmation_box.html:42
+#: templates/repanier/order_confirmation_box.html:39
 #: templates/repanier/order_product_description.html:4
 #: templates/repanier/order_product_description.html:62
 #: templates/repanier/preparation/preparation_page.html:63
@@ -5122,7 +5122,6 @@ msgid "Check your basket, then confirm your order again."
 msgstr "Prüfen Sie Ihren Warenkorb und bestätigen Sie ihn erneut."
 
 #: templates/repanier/communication_confirm_order.html:13
-#: templates/repanier/order_confirmation_box.html:32
 msgid "⚠ Unconfirmed orders will be cancelled."
 msgstr "⚠ Nicht bestätigte Warenkörbe werden annulliert."
 
@@ -5449,12 +5448,10 @@ msgid "Who's who"
 msgstr "Wer ist wer"
 
 #: templates/repanier/my_basket.html:2
-#| msgid "Basket control"
 msgid "Basket to confirm"
 msgstr "Warenkorb zu bestätigen"
 
 #: templates/repanier/my_basket.html:2
-#| msgid "Basket control"
 msgid "Basket confirmed"
 msgstr "Warenkorb bestätigt"
 
@@ -5498,11 +5495,11 @@ msgstr "Abholzeitfenster speichern"
 msgid "on %(datetime)s"
 msgstr "am %(datetime)s"
 
-#: templates/repanier/order_confirmation_box.html:37
+#: templates/repanier/order_confirmation_box.html:34
 msgid "Your basket is about to be cancelled"
 msgstr "Ihr Warenkorb wird in Kürze annulliert"
 
-#: templates/repanier/order_confirmation_box.html:38
+#: templates/repanier/order_confirmation_box.html:35
 msgid ""
 "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
 "extend it?"
@@ -5510,7 +5507,7 @@ msgstr ""
 "Ihr unbestätigter Warenkorb wird in zehn Minuten annulliert. Möchten Sie ihn"
 " verlängern?"
 
-#: templates/repanier/order_confirmation_box.html:39
+#: templates/repanier/order_confirmation_box.html:36
 msgid ""
 "Your unconfirmed basket will be cancelled in ten minutes. It can no longer "
 "be extended."
@@ -5518,30 +5515,30 @@ msgstr ""
 "Ihr unbestätigter Warenkorb wird in zehn Minuten annulliert. Er kann nicht "
 "mehr verlängert werden."
 
-#: templates/repanier/order_confirmation_box.html:40
-#: templates/repanier/order_confirmation_box.html:54
+#: templates/repanier/order_confirmation_box.html:37
+#: templates/repanier/order_confirmation_box.html:51
 msgid "Extend"
 msgstr "Verlängern"
 
-#: templates/repanier/order_confirmation_box.html:41
+#: templates/repanier/order_confirmation_box.html:38
 msgid "Later"
 msgstr "Später"
 
-#: templates/repanier/order_confirmation_box.html:45
+#: templates/repanier/order_confirmation_box.html:42
 msgid "Your changes are not confirmed: they will be cancelled in"
 msgstr "Ihre Änderungen sind nicht bestätigt: sie werden annulliert in"
 
-#: templates/repanier/order_confirmation_box.html:47
+#: templates/repanier/order_confirmation_box.html:44
 msgid "(your previously confirmed quantities remain reserved)"
 msgstr "(Ihre zuvor bestätigten Mengen bleiben reserviert)"
 
-#: templates/repanier/order_confirmation_box.html:49
+#: templates/repanier/order_confirmation_box.html:46
 msgid "Your unconfirmed basket will be cancelled and the stock released in"
 msgstr ""
 "Ihr nicht bestätigter Warenkorb wird annulliert und der Bestand freigegeben "
 "in"
 
-#: templates/repanier/order_confirmation_box.html:59
+#: templates/repanier/order_confirmation_box.html:56
 #, python-format
 msgid ""
 "Your order was modified after your confirmation of %(datetime)s: your "
@@ -5550,11 +5547,11 @@ msgstr ""
 "Ihr Warenkorb wurde nach Ihrer Bestätigung vom %(datetime)s geändert: Ihre "
 "zuvor bestätigten Mengen bleiben reserviert."
 
-#: templates/repanier/order_confirmation_box.html:62
+#: templates/repanier/order_confirmation_box.html:59
 msgid "Download the last confirmation (Excel)"
 msgstr "Letzte Bestätigung herunterladen (Excel)"
 
-#: templates/repanier/order_confirmation_box.html:66
+#: templates/repanier/order_confirmation_box.html:63
 msgid "➜ Go to the confirmation step of my order."
 msgstr "➜ Zum Bestätigungsschritt meines Warenkorbs gehen."
 
@@ -6253,21 +6250,11 @@ msgstr "kg"
 msgid "l(s)"
 msgstr "l"
 
-#: templatetags/repanier_tags.py:115
-#, python-format
-msgid "My balance : <font color=\"red\">%(balance)s</font> at %(date)s"
-msgstr "Mein Saldo : <font color=\"red\">%(balance)s</font> per %(date)s"
-
-#: templatetags/repanier_tags.py:124
-#, python-format
-msgid "My balance : <font color=\"green\">%(balance)s</font> at %(date)s"
-msgstr "Mein Saldo : <font color=\"green\">%(balance)s</font> per %(date)s"
-
-#: templatetags/repanier_tags.py:285
+#: templatetags/repanier_tags.py:252
 msgid "Registration for tasks"
 msgstr "Einschreibung für Aufgaben"
 
-#: templatetags/repanier_tags.py:290
+#: templatetags/repanier_tags.py:257
 msgid "History of tasks"
 msgstr "Verlauf der Aufgaben"
 
@@ -6328,16 +6315,6 @@ msgstr "Stück"
 #: tools.py:187
 msgid "pieces"
 msgstr "Stücke"
-
-#: tools.py:195
-#, python-brace-format
-msgid "The amount of your order is {amount}."
-msgstr "Der Betrag Ihres Warenkorbs beträgt {amount}."
-
-#: tools.py:212
-#, python-brace-format
-msgid "Including this order, your account balance is {balance}."
-msgstr "Inklusive dieses Warenkorbs beträgt der Saldo Ihres Kontos {balance}."
 
 #: tools.py:220
 #, python-brace-format
@@ -7605,3 +7582,11 @@ msgstr "Verbleibender Bestand"
 #: xlsx/xlsx_stock.py:86
 msgid "Stock check"
 msgstr "Bestandskontrolle"
+
+msgid "Including this basket of {amount}, your account balance is {balance}."
+msgstr ""
+"Inklusive dieses Warenkorbs von {amount} beträgt der Saldo Ihres Kontos "
+"{balance}."
+
+msgid "Basket history"
+msgstr "Warenkorbverlauf"

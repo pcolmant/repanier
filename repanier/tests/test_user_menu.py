@@ -6,6 +6,7 @@ sign-in button, authenticated dropdown, basket shortcut) and the balance
 item every customer sees.
 """
 from unittest.mock import patch
+from types import SimpleNamespace
 
 from django.contrib.auth.models import AnonymousUser, User
 from django.template import Context, Template
@@ -13,7 +14,10 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils.translation import gettext
 
+from repanier.fields.RepanierMoneyField import RepanierMoney
 from repanier.models.customer import Customer
+from repanier.models.invoice import CustomerInvoice
+from repanier.models.permanence import Permanence
 
 
 def render_user_menu(request, permanence_id=0):
@@ -66,12 +70,12 @@ class UserMenuTest(TestCase):
         self.assertIn(reverse("repanier:send_mail_to_coordinators_view"), html)
         self.assertIn(reverse("repanier:my_profile_view"), html)
         self.assertIn(
-            reverse("repanier:customer_invoice_view", args=(0, self.customer.id)),
+            reverse("repanier:customer_history_view", args=(self.customer.id,)),
             html,
         )
         self.assertIn(reverse("repanier:logout"), html)
         # A customer without invoices sees the plain history entry
-        self.assertIn(str(gettext("History")), html)
+        self.assertIn(str(gettext("Basket history")), html)
         # ... and the separator above the logout entry
         self.assertIn("dropdown-divider", html)
 
@@ -85,6 +89,198 @@ class UserMenuTest(TestCase):
         )
         without_basket = render_user_menu(request)
         self.assertNotIn("li_my_basket", without_basket)
+
+    def test_basket_shortcut_toggles_back_on_the_basket_screen(self):
+        order_path = reverse("repanier:order_view", args=(7,))
+        request = RequestFactory().get(order_path, {"is_basket": "yes"})
+        request.user = self.user
+        request.user.customer_id = self.customer.id
+        html = render_user_menu(request, permanence_id=7)
+        # From the basket screen the shortcut leads back to the plain
+        # order screen instead of reloading the same page
+        self.assertIn(f'href="{order_path}"', html)
+        self.assertNotIn(f'href="{order_path}?is_basket=yes"', html)
+
+    def test_basket_shortcut_points_to_the_basket_from_the_order_screen(self):
+        order_path = reverse("repanier:order_view", args=(7,))
+        request = RequestFactory().get(order_path)
+        request.user = self.user
+        request.user.customer_id = self.customer.id
+        html = render_user_menu(request, permanence_id=7)
+        self.assertIn(f'href="{order_path}?is_basket=yes"', html)
+
+    def test_basket_shortcut_shows_the_amount_off_the_order_screen(self):
+        # On the member basket screens (invoice, history) the view
+        # passes the permanence carried by the third URL segment: the
+        # navbar shows that basket's amount server-side.
+        import datetime
+
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status="300",  # SaleStatus.OPENED
+            highest_status="300",
+        )
+        CustomerInvoice.objects.create(
+            permanence=permanence,
+            customer=self.customer,
+            status="300",
+            total_price_with_tax=RepanierMoney("14.05"),
+        )
+        request = RequestFactory().get("/fr/repanier/customer-invoice/1/1/339/")
+        request.user = self.user
+        request.user.customer_id = self.customer.id
+        html = render_user_menu(request, permanence_id=permanence.id)
+        self.assertIn("li_my_basket", html)
+        # A real amount computed server-side is visible at once
+        self.assertNotIn('style="display:none;"', html)
+        self.assertIn("bi bi-cart", html)
+        # The computed amount replaced the zero placeholder
+        self.assertNotIn("0,00", html)
+        self.assertIn("14", html)
+        self.assertIn(f'href="{reverse("repanier:order_view", args=(permanence.id,))}?is_basket=yes"', html)
+        # The history link keeps carrying the permanence
+        self.assertIn(
+            reverse("repanier:customer_history_view", args=(self.customer.id, permanence.id)),
+            html,
+        )
+
+    def test_two_opened_permanences_keep_their_own_amount(self):
+        # Two permanences open at once: the member owns two baskets.
+        # Each order screen shows its own permanence amount.
+        import datetime
+
+        first = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status="300",  # SaleStatus.OPENED
+            highest_status="300",
+        )
+        second = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status="300",
+            highest_status="300",
+        )
+        CustomerInvoice.objects.create(
+            permanence=first,
+            customer=self.customer,
+            status="300",
+            total_price_with_tax=RepanierMoney("14.05"),
+        )
+        CustomerInvoice.objects.create(
+            permanence=second,
+            customer=self.customer,
+            status="300",
+            total_price_with_tax=RepanierMoney("7.20"),
+        )
+        for permanence, amount in ((first, "14"), (second, "7")):
+            request = RequestFactory().get(
+                reverse("repanier:order_view", args=(permanence.id,))
+            )
+            request.user = self.user
+            request.user.customer_id = self.customer.id
+            html = render_user_menu(request, permanence_id=permanence.id)
+            self.assertIn(amount, html)
+            # From the plain order screen the shortcut leads to the
+            # basket screen
+            self.assertIn(f'href="{reverse("repanier:order_view", args=(permanence.id,))}?is_basket=yes"', html)
+
+    def test_two_opened_permanences_follow_the_visited_one(self):
+        # Two permanences open at once: on the member basket screens,
+        # the navbar shows the basket of the permanence carried by the
+        # third URL segment (the one the member came from).
+        import datetime
+
+        first = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status="300",  # SaleStatus.OPENED
+            highest_status="300",
+        )
+        second = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status="300",
+            highest_status="300",
+        )
+        CustomerInvoice.objects.create(
+            permanence=first,
+            customer=self.customer,
+            status="300",
+            total_price_with_tax=RepanierMoney("14.05"),
+        )
+        CustomerInvoice.objects.create(
+            permanence=second,
+            customer=self.customer,
+            status="300",
+            total_price_with_tax=RepanierMoney("7.20"),
+        )
+        request = RequestFactory().get("/fr/repanier/customer-invoice/1/1/")
+        request.user = self.user
+        request.user.customer_id = self.customer.id
+        html = render_user_menu(request, permanence_id=first.id)
+        self.assertIn("14", html)
+        self.assertNotIn("7", html)
+        self.assertIn(f'href="{reverse("repanier:order_view", args=(first.id,))}?is_basket=yes"', html)
+        # Coming from the other permanence, the other basket shows
+        html = render_user_menu(request, permanence_id=second.id)
+        self.assertIn("7", html)
+        self.assertNotIn("14", html)
+
+    def test_basket_shortcut_hidden_on_other_screens(self):
+        # Tasks, profile, home... keep the navbar free of the basket
+        # shortcut: it belongs to the order and member-basket screens.
+        import datetime
+
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status="300",  # SaleStatus.OPENED
+            highest_status="300",
+        )
+        CustomerInvoice.objects.create(
+            permanence=permanence,
+            customer=self.customer,
+            status="300",
+            total_price_with_tax=RepanierMoney("14.05"),
+        )
+        request = RequestFactory().get("/fr/repanier/task/")
+        request.resolver_match = SimpleNamespace(url_name="task_view")
+        request.user = self.user
+        request.user.customer_id = self.customer.id
+        html = render_user_menu(request)
+        self.assertNotIn("li_my_basket", html)
+
+    def test_basket_shortcut_hides_an_invoiced_permanence(self):
+        # Once the order is invoiced it is no longer ongoing: no basket
+        # shortcut, even on the pages of that old permanence.
+        import datetime
+
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status="800",  # SaleStatus.INVOICED
+            highest_status="800",
+        )
+        CustomerInvoice.objects.create(
+            permanence=permanence,
+            customer=self.customer,
+            status="800",
+            total_price_with_tax=RepanierMoney("14.05"),
+        )
+        request = RequestFactory().get("/fr/repanier/customer-invoice/1/1/")
+        request.resolver_match = SimpleNamespace(url_name="customer_invoice_view")
+        request.user = self.user
+        request.user.customer_id = self.customer.id
+        html = render_user_menu(request)
+        self.assertNotIn("li_my_basket", html)
+
+    def test_basket_shortcut_defaults_to_zero_without_invoice(self):
+        request = RequestFactory().get(reverse("repanier:order_view", args=(7,)))
+        request.user = self.user
+        request.user.customer_id = self.customer.id
+        html = render_user_menu(request, permanence_id=7)
+        # Neutral placeholder while the cart is empty: cart icon and
+        # zero amount, no status dot
+        self.assertIn("bi bi-cart", html)
+        self.assertIn("0,00", html)
+        self.assertNotIn("basket-status-dot", html)
+        # The placeholder stays hidden until the order screens reveal it
+        self.assertIn('style="display:none;"', html)
 
     def test_who_is_who_entry_follows_the_setting(self):
         request = self.request_for(self.user, customer_id=self.customer.id)

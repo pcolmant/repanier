@@ -31,6 +31,17 @@ class CustomerInvoiceView(DetailView):
         context["REPANIER_USE_DEPOSITS"] = AccountingPolicy.use_deposits()
         context["my_invoices"] = self.my_invoices
         customer_invoice = context["object"]
+        # The permanence the member came from travels in the URL third
+        # segment: the navbar basket follows it. Without it, an ongoing
+        # viewed invoice provides its own permanence.
+        permanence_id = self.kwargs.get("permanence_id", 0) or 0
+        if (
+            not permanence_id
+            and customer_invoice is not None
+            and customer_invoice.status <= SaleStatus.SEND
+        ):
+            permanence_id = customer_invoice.permanence_id
+        context["permanence_id"] = permanence_id
         # Use get() instead of filter().first() for single object lookup
         # and select_related for user if needed
         customer = Customer.objects.select_related('user').filter(id=self.customer_id).first()

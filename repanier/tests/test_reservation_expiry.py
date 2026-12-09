@@ -214,7 +214,6 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
             reservation_expires_at=timezone.now() + datetime.timedelta(minutes=5)
         )
         invoice.refresh_from_db()
-        deadline = invoice.reservation_expires_at
         self.assertTrue(invoice.may_extend_reservation)
 
         self.client.login(username="client@example.com", password="x")
@@ -225,8 +224,15 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         )
         self.assertEqual(response.status_code, 200)
         invoice.refresh_from_db()
-        self.assertEqual(
-            invoice.reservation_expires_at, deadline + ORDER_CONFIRMATION_GRACE
+        # The extension restarts a full window from now: the new delay
+        # equals the initial delay, whatever the moment of the call.
+        self.assertGreaterEqual(
+            invoice.reservation_expires_at,
+            timezone.now() + ORDER_CONFIRMATION_GRACE - datetime.timedelta(seconds=5),
+        )
+        self.assertLessEqual(
+            invoice.reservation_expires_at,
+            timezone.now() + ORDER_CONFIRMATION_GRACE + datetime.timedelta(seconds=5),
         )
         self.assertIsNotNone(invoice.reservation_extended_at)
         # Once used: never again, even through a new call.

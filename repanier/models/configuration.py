@@ -29,7 +29,6 @@ ORDER_CONFIRMATION_MAIL_DEFAULT = """
     Votre commande pour la {{ permanence_link }} est <b>confirmée</b>. Vous pouvez télécharger son récapitulatif à tout moment : {{ confirmation_download_link }} (connexion à votre compte requise).<br>
     <br>
     {{ last_balance }}<br>
-    {{ order_amount }}<br>
     {% if payment_needed %}{{ payment_needed }}<br>
     {% endif %}<br>
     {{ signature }}

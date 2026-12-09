@@ -255,9 +255,19 @@ urlpatterns = [
     path("ajax/test-mail-config/", test_mail_config_ajax, name="test_mail_config_ajax"),
     path("task-view/", never_cache(TaskView.as_view()), name="task_view"),
     path(
+        "customer-invoice/<int:invoice_id>/<int:customer_id>/<int:permanence_id>/",
+        login_required(CustomerInvoiceView.as_view()),
+        name="customer_invoice_view",
+    ),
+    path(
         "customer-invoice/<int:invoice_id>/<int:customer_id>/",
         login_required(CustomerInvoiceView.as_view()),
         name="customer_invoice_view",
+    ),
+    path(
+        "customer-history/<int:customer_id>/<int:permanence_id>/",
+        login_required(CustomerHistoryView.as_view()),
+        name="customer_history_view",
     ),
     path(
         "customer-history/<int:customer_id>/",

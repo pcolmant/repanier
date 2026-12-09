@@ -16,9 +16,9 @@
     {% if request.user.is_authenticated and request.user.customer_id %}
         <li class="my-2"><hr class="dropdown-divider"></li>
         <li class="nav-item">
-            <a href="{% url 'repanier:customer_invoice_view' 0 request.user.customer_id %}"
+            <a href="{{ history_url }}"
                class="nav-link text-dark fw-normal">
-                {{ my_balance|safe }}
+                {% translate "Basket history" %}
             </a>
         </li>
     {% endif %}

@@ -170,7 +170,9 @@ def _producer_download_heatmap(days=90, max_items=6):
     for event in first_events:
         local = timezone.localtime(event["first"])
         weekday = local.isoweekday() - 1  # 0 = Monday
-        hour = local.hour
+        # A download after 22:00 or before 06:00 still belongs to a
+        # slot: clamp it on the nearest edge of the grid.
+        hour = min(max(local.hour, slots[0][0]), slots[-1][1] - 1)
         for col, (start, end) in enumerate(slots):
             if start <= hour < end:
                 short_name = event["permanence__short_name_v2"]

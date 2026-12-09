@@ -362,11 +362,10 @@ def export_order_2_1_group(
                     '<a href="https://{}{}">{}</a>'.format(
                         settings.ALLOWED_HOSTS[0],
                         reverse("repanier:customer_history_view", args=(group.id,)),
-                        _("History"),
+                        _("Basket history"),
                     )
                 ),
                 "last_balance": EMPTY_STRING,
-                "order_amount": EMPTY_STRING,
                 "on_hold_movement": EMPTY_STRING,
                 "payment_needed": EMPTY_STRING,
                 "delivery_point": delivery_point,
@@ -450,7 +449,6 @@ def export_order_2_1_customer(
             (
                 customer_last_balance,
                 customer_payment_needed,
-                customer_order_amount,
             ) = payment_message(customer, permanence, customer_invoice)
             long_basket_name = (
                 customer.long_basket_name
@@ -514,7 +512,6 @@ def export_order_2_1_customer(
                         )
                     ),
                     "last_balance": mark_safe(customer_last_balance),
-                    "order_amount": mark_safe(customer_order_amount),
                     "payment_needed": mark_safe(customer_payment_needed),
                     "delivery_point": delivery_point,
                     "signature": order_responsible["html_signature"],

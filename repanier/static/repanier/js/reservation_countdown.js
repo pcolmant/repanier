@@ -61,6 +61,16 @@
         }
     }
 
+    // The navbar dot mirrors the countdown alert: warning orange while
+    // more than ten minutes remain, danger red within the last ten
+    // minutes. A refresh of the fragments (extension accepted, basket
+    // confirmed or cancelled) re-renders the dot server-side.
+    function setReservationDotDanger(danger) {
+        document.querySelectorAll(".basket-status-dot.basket-status-pending").forEach(function (dot) {
+            dot.classList.toggle("basket-status-danger", danger);
+        });
+    }
+
     function showReservationPopup(el) {
         var timer = el.closest("[data-reservation-popup-title]") || el.parentElement;
         var extended = timer.getAttribute("data-reservation-extended") === "1";
@@ -121,15 +131,16 @@
             if (remaining <= 0) {
                 el.textContent = "00:00:00";
                 el.classList.add("text-danger");
+                setReservationDotDanger(true);
                 window.clearInterval(timer);
                 fetchFragments(el.getAttribute("data-reservation-url"));
             } else {
                 el.textContent = format(remaining);
-                // Ten minutes left: switch the alert to the danger
-                // colour, reveal the one-shot extension button and
-                // show the popup once (extend proposal, or the
-                // no-way-back notice when the extension was already
-                // used).
+                // Ten minutes left: switch the alert and the navbar
+                // dot to the danger colour, reveal the one-shot
+                // extension button and show the popup once (extend
+                // proposal, or the no-way-back notice when the
+                // extension was already used).
                 if (remaining < 600000) {
                     el.classList.add("text-danger");
                     var alert = el.closest(".reservation-alert");
@@ -137,11 +148,14 @@
                         alert.classList.remove("alert-warning");
                         alert.classList.add("alert-danger");
                     }
+                    setReservationDotDanger(true);
                     revealExtendButton(el);
                     if (!el.dataset.popupShown) {
                         el.dataset.popupShown = "1";
                         showReservationPopup(el);
                     }
+                } else {
+                    setReservationDotDanger(false);
                 }
             }
         }, 1000);

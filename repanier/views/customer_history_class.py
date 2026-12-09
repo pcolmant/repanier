@@ -30,6 +30,9 @@ class CustomerHistoryView(DetailView):
         context = super().get_context_data(**kwargs)
         context["REPANIER_MANAGE_MEMBER_BALANCES"] = AccountingPolicy.manage_member_balances()
         context["my_invoices"] = self.my_invoices
+        # The permanence the member came from travels in the URL third
+        # segment: the navbar basket follows it.
+        context["permanence_id"] = self.kwargs.get("permanence_id", 0) or 0
         customer = context["object"]
         if customer is None:
             customer_id = self.kwargs.get("pk") or self.kwargs.get("customer_id")

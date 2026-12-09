@@ -28,9 +28,6 @@
                 {% endif %}
                 <p class="small text-muted">{{ email_sent_to }}</p>
             {% endif %}
-            {% if warning_unconfirmed_orders %}
-                <span class="text-danger">{% translate "⚠ Unconfirmed orders will be cancelled." %}</span><br>
-            {% endif %}
             {% if reservation_deadline_iso %}
                 <div class="alert alert-warning reservation-alert small{% if has_confirmed_floor %} mt-1{% endif %}" role="alert"
                      data-reservation-extended="{% if reservation_extended %}1{% endif %}"
@@ -63,18 +60,15 @@
                 {% endif %}
             {% endif %}
             {% if goto_basket %}
-                <a href="{{ order_url }}?is_basket=yes" class="btn btn-success btn-lg{% if confirm_disabled %} disabled{% endif %}">{% translate "➜ Go to the confirmation step of my order." %}</a>
+                <a href="{{ order_url }}?is_basket=yes" class="btn btn-success{% if confirm_disabled %} disabled{% endif %}">{% translate "➜ Go to the confirmation step of my order." %}</a>
             {% endif %}
             {% if confirm_basket %}
-                <button id="btn_confirm_order" class="btn btn-success btn-lg{% if confirm_disabled %} disabled{% endif %}" onclick="btn_receive_order_email();">
+                <button id="btn_confirm_order" class="btn btn-success{% if confirm_disabled %} disabled{% endif %}" onclick="btn_receive_order_email();">
                     <span class="bi bi-floppy" aria-hidden="true"></span>&nbsp;&nbsp;{{ confirm_button_label }}
                 </button>
                 {% if confirm_disabled and confirm_disabled_reason %}
                     <div class="small text-muted mt-1">{{ confirm_disabled_reason }}</div>
                 {% endif %}
-            {% endif %}
-            {% if show_history %}
-                <a href="{% url 'repanier:customer_history_view' customer_id %}" class="btn btn-link btn-sm" target="_blank">{% translate "History" %}</a>
             {% endif %}
         </div>
     </div>

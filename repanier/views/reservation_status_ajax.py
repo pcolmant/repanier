@@ -93,10 +93,11 @@ def reservation_extend_ajax(request):
     permanence, customer, customer_invoice = _get_invoice_or_404(request)
     if customer_invoice.may_extend_reservation:
         # The server rules: within the last ten minutes, never used
-        # before. The extension shifts the deadline, it does not disarm
-        # the expiry.
+        # before. The extension restarts a full window from now - the
+        # new delay equals the initial delay - it does not disarm the
+        # expiry.
         customer_invoice.reservation_expires_at = (
-            customer_invoice.reservation_expires_at + ORDER_CONFIRMATION_GRACE
+            timezone.now() + ORDER_CONFIRMATION_GRACE
         )
         customer_invoice.reservation_extended_at = timezone.now()
         customer_invoice.save(

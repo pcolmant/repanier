@@ -595,6 +595,12 @@ a.button {
 
 /* Basket status dot in the navbar: orange while the basket is not
    confirmed (pulsing to catch the eye), green once confirmed. */
+/* Basket shortcut in the navbar: same font size as the other
+   navbar links, on desktop and mobile. */
+#li_my_basket .btn {
+    font-size: 16px;
+}
+
 .basket-status-dot {
     display: inline-block;
     width: 0.55em;
@@ -607,6 +613,12 @@ a.button {
 .basket-status-pending {
     background-color: var(--bs-warning);
     animation: basket-pending-pulse 1.6s ease-in-out infinite;
+}
+
+/* Within the last ten minutes of the reservation window the dot
+   follows the countdown alert from warning orange to danger red. */
+.basket-status-pending.basket-status-danger {
+    background-color: var(--bs-danger);
 }
 
 @keyframes basket-pending-pulse {

@@ -89,13 +89,13 @@ class ConfirmationBoxWithoutForcedConfirmationTest(
         customer_invoice, permanence = self.build_fixture()
         self.assertEqual(self._confirmation_box(customer_invoice, permanence, False), "")
 
-    def test_basket_page_shows_a_confirm_button_and_the_history_link(self):
+    def test_basket_page_shows_a_confirm_button(self):
         customer_invoice, permanence = self.build_fixture()
         fragment = self._confirmation_box(customer_invoice, permanence, True)
         self.assertIn('id="btn_confirm_order"', fragment)
         self.assertIn("Receive an email containing this order summary.", fragment)
-        self.assertIn('target="_blank"', fragment)
-        self.assertIn("History", fragment)
+        # The history lives in the user menu, not in the box.
+        self.assertNotIn("History", fragment)
         # No warnings and no go to basket link when the group does not
         # force the confirmation.
         self.assertNotIn("Unconfirmed orders will be cancelled.", fragment)
@@ -104,12 +104,12 @@ class ConfirmationBoxWithoutForcedConfirmationTest(
     def test_basket_without_purchase_disables_the_confirm_button(self):
         customer_invoice, permanence = self.build_fixture(with_purchase=False)
         fragment = self._confirmation_box(customer_invoice, permanence, True)
-        self.assertIn('class="btn btn-success btn-lg disabled"', fragment)
+        self.assertIn('class="btn btn-success disabled"', fragment)
 
 
 @MUST_CONFIRM
 class ConfirmationBoxWithForcedConfirmationTest(ConfirmationBoxFixtureMixin, TestCase):
-    def test_order_page_shows_the_go_to_basket_link_and_the_warning(self):
+    def test_order_page_shows_the_go_to_basket_link(self):
         customer_invoice, permanence = self.build_fixture()
         fragment = self._confirmation_box(customer_invoice, permanence, False)
         # The order url is i18n prefixed: compute it in the same language
@@ -117,22 +117,24 @@ class ConfirmationBoxWithForcedConfirmationTest(ConfirmationBoxFixtureMixin, Tes
         with translation.override("en"):
             order_url = permanence.get_order_url()
         self.assertIn(
-            'href="{url}?is_basket=yes" class="btn btn-success btn-lg"'.format(
+            'href="{url}?is_basket=yes" class="btn btn-success"'.format(
                 url=order_url
             ),
             fragment,
         )
         self.assertIn("➜ Go to the confirmation step of my order.", fragment)
-        self.assertIn("Unconfirmed orders will be cancelled.", fragment)
+        # The stale "unconfirmed orders will be cancelled" warning is
+        # gone: the countdown alert carries the information.
+        self.assertNotIn("Unconfirmed orders will be cancelled.", fragment)
         # No confirm button on the order page itself
         self.assertNotIn('id="btn_confirm_order"', fragment)
 
-    def test_basket_page_shows_the_confirm_button_and_the_warning(self):
+    def test_basket_page_shows_the_confirm_button(self):
         customer_invoice, permanence = self.build_fixture()
         fragment = self._confirmation_box(customer_invoice, permanence, True)
         self.assertIn('id="btn_confirm_order"', fragment)
         self.assertIn("Confirm my order", fragment)
-        self.assertIn("Unconfirmed orders will be cancelled.", fragment)
+        self.assertNotIn("Unconfirmed orders will be cancelled.", fragment)
 
     def test_closed_permanence_locks_the_go_to_basket_link(self):
         customer_invoice, permanence = self.build_fixture()
@@ -141,13 +143,14 @@ class ConfirmationBoxWithForcedConfirmationTest(ConfirmationBoxFixtureMixin, Tes
         customer_invoice.status = SaleStatus.WAIT_FOR_CLOSED
         customer_invoice.save()
         fragment = self._confirmation_box(customer_invoice, permanence, False)
-        self.assertIn('class="btn btn-success btn-lg disabled"', fragment)
+        self.assertIn('class="btn btn-success disabled"', fragment)
 
     def test_order_already_confirmed_shows_the_email_notice_only_once(self):
         customer_invoice, permanence = self.build_fixture(order_confirm_send=True)
         fragment = self._confirmation_box(customer_invoice, permanence, True)
         self.assertIn("An email containing this order summary has been sent to", fragment)
-        self.assertIn("History", fragment)
+        # The history lives in the user menu, not in the box.
+        self.assertNotIn("History", fragment)
         # Everything confirm-ish disappears
         self.assertNotIn('id="btn_confirm_order"', fragment)
         self.assertNotIn("Unconfirmed orders will be cancelled.", fragment)

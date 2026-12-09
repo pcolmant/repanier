@@ -21,22 +21,39 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     {% if previous_customer_invoice_id and object and not object.is_pending %}
-                        <a href="{% url 'repanier:customer_invoice_view' previous_customer_invoice_id customer.id %}" class="btn btn-outline-secondary btn-sm">
+                        {% if permanence_id %}
+                            {% url 'repanier:customer_invoice_view' previous_customer_invoice_id customer.id permanence_id as prev_url %}
+                        {% else %}
+                            {% url 'repanier:customer_invoice_view' previous_customer_invoice_id customer.id as prev_url %}
+                        {% endif %}
+                        <a href="{{ prev_url }}" class="btn btn-outline-secondary btn-sm">
                             <i class="bi bi-arrow-left"></i> {% translate "Previous balance" %}
                         </a>
                     {% endif %}
                     {% if next_customer_invoice_id %}
-                        <a href="{% url 'repanier:customer_invoice_view' next_customer_invoice_id customer.id %}" class="btn btn-outline-secondary btn-sm">
+                        {% if permanence_id %}
+                            {% url 'repanier:customer_invoice_view' next_customer_invoice_id customer.id permanence_id as next_url %}
+                            {% url 'repanier:customer_invoice_view' 0 customer.id permanence_id as current_url %}
+                        {% else %}
+                            {% url 'repanier:customer_invoice_view' next_customer_invoice_id customer.id as next_url %}
+                            {% url 'repanier:customer_invoice_view' 0 customer.id as current_url %}
+                        {% endif %}
+                        <a href="{{ next_url }}" class="btn btn-outline-secondary btn-sm">
                             {% translate "Next balance" %} <i class="bi bi-arrow-right"></i>
                         </a>
                         {% if fast_forward %}
-                            <a href="{% url 'repanier:customer_invoice_view' 0 customer.id %}" class="btn btn-outline-success btn-sm">
+                            <a href="{{ current_url }}" class="btn btn-outline-success btn-sm">
                                 {% translate "Current balance" %} <i class="bi bi-skip-forward"></i>
                             </a>
                         {% endif %}
                     {% endif %}
-                    <a href="{% url 'repanier:customer_history_view' customer.id %}" class="btn btn-outline-primary btn-sm">
-                        <i class="bi bi-clock-history"></i> {% translate "History" %}
+                    {% if permanence_id %}
+                        {% url 'repanier:customer_history_view' customer.id permanence_id as history_back_url %}
+                    {% else %}
+                        {% url 'repanier:customer_history_view' customer.id as history_back_url %}
+                    {% endif %}
+                    <a href="{{ history_back_url }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-clock-history"></i> {% translate "Basket history" %}
                     </a>
                     {% if download_invoice %}
                         <a href="{% url 'repanier:download_customer_invoice' object.id %}" class="btn btn-outline-secondary btn-sm">

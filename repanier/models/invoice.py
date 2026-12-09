@@ -402,14 +402,11 @@ class CustomerInvoice(Invoice):
             confirm_button_label = EMPTY_STRING
             confirm_disabled_reason = EMPTY_STRING
             if self.is_order_confirm_send:
-                # Nothing to confirm: only the basket page keeps a link
-                # to the history.
-                show_history = is_basket
+                # Nothing to confirm.
                 show_confirm_basket = False
                 show_goto_basket = False
                 email_sent_to = self.customer.my_order_confirmation_email_send_to()
             else:
-                show_history = True
                 show_confirm_basket = is_basket
                 # The confirm button (basket page) and the go to basket
                 # link (order page) replace each other.
@@ -526,18 +523,11 @@ class CustomerInvoice(Invoice):
                     "may_extend_reservation": may_extend_reservation,
                     "reservation_extend_url": reservation_extend_url,
                     "reservation_extended": self.reservation_extended_at is not None,
-                    "warning_unconfirmed_orders": bool(
-                        settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
-                        and not self.is_order_confirm_send
-                        and self.status == SaleStatus.OPENED
-                    ),
                     "confirm_basket": show_confirm_basket,
                     "goto_basket": show_goto_basket,
                     "confirm_disabled": self.is_confirm_disabled(permanence),
                     "confirm_button_label": confirm_button_label,
-                    "show_history": show_history,
                     "order_url": permanence.get_order_url(),
-                    "customer_id": self.customer.id,
                     "pickup_slots": pickup_slots,
                     "selected_pickup_slot_id": self.pickup_slot_id,
                     "uncertain_arrival": is_basket and DistributionEvent.objects.filter(

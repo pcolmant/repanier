@@ -192,7 +192,6 @@ def payment_message(customer, permanence, customer_invoice):
     from repanier.accounting_policy import AccountingPolicy
 
     total_price_with_tax = customer_invoice.get_total_price_with_tax()
-    customer_order_amount = _("The amount of your order is {amount}.").format(amount=total_price_with_tax)
     bank_account_number = apps.REPANIER_SETTINGS_BANK_ACCOUNT
 
     html_customer_last_balance = const.EMPTY_STRING
@@ -209,8 +208,9 @@ def payment_message(customer, permanence, customer_invoice):
                 ask_payment = True
             else:
                 html_balance = f"{balance}"
-            html_customer_last_balance = _("Including this order, your account balance is {balance}.").format(
-                balance=html_balance
+            html_customer_last_balance = _("Including this basket of {amount}, your account balance is {balance}.").format(
+                amount=total_price_with_tax,
+                balance=html_balance,
             )
     else:
         ask_payment = (bank_account_number != const.EMPTY_STRING) and total_price_with_tax.amount > const.DECIMAL_ZERO
@@ -238,7 +238,7 @@ def payment_message(customer, permanence, customer_invoice):
         else:
             html_customer_payment_needed = const.EMPTY_STRING
 
-    return html_customer_last_balance, html_customer_payment_needed, customer_order_amount
+    return html_customer_last_balance, html_customer_payment_needed
 
 
 def get_html_selected_value(
@@ -715,7 +715,6 @@ def get_html_basket_message(customer, permanence, status, customer_invoice):
     (
         customer_last_balance,
         customer_payment_needed,
-        customer_order_amount,
     ) = payment_message(customer, permanence, customer_invoice)
     if AccountingPolicy.manage_accounting() and customer_last_balance:
         detail_msgs.append(customer_last_balance)
@@ -741,14 +740,12 @@ def get_html_basket_message(customer, permanence, status, customer_invoice):
                 )
             )
 
-    # The amount leads (bold), the balance and the ordering rules follow
-    # as secondary details: the same information, a readable hierarchy.
-    basket_message = "<b>{}</b>{}".format(
-        customer_order_amount,
-        "".join(
-            '<br><small class="text-body-secondary">{}</small>'.format(detail)
-            for detail in detail_msgs
-        ),
+    # The amount itself lives in the basket button of the navbar: the
+    # box shows the balance and the ordering rules as secondary details
+    # only. Empty details leave the header clean.
+    basket_message = "<br>".join(
+        '<small class="text-body-secondary">{}</small>'.format(detail)
+        for detail in detail_msgs
     )
     return mark_safe(basket_message)
 

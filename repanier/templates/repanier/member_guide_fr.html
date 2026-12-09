@@ -35,7 +35,7 @@
         <h2>Suivre son compte</h2>
         <ul>
           <li>{% if user.customer_id %}<a href="{% url 'repanier:my_profile_view' %}"><strong>{% translate "My profile" %}</strong></a>{% else %}<strong>{% translate "My profile" %}</strong>{% endif %} : vérifiez vos coordonnées et informations personnelles.</li>
-          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "History" %}</strong></a>{% else %}<strong>{% translate "History" %}</strong>{% endif %} : consultez vos factures et l'évolution de votre solde{% if is_internal_bank %} et de celui du groupe{% endif %}.</li>
+          <li>{% if user.customer_id %}<a href="{% url 'repanier:customer_invoice_view' 0 user.customer_id %}"><strong>{% translate "Basket history" %}</strong></a>{% else %}<strong>{% translate "Basket history" %}</strong>{% endif %} : consultez vos factures et l'évolution de votre solde{% if is_internal_bank %} et de celui du groupe{% endif %}.</li>
           {% if is_internal_bank %}
           <li><strong>{% translate "Where do we stand?" %}</strong> (si le groupe utilise la comptabilité banque interne) : repère simple sur la santé du groupe (solde bancaire et projection prudente), avec explication. Ce n’est pas un chiffre comptable exact.</li>
           {% endif %}
