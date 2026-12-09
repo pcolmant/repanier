@@ -11,6 +11,7 @@ from repanier.const import (
 )
 from repanier.models import (
     Purchase,
+    PurchaseWoReceiver,
     OfferItemReadOnly,
     CustomerProducerInvoice,
     ProducerInvoice,
@@ -22,6 +23,13 @@ def purchase_post_init(sender, **kwargs):
     purchase = kwargs["instance"]
     # logger.info("purchase post init : {}".format(purchase.id))
     if purchase.id is not None:
+        if purchase.get_deferred_fields():
+            # Deferred loading (audit drill-downs and other .only()
+            # read paths): touching a deferred field would trigger a
+            # refresh in the middle of the model init. The previous_*
+            # snapshot is only needed by purchase_pre_save, which runs
+            # on full instances.
+            return
         purchase.previous_quantity_ordered = purchase.quantity_ordered
         purchase.previous_quantity_invoiced = purchase.quantity_invoiced
         purchase.previous_purchase_price = purchase.purchase_price.amount
@@ -133,3 +141,11 @@ def purchase_pre_save(sender, **kwargs):
     purchase.previous_quantity_invoiced = purchase.quantity_invoiced
     purchase.previous_purchase_price = purchase.purchase_price.amount
     purchase.previous_selling_price = purchase.selling_price.amount
+
+
+# The PurchaseWoReceiver proxy is a sender of its own: Django sends the
+# signals with the proxy class, so the receivers registered for Purchase
+# only would silently skip the price recalculation and the delta
+# bookkeeping on every proxy save (revert to the confirmed floor...).
+post_init.connect(purchase_post_init, sender=PurchaseWoReceiver)
+pre_save.connect(purchase_pre_save, sender=PurchaseWoReceiver)

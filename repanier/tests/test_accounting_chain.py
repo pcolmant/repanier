@@ -18,7 +18,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
@@ -204,6 +204,7 @@ class AccountingJourneyMixin:
         assert cls.permanence.status == SaleStatus.INVOICED
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class SquareBalancesTest(AccountingJourneyMixin, TestCase):
     """Identity: balance = previous + payments - purchases charged."""
 
@@ -293,6 +294,7 @@ class SquareBalancesTest(AccountingJourneyMixin, TestCase):
         self.assertEqual(profit.customer_invoice_id, site_invoice.id)
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class SquareBankTest(AccountingJourneyMixin, TestCase):
     """Identity: the bank anchor chains from invoicing to invoicing."""
 

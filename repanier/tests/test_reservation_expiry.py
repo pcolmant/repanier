@@ -8,15 +8,20 @@ contact-time (revert).
 import datetime
 from decimal import Decimal as D
 
-from django.test import TestCase, override_settings
+from django.core.cache import cache
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from repanier.const import OrderConfirmedBy
+from repanier.const import OrderConfirmedBy, SaleStatus
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
-from repanier.tools import get_expired_reservations
+from repanier.models.permanence import Permanence
+from repanier.models.producer import Producer
+from repanier.models.product import Product
+from repanier.models.purchase import PurchaseWoReceiver
+from repanier.tools import create_or_update_one_cart_item, get_expired_reservations
 from repanier.tests.test_ajax_views import AjaxFixtureMixin
 
 MUST_CONFIRM = override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=True)
@@ -256,3 +261,105 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         purchase.refresh_from_db()
         self.assertEqual(purchase.quantity_ordered, D("2"))
         self.assertEqual(purchase.quantity_confirmed, D("2"))
+
+
+@MUST_CONFIRM
+@override_settings(
+    SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
+)
+class OrderInitWithoutAtomicRequestTest(TransactionTestCase):
+    """Real servers have no ATOMIC_REQUESTS and the AJAX views are not
+    wrapped in a transaction: the expiry hook (a row lock) must own its
+    transaction, else the order init fails with a 500 and the basket
+    button stays empty. TransactionTestCase, so no surrounding
+    transaction hides the bug — the data is built in setUp()."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+
+        cache.clear()
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",
+            bank_account="BE99 9999 9999 9999",
+            currency="100",
+        )
+        user = User.objects.create_user(
+            username="atomic@example.com", email="atomic@example.com", password="x"
+        )
+        self.customer = Customer.objects.create(
+            user=user, short_basket_name="Atomic", may_order=True
+        )
+        self.producer = Producer.objects.create(short_profile_name="Ferme Atomic")
+        self.permanence = Permanence.objects.create(
+            permanence_date=timezone.now().date(), status=SaleStatus.OPENED
+        )
+        self.permanence.producers.add(self.producer)
+        self.product = Product.objects.create(
+            producer=self.producer,
+            long_name_v2="Poires",
+            order_unit="100",
+            producer_unit_price=D("2.50"),
+            vat_level="100",
+            stock=D("99"),
+        )
+        self.product.is_into_offer = True
+        self.product.save()
+        self.offer_item = self.product.get_or_create_offer_item(self.permanence)
+        CustomerInvoice.get_or_create_invoice(
+            permanence_id=self.permanence.id,
+            customer_id=self.customer.id,
+            status=SaleStatus.OPENED,
+        )
+        create_or_update_one_cart_item(
+            customer=self.customer,
+            offer_item_id=self.offer_item.id,
+            q_order=D("2"),
+            comment="",
+        )
+
+    def test_order_init_succeeds_without_surrounding_transaction(self):
+        invoice = CustomerInvoice.objects.get(
+            permanence=self.permanence, customer=self.customer
+        )
+        invoice.confirm_order()
+        invoice.save()
+        # The member modifies then never confirms again: the countdown
+        # runs out during his absence.
+        create_or_update_one_cart_item(
+            customer=self.customer,
+            offer_item_id=self.offer_item.id,
+            q_order=D("5"),
+            comment="",
+        )
+        invoice = CustomerInvoice.objects.get(
+            permanence=self.permanence, customer=self.customer
+        )
+        invoice.cancel_confirm_order()
+        invoice.save()
+        CustomerInvoice.objects.filter(id=invoice.id).update(
+            reservation_expires_at=timezone.now() - datetime.timedelta(minutes=1)
+        )
+
+        self.client.force_login(self.customer.user)
+        response = self.client.get(
+            reverse("repanier:order_init_ajax"),
+            {"pe": self.permanence.id, "ba": "yes"},
+        )
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        # The basket amount is in the payload: the button is filled.
+        self.assertIn("5,00", result["#my_basket"])
+        invoice.refresh_from_db()
+        # The expired delta was reverted to the confirmed floor and the
+        # invoice totals were recalculated (the price bookkeeping runs
+        # on the proxy saves too).
+        invoice_purchases = PurchaseWoReceiver.objects.filter(
+            customer_invoice_id=invoice.id
+        )
+        self.assertTrue(
+            all(p.quantity_ordered == D("2") for p in invoice_purchases)
+        )
+        self.assertEqual(
+            invoice.get_total_price_with_tax().amount, D("5.00")
+        )

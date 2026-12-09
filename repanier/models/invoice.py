@@ -843,6 +843,7 @@ class CustomerInvoice(Invoice):
             return True
         return False
 
+    @transaction.atomic
     def expire_reservation(self):
         """The reservation countdown ran out: the unconfirmed delta
         stops reserving stock and is reverted to the confirmed floor.
@@ -851,6 +852,9 @@ class CustomerInvoice(Invoice):
         confirmation is restored with its original timestamp: the order
         is exactly the one the member confirmed, nothing new was
         agreed. Returns "restored", "reverted" or None (nothing to do).
+
+        Owns its transaction: the AJAX views calling it are not atomic,
+        and the row lock (select_for_update) requires one.
         """
         if self.is_group or self.is_order_confirm_send:
             return None

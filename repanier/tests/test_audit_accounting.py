@@ -12,7 +12,7 @@ from decimal import Decimal
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from repanier import apps
@@ -84,6 +84,7 @@ class AuditAccountingTestCaseMixin(AccountingJourneyMixin):
         return sorted(finding.code for finding in findings)
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class AuditCleanJournalTest(AuditAccountingTestCaseMixin, TestCase):
     """The whole journey replays square: no finding allowed."""
 
@@ -117,6 +118,7 @@ class AuditCleanJournalTest(AuditAccountingTestCaseMixin, TestCase):
         self.assertEqual(stdout.getvalue().count("0 finding(s)"), 6)
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class AuditScratchedJournalTest(AuditAccountingTestCaseMixin, TestCase):
     """One scratch per class of invariant: the finding is expected."""
 
@@ -277,6 +279,7 @@ class AuditScratchedJournalTest(AuditAccountingTestCaseMixin, TestCase):
         self.assertIn("A1", stdout.getvalue())
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class AuditEraAndDrillDownTest(AuditAccountingTestCaseMixin, TestCase):
     """--since scopes the era, --invoice drills down one book."""
 
@@ -408,6 +411,7 @@ class AuditEraAndDrillDownTest(AuditAccountingTestCaseMixin, TestCase):
             call_command("audit_accounting", invoice="c:not-an-id")
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class AuditMarginTest(AuditAccountingTestCaseMixin, TestCase):
     """The sites which resell above the purchase price keep the
     difference: the audit must recognize the resale margin, not ring
@@ -576,6 +580,7 @@ class AuditMarginTest(AuditAccountingTestCaseMixin, TestCase):
         self.assertIn("never", b2.suggestion)
 
 
+@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
 class AuditMembershipFeeRowTest(AuditAccountingTestCaseMixin, TestCase):
     """The old invoicing flows left MEMBERSHIP_FEE bank rows behind.
 
