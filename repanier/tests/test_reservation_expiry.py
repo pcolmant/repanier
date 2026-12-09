@@ -9,6 +9,7 @@ import datetime
 from decimal import Decimal as D
 
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from django.utils import timezone
 
 from repanier.const import OrderConfirmedBy
@@ -172,6 +173,67 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         # The other member can order the full stock: the expired
         # reservation no longer blocks it.
         self._order(self.other_customer, D("3"))
+
+    def test_the_extension_is_offered_only_within_the_last_ten_minutes(self):
+        self._order(self.customer, D("3"))
+        invoice = self._invoice(self.customer)
+        # One hour ahead: too early.
+        self.assertFalse(invoice.may_extend_reservation)
+        CustomerInvoice.objects.filter(id=invoice.id).update(
+            reservation_expires_at=timezone.now() + datetime.timedelta(minutes=9)
+        )
+        invoice.refresh_from_db()
+        self.assertTrue(invoice.may_extend_reservation)
+        # The countdown ran out: too late.
+        self._expire(invoice)
+        self.assertFalse(invoice.may_extend_reservation)
+
+    def test_the_extension_shifts_the_deadline_once(self):
+        self._order(self.customer, D("3"))
+        invoice = self._invoice(self.customer)
+        CustomerInvoice.objects.filter(id=invoice.id).update(
+            reservation_expires_at=timezone.now() + datetime.timedelta(minutes=5)
+        )
+        invoice.refresh_from_db()
+        deadline = invoice.reservation_expires_at
+        self.assertTrue(invoice.may_extend_reservation)
+
+        self.client.login(username="client@example.com", password="x")
+        response = self.client.get(
+            reverse("repanier:reservation_extend_ajax"),
+            {"pe": self.permanence.id},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        invoice.refresh_from_db()
+        self.assertEqual(
+            invoice.reservation_expires_at, deadline + datetime.timedelta(hours=1)
+        )
+        self.assertIsNotNone(invoice.reservation_extended_at)
+        # Once used: never again, even through a new call.
+        self.assertFalse(invoice.may_extend_reservation)
+        extended_deadline = invoice.reservation_expires_at
+        self.client.get(
+            reverse("repanier:reservation_extend_ajax"),
+            {"pe": self.permanence.id},
+            follow=True,
+        )
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.reservation_expires_at, extended_deadline)
+
+    def test_the_extension_is_refused_too_early(self):
+        self._order(self.customer, D("3"))
+        invoice = self._invoice(self.customer)
+        deadline = invoice.reservation_expires_at
+        self.client.login(username="client@example.com", password="x")
+        self.client.get(
+            reverse("repanier:reservation_extend_ajax"),
+            {"pe": self.permanence.id},
+            follow=True,
+        )
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.reservation_expires_at, deadline)
+        self.assertIsNone(invoice.reservation_extended_at)
 
     def test_closing_reverts_the_unconfirmed_delta_to_the_floor(self):
         from repanier.task import task_order

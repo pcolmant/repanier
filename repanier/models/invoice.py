@@ -194,6 +194,11 @@ class CustomerInvoice(Invoice):
     reservation_expires_at = models.DateTimeField(
         _("Reservation expires at"), null=True, blank=True, default=None, db_index=True
     )
+    # One-shot: the member may extend the countdown by one hour, once.
+    # The flag survives the modifications and the reopen flows.
+    reservation_extended_at = models.DateTimeField(
+        _("Reservation extended at"), null=True, blank=True, default=None
+    )
     invoice_sort_order = models.IntegerField(
         _("Accounting entry sort order"), default=None, blank=True, null=True, db_index=True
     )
@@ -450,6 +455,8 @@ class CustomerInvoice(Invoice):
             reservation_deadline_iso = EMPTY_STRING
             reservation_url = EMPTY_STRING
             has_confirmed_floor = False
+            may_extend_reservation = False
+            reservation_extend_url = EMPTY_STRING
             if (
                 not self.is_order_confirm_send
                 and self.status == SaleStatus.OPENED
@@ -478,6 +485,17 @@ class CustomerInvoice(Invoice):
                         .aggregate(sum_floor=Sum("quantity_confirmed"))["sum_floor"]
                         or DECIMAL_ZERO
                     ) > DECIMAL_ZERO
+                    # One extension of one hour, offered within the
+                    # last ten minutes: the button is armed here and
+                    # revealed by the countdown JS; the server rules on
+                    # the extend call.
+                    if self.reservation_extended_at is None:
+                        may_extend_reservation = True
+                        reservation_extend_url = "{}?pe={}&ba={}".format(
+                            reverse("repanier:reservation_extend_ajax"),
+                            permanence.id,
+                            1 if is_basket else 0,
+                        )
 
             confirm_box = render_to_string(
                 "repanier/order_confirmation_box.html",
@@ -494,6 +512,8 @@ class CustomerInvoice(Invoice):
                     "reservation_deadline_iso": reservation_deadline_iso,
                     "reservation_url": reservation_url,
                     "has_confirmed_floor": has_confirmed_floor,
+                    "may_extend_reservation": may_extend_reservation,
+                    "reservation_extend_url": reservation_extend_url,
                     "warning_unconfirmed_orders": bool(
                         settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
                         and not self.is_order_confirm_send
@@ -695,6 +715,25 @@ class CustomerInvoice(Invoice):
             and not self.is_group
             and self.reservation_expires_at is not None
             and self.reservation_expires_at < timezone.now()
+        )
+
+    @property
+    def may_extend_reservation(self):
+        """The extension is offered (and accepted by the server) only
+        within the last ten minutes of the countdown, and only once
+        per order."""
+        if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
+            return False
+        import datetime
+
+        return (
+            not self.is_order_confirm_send
+            and not self.is_group
+            and self.reservation_extended_at is None
+            and self.reservation_expires_at is not None
+            and timezone.now()
+            >= self.reservation_expires_at - datetime.timedelta(minutes=10)
+            and timezone.now() < self.reservation_expires_at
         )
 
     def _revert_to_floor(self):
