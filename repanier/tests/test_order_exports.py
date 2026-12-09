@@ -180,7 +180,112 @@ class PermanenceExportsViewsTest(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
-class ClosingStaffMailTest(TestCase):
+class ProducerClosingMailLinkTest(TestCase):
+    """The producer closing mail carries no xlsx attachment anymore: the
+    order sheet lives behind the signed, login-free download button."""
+
+    def _send_closing_mail(self, producer_mail_template=None):
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                customer, producer, permanence, offer_item, product = (
+                    build_journey_to_send()
+                )
+                producer.email = "ferme@example.org"
+                producer.save(update_fields=["email"])
+                create_or_update_one_cart_item(
+                    customer=customer,
+                    offer_item_id=offer_item.id,
+                    q_order=D("1"),
+                    comment="",
+                )
+                if producer_mail_template is not None:
+                    config = Configuration.objects.first()
+                    config.order_producer_mail_v2 = producer_mail_template
+                    config.save()
+                from unittest.mock import patch
+
+                from openpyxl import Workbook
+
+                from repanier.email import email_order
+
+                with patch(
+                    "repanier.email.email_order.generate_customer_xlsx",
+                    lambda *a, **kw: (Workbook(), None),
+                ):
+                    email_order.email_order(permanence.id, everything=True)
+                return producer
+
+    def _producer_mail(self, producer):
+        producer_mails = [
+            m for m in mail.outbox if m.to == ["ferme@example.org"]
+        ]
+        self.assertEqual(len(producer_mails), 1)
+        m = producer_mails[0]
+        return (
+            m.alternatives[0][0] if m.alternatives else m.body
+        )
+
+    def test_button_instead_of_attachment(self):
+        producer = self._send_closing_mail()
+        html = self._producer_mail(producer)
+        self.assertIn("producer-order/{}/".format(producer.id), html)
+        self.assertIn("Télécharger votre bon de commande", html)
+        # No real attachment left (the cid-embedded logo is an image).
+        m = [m for m in mail.outbox if m.to == ["ferme@example.org"]][0]
+        real_attachments = [
+            a
+            for a in m.attachments
+            if not (
+                getattr(a, "mimetype", None) or a.get_content_type()
+            ).startswith("image/")
+        ]
+        self.assertEqual(real_attachments, [])
+
+    def test_no_button_when_the_producer_has_no_order(self):
+        # A permanence closed without any purchase: order_empty, no
+        # download link to hand out.
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                customer, producer, permanence, offer_item, product = (
+                    build_journey_to_send()
+                )
+                producer.email = "ferme@example.org"
+                producer.save(update_fields=["email"])
+                from unittest.mock import patch
+
+                from openpyxl import Workbook
+
+                from repanier.email import email_order
+
+                with patch(
+                    "repanier.email.email_order.generate_customer_xlsx",
+                    lambda *a, **kw: (Workbook(), None),
+                ), patch(
+                    "repanier.email.email_order.generate_producer_xlsx",
+                    lambda *a, **kw: None,
+                ):
+                    email_order.email_order(permanence.id, everything=True)
+                producer_mails = [
+                    m for m in mail.outbox if m.to == ["ferme@example.org"]
+                ]
+                self.assertEqual(len(producer_mails), 1)
+                html = (
+                    producer_mails[0].alternatives[0][0]
+                    if producer_mails[0].alternatives
+                    else producer_mails[0].body
+                )
+                self.assertNotIn("producer-order/", html)
+
+    def test_custom_template_with_the_placeholder_renders_the_button_once(self):
+        template = (
+            "Cher/Chère {{ name }},<br>{{ order_download_link }}<br>{{ signature }}"
+        )
+        producer = self._send_closing_mail(producer_mail_template=template)
+        html = self._producer_mail(producer)
+        self.assertEqual(html.count("producer-order/{}/".format(producer.id)), 1)
+        self.assertEqual(html.count("Télécharger votre bon de commande"), 1)
+        # Rendered at the placeholder, not prepended on top.
+        self.assertGreater(html.find("producer-order/"), html.find("Cher/Chère"))
     def test_closing_mail_has_link_not_attachment_and_export_is_saved(self):
         with tempfile.TemporaryDirectory() as media:
             with override_settings(MEDIA_ROOT=media):

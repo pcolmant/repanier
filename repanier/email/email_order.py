@@ -189,6 +189,10 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
         )
 
         template = Template(order_producer_mail)
+        # The producer closing mail carries no xlsx attachment anymore:
+        # the order sheet lives behind the signed, login-free download
+        # link (30 days, regenerated on the fly). The button is built in
+        # the producer's language, like the rest of the mail.
         context = TemplateContext(
             {
                 "name": long_profile_name,
@@ -207,8 +211,29 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
         )
         # The mail template held in the configuration may contain
         # {% translate %} segments: render it in the producer's language.
+        # Groups still running the old "pièce jointe" wording have no
+        # {{ order_download_link }} placeholder: the button is prepended
+        # so the producer always sees it (same mechanism as the task
+        # block of the staff mail).
+        has_download_placeholder = re.search(
+            r"\{\{\s*order_download_link\s*\}\}", order_producer_mail
+        )
         with translation.override(producer.language):
+            if wb is not None:
+                from repanier.xlsx.export_file import producer_order_button_html
+
+                context["order_download_link"] = producer_order_button_html(
+                    permanence,
+                    producer,
+                    f"https://{settings.ALLOWED_HOSTS[0]}",
+                    _("Download your order sheet (xlsx)"),
+                )
             html_body = template.render(context)
+            if wb is not None and not has_download_placeholder:
+                download_paragraph = "<p>{}</p>".format(
+                    context["order_download_link"]
+                )
+                html_body = "{}{}".format(download_paragraph, html_body)
 
         # Use prefetched invoices to avoid N+1 query
         producer_invoice = next(
@@ -258,14 +283,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             if wb is not None:
                 if producer.represent_this_buyinggroup and abstract_ws is not None:
                     copy_worksheet(wb, abstract_ws)
-                buffer = BytesIO()
-                wb.save(buffer)
-                buffer.seek(0)
-                email.attach(
-                    filename,
-                    buffer.getvalue(),
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                )
 
             email.send_email()
 

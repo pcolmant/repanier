@@ -106,7 +106,7 @@ def permanence_export_download_url(permanence):
     )
 
 
-def exports_link_html(permanence, base_url, label, tone="amber"):
+def html_button(url, label, tone="primary"):
     from django.utils.html import format_html
     from django.utils.safestring import mark_safe
 
@@ -117,13 +117,34 @@ def exports_link_html(permanence, base_url, label, tone="amber"):
         background_color, text_color = "#ffc107", "#664d03"
     return mark_safe(
         format_html(
-            '<a href="{}{}" style="display: inline-block; padding: 9px 16px; '
+            '<a href="{}" style="display: inline-block; padding: 9px 16px; '
             "background-color: {bg}; color: {fg}; text-decoration: none; "
             'border-radius: 4px; font-weight: bold;">{}</a>',
-            base_url,
-            permanence_exports_url(permanence),
+            url,
             label,
             bg=background_color,
             fg=text_color,
         )
+    )
+
+
+def exports_link_html(permanence, base_url, label, tone="amber"):
+    return html_button(
+        "{}{}".format(base_url, permanence_exports_url(permanence)),
+        label,
+        tone=tone,
+    )
+
+
+def producer_order_button_html(permanence, producer, base_url, label):
+    """The signed, login-free button of the producer closing mail: it
+    replaces the xlsx attachment. The workbook is regenerated on the
+    fly by the download view (30-day token)."""
+    return html_button(
+        "{}{}".format(
+            base_url,
+            producer_order_download_url(permanence.id, producer.id),
+        ),
+        label,
+        tone="primary",
     )

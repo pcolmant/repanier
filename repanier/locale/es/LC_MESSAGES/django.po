@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:44+0100\n"
+"POT-Creation-Date: 2026-12-09 08:33+0100\n"
 "PO-Revision-Date: 2026-12-04 08:18+0100\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
@@ -1432,7 +1432,7 @@ msgstr "Parámetros..."
 msgid "Dashboard"
 msgstr "Panel de control"
 
-#: cms_toolbar.py:107 models/configuration.py:628
+#: cms_toolbar.py:107 models/configuration.py:630
 msgid "Configuration"
 msgstr "Configuración"
 
@@ -2059,6 +2059,10 @@ msgid "Order lists (xlsx)"
 msgstr "Listas de pedidos (xlsx)"
 
 #: email/email_order.py:229
+msgid "Download your order sheet (xlsx)"
+msgstr "Descargue su hoja de pedido (xlsx)"
+
+#: email/email_order.py:254
 msgid ""
 "⚠ Mail not sent to our producer {} because the minimum order value has not "
 "been reached."
@@ -2066,7 +2070,7 @@ msgstr ""
 "⚠ Correo no enviado a nuestro productor {} porque no se ha alcanzado el "
 "valor mínimo de pedido."
 
-#: email/email_order.py:348 templates/repanier/customer_history_form.html:10
+#: email/email_order.py:365 templates/repanier/customer_history_form.html:10
 #: templates/repanier/customer_invoice_form.html:39
 #: templates/repanier/member_guide_de.html:38
 #: templates/repanier/member_guide_en.html:38
@@ -2080,7 +2084,7 @@ msgstr ""
 msgid "History"
 msgstr "Historial"
 
-#: email/email_order.py:435
+#: email/email_order.py:452
 msgid "⚠ Order cancelled"
 msgstr "⚠ Pedido cancelado"
 
@@ -2617,7 +2621,7 @@ msgstr "Infusión"
 msgid "Wine"
 msgstr "Vino"
 
-#: models/configuration.py:629
+#: models/configuration.py:631
 msgid "Configurations"
 msgstr "Configuraciones"
 

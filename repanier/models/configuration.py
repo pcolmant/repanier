@@ -614,7 +614,9 @@ class Configuration(models.Model):
         self.order_producer_mail_v2 = """
             Cher/Chère {{ name }},<br>
             <br>
-            {% if order_empty %}Le groupe ne vous a rien acheté pour la {{ permanence_link }}.{% else %}En pièce jointe, vous trouverez la commande du groupe pour la {{ permanence }}.{% if duplicate %}<br>
+            {% if order_empty %}Le groupe ne vous a rien acheté pour la {{ permanence_link }}.{% else %}Voici la commande du groupe pour la {{ permanence }} :<br>
+            {{ order_download_link }}<br>
+            Ce lien est valable 30 jours.{% if duplicate %}<br>
             <strong>ATTENTION </strong>: La commande est présente en deux exemplaires. Le premier exemplaire est classé par produit et le duplicata est classé par panier.{% else %}{% endif %}{% endif %}<br>
             <br>
             {{ signature }}
