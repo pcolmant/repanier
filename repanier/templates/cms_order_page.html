@@ -32,11 +32,11 @@
 
     {% block permanence_description %}{% spaceless %}
         {% if may_order or display_anonymous_order_form %}
-            <div class="row mb-4">
+            <div class="row mb-3">
             <div class="card">
                 {% if permanence.offer_description_v2 and permanence.offer_description_v2.strip %}
-                <div class="card-header accordion-toggle collapsed cursor-pointer d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#collapse-offer-description" role="button" aria-expanded="false">
-                    <h4 class="card-title mb-0">{{ permanence.get_permanence_display }}</h4>
+                <div class="card-header accordion-toggle collapsed cursor-pointer d-flex justify-content-between align-items-center py-2" data-bs-toggle="collapse" data-bs-target="#collapse-offer-description" role="button" aria-expanded="false">
+                    <h5 class="card-title mb-0 fs-5">{{ permanence.get_permanence_display }}</h5>
                     <i class="bi bi-chevron-right chevron-icon fs-6"></i>
                 </div>
                 <div id="collapse-offer-description" class="collapse">
@@ -48,8 +48,8 @@
                     </div>
                 </div>
                 {% else %}
-                <div class="card-header">
-                     <h4 class="card-title mb-0">{{ permanence.get_permanence_display }}</h4>
+                <div class="card-header py-2">
+                     <h5 class="card-title mb-0 fs-5">{{ permanence.get_permanence_display }}</h5>
                 </div>
                 {% endif %}
             </div>

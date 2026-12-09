@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:35+0100\n"
+"POT-Creation-Date: 2026-12-09 15:11+0100\n"
 "PO-Revision-Date: 2026-12-04 08:17+0100\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
@@ -2147,7 +2147,7 @@ msgstr ""
 #: templates/repanier/member_guide_fr.html:38
 #: templates/repanier/member_guide_it.html:38
 #: templates/repanier/member_guide_nl.html:38
-#: templates/repanier/order_confirmation_box.html:76
+#: templates/repanier/order_confirmation_box.html:77
 #: templatetags/repanier_tags.py:100 templatetags/repanier_tags.py:132
 #: tests/test_ajax_views.py:93 tests/test_user_menu.py:74
 msgid "History"
@@ -5081,7 +5081,7 @@ msgstr "Controlli il suo paniere, quindi lo confermi di nuovo."
 msgid "⚠ Unconfirmed orders will be cancelled."
 msgstr "⚠ I panieri non confermati sono annullati."
 
-#: templates/repanier/communication_confirm_order.html:16 tools.py:732
+#: templates/repanier/communication_confirm_order.html:16 tools.py:734
 msgid "You can increase the order quantities as long as the orders are open."
 msgstr ""
 "Può aumentare le quantità del suo paniere finché gli ordini sono aperti."
@@ -5402,6 +5402,16 @@ msgstr "Il mio profilo"
 msgid "Who's who"
 msgstr "Chi è chi"
 
+#: templates/repanier/my_basket.html:2
+#| msgid "Basket control"
+msgid "Basket to confirm"
+msgstr "Paniere da confermare"
+
+#: templates/repanier/my_basket.html:2
+#| msgid "Basket control"
+msgid "Basket confirmed"
+msgstr "Paniere confermato"
+
 #: templates/repanier/my_profile_form.html:10
 msgid "Update done."
 msgstr "Aggiornamento completato."
@@ -5444,9 +5454,6 @@ msgid "Your basket is about to be cancelled"
 msgstr "Il suo paniere sta per essere annullato"
 
 #: templates/repanier/order_confirmation_box.html:38
-#| msgid ""
-#| "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
-#| "extend it by one hour?"
 msgid ""
 "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
 "extend it?"
@@ -5463,7 +5470,7 @@ msgstr ""
 "essere prorogato."
 
 #: templates/repanier/order_confirmation_box.html:40
-#: templates/repanier/order_confirmation_box.html:53
+#: templates/repanier/order_confirmation_box.html:54
 msgid "Extend"
 msgstr "Proroga"
 
@@ -5471,19 +5478,19 @@ msgstr "Proroga"
 msgid "Later"
 msgstr "Più tardi"
 
-#: templates/repanier/order_confirmation_box.html:44
+#: templates/repanier/order_confirmation_box.html:45
 msgid "Your changes are not confirmed: they will be cancelled in"
 msgstr "Le sue modifiche non sono confermate: saranno annullate tra"
 
-#: templates/repanier/order_confirmation_box.html:46
+#: templates/repanier/order_confirmation_box.html:47
 msgid "(your previously confirmed quantities remain reserved)"
 msgstr "(le quantità già confermate restano prenotate)"
 
-#: templates/repanier/order_confirmation_box.html:48
+#: templates/repanier/order_confirmation_box.html:49
 msgid "Your unconfirmed basket will be cancelled and the stock released in"
 msgstr "Il suo paniere non confermato sarà annullato e lo stock liberato tra"
 
-#: templates/repanier/order_confirmation_box.html:58
+#: templates/repanier/order_confirmation_box.html:59
 #, python-format
 msgid ""
 "Your order was modified after your confirmation of %(datetime)s: your "
@@ -5492,11 +5499,11 @@ msgstr ""
 "Il suo paniere è stato modificato dopo la conferma del %(datetime)s: le "
 "quantità già confermate restano prenotate."
 
-#: templates/repanier/order_confirmation_box.html:61
+#: templates/repanier/order_confirmation_box.html:62
 msgid "Download the last confirmation (Excel)"
 msgstr "Scarica l'ultima conferma (Excel)"
 
-#: templates/repanier/order_confirmation_box.html:65
+#: templates/repanier/order_confirmation_box.html:66
 msgid "➜ Go to the confirmation step of my order."
 msgstr "➜ Vai al passaggio di conferma del mio paniere."
 
@@ -6304,19 +6311,19 @@ msgstr "Esaurito"
 msgid "Closed"
 msgstr "Chiuso"
 
-#: tools.py:738
+#: tools.py:727
+msgid "The orders are closed for your delivery point."
+msgstr "Gli ordini sono chiusi per il tuo punto di consegna."
+
+#: tools.py:729
+msgid "The orders are closed."
+msgstr "Gli ordini sono chiusi."
+
+#: tools.py:740
 msgid "You can change the order quantities as long as the orders are open."
 msgstr ""
 "Puoi modificare i prodotti e le quantità del tuo paniere finché gli ordini "
 "sono aperti."
-
-#: tools.py:746
-msgid "The orders are closed for your delivery point."
-msgstr "Gli ordini sono chiusi per il tuo punto di consegna."
-
-#: tools.py:749
-msgid "The orders are closed."
-msgstr "Gli ordini sono chiusi."
 
 #: views/accounting_exports_view.py:181 views/accounting_exports_view.py:248
 #: views/accounting_exports_view.py:297 views/accounting_exports_view.py:327

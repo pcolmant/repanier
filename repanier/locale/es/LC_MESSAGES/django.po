@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:35+0100\n"
+"POT-Creation-Date: 2026-12-09 15:11+0100\n"
 "PO-Revision-Date: 2026-12-04 08:18+0100\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
@@ -2140,7 +2140,7 @@ msgstr ""
 #: templates/repanier/member_guide_fr.html:38
 #: templates/repanier/member_guide_it.html:38
 #: templates/repanier/member_guide_nl.html:38
-#: templates/repanier/order_confirmation_box.html:76
+#: templates/repanier/order_confirmation_box.html:77
 #: templatetags/repanier_tags.py:100 templatetags/repanier_tags.py:132
 #: tests/test_ajax_views.py:93 tests/test_user_menu.py:74
 msgid "History"
@@ -5072,7 +5072,7 @@ msgstr "Compruebe su cesta y confírmela de nuevo."
 msgid "⚠ Unconfirmed orders will be cancelled."
 msgstr "⚠ Las cestas no confirmadas se anulan."
 
-#: templates/repanier/communication_confirm_order.html:16 tools.py:732
+#: templates/repanier/communication_confirm_order.html:16 tools.py:734
 msgid "You can increase the order quantities as long as the orders are open."
 msgstr ""
 "Puede aumentar las cantidades de su cesta mientras los pedidos estén "
@@ -5394,6 +5394,16 @@ msgstr "Mi perfil"
 msgid "Who's who"
 msgstr "Quién es quién"
 
+#: templates/repanier/my_basket.html:2
+#| msgid "Basket control"
+msgid "Basket to confirm"
+msgstr "Cesta por confirmar"
+
+#: templates/repanier/my_basket.html:2
+#| msgid "Basket control"
+msgid "Basket confirmed"
+msgstr "Cesta confirmada"
+
 #: templates/repanier/my_profile_form.html:10
 msgid "Update done."
 msgstr "Actualización realizada."
@@ -5438,9 +5448,6 @@ msgid "Your basket is about to be cancelled"
 msgstr "Su cesta va a ser anulada"
 
 #: templates/repanier/order_confirmation_box.html:38
-#| msgid ""
-#| "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
-#| "extend it by one hour?"
 msgid ""
 "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
 "extend it?"
@@ -5455,7 +5462,7 @@ msgstr ""
 "Su cesta no confirmada se anulará en diez minutos. Ya no se puede prorrogar."
 
 #: templates/repanier/order_confirmation_box.html:40
-#: templates/repanier/order_confirmation_box.html:53
+#: templates/repanier/order_confirmation_box.html:54
 msgid "Extend"
 msgstr "Prorrogar"
 
@@ -5463,19 +5470,19 @@ msgstr "Prorrogar"
 msgid "Later"
 msgstr "Más tarde"
 
-#: templates/repanier/order_confirmation_box.html:44
+#: templates/repanier/order_confirmation_box.html:45
 msgid "Your changes are not confirmed: they will be cancelled in"
 msgstr "Sus modificaciones no están confirmadas: se anularán en"
 
-#: templates/repanier/order_confirmation_box.html:46
+#: templates/repanier/order_confirmation_box.html:47
 msgid "(your previously confirmed quantities remain reserved)"
 msgstr "(sus cantidades ya confirmadas quedan reservadas)"
 
-#: templates/repanier/order_confirmation_box.html:48
+#: templates/repanier/order_confirmation_box.html:49
 msgid "Your unconfirmed basket will be cancelled and the stock released in"
 msgstr "Su cesta no confirmada se anulará y el stock se liberará en"
 
-#: templates/repanier/order_confirmation_box.html:58
+#: templates/repanier/order_confirmation_box.html:59
 #, python-format
 msgid ""
 "Your order was modified after your confirmation of %(datetime)s: your "
@@ -5484,11 +5491,11 @@ msgstr ""
 "Su cesta fue modificada después de su confirmación del %(datetime)s: sus "
 "cantidades ya confirmadas quedan reservadas."
 
-#: templates/repanier/order_confirmation_box.html:61
+#: templates/repanier/order_confirmation_box.html:62
 msgid "Download the last confirmation (Excel)"
 msgstr "Descargar la última confirmación (Excel)"
 
-#: templates/repanier/order_confirmation_box.html:65
+#: templates/repanier/order_confirmation_box.html:66
 msgid "➜ Go to the confirmation step of my order."
 msgstr "➜ Ir al paso de confirmación de mi cesta."
 
@@ -6297,19 +6304,19 @@ msgstr "Agotado"
 msgid "Closed"
 msgstr "Cerrado"
 
-#: tools.py:738
+#: tools.py:727
+msgid "The orders are closed for your delivery point."
+msgstr "Los pedidos están cerrados para su punto de entrega."
+
+#: tools.py:729
+msgid "The orders are closed."
+msgstr "Los pedidos están cerrados."
+
+#: tools.py:740
 msgid "You can change the order quantities as long as the orders are open."
 msgstr ""
 "Puede cambiar los productos y las cantidades de su cesta mientras los "
 "pedidos estén abiertos."
-
-#: tools.py:746
-msgid "The orders are closed for your delivery point."
-msgstr "Los pedidos están cerrados para su punto de entrega."
-
-#: tools.py:749
-msgid "The orders are closed."
-msgstr "Los pedidos están cerrados."
 
 #: views/accounting_exports_view.py:181 views/accounting_exports_view.py:248
 #: views/accounting_exports_view.py:297 views/accounting_exports_view.py:327

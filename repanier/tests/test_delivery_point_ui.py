@@ -176,7 +176,7 @@ class DeliveryPointDropdownTest(TestCase):
         self.assertEqual(response.status_code, 200)
         fragment = response.json()["#span_btn_confirm_order"]
         self.assertIn("disabled", fragment)
-        self.assertIn("aucun point de livraison", fragment)
+        self.assertIn("Aucun point de livraison", fragment)
         # The customer can not order: the invoice is closed
         invoice = CustomerInvoice.objects.get(
             permanence=self.permanence, customer=self.customer

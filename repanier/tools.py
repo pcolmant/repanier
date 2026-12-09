@@ -710,7 +710,7 @@ def web_services_activated(reference_site=None):
 def get_html_basket_message(customer, permanence, status, customer_invoice):
     from repanier.accounting_policy import AccountingPolicy
 
-    invoice_msg = const.EMPTY_STRING
+    detail_msgs = []
     payment_msg = const.EMPTY_STRING
     (
         customer_last_balance,
@@ -718,38 +718,37 @@ def get_html_basket_message(customer, permanence, status, customer_invoice):
         customer_order_amount,
     ) = payment_message(customer, permanence, customer_invoice)
     if AccountingPolicy.manage_accounting() and customer_last_balance:
-        invoice_msg = "<br>{}".format(
-            customer_last_balance
-        )
+        detail_msgs.append(customer_last_balance)
     if apps.REPANIER_SETTINGS_BANK_ACCOUNT is not None and customer_payment_needed:
-        payment_msg = "<br>{}".format(customer_payment_needed)
+        detail_msgs.append(customer_payment_needed)
 
-    if status == const.SaleStatus.OPENED:
-        if customer_invoice.is_order_confirm_send:
-            if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
-                you_can_change = "<br>{}".format(
-                    _(
-                        "You can increase the order quantities as long as the orders are open."
-                    )
-                )
-            else:
-                you_can_change = "<br>{}".format(
-                    _(
-                        "You can change the order quantities as long as the orders are open."
-                    )
-                )
-        else:
-            you_can_change = const.EMPTY_STRING
-    else:
+    if status != const.SaleStatus.OPENED:
         if permanence.with_delivery_point:
-            you_can_change = "<br>{}".format(
-                _("The orders are closed for your delivery point.")
+            detail_msgs.append(_("The orders are closed for your delivery point."))
+        else:
+            detail_msgs.append(_("The orders are closed."))
+    elif customer_invoice.is_order_confirm_send:
+        if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
+            detail_msgs.append(
+                _(
+                    "You can increase the order quantities as long as the orders are open."
+                )
             )
         else:
-            you_can_change = "<br>{}".format(_("The orders are closed."))
+            detail_msgs.append(
+                _(
+                    "You can change the order quantities as long as the orders are open."
+                )
+            )
 
-    basket_message = "<b>{}</b>{}{}{}".format(
-        customer_order_amount, invoice_msg, payment_msg, you_can_change
+    # The amount leads (bold), the balance and the ordering rules follow
+    # as secondary details: the same information, a readable hierarchy.
+    basket_message = "<b>{}</b>{}".format(
+        customer_order_amount,
+        "".join(
+            '<br><small class="text-body-secondary">{}</small>'.format(detail)
+            for detail in detail_msgs
+        ),
     )
     return mark_safe(basket_message)
 

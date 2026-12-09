@@ -125,12 +125,18 @@
                 fetchFragments(el.getAttribute("data-reservation-url"));
             } else {
                 el.textContent = format(remaining);
-                // Ten minutes left: switch to the danger colour,
-                // reveal the one-shot extension button and show the
-                // popup once (extend proposal, or the no-way-back
-                // notice when the extension was already used).
+                // Ten minutes left: switch the alert to the danger
+                // colour, reveal the one-shot extension button and
+                // show the popup once (extend proposal, or the
+                // no-way-back notice when the extension was already
+                // used).
                 if (remaining < 600000) {
                     el.classList.add("text-danger");
+                    var alert = el.closest(".reservation-alert");
+                    if (alert) {
+                        alert.classList.remove("alert-warning");
+                        alert.classList.add("alert-danger");
+                    }
                     revealExtendButton(el);
                     if (!el.dataset.popupShown) {
                         el.dataset.popupShown = "1";

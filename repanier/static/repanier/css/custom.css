@@ -165,9 +165,9 @@ a.skip_link {
 
 .bs-docs-sidebar .nav > li > .nav-link.bs-docs-sidebar-active,
 .bs-docs-sidebar .nav .nav > li > .nav-link.bs-docs-sidebar-active {
-    color: #51a351 !important;
+    color: var(--repanier-primary) !important;
     background-color: transparent !important;
-    border-left: 2px solid #51a351 !important;
+    border-left: 2px solid var(--repanier-primary) !important;
     text-decoration: none;
 }
 
@@ -577,4 +577,55 @@ a.button {
     .modal-footer .btn {
         margin-bottom: 0 !important;
     }
+}
+/* =================================================================
+   8. Repanier identity: brand variables and member metadata
+   =================================================================== */
+:root {
+    --repanier-primary: #2a4329;
+    /* Secondary metadata: darker than Bootstrap text-muted, AA on light
+       backgrounds (producer, department, deposit, reference price). */
+    --repanier-meta: #5c6b5c;
+}
+
+.repanier-meta {
+    color: var(--repanier-meta) !important;
+    font-size: 0.8rem;
+}
+
+/* Basket status dot in the navbar: orange while the basket is not
+   confirmed (pulsing to catch the eye), green once confirmed. */
+.basket-status-dot {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background-color: var(--bs-success);
+    vertical-align: middle;
+}
+
+.basket-status-pending {
+    background-color: var(--bs-warning);
+    animation: basket-pending-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes basket-pending-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+/* The reservation countdown promoted to a compact alert inside the
+   confirmation box; the countdown JS swaps warning for danger when
+   ten minutes remain. */
+.reservation-alert {
+    padding: 0.4rem 0.6rem;
+    margin: 0.25rem 0;
+}
+
+.reservation-alert.alert-warning {
+    border-left: 4px solid var(--bs-warning);
+}
+
+.reservation-alert.alert-danger {
+    border-left: 4px solid var(--bs-danger);
 }

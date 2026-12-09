@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:35+0100\n"
+"POT-Creation-Date: 2026-12-09 15:11+0100\n"
 "PO-Revision-Date: 2026-12-04 11:24+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
@@ -2153,7 +2153,7 @@ msgstr ""
 #: templates/repanier/member_guide_fr.html:38
 #: templates/repanier/member_guide_it.html:38
 #: templates/repanier/member_guide_nl.html:38
-#: templates/repanier/order_confirmation_box.html:76
+#: templates/repanier/order_confirmation_box.html:77
 #: templatetags/repanier_tags.py:100 templatetags/repanier_tags.py:132
 #: tests/test_ajax_views.py:93 tests/test_user_menu.py:74
 msgid "History"
@@ -5100,7 +5100,7 @@ msgstr "Controleer uw bestelling en bevestig die opnieuw."
 msgid "⚠ Unconfirmed orders will be cancelled."
 msgstr "⚠ Niet-bevestigde bestellingen worden geannuleerd."
 
-#: templates/repanier/communication_confirm_order.html:16 tools.py:732
+#: templates/repanier/communication_confirm_order.html:16 tools.py:734
 msgid "You can increase the order quantities as long as the orders are open."
 msgstr ""
 "U kunt producten toevoegen en bestelde hoeveelheden verhogen zolang de "
@@ -5423,6 +5423,16 @@ msgstr "Mijn profiel"
 msgid "Who's who"
 msgstr "Wie is wie"
 
+#: templates/repanier/my_basket.html:2
+#| msgid "Basket control"
+msgid "Basket to confirm"
+msgstr "Bestelling te bevestigen"
+
+#: templates/repanier/my_basket.html:2
+#| msgid "Basket control"
+msgid "Basket confirmed"
+msgstr "Bestelling bevestigd"
+
 #: templates/repanier/my_profile_form.html:10
 msgid "Update done."
 msgstr "Bijwerking uitgevoerd."
@@ -5468,9 +5478,6 @@ msgid "Your basket is about to be cancelled"
 msgstr "Uw bestelling wordt zo geannuleerd"
 
 #: templates/repanier/order_confirmation_box.html:38
-#| msgid ""
-#| "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
-#| "extend it by one hour?"
 msgid ""
 "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
 "extend it?"
@@ -5487,7 +5494,7 @@ msgstr ""
 "niet meer worden verlengd."
 
 #: templates/repanier/order_confirmation_box.html:40
-#: templates/repanier/order_confirmation_box.html:53
+#: templates/repanier/order_confirmation_box.html:54
 msgid "Extend"
 msgstr "Verlengen"
 
@@ -5495,21 +5502,21 @@ msgstr "Verlengen"
 msgid "Later"
 msgstr "Later"
 
-#: templates/repanier/order_confirmation_box.html:44
+#: templates/repanier/order_confirmation_box.html:45
 msgid "Your changes are not confirmed: they will be cancelled in"
 msgstr "Uw wijzigingen zijn niet bevestigd: ze worden geannuleerd binnen"
 
-#: templates/repanier/order_confirmation_box.html:46
+#: templates/repanier/order_confirmation_box.html:47
 msgid "(your previously confirmed quantities remain reserved)"
 msgstr "(uw eerder bevestigde hoeveelheden blijven gereserveerd)"
 
-#: templates/repanier/order_confirmation_box.html:48
+#: templates/repanier/order_confirmation_box.html:49
 msgid "Your unconfirmed basket will be cancelled and the stock released in"
 msgstr ""
 "Uw niet-bevestigde bestelling wordt geannuleerd en de voorraad vrijgegeven "
 "binnen"
 
-#: templates/repanier/order_confirmation_box.html:58
+#: templates/repanier/order_confirmation_box.html:59
 #, python-format
 msgid ""
 "Your order was modified after your confirmation of %(datetime)s: your "
@@ -5518,11 +5525,11 @@ msgstr ""
 "Uw bestelling werd gewijzigd na uw bevestiging van %(datetime)s: uw eerder "
 "bevestigde hoeveelheden blijven gereserveerd."
 
-#: templates/repanier/order_confirmation_box.html:61
+#: templates/repanier/order_confirmation_box.html:62
 msgid "Download the last confirmation (Excel)"
 msgstr "Download de laatste bevestiging (Excel)"
 
-#: templates/repanier/order_confirmation_box.html:65
+#: templates/repanier/order_confirmation_box.html:66
 msgid "➜ Go to the confirmation step of my order."
 msgstr "➜ Naar de bevestigingsstap van mijn bestelling gaan."
 
@@ -6333,19 +6340,19 @@ msgstr "Uitverkocht"
 msgid "Closed"
 msgstr "Gesloten"
 
-#: tools.py:738
+#: tools.py:727
+msgid "The orders are closed for your delivery point."
+msgstr "De bestellingen zijn gesloten voor uw leveringspunt."
+
+#: tools.py:729
+msgid "The orders are closed."
+msgstr "De bestellingen zijn gesloten."
+
+#: tools.py:740
 msgid "You can change the order quantities as long as the orders are open."
 msgstr ""
 "U kunt de bestelde produkten en hoeveelheden wijzigen zolang de bestellingen"
 " open zijn."
-
-#: tools.py:746
-msgid "The orders are closed for your delivery point."
-msgstr "De bestellingen zijn gesloten voor uw leveringspunt."
-
-#: tools.py:749
-msgid "The orders are closed."
-msgstr "De bestellingen zijn gesloten."
 
 #: views/accounting_exports_view.py:181 views/accounting_exports_view.py:248
 #: views/accounting_exports_view.py:297 views/accounting_exports_view.py:327

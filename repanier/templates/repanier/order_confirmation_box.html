@@ -16,7 +16,7 @@
                         <option value="{{ slot.pk }}"{% if slot.pk == selected_pickup_slot_id %} selected{% endif %}>{{ slot.location }} — {{ slot.starts_at }} – {{ slot.ends_at }}</option>
                     {% endfor %}
                 </select>
-                <button type="button" class="btn btn-info" onclick="select_pickup_slot();">{% translate "Save pickup slot" %}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="select_pickup_slot();">{% translate "Save pickup slot" %}</button>
                 <span id="pickup_slot_error" role="alert"></span>
             {% endif %}
             {% if is_order_confirm_send %}
@@ -24,7 +24,7 @@
                     <span class="badge text-bg-success"><i class="bi bi-patch-check" aria-hidden="true"></i> {% translate "Order confirmed" %}{% if order_confirmed_at_display %} {% blocktranslate with datetime=order_confirmed_at_display %}on {{ datetime }}{% endblocktranslate %}{% endif %}</span>
                 </p>
                 {% if download_url %}
-                    <a href="{{ download_url }}" class="btn btn-info" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download my confirmation (Excel)" %}</a><br>
+                    <a href="{{ download_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download my confirmation (Excel)" %}</a><br>
                 {% endif %}
                 <p class="small text-muted">{{ email_sent_to }}</p>
             {% endif %}
@@ -32,7 +32,7 @@
                 <span class="text-danger">{% translate "⚠ Unconfirmed orders will be cancelled." %}</span><br>
             {% endif %}
             {% if reservation_deadline_iso %}
-                <div class="small{% if has_confirmed_floor %} mt-1{% endif %}" role="timer"
+                <div class="alert alert-warning reservation-alert small{% if has_confirmed_floor %} mt-1{% endif %}" role="alert"
                      data-reservation-extended="{% if reservation_extended %}1{% endif %}"
                      data-reservation-popup-title="{% translate 'Your basket is about to be cancelled' %}"
                      data-reservation-extend-text="{% translate 'Your unconfirmed basket will be cancelled in ten minutes. Do you want to extend it?' %}"
@@ -40,10 +40,11 @@
                      data-reservation-extend-label="{% translate 'Extend' %}"
                      data-reservation-later-label="{% translate 'Later' %}"
                      data-reservation-ok-label="{% translate 'Close' %}">
+                    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
                     {% if has_confirmed_floor %}
                         {% translate "Your changes are not confirmed: they will be cancelled in" %}
                         <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}"></span>
-                        <span class="text-muted">{% translate "(your previously confirmed quantities remain reserved)" %}</span>
+                        <span class="text-body-secondary">{% translate "(your previously confirmed quantities remain reserved)" %}</span>
                     {% else %}
                         {% translate "Your unconfirmed basket will be cancelled and the stock released in" %}
                         <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}"></span>
@@ -58,14 +59,14 @@
                     {% blocktranslate with datetime=order_confirmed_at_display %}Your order was modified after your confirmation of {{ datetime }}: your previously confirmed quantities remain reserved.{% endblocktranslate %}
                 </div>
                 {% if last_confirmation_url %}
-                    <a href="{{ last_confirmation_url }}" class="btn btn-info btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download the last confirmation (Excel)" %}</a>
+                    <a href="{{ last_confirmation_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download the last confirmation (Excel)" %}</a>
                 {% endif %}
             {% endif %}
             {% if goto_basket %}
-                <a href="{{ order_url }}?is_basket=yes" class="btn btn-info{% if confirm_disabled %} disabled{% endif %}">{% translate "➜ Go to the confirmation step of my order." %}</a>
+                <a href="{{ order_url }}?is_basket=yes" class="btn btn-success btn-lg{% if confirm_disabled %} disabled{% endif %}">{% translate "➜ Go to the confirmation step of my order." %}</a>
             {% endif %}
             {% if confirm_basket %}
-                <button id="btn_confirm_order" class="btn btn-info{% if confirm_disabled %} disabled{% endif %}" onclick="btn_receive_order_email();">
+                <button id="btn_confirm_order" class="btn btn-success btn-lg{% if confirm_disabled %} disabled{% endif %}" onclick="btn_receive_order_email();">
                     <span class="bi bi-floppy" aria-hidden="true"></span>&nbsp;&nbsp;{{ confirm_button_label }}
                 </button>
                 {% if confirm_disabled and confirm_disabled_reason %}
@@ -73,7 +74,7 @@
                 {% endif %}
             {% endif %}
             {% if show_history %}
-                <a href="{% url 'repanier:customer_history_view' customer_id %}" class="btn btn-info" target="_blank">{% translate "History" %}</a>
+                <a href="{% url 'repanier:customer_history_view' customer_id %}" class="btn btn-link btn-sm" target="_blank">{% translate "History" %}</a>
             {% endif %}
         </div>
     </div>

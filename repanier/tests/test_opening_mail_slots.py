@@ -543,7 +543,7 @@ class SendOpenOrdersTest(TestCase):
         self.assertNotIn(str(p1), reader_mails[0].subject)
         self.assertNotIn(str(p2), reader_mails[0].subject)
         self.assertIn(
-            "Plusieurs commandes viennent d'ouvrir", reader_mails[0].subject
+            "Plusieurs paniers viennent d'ouvrir", reader_mails[0].subject
         )
         # The two blocks are separated by a blank line ("\n\n") at the join,
         # visible as an empty line in the plain-text part.

@@ -8,7 +8,7 @@
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <div class="flex-grow-1 pe-2" data-bs-target="#orderModal" data-id="{{ offer.id|unlocalize }}" role="button" style="cursor: pointer;">
                     <b class="text-dark fs-6">{{ offer.get_order_name }}</b>
-                    {% if offer.product.offer_description_v2|length > 0 %}&nbsp;<span class="bi bi-info-circle text-muted"></span>{% endif %}
+                    {% if offer.product.offer_description_v2|length > 0 %}&nbsp;<span class="bi bi-info-circle repanier-meta" aria-hidden="true"></span>{% endif %}
                 </div>
                 <div>
                     {% if may_order %}{% repanier_btn_like offer_item=offer %}{% endif %}
@@ -22,7 +22,7 @@
                 </div>
                 <div class="text-end">
                     {% if offer.order_unit == "105" or offer.order_unit == "110" or offer.order_unit == "115" %}
-                    <div class="small text-muted" style="font-size: 0.75rem;"><i>{{ offer.get_reference_price }}</i></div>
+                    <div class="repanier-meta" style="font-size: 0.75rem;"><i>{{ offer.get_reference_price }}</i></div>
                     {% endif %}
                     <div class="fw-bold text-success">{{ offer.get_unit_price }}</div>
                 </div>
@@ -39,9 +39,9 @@
                 </div>
                 {% endif %}
                 <div class="col" data-bs-target="#orderModal" data-id="{{ offer.id|unlocalize }}" role="button" style="cursor: pointer;">
-                    <small class="text-muted d-block fw-semibold" style="line-height: 1.2;">{{ offer.producer.short_profile_name }}</small>
+                    <small class="repanier-meta fw-semibold d-block" style="line-height: 1.2;">{{ offer.producer.short_profile_name }}</small>
                     {% if offer.department_for_customer %}
-                    <small class="text-muted d-block" style="line-height: 1.2;">{{ offer.department_for_customer.short_name_v2 }}</small>
+                    <small class="repanier-meta d-block" style="line-height: 1.2;">{{ offer.department_for_customer.short_name_v2 }}</small>
                     {% endif %}
 
                     <!-- Modes de production / Labels -->
@@ -51,13 +51,13 @@
                         <img class="rounded me-1" alt="{{ production_mode }}"
                         title="{{ production_mode }}" src="{{ MEDIA_URL }}{{ production_mode.picture2 }}" height="16" width="16"/>
                         {% else %}
-                        <small class="text-muted">{{ production_mode }}{% if not forloop.last %} - {% endif %}</small>
+                        <small class="repanier-meta">{{ production_mode }}{% if not forloop.last %} - {% endif %}</small>
                         {% endif %}
                         {% if forloop.last %}</div>{% endif %}
                     {% endfor %}
 
                     {% if REPANIER_USE_DEPOSITS and offer.unit_deposit != 0 %}
-                    <small class="text-muted d-block" style="font-size: 0.75rem;">♻ {{ offer.unit_deposit }}</small>
+                    <small class="repanier-meta d-block" style="font-size: 0.75rem;">♻ {{ offer.unit_deposit }}</small>
                     {% endif %}
                 </div>
             </div>

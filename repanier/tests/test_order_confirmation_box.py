@@ -104,7 +104,7 @@ class ConfirmationBoxWithoutForcedConfirmationTest(
     def test_basket_without_purchase_disables_the_confirm_button(self):
         customer_invoice, permanence = self.build_fixture(with_purchase=False)
         fragment = self._confirmation_box(customer_invoice, permanence, True)
-        self.assertIn('class="btn btn-info disabled"', fragment)
+        self.assertIn('class="btn btn-success btn-lg disabled"', fragment)
 
 
 @MUST_CONFIRM
@@ -117,7 +117,9 @@ class ConfirmationBoxWithForcedConfirmationTest(ConfirmationBoxFixtureMixin, Tes
         with translation.override("en"):
             order_url = permanence.get_order_url()
         self.assertIn(
-            'href="{url}?is_basket=yes" class="btn btn-info"'.format(url=order_url),
+            'href="{url}?is_basket=yes" class="btn btn-success btn-lg"'.format(
+                url=order_url
+            ),
             fragment,
         )
         self.assertIn("➜ Go to the confirmation step of my order.", fragment)
@@ -139,7 +141,7 @@ class ConfirmationBoxWithForcedConfirmationTest(ConfirmationBoxFixtureMixin, Tes
         customer_invoice.status = SaleStatus.WAIT_FOR_CLOSED
         customer_invoice.save()
         fragment = self._confirmation_box(customer_invoice, permanence, False)
-        self.assertIn('class="btn btn-info disabled"', fragment)
+        self.assertIn('class="btn btn-success btn-lg disabled"', fragment)
 
     def test_order_already_confirmed_shows_the_email_notice_only_once(self):
         customer_invoice, permanence = self.build_fixture(order_confirm_send=True)
