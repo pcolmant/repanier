@@ -32,7 +32,14 @@
                 <span class="text-danger">{% translate "⚠ Unconfirmed orders will be cancelled." %}</span><br>
             {% endif %}
             {% if reservation_deadline_iso %}
-                <div class="small{% if has_confirmed_floor %} mt-1{% endif %}" role="timer">
+                <div class="small{% if has_confirmed_floor %} mt-1{% endif %}" role="timer"
+                     data-reservation-extended="{% if reservation_extended %}1{% endif %}"
+                     data-reservation-popup-title="{% translate 'Your basket is about to be cancelled' %}"
+                     data-reservation-extend-text="{% translate 'Your unconfirmed basket will be cancelled in ten minutes. Do you want to extend it by one hour?' %}"
+                     data-reservation-final-text="{% translate 'Your unconfirmed basket will be cancelled in ten minutes. It can no longer be extended.' %}"
+                     data-reservation-extend-label="{% translate 'Extend by one hour' %}"
+                     data-reservation-later-label="{% translate 'Later' %}"
+                     data-reservation-ok-label="{% translate 'Close' %}">
                     {% if has_confirmed_floor %}
                         {% translate "Your changes are not confirmed: they will be cancelled in" %}
                         <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}"></span>

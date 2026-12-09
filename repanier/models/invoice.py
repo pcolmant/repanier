@@ -475,14 +475,12 @@ class CustomerInvoice(Invoice):
                 and settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
             ):
                 if self.reservation_expires_at is None and self.has_purchase:
-                    # Invoice from before the countdown existed: start
-                    # its countdown now.
-                    from repanier.tools import refresh_reservation_deadline
+                    # Invoice from before the countdown existed: arm it
+                    # now (the start rule: only when none is running).
+                    from repanier.tools import start_reservation_deadline
 
-                    refresh_reservation_deadline(self.id)
-                    self.refresh_from_db(
-                        fields=["reservation_expires_at"]
-                    )
+                    start_reservation_deadline(self.id)
+                    self.refresh_from_db(fields=["reservation_expires_at"])
                 if self.reservation_expires_at is not None:
                     reservation_deadline_iso = self.reservation_expires_at.isoformat()
                     reservation_url = "{}?pe={}&ba={}".format(
@@ -527,6 +525,7 @@ class CustomerInvoice(Invoice):
                     "has_confirmed_floor": has_confirmed_floor,
                     "may_extend_reservation": may_extend_reservation,
                     "reservation_extend_url": reservation_extend_url,
+                    "reservation_extended": self.reservation_extended_at is not None,
                     "warning_unconfirmed_orders": bool(
                         settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
                         and not self.is_order_confirm_send
@@ -650,8 +649,10 @@ class CustomerInvoice(Invoice):
             self.order_confirmed_by = actor
             self.order_seal = new_seal
             self._record_confirmation()
-        # The whole basket is confirmed: no reservation countdown.
-        self.reservation_expires_at = None
+        # The whole basket is confirmed: the countdown is hidden. Its
+        # deadline keeps running in the background — a later
+        # modification (which cancels the confirmation) resurfaces the
+        # same window instead of granting a fresh hour.
 
     def _record_confirmation(self):
         """Append the confirmation to the journal (never updated nor
@@ -772,10 +773,11 @@ class CustomerInvoice(Invoice):
             # Change of confirmation status. The seal and its timestamp
             # are kept: they remain the reference of the last member
             # confirmation, i.e. of the confirmed floor. The previously
-            # confirmed quantities keep reserving the stock; the
-            # unconfirmed delta gets its own countdown.
+            # confirmed quantities keep reserving the stock. The
+            # reservation deadline is left untouched: it keeps running
+            # (a fresh one is only armed if none ever was), the window
+            # is never pushed by a modification.
             self.is_order_confirm_send = False
-            self.reservation_expires_at = timezone.now() + ORDER_CONFIRMATION_GRACE
             return True
         else:
             # No change of confirmation status

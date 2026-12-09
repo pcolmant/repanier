@@ -79,20 +79,34 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         )
         invoice.refresh_from_db()
 
-    def test_a_modification_arms_the_countdown(self):
+    def test_the_countdown_starts_at_the_first_purchase_and_never_moves(self):
+        # The first purchase arms the single window: one hour from now.
         self._order(self.customer, D("2"))
+        invoice = self._invoice(self.customer)
+        deadline = invoice.reservation_expires_at
+        self.assertIsNotNone(deadline)
+        # A later modification never pushes the deadline.
+        self._order(self.customer, D("3"))
+        self.assertEqual(
+            self._invoice(self.customer).reservation_expires_at, deadline
+        )
+        # The confirmation hides the countdown; its deadline keeps
+        # running in the background.
         invoice = self._invoice(self.customer)
         invoice.confirm_order()
         invoice.save()
-        self.assertIsNone(invoice.reservation_expires_at)
-        # The member modifies: the confirmation is cancelled and the
-        # countdown is armed for the unconfirmed delta.
+        self.assertEqual(
+            self._invoice(self.customer).reservation_expires_at, deadline
+        )
+        # A later modification cancels the confirmation and resurfaces
+        # the same window: no fresh hour is granted.
         self._order(self.customer, D("5"))
         invoice = self._invoice(self.customer)
         invoice.cancel_confirm_order()
         invoice.save()
         invoice.refresh_from_db()
-        self.assertIsNotNone(invoice.reservation_expires_at)
+        self.assertEqual(invoice.reservation_expires_at, deadline)
+        self.assertFalse(invoice.is_order_confirm_send)
         self.assertEqual(invoice.order_confirmed_by, OrderConfirmedBy.MEMBER)
 
     def test_an_expired_delta_reverts_to_the_floor_and_is_restored(self):

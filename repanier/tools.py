@@ -384,12 +384,17 @@ def get_request_expired_reservations(request, permanence_id, customer_id):
     return entry
 
 
-def refresh_reservation_deadline(customer_invoice_id):
-    """A member modification restarts the reservation countdown."""
+def start_reservation_deadline(customer_invoice_id):
+    """Arm the reservation countdown once: at the first purchase. Later
+    modifications never push the deadline — the member owns a single
+    window (the grace, plus its one-shot extension) from the first
+    basket line to the confirmation."""
     from repanier.models.invoice import CustomerInvoice
 
     CustomerInvoice.objects.filter(
-        id=customer_invoice_id, is_order_confirm_send=False
+        id=customer_invoice_id,
+        is_order_confirm_send=False,
+        reservation_expires_at__isnull=True,
     ).update(reservation_expires_at=timezone.now() + const.ORDER_CONFIRMATION_GRACE)
 
 
@@ -497,9 +502,9 @@ def create_or_update_one_purchase(
                     status=status,
                     comment=comment,
                 )
-            # A member modification restarts the reservation countdown
-            # of the unconfirmed part.
-            refresh_reservation_deadline(customer_invoice_id)
+            # Arm the countdown once, at the first purchase of the
+            # basket; later modifications never push the deadline.
+            start_reservation_deadline(customer_invoice_id)
             return purchase, True
         else:
             return purchase, False
