@@ -1,4 +1,5 @@
 import configparser
+import datetime
 import os
 
 from django.utils.translation import get_language_info
@@ -147,6 +148,16 @@ REPANIER_SETTINGS_BREVO_WEBHOOK_TOKEN = config.get(
 
 REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER = config.getboolean(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER", fallback=False
+)
+# The grace of the unconfirmed-order reservation, in minutes. Default:
+# one hour. A test site may shorten it (e.g. 12) not to wait an hour
+# while exercising the countdown and its popups.
+REPANIER_ORDER_CONFIRMATION_GRACE = datetime.timedelta(
+    minutes=config.getint(
+        "REPANIER_SETTINGS",
+        "REPANIER_SETTINGS_ORDER_CONFIRMATION_GRACE",
+        fallback=60,
+    )
 )
 REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO = config.get(
     "REPANIER_SETTINGS",

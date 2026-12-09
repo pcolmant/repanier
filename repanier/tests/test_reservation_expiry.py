@@ -13,7 +13,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from repanier.const import OrderConfirmedBy, SaleStatus
+from repanier.const import ORDER_CONFIRMATION_GRACE, OrderConfirmedBy, SaleStatus
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
@@ -226,7 +226,7 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         invoice.refresh_from_db()
         self.assertEqual(
-            invoice.reservation_expires_at, deadline + datetime.timedelta(hours=1)
+            invoice.reservation_expires_at, deadline + ORDER_CONFIRMATION_GRACE
         )
         self.assertIsNotNone(invoice.reservation_extended_at)
         # Once used: never again, even through a new call.

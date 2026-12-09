@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:18+0100\n"
+"POT-Creation-Date: 2026-12-09 14:35+0100\n"
 "PO-Revision-Date: 2026-12-04 11:24+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
@@ -372,8 +372,8 @@ msgstr "Betriebsmodus & schrittweise Funktionen"
 msgid "Orders and participation"
 msgstr "Bestellungen und Teilnahme"
 
-#: admin/configuration.py:112 const.py:136 const.py:148 const.py:235
-#: const.py:245 models/configuration.py:125 models/producer.py:161
+#: admin/configuration.py:112 const.py:141 const.py:153 const.py:240
+#: const.py:250 models/configuration.py:125 models/producer.py:161
 msgid "Membership fee"
 msgstr "Mitgliedsbeitrag"
 
@@ -427,7 +427,7 @@ msgstr "Buchhaltung"
 msgid "Export the list of products purchased in {}"
 msgstr "Die Liste der bei {} gekauften Produkte exportieren"
 
-#: admin/customer.py:374 const.py:87 models/poll.py:88
+#: admin/customer.py:374 const.py:92 models/poll.py:88
 #: templates/repanier/admin/accounting_exports.html:171
 #: templates/repanier/admin/accounting_exports.html:211
 #: templates/repanier/admin/closing_adjust_deposit_partial.html:19
@@ -1576,110 +1576,110 @@ msgstr "Dateien"
 msgid "Help"
 msgstr "Hilfe"
 
-#: const.py:72
+#: const.py:77
 msgid "Scheduled"
 msgstr "Geplant"
 
-#: const.py:73
+#: const.py:78
 msgid "Being opened"
 msgstr "Wird geöffnet"
 
-#: const.py:74
+#: const.py:79
 msgid "Orders opened"
 msgstr "Bestellungen geöffnet"
 
-#: const.py:75
+#: const.py:80
 msgid "Being closed (step1)"
 msgstr "Wird geschlossen (Schritt 1)"
 
-#: const.py:76
+#: const.py:81
 msgid "Being closed (step 2)"
 msgstr "Wird geschlossen (Schritt 2)"
 
-#: const.py:77
+#: const.py:82
 msgid "Being closed (step 3)"
 msgstr "Wird geschlossen (Schritt 3)"
 
-#: const.py:78 models/deliveryboard.py:79
+#: const.py:83 models/deliveryboard.py:79
 msgid "Orders closed"
 msgstr "Bestellungen geschlossen"
 
-#: const.py:79
+#: const.py:84
 msgid "Being booked"
 msgstr "Wird gebucht"
 
-#: const.py:80
+#: const.py:85
 msgid "Being cancelled"
 msgstr "Wird storniert"
 
-#: const.py:81 xlsx/xlsx_accounting_exports.py:307
+#: const.py:86 xlsx/xlsx_accounting_exports.py:307
 msgid "Booked"
 msgstr "Gebucht"
 
-#: const.py:82 templates/repanier/customer_history_form.html:140
+#: const.py:87 templates/repanier/customer_history_form.html:140
 msgid "Archived"
 msgstr "Archiviert"
 
-#: const.py:83
+#: const.py:88
 msgid "Cancelled"
 msgstr "Storniert"
 
-#: const.py:88
+#: const.py:93
 msgid "Staff"
 msgstr "Verantwortlicher"
 
-#: const.py:92 templates/repanier/admin/closing_zero_invoiced_block.html:12
+#: const.py:97 templates/repanier/admin/closing_zero_invoiced_block.html:12
 #: xlsx/xlsx_accounting_exports.py:214
 msgid "Ordered"
 msgstr "Bestellt"
 
-#: const.py:93 xlsx/xlsx_accounting_exports.py:215
+#: const.py:98 xlsx/xlsx_accounting_exports.py:215
 #: xlsx/xlsx_invoice_bank.py:75 xlsx/xlsx_invoice_bank.py:130
 #: xlsx/xlsx_order_customer.py:491
 msgid "Prepared"
 msgstr "Vorbereitet"
 
-#: const.py:94
+#: const.py:99
 msgid "Handed to group"
 msgstr "An die Gruppe übergeben"
 
-#: const.py:95
+#: const.py:100
 msgid "Validated"
 msgstr "Validiert"
 
-#: const.py:99
+#: const.py:104
 msgid "Normal"
 msgstr "Normal"
 
-#: const.py:100 templates/repanier/preparation/preparation_page.html:88
+#: const.py:105 templates/repanier/preparation/preparation_page.html:88
 msgid "Substitution"
 msgstr "Ersetzung"
 
-#: const.py:101 templates/repanier/preparation/preparation_page.html:113
+#: const.py:106 templates/repanier/preparation/preparation_page.html:113
 msgid "Express request"
 msgstr "Express-Anfrage"
 
-#: const.py:102
+#: const.py:107
 msgid "Accounting adjustment"
 msgstr "Buchhalterische Anpassung"
 
-#: const.py:106
+#: const.py:111
 msgid "Freezer"
 msgstr "Gefrierschrank"
 
-#: const.py:107
+#: const.py:112
 msgid "Fridge"
 msgstr "Kühlschrank"
 
-#: const.py:108
+#: const.py:113
 msgid "Loose, out of the basket"
 msgstr "Lose, außerhalb des Korbs"
 
-#: const.py:109
+#: const.py:114
 msgid "Into the basket"
 msgstr "In den Korb"
 
-#: const.py:121
+#: const.py:126
 msgid ""
 "Sold by the piece without further details (not recommended if the weight or "
 "the litre is available): bouquet of thyme, ..."
@@ -1687,7 +1687,7 @@ msgstr ""
 "Stückweise verkauft ohne nähere Angaben (nicht empfohlen, wenn Gewicht oder "
 "Litervolumen verfügbar sind): Thymiansträußchen, ..."
 
-#: const.py:124
+#: const.py:129
 msgid ""
 "Sold packaged in pack / bag / ravier / ...: 250 gr. of butter, bag of 5 kg "
 "of potatoes, lasagne of 200 gr., ..."
@@ -1695,11 +1695,11 @@ msgstr ""
 "Verpackt verkauft in Packung/Beutel/Schälchen/...: 250 g Butter, 5-kg-Sack "
 "Kartoffeln, 200-g-Lasagne, ..."
 
-#: const.py:126
+#: const.py:131
 msgid "Sold packaged in box of 3 ℓ, bottle of 75 cℓ, ..."
 msgstr "Verpackt verkauft im Bag-in-Box von 3 ℓ, Flasche von 75 cl, ..."
 
-#: const.py:128
+#: const.py:133
 msgid ""
 "Sold packaged in packs without weight or volume: 6 eggs, 12 coffee pads, 6 "
 "praline ballotin, ..."
@@ -1707,13 +1707,13 @@ msgstr ""
 "In Packungen ohne Gewichts- oder Volumenangabe verkauft: 6 Eier, 12 "
 "Kaffeepads, Schachtel mit 6 Pralinen, ..."
 
-#: const.py:130
+#: const.py:135
 msgid "Sold by weight (in kg): bulk vegetables, cheeses / meat cut, ..."
 msgstr ""
 "Nach Gewicht verkauft (in kg): loses Gemüse, angeschnittener Käse / "
 "zerlegtes Fleisch, ..."
 
-#: const.py:132
+#: const.py:137
 msgid ""
 "Sold by the piece, charged according to the actual weight: hamburgers, "
 "pumpkins, ..."
@@ -1721,43 +1721,43 @@ msgstr ""
 "Stückweise verkauft, nach dem tatsächlichen Gewicht abgerechnet: Hamburger, "
 "Kürbisse, ..."
 
-#: const.py:134
+#: const.py:139
 msgid "Sold in volume (in ℓ): non-conditioned liquids"
 msgstr "Nach Volumen verkauft (in ℓ): unverpackte Flüssigkeiten"
 
-#: const.py:135
+#: const.py:140
 msgid "Deposit taken back at the permanence"
 msgstr "Pfand bei der Verteilung zurückgenommen"
 
-#: const.py:140
+#: const.py:145
 msgid "Piece"
 msgstr "Stück"
 
-#: const.py:141
+#: const.py:146
 msgid "Piece, fixed weight"
 msgstr "Stück, festes Gewicht"
 
-#: const.py:142
+#: const.py:147
 msgid "Piece, fixed volume"
 msgstr "Stück, festes Volumen"
 
-#: const.py:143
+#: const.py:148
 msgid "Pack / lot"
 msgstr "Packung / Los"
 
-#: const.py:144
+#: const.py:149
 msgid "Per kg"
 msgstr "Pro kg"
 
-#: const.py:145
+#: const.py:150
 msgid "Piece per kg"
 msgstr "Stück pro kg"
 
-#: const.py:146
+#: const.py:151
 msgid "Per litre"
 msgstr "Pro Liter"
 
-#: const.py:147 models/invoice.py:74 models/item.py:90 models/purchase.py:159
+#: const.py:152 models/invoice.py:74 models/item.py:90 models/purchase.py:159
 #: models/purchase.py:240
 #: templates/repanier/admin/closing_adjust_offer_partial.html:32
 #: templates/repanier/customer_invoice_form.html:124
@@ -1770,46 +1770,46 @@ msgstr "Pro Liter"
 msgid "Deposit"
 msgstr "Pfand"
 
-#: const.py:234
+#: const.py:239
 msgid "This is not the latest total"
 msgstr "Dies ist nicht der letzte Saldo"
 
-#: const.py:236 const.py:246
+#: const.py:241 const.py:251
 msgid "Compensation"
 msgstr "Ausgleich"
 
-#: const.py:237 const.py:247
+#: const.py:242 const.py:252
 msgid "Profit"
 msgstr "Gewinn"
 
-#: const.py:238 const.py:248
+#: const.py:243 const.py:253
 msgid "Tax"
 msgstr "Steuer"
 
-#: const.py:239 const.py:249
+#: const.py:244 const.py:254
 msgid "Calculated invoice"
 msgstr "Berechnete Rechnung"
 
-#: const.py:240
+#: const.py:245
 msgid "This is the latest bank total."
 msgstr "Dies ist der letzte Saldo."
 
-#: const.py:244
+#: const.py:249
 msgid "Not latest total"
 msgstr "Nicht letzter Gesamtbetrag"
 
-#: const.py:250
+#: const.py:255
 msgid "Latest total"
 msgstr "Letzter Gesamtbetrag"
 
-#: const.py:255
+#: const.py:260
 msgid ""
 "Regular bank movement or former total no longer marked as the latest total."
 msgstr ""
 "Normale Bankbewegung oder früherer Gesamtbetrag, der nicht mehr als letzter "
 "Gesamtbetrag markiert ist."
 
-#: const.py:258
+#: const.py:263
 msgid ""
 "Accounting movement related to a membership fee. Included in invoice "
 "cancellation movements."
@@ -1817,14 +1817,14 @@ msgstr ""
 "Buchhalterische Bewegung im Zusammenhang mit einem Mitgliedsbeitrag. In "
 "Rechnungsstornobewegungen enthalten."
 
-#: const.py:261
+#: const.py:266
 msgid ""
 "Accounting compensation movement. Included in invoice cancellation "
 "movements."
 msgstr ""
 "Buchhalterische Ausgleichsbewegung. In Rechnungsstornobewegungen enthalten."
 
-#: const.py:264
+#: const.py:269
 msgid ""
 "Generated accounting profit movement. Displayed in italics and included in "
 "losses/profits filters and invoice cancellation movements."
@@ -1832,7 +1832,7 @@ msgstr ""
 "Erzeugte buchhalterische Gewinnbewegung. Kursiv angezeigt und in "
 "Gewinn/Verlust-Filtern sowie Rechnungsstornobewegungen enthalten."
 
-#: const.py:267
+#: const.py:272
 msgid ""
 "Generated tax movement. Displayed in italics and included in losses/profits "
 "filters and invoice cancellation movements."
@@ -1840,7 +1840,7 @@ msgstr ""
 "Erzeugte Steuerbewegung. Kursiv angezeigt und in Gewinn/Verlust-Filtern "
 "sowie Rechnungsstornobewegungen enthalten."
 
-#: const.py:270
+#: const.py:275
 msgid ""
 "Calculated invoice movement generated during invoicing/closing. Included in "
 "invoice cancellation movements."
@@ -1848,7 +1848,7 @@ msgstr ""
 "Berechnete Rechnungsbewegung, die bei Abrechnung/Abschluss erzeugt wird. In "
 "Rechnungsstornobewegungen enthalten."
 
-#: const.py:273
+#: const.py:278
 msgid ""
 "Latest bank total anchor. Used as the reference total; new movement dates "
 "must be on or after this total date."
@@ -1856,31 +1856,31 @@ msgstr ""
 "Anker des letzten Bankgesamtbetrags. Wird als Referenzgesamtbetrag "
 "verwendet; Daten neuer Bewegungen müssen an oder nach diesem Datum liegen."
 
-#: const.py:278 const.py:287
+#: const.py:283 const.py:292
 msgid "Customer payment"
 msgstr "Zahlung Mitglied"
 
-#: const.py:279 const.py:288
+#: const.py:284 const.py:293
 msgid "Customer refund"
 msgstr "Erstattung Mitglied"
 
-#: const.py:280 const.py:289
+#: const.py:285 const.py:294
 msgid "Producer waiver"
 msgstr "Produzentenverzicht"
 
-#: const.py:281 const.py:290
+#: const.py:286 const.py:295
 msgid "Producer payment"
 msgstr "Zahlung Produzent"
 
-#: const.py:282 const.py:291
+#: const.py:287 const.py:296
 msgid "Group expense"
 msgstr "Gruppenausgabe"
 
-#: const.py:283 const.py:292
+#: const.py:288 const.py:297
 msgid "Group income"
 msgstr "Gruppeneinnahme"
 
-#: const.py:297
+#: const.py:302
 msgid ""
 "Manual movement: payment received from a customer. Requires a customer and "
 "cash-in only."
@@ -1888,7 +1888,7 @@ msgstr ""
 "Manuelle Bewegung: Zahlung von einem Mitglied erhalten. Erfordert ein "
 "Mitglied und nur Einzahlung."
 
-#: const.py:300
+#: const.py:305
 msgid ""
 "Manual movement: refund or payment returned to a customer. Requires a "
 "customer and cash-out only."
@@ -1896,7 +1896,7 @@ msgstr ""
 "Manuelle Bewegung: Erstattung oder an ein Mitglied zurückgezahlte Zahlung. "
 "Erfordert ein Mitglied und nur Auszahlung."
 
-#: const.py:303
+#: const.py:308
 msgid ""
 "Manual movement: producer waiver. Requires a producer; cash-out is normal, "
 "cash-in is unusual and must be confirmed."
@@ -1905,7 +1905,7 @@ msgstr ""
 "Auszahlung ist normal, Einzahlung ist ungewöhnlich und muss bestätigt "
 "werden."
 
-#: const.py:306
+#: const.py:311
 msgid ""
 "Manual movement: payment or regularization to/from a producer. Requires a "
 "producer; cash-out is normal, cash-in is unusual and must be confirmed."
@@ -1914,7 +1914,7 @@ msgstr ""
 "Erfordert einen Produzenten; Auszahlung ist normal, Einzahlung ist "
 "ungewöhnlich und muss bestätigt werden."
 
-#: const.py:309
+#: const.py:314
 msgid ""
 "Manual movement: group expense. No customer/producer, cash-out only, no "
 "business invoice."
@@ -1922,7 +1922,7 @@ msgstr ""
 "Manuelle Bewegung: Gruppenausgabe. Kein Mitglied/Produzent, nur Auszahlung, "
 "keine Geschäftsrechnung."
 
-#: const.py:312
+#: const.py:317
 msgid ""
 "Manual movement: group income. No customer/producer, cash-in only, no "
 "business invoice."
@@ -1930,7 +1930,7 @@ msgstr ""
 "Manuelle Bewegung: Gruppeneinnahme. Kein Mitglied/Produzent, nur Einzahlung,"
 " keine Geschäftsrechnung."
 
-#: const.py:317 models/emaillog.py:41 models/order_confirmation.py:29
+#: const.py:322 models/emaillog.py:41 models/order_confirmation.py:29
 #: models/producer_download.py:14 models/purchase.py:245
 #: templates/repanier/admin/accounting_exports.html:157
 #: templates/repanier/admin/accounting_exports.html:197
@@ -1948,50 +1948,50 @@ msgstr ""
 msgid "Permanence"
 msgstr "Verteilung"
 
-#: const.py:318
+#: const.py:323
 msgid "Closure"
 msgstr "Abschluss"
 
-#: const.py:319 templates/repanier/admin/confirm_invoice.html:69
+#: const.py:324 templates/repanier/admin/confirm_invoice.html:69
 msgid "Delivery"
 msgstr "Lieferung"
 
-#: const.py:320 email/email_order.py:37 models/poll.py:66
+#: const.py:325 email/email_order.py:37 models/poll.py:66
 #: views/btn_confirm_order_ajax.py:49 views/permanence_exports_view.py:126
 msgid "Order"
 msgstr "Bestellung"
 
-#: const.py:321
+#: const.py:326
 msgid "Opening"
 msgstr "Angebot"
 
-#: const.py:322
+#: const.py:327
 msgid "Distribution"
 msgstr "Ausgabe"
 
-#: const.py:337
+#: const.py:342
 msgid "Offer opening"
 msgstr "Angebotsbeginn"
 
-#: const.py:338
+#: const.py:343
 msgid "Order reminder"
 msgstr "Bestellerinnerung"
 
-#: const.py:339 models/order_confirmation.py:50
+#: const.py:344 models/order_confirmation.py:50
 #: views/download_order_confirmation.py:49
 #: views/download_order_confirmation.py:93 xlsx/xlsx_order_confirmation.py:25
 msgid "Order confirmation"
 msgstr "Bestellbestätigung"
 
-#: const.py:340 email/email_offer.py:265
+#: const.py:345 email/email_offer.py:265
 msgid "Order closing"
 msgstr "Bestellschluss"
 
-#: const.py:341
+#: const.py:346
 msgid "Invoice / balance"
 msgstr "Rechnung / Saldo"
 
-#: const.py:342 templates/repanier/registration/login.html:89
+#: const.py:347 templates/repanier/registration/login.html:89
 #: templates/repanier/registration/passport_login.html:52
 #: templates/repanier/registration/password_reset_done.html:2
 #: templates/repanier/registration/password_reset_done.html:10
@@ -2000,51 +2000,51 @@ msgstr "Rechnung / Saldo"
 msgid "Password reset"
 msgstr "Neues Passwort"
 
-#: const.py:343
+#: const.py:348
 msgid "Account locked"
 msgstr "Konto gesperrt"
 
-#: const.py:344
+#: const.py:349
 msgid "Admin notification"
 msgstr "Administrationsbenachrichtigung"
 
-#: const.py:345
+#: const.py:350
 msgid "Other"
 msgstr "Sonstiges"
 
-#: const.py:349
+#: const.py:354
 msgid "Sent"
 msgstr "Gesendet"
 
-#: const.py:350
+#: const.py:355
 msgid "Send error"
 msgstr "Sendefehler"
 
-#: const.py:351 templates/repanier/admin/closing_zero_invoiced_block.html:28
+#: const.py:356 templates/repanier/admin/closing_zero_invoiced_block.html:28
 msgid "Delivered"
 msgstr "Zugestellt"
 
-#: const.py:352
+#: const.py:357
 msgid "Opened"
 msgstr "Geöffnet"
 
-#: const.py:353
+#: const.py:358
 msgid "Soft bounce"
 msgstr "Soft Bounce"
 
-#: const.py:354
+#: const.py:359
 msgid "Hard bounce"
 msgstr "Hard Bounce"
 
-#: const.py:355
+#: const.py:360
 msgid "Blocked"
 msgstr "Blockiert"
 
-#: const.py:356
+#: const.py:361
 msgid "Spam"
 msgstr "Spam"
 
-#: const.py:360
+#: const.py:365
 msgid ""
 "Buying group with shared cash / bank account (member balances & producer "
 "payments)"
@@ -2052,14 +2052,14 @@ msgstr ""
 "Einkaufsgemeinschaft mit gemeinsamer Kasse / Bankkonto (Mitgliederguthaben &"
 " Zahlungen an Erzeuger)"
 
-#: const.py:363
+#: const.py:368
 msgid ""
 "Direct-selling producer (no central cash account, payment collected by "
 "producer)"
 msgstr ""
 "Direktvermarkter (keine zentrale Kasse, Zahlungseinzug durch den Erzeuger)"
 
-#: const.py:366
+#: const.py:371
 msgid "Simple orders without accounting tracking"
 msgstr "Einfache Bestellungen ohne Buchhaltungsnachverfolgung"
 
@@ -5490,17 +5490,16 @@ msgstr "Ihr Warenkorb wird in Kürze annulliert"
 
 #: templates/repanier/order_confirmation_box.html:38
 #| msgid ""
-#| "Your unconfirmed basket will be cancelled and the stock released in"
+#| "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
+#| "extend it by one hour?"
 msgid ""
 "Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
-"extend it by one hour?"
+"extend it?"
 msgstr ""
 "Ihr unbestätigter Warenkorb wird in zehn Minuten annulliert. Möchten Sie ihn"
-" um eine Stunde verlängern?"
+" verlängern?"
 
 #: templates/repanier/order_confirmation_box.html:39
-#| msgid ""
-#| "Your unconfirmed basket will be cancelled and the stock released in"
 msgid ""
 "Your unconfirmed basket will be cancelled in ten minutes. It can no longer "
 "be extended."
@@ -5510,8 +5509,8 @@ msgstr ""
 
 #: templates/repanier/order_confirmation_box.html:40
 #: templates/repanier/order_confirmation_box.html:53
-msgid "Extend by one hour"
-msgstr "Um eine Stunde verlängern"
+msgid "Extend"
+msgstr "Verlängern"
 
 #: templates/repanier/order_confirmation_box.html:41
 msgid "Later"
