@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 08:37+0100\n"
+"POT-Creation-Date: 2026-12-09 08:53+0100\n"
 "PO-Revision-Date: 2026-12-05 23:57+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
@@ -635,7 +635,7 @@ msgstr "Montant réclamé par les producteurs"
 #: admin/group.py:160 admin/group.py:161
 #: templates/repanier/admin/closing_adjust_oob.html:9
 #: templates/repanier/admin/confirm_invoice.html:215
-#: templates/repanier/dashboard.html:108 templates/repanier/who_is_who.html:28
+#: templates/repanier/dashboard.html:112 templates/repanier/who_is_who.html:28
 msgid "Members"
 msgstr "Membres"
 
@@ -1871,7 +1871,7 @@ msgstr ""
 #: models/purchase.py:245 templates/repanier/admin/accounting_exports.html:157
 #: templates/repanier/admin/accounting_exports.html:197
 #: templates/repanier/admin/accounting_exports.html:211
-#: templates/repanier/dashboard.html:69 views/accounting_exports_view.py:205
+#: templates/repanier/dashboard.html:73 views/accounting_exports_view.py:205
 #: views/accounting_exports_view.py:556 views/accounting_exports_view.py:567
 #: views/accounting_exports_view.py:584 views/accounting_exports_view.py:595
 #: views/accounting_exports_view.py:619 views/accounting_exports_view.py:649
@@ -4424,22 +4424,22 @@ msgstr ""
 "avant d’agir."
 
 #: templates/repanier/_group_status_block.html:30
-#: templates/repanier/_group_status_block.html:33 views/dashboard_view.py:416
+#: templates/repanier/_group_status_block.html:33 views/dashboard_view.py:449
 msgid "Last bank total recorded in Repanier."
 msgstr "Dernier total bancaire enregistré dans Repanier."
 
-#: templates/repanier/_group_status_block.html:31 views/dashboard_view.py:413
+#: templates/repanier/_group_status_block.html:31 views/dashboard_view.py:446
 msgid "Bank balance (anchor)"
 msgstr "Solde bancaire (ancre)"
 
 #: templates/repanier/_group_status_block.html:36
-#: templates/repanier/_group_status_block.html:39 views/dashboard_view.py:425
+#: templates/repanier/_group_status_block.html:39 views/dashboard_view.py:458
 msgid "Estimated group amount minus customer purchases not yet invoiced."
 msgstr ""
 "Montant groupe estimé moins les achats consommateurs en attente de "
 "facturation."
 
-#: templates/repanier/_group_status_block.html:37 views/dashboard_view.py:422
+#: templates/repanier/_group_status_block.html:37 views/dashboard_view.py:455
 msgid "Projection after invoicing (cautious)"
 msgstr "Projection après facturation (prudence)"
 
@@ -5130,11 +5130,11 @@ msgstr "Achats par d'autres membres"
 msgid "Previous balance on"
 msgstr "Solde précédent au"
 
-#: templates/repanier/dashboard.html:43 views/dashboard_view.py:555
+#: templates/repanier/dashboard.html:47 views/dashboard_view.py:588
 msgid "Coordinator dashboard"
 msgstr "Tableau de bord coordinateur"
 
-#: templates/repanier/dashboard.html:44
+#: templates/repanier/dashboard.html:48
 msgid ""
 "A quick overview of financial, member and group dynamics alerts. Each card "
 "links to a targeted list or action."
@@ -5142,35 +5142,35 @@ msgstr ""
 "Un aperçu rapide des alertes financières, des membres et de la dynamique du "
 "groupe. Chaque carte renvoie vers une liste ciblée ou une action."
 
-#: templates/repanier/dashboard.html:47
+#: templates/repanier/dashboard.html:51
 msgid "Priority alerts"
 msgstr "Alertes prioritaires"
 
-#: templates/repanier/dashboard.html:58
+#: templates/repanier/dashboard.html:62
 msgid "No priority alerts detected."
 msgstr "Aucune alerte prioritaire détectée."
 
-#: templates/repanier/dashboard.html:65
+#: templates/repanier/dashboard.html:69
 msgid "Understaffed upcoming permanences"
 msgstr "Prochaines permanences sous-staffées"
 
-#: templates/repanier/dashboard.html:70
+#: templates/repanier/dashboard.html:74
 msgid "Task roles without assignee"
 msgstr "Rôles/tâches sans personne assignée"
 
-#: templates/repanier/dashboard.html:71
+#: templates/repanier/dashboard.html:75
 msgid "Action"
 msgstr "Action"
 
-#: templates/repanier/dashboard.html:83
+#: templates/repanier/dashboard.html:87
 msgid "Go to management screen"
 msgstr "Accéder à l'écran de gestion"
 
-#: templates/repanier/dashboard.html:92
+#: templates/repanier/dashboard.html:96
 msgid "Finances"
 msgstr "Finances"
 
-#: templates/repanier/dashboard.html:93
+#: templates/repanier/dashboard.html:97
 msgid ""
 "Visible to authorized accounting roles. Amounts and balances are indicators; "
 "verify details before taking action."
@@ -5178,30 +5178,43 @@ msgstr ""
 "Visible uniquement pour les rôles comptables autorisés. Les montants et "
 "soldes sont des indicateurs ; vérifiez le détail avant d'agir."
 
-#: templates/repanier/dashboard.html:121
+#: templates/repanier/dashboard.html:125
 msgid "Group dynamics"
 msgstr "Dynamique du groupe"
 
-#: templates/repanier/dashboard.html:135
+#: templates/repanier/dashboard.html:139
 msgid "Producer order downloads"
 msgstr "Téléchargements des commandes producteurs"
 
-#: templates/repanier/dashboard.html:136
+#: templates/repanier/dashboard.html:140
 msgid ""
 "First download of each producer order sheet, by weekday and time slot. A hot "
 "spot late in the day or on the weekend may mean the closing should be moved."
-msgstr "Premier téléchargement du document de commande de chaque producteur, par jour de la semaine et tranche horaire. Un pic en soirée ou le week-end peut signifier qu'il faut décaler la clôture."
+msgstr ""
+"Premier téléchargement du document de commande de chaque producteur, par "
+"jour de la semaine et tranche horaire. Un pic en soirée ou le week-end peut "
+"signifier qu'il faut décaler la clôture."
 
-#: templates/repanier/dashboard.html:143
-msgid "downloads"
-msgstr "téléchargements"
+#: templates/repanier/dashboard.html:151
+#, python-format
+msgid "%(counter)s download"
+msgid_plural "%(counter)s downloads"
+msgstr[0] "%(counter)s téléchargement"
+msgstr[1] "%(counter)s téléchargements"
 
-#: templates/repanier/dashboard.html:146
+#: templates/repanier/dashboard.html:156
+#, python-format
+msgid "and %(more)s more"
+msgstr "… et %(more)s autre(s)"
+
+#: templates/repanier/dashboard.html:164
 #, python-format
 msgid "%(total)s first download(s) recorded in the last %(days)s days."
-msgstr "%(total)s premier(s) téléchargement(s) enregistré(s) au cours des %(days)s derniers jours."
+msgstr ""
+"%(total)s premier(s) téléchargement(s) enregistré(s) au cours des %(days)s "
+"derniers jours."
 
-#: templates/repanier/dashboard.html:148
+#: templates/repanier/dashboard.html:166
 msgid "No download recorded yet."
 msgstr "Aucun téléchargement enregistré pour le moment."
 
@@ -6361,73 +6374,73 @@ msgstr "Rapport comptable"
 msgid "No customer associated with this invoice."
 msgstr "Pas de membre associé à cette facture."
 
-#: views/dashboard_view.py:252
+#: views/dashboard_view.py:285
 msgid "Active members"
 msgstr "Membres actifs"
 
-#: views/dashboard_view.py:254
+#: views/dashboard_view.py:287
 msgid ""
 "Active, non-anonymized customers excluding the buying group representative."
 msgstr ""
 "Clients actifs, non anonymisés, hors représentant du groupement d'achats."
 
-#: views/dashboard_view.py:259
+#: views/dashboard_view.py:292
 msgid "Never logged in"
 msgstr "Jamais connectés"
 
-#: views/dashboard_view.py:261
+#: views/dashboard_view.py:294
 msgid "Active members whose user account has never logged in."
 msgstr "Membres actifs dont le compte utilisateur ne s'est jamais connecté."
 
-#: views/dashboard_view.py:266
+#: views/dashboard_view.py:299
 msgid "No login in 90 days"
 msgstr "Pas de connexion depuis 90 jours"
 
-#: views/dashboard_view.py:268
+#: views/dashboard_view.py:301
 msgid "Active members whose last login is older than 90 days."
 msgstr "Membres actifs dont la dernière connexion remonte à plus de 90 jours."
 
-#: views/dashboard_view.py:273
+#: views/dashboard_view.py:306
 msgid "Invalid email / bounce"
 msgstr "Email invalide / rebond"
 
-#: views/dashboard_view.py:275
+#: views/dashboard_view.py:308
 msgid "Customers marked with an invalid email address."
 msgstr "Clients marqués avec une adresse email invalide."
 
-#: views/dashboard_view.py:280
+#: views/dashboard_view.py:313
 msgid "No recent order (60 days)"
 msgstr "Pas de commande récente (60 jours)"
 
-#: views/dashboard_view.py:282
+#: views/dashboard_view.py:315
 msgid ""
 "Active members who may order but have no confirmed order in the last 60 days."
 msgstr ""
 "Membres actifs autorisés à commander mais sans commande confirmée au cours "
 "des 60 derniers jours."
 
-#: views/dashboard_view.py:287
+#: views/dashboard_view.py:320
 msgid "Expired membership fee"
 msgstr "Cotisation expirée"
 
-#: views/dashboard_view.py:289
+#: views/dashboard_view.py:322
 msgid "Members whose membership fee validity date is in the past."
 msgstr "Membres dont la date de validité de cotisation est dépassée."
 
-#: views/dashboard_view.py:294 views/dashboard_view.py:533
+#: views/dashboard_view.py:327 views/dashboard_view.py:566
 msgid "Recent signups (30 days)"
 msgstr "Inscriptions récentes (30 jours)"
 
-#: views/dashboard_view.py:296
+#: views/dashboard_view.py:329
 msgid "Members whose user account was created in the last 30 days."
 msgstr ""
 "Membres dont le compte utilisateur a été créé au cours des 30 derniers jours."
 
-#: views/dashboard_view.py:401
+#: views/dashboard_view.py:434
 msgid "How to read these numbers"
 msgstr "Comment lire ces chiffres"
 
-#: views/dashboard_view.py:403
+#: views/dashboard_view.py:436
 #, fuzzy
 #| msgid ""
 #| "Take the snapshot at the same cut-off: after invoicing, when all bank "
@@ -6439,7 +6452,7 @@ msgstr ""
 "Prenez la photo à une même date de coupure : après la facturation, lorsque "
 "tous les mouvements bancaires jusque-là ont été encodés."
 
-#: views/dashboard_view.py:404
+#: views/dashboard_view.py:437
 #, fuzzy
 #| msgid ""
 #| "Bank balance (anchor): last recorded bank total at that cut-off date."
@@ -6448,7 +6461,7 @@ msgstr ""
 "Solde bancaire (ancre) : dernier total bancaire enregistré à cette date de "
 "coupure."
 
-#: views/dashboard_view.py:405
+#: views/dashboard_view.py:438
 #, fuzzy
 #| msgid ""
 #| "Members balance total: sum of all member balances (positive = the group "
@@ -6460,7 +6473,7 @@ msgstr ""
 "Total des soldes membres : somme des soldes de tous les membres (positif = "
 "le groupe doit au membre ; négatif = le membre doit au groupe)."
 
-#: views/dashboard_view.py:406
+#: views/dashboard_view.py:439
 #, fuzzy
 #| msgid ""
 #| "Estimated group amount = bank balance (anchor) - members balance total. "
@@ -6475,7 +6488,7 @@ msgstr ""
 "C’est la convention de référence du groupe, valable si la même règle de "
 "coupure est appliquée de façon constante."
 
-#: views/dashboard_view.py:407
+#: views/dashboard_view.py:440
 #, fuzzy
 #| msgid ""
 #| "Purchases not yet invoiced are pending/future and are not included in "
@@ -6486,61 +6499,61 @@ msgstr ""
 "Les achats non encore facturés sont en attente / à venir et ne sont pas "
 "inclus dans cette photo."
 
-#: views/dashboard_view.py:431 views/dashboard_view.py:471
+#: views/dashboard_view.py:464 views/dashboard_view.py:504
 msgid "Debtor members"
 msgstr "Membres débiteurs"
 
-#: views/dashboard_view.py:433
+#: views/dashboard_view.py:466
 msgid "Active members with a negative balance (they owe the group)."
 msgstr "Membres actifs avec un solde négatif (ils doivent au groupe)."
 
-#: views/dashboard_view.py:438
+#: views/dashboard_view.py:471
 msgid "Producers to pay"
 msgstr "Producteurs à payer"
 
-#: views/dashboard_view.py:440
+#: views/dashboard_view.py:473
 msgid ""
 "Active producers with a negative recorded balance (amount due to producer)."
 msgstr ""
 "Producteurs actifs avec un solde enregistré négatif (montant dû au "
 "producteur)."
 
-#: views/dashboard_view.py:445
+#: views/dashboard_view.py:478
 msgid "Membership fees expired"
 msgstr "Cotisations expirées"
 
-#: views/dashboard_view.py:447
+#: views/dashboard_view.py:480
 msgid "Members whose membership fee validity has expired."
 msgstr "Membres dont la cotisation est expirée."
 
-#: views/dashboard_view.py:452
+#: views/dashboard_view.py:485
 msgid "Membership fees expiring (30 days)"
 msgstr "Cotisations expirant (30 jours)"
 
-#: views/dashboard_view.py:454
+#: views/dashboard_view.py:487
 msgid "Members whose membership fee expires within 30 days."
 msgstr "Membres dont la cotisation expire dans les 30 jours."
 
-#: views/dashboard_view.py:459
+#: views/dashboard_view.py:492
 msgid "Permanences to close/invoice"
 msgstr "Permanences à clôturer/facturer"
 
-#: views/dashboard_view.py:461
+#: views/dashboard_view.py:494
 msgid "Permanences waiting for send/close/invoice steps."
 msgstr "Permanences en attente d'envoi/clôture/facturation."
 
-#: views/dashboard_view.py:473
+#: views/dashboard_view.py:506
 msgid ""
 "Active members with a negative balance (visible only with accounting access)."
 msgstr ""
 "Membres actifs avec un solde négatif (visible uniquement avec accès "
 "comptable)."
 
-#: views/dashboard_view.py:519
+#: views/dashboard_view.py:552
 msgid "Upcoming task registrations"
 msgstr "Inscriptions aux tâches à venir"
 
-#: views/dashboard_view.py:521
+#: views/dashboard_view.py:554
 msgid ""
 "Filled task roles / roles with at least one assignment in the next 5 "
 "upcoming permanences. Roles with no assignee are considered understaffed."
@@ -6548,22 +6561,22 @@ msgstr ""
 "Rôles de tâche pourvus / rôles avec au moins une personne assignée dans les "
 "5 prochaines permanences. Un rôle sans assigné est considéré sous-staffé."
 
-#: views/dashboard_view.py:526
+#: views/dashboard_view.py:559
 msgid "Next understaffed permanence"
 msgstr "Prochaine permanence sous-staffée"
 
-#: views/dashboard_view.py:527 views/dashboard_view.py:543 xlsx/xlsx_poll.py:41
+#: views/dashboard_view.py:560 views/dashboard_view.py:576 xlsx/xlsx_poll.py:41
 msgid "None"
 msgstr "Aucun"
 
-#: views/dashboard_view.py:528
+#: views/dashboard_view.py:561
 msgid ""
 "Next upcoming permanence with at least one task role having no assignee."
 msgstr ""
 "Prochaine permanence à venir avec au moins un rôle de tâche sans personne "
 "assignée."
 
-#: views/dashboard_view.py:535
+#: views/dashboard_view.py:568
 msgid "New member accounts created in the last 30 days."
 msgstr "Nouveaux comptes membres créés au cours des 30 derniers jours."
 

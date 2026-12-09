@@ -28,7 +28,11 @@
   .dashboard-table th, .dashboard-table td { padding: 8px; border-bottom: 1px solid var(--hairline-color, #ddd); text-align: left; vertical-align: top; }
   .dashboard-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; background: #f1f1f1; margin: 2px 4px 2px 0; }
   .dl-heatmap { display: grid; grid-template-columns: auto repeat(8, 28px); gap: 4px; align-items: center; margin-top: 8px; width: fit-content; }
-  .dl-cell { width: 28px; height: 20px; border-radius: 3px; background: var(--darkened-bg, #f8f8f8); }
+  .dl-cell { width: 28px; height: 20px; border-radius: 3px; background: var(--darkened-bg, #f8f8f8); position: relative; cursor: default; outline: none; }
+  .dl-bubble { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 1000; min-width: 170px; max-width: 260px; padding: 8px 10px; background: var(--body-bg, #fff); border: 1px solid var(--hairline-color, #ddd); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.15); font-size: 0.75rem; font-weight: 400; text-align: left; pointer-events: none; white-space: nowrap; }
+  .dl-bubble .dl-item { display: block; margin-top: 4px; }
+  .dl-bubble .dl-when { color: var(--body-quiet-color, #666); }
+  .dl-cell:hover .dl-bubble, .dl-cell:focus .dl-bubble { display: block; }
   .dl-cell.level-1 { background: #d8ecd8; }
   .dl-cell.level-2 { background: #a8d5a8; }
   .dl-cell.level-3 { background: #5cae5c; }
@@ -140,7 +144,21 @@
         {% for hour in download_heatmap.hours %}<span class="dl-hour">{{ hour }}</span>{% endfor %}
         {% for row in download_heatmap.rows %}
           <span class="dl-day">{{ row.label }}</span>
-          {% for cell in row.cells %}<span class="dl-cell level-{{ cell.level }}" title="{{ cell.count }} {% translate 'downloads' %}"></span>{% endfor %}
+          {% for cell in row.cells %}
+            <span class="dl-cell level-{{ cell.level }}" tabindex="0">
+              {% if cell.count %}
+                <span class="dl-bubble">
+                  <strong>{% blocktranslate count counter=cell.count %}{{ counter }} download{% plural %}{{ counter }} downloads{% endblocktranslate %}</strong>
+                  {% for item in cell.items %}
+                    <span class="dl-item">{{ item.producer }}<br><span class="dl-when">{{ item.permanence }} · {{ item.when }}</span></span>
+                  {% endfor %}
+                  {% if cell.more %}
+                    <span class="dl-item">{% blocktranslate with more=cell.more %}and {{ more }} more{% endblocktranslate %}</span>
+                  {% endif %}
+                </span>
+              {% endif %}
+            </span>
+          {% endfor %}
         {% endfor %}
       </div>
       <p class="dashboard-muted">{% blocktranslate with total=download_heatmap.total days=download_heatmap.days %}{{ total }} first download(s) recorded in the last {{ days }} days.{% endblocktranslate %}</p>

@@ -130,7 +130,12 @@ class ProducerDownloadTrackingTest(TestCase):
             for i, (start, end) in enumerate(HEATMAP_SLOTS)
             if start <= first_local.hour < end
         )
-        self.assertEqual(heatmap["rows"][row]["cells"][col]["count"], 1)
+        cell = heatmap["rows"][row]["cells"][col]
+        self.assertEqual(cell["count"], 1)
+        # The bubble carries who, where and when.
+        self.assertEqual(cell["items"][0]["producer"], "Ferme Zero")
+        self.assertIn(str(self.permanence.permanence_date.year), cell["items"][0]["permanence"])
+        self.assertIn("17:30", cell["items"][0]["when"])
         # Older than the window: ignored.
         self._event_with_time(
             self.permanence,
@@ -138,6 +143,22 @@ class ProducerDownloadTrackingTest(TestCase):
             timezone.now() - datetime.timedelta(days=95),
         )
         self.assertEqual(_producer_download_heatmap()["total"], 1)
+
+    def test_bubble_caps_the_producer_list(self):
+        first_local = timezone.localtime().replace(
+            hour=10, minute=30, second=0, microsecond=0
+        )
+        for i in range(7):
+            producer = Producer.objects.create(
+                short_profile_name="Producteur {}".format(i)
+            )
+            self._event_with_time(self.permanence, producer, first_local)
+        cell = _producer_download_heatmap()["rows"][
+            first_local.isoweekday() - 1
+        ]["cells"][2]
+        self.assertEqual(cell["count"], 7)
+        self.assertEqual(len(cell["items"]), 6)
+        self.assertEqual(cell["more"], 1)
 
     def test_dashboard_page_shows_the_heatmap(self):
         staff_user = create_staff_member(
@@ -147,7 +168,11 @@ class ProducerDownloadTrackingTest(TestCase):
         self.assertEqual(self._download().status_code, 200)
         response = self.client.get(reverse("repanier:dashboard"))
         self.assertEqual(response.status_code, 200)
-        self.assertIn("dl-heatmap", response.content.decode())
+        content = response.content.decode()
+        self.assertIn("dl-heatmap", content)
+        # The hover bubble names the producer who downloaded.
+        self.assertIn("dl-bubble", content)
+        self.assertIn("Ferme Zero", content)
 
     def test_dashboard_page_without_download_shows_the_placeholder(self):
         staff_user = create_staff_member(

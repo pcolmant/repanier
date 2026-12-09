@@ -141,12 +141,15 @@ def get_group_status_context(request=None):
     }
 
 
-def _producer_download_heatmap(days=90):
+def _producer_download_heatmap(days=90, max_items=6):
     """Weekday x 2-hour-slot grid of the FIRST download of each
     (producer, permanence) pair over the last `days` days: one producer
     clicking ten times must not weight ten times. Buckets are taken in
     the local timezone - the reading is "when do producers actually
-    fetch their order sheet", to decide where to move the closing."""
+    fetch their order sheet", to decide where to move the closing.
+    Each cell carries the list of the producers concerned, shown in
+    the hover bubble (capped at `max_items`)."""
+    import repanier.apps
     from repanier.models.producer_download import ProducerDownloadEvent
     from django.utils import formats
 
@@ -154,31 +157,61 @@ def _producer_download_heatmap(days=90):
     since = timezone.now() - datetime.timedelta(days=days)
     first_events = (
         ProducerDownloadEvent.objects.filter(downloaded_at__gte=since)
-        .values("producer_id", "permanence_id")
+        .values(
+            "producer_id",
+            "permanence_id",
+            "producer__short_profile_name",
+            "permanence__short_name_v2",
+            "permanence__permanence_date",
+        )
         .annotate(first=Min("downloaded_at"))
     )
-    grid = [[0] * len(slots) for _ in range(7)]
+    items_grid = [[[] for _ in slots] for _ in range(7)]
     for event in first_events:
         local = timezone.localtime(event["first"])
         weekday = local.isoweekday() - 1  # 0 = Monday
         hour = local.hour
         for col, (start, end) in enumerate(slots):
             if start <= hour < end:
-                grid[weekday][col] += 1
+                short_name = event["permanence__short_name_v2"]
+                if short_name:
+                    permanence_label = short_name
+                else:
+                    permanence_label = "{}{}".format(
+                        repanier.apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME,
+                        event["permanence__permanence_date"].strftime(
+                            settings.DJANGO_SETTINGS_DATE
+                        ),
+                    )
+                items_grid[weekday][col].append(
+                    {
+                        "producer": event["producer__short_profile_name"],
+                        "permanence": permanence_label,
+                        "when": formats.time_format(local, "TIME_FORMAT"),
+                    }
+                )
                 break
-    max_cell = max((max(row) for row in grid), default=0)
+    max_cell = max((len(items) for row in items_grid for items in row), default=0)
     # 2024-01-01 is a Monday: it only serves to get the localized day
     # names from the active format module.
     monday = datetime.date(2024, 1, 1)
     rows = []
-    for i, row in enumerate(grid):
+    for i, row in enumerate(items_grid):
         cells = []
-        for count in row:
+        for items in row:
+            count = len(items)
             if count == 0 or max_cell == 0:
                 level = 0
             else:
                 level = min(4, 1 + int(3 * count / max_cell))
-            cells.append({"count": count, "level": level})
+            cells.append(
+                {
+                    "count": count,
+                    "level": level,
+                    "items": items[:max_items],
+                    "more": max(0, count - max_items),
+                }
+            )
         rows.append(
             {
                 "label": formats.date_format(monday + datetime.timedelta(days=i), "l"),
@@ -188,7 +221,7 @@ def _producer_download_heatmap(days=90):
     return {
         "rows": rows,
         "hours": ["{}h".format(start) for start, _ in slots],
-        "total": sum(sum(row) for row in grid),
+        "total": sum(len(items) for row in items_grid for items in row),
         "days": days,
     }
 
