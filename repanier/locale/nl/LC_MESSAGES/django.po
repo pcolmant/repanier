@@ -5093,7 +5093,7 @@ msgstr "Uw wijziging heeft de vorige bevestiging geannuleerd."
 
 #: templates/repanier/communication_confirm_order.html:10
 msgid "Check your basket, then confirm your order again."
-msgstr "Controleer uw bestelling en bevestig uw bestelling opnieuw."
+msgstr "Controleer uw bestelling en bevestig die opnieuw."
 
 #: templates/repanier/communication_confirm_order.html:13
 #: templates/repanier/order_confirmation_box.html:32

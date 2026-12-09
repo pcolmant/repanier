@@ -1318,11 +1318,11 @@ msgstr "Confermato dal membro il {}"
 #: admin/purchase.py:633 admin/purchase.py:677
 #: templates/repanier/order_confirmation_box.html:24
 msgid "Order confirmed"
-msgstr "Ordine confermato"
+msgstr "Paniere confermato"
 
 #: admin/purchase.py:636
 msgid "Order not confirmed"
-msgstr "Ordine non confermato"
+msgstr "Paniere non confermato"
 
 #: admin/purchase.py:665
 msgid "Action cancelled by the system."
@@ -2859,13 +2859,11 @@ msgstr "Acquisti negli ultimi 12 mesi"
 #: models/customer.py:506
 msgid ""
 "Order confirmed. An email containing this order summary has been sent to {}."
-msgstr ""
-"Ordine confermato. Un'email contenente il riepilogo dell'ordine è stata "
-"inviata a {}."
+msgstr "Paniere confermato: un'email con il riepilogo è stata inviata a {}."
 
 #: models/customer.py:510
 msgid "An email containing this order summary has been sent to {}."
-msgstr "Un'email contenente il riepilogo dell'ordine è stata inviata a {}."
+msgstr "Un'email contenente il riepilogo del paniere è stata inviata a {}."
 
 #: models/customer.py:518
 msgid "Stop receiving mails from {}"
@@ -3052,11 +3050,11 @@ msgstr "Quota associativa valida fino al, prima di questa permanenza"
 
 #: models/invoice.py:422
 msgid "Confirm my order"
-msgstr "Confermare il mio ordine"
+msgstr "Confermare il suo paniere"
 
 #: models/invoice.py:425
 msgid "Receive an email containing this order summary."
-msgstr "Ricevi un'email con il riepilogo di questo ordine."
+msgstr "Ricevi un'email con il riepilogo di questo paniere."
 
 #: models/invoice.py:430
 msgid "Orders are closed."
@@ -5076,16 +5074,17 @@ msgstr "La sua modifica ha annullato la conferma precedente."
 
 #: templates/repanier/communication_confirm_order.html:10
 msgid "Check your basket, then confirm your order again."
-msgstr "Controlli il suo paniere, quindi confermi di nuovo il suo ordine."
+msgstr "Controlli il suo paniere, quindi lo confermi di nuovo."
 
 #: templates/repanier/communication_confirm_order.html:13
 #: templates/repanier/order_confirmation_box.html:32
 msgid "⚠ Unconfirmed orders will be cancelled."
-msgstr "⚠ Gli ordini non confermati saranno annullati."
+msgstr "⚠ I panieri non confermati sono annullati."
 
 #: templates/repanier/communication_confirm_order.html:16 tools.py:732
 msgid "You can increase the order quantities as long as the orders are open."
-msgstr "Puoi aumentare le quantità ordinate finché gli ordini sono aperti."
+msgstr ""
+"Può aumentare le quantità del suo paniere finché gli ordini sono aperti."
 
 #: templates/repanier/communication_permanence_board.html:5
 msgid "Personal communication"
@@ -5490,7 +5489,7 @@ msgid ""
 "Your order was modified after your confirmation of %(datetime)s: your "
 "previously confirmed quantities remain reserved."
 msgstr ""
-"Il suo ordine è stato modificato dopo la conferma del %(datetime)s: le "
+"Il suo paniere è stato modificato dopo la conferma del %(datetime)s: le "
 "quantità già confermate restano prenotate."
 
 #: templates/repanier/order_confirmation_box.html:61
