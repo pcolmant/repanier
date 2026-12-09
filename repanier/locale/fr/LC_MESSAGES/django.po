@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:03+0000\n"
+"POT-Creation-Date: 2026-12-09 07:44+0100\n"
 "PO-Revision-Date: 2026-12-05 23:57+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Patrick Colmant <pcolmant@gmail.com>\n"
@@ -508,12 +508,12 @@ msgstr ""
 "Une surcharge de %(surcharge)s%% sur les livraisons \"%(group)s\" est "
 "appliquée%(customer_price)s."
 
-#: admin/emaillog.py:49
+#: admin/emaillog.py:52
 msgid "Your order sheet (sent ahead of time)"
 msgstr "Votre bon de commande (envoyé par avance)"
 
-#: admin/emaillog.py:56
-#,  python-brace-format
+#: admin/emaillog.py:59
+#, python-brace-format
 msgid ""
 "Hello {long_profile_name},\n"
 "\n"
@@ -537,19 +537,46 @@ msgid ""
 "{signature}\n"
 "\n"
 "Thank you for your cooperation!"
-msgstr "Bonjour {long_profile_name},\n\nLe groupe {group_name} vous envoie ce message par avance : en raison d'une limitation temporaire de notre service d'envoi de mails, le message contenant votre bon de commande risque de ne pas vous parvenir à temps. Il est conservé, mais délivré avec un retard imprévisible, parfois de plusieurs jours.\n\nPour que vous puissiez préparer la permanence sans attendre, nous vous l'envoyons dès maintenant via la boîte du responsable.\n\nVotre bon de commande pour {permanence} est disponible ici :\n{download_link}\n\nCe lien est valable 30 jours. Si vous recevez plus tard le message initial, identique, vous pouvez simplement l'ignorer : seul ce document compte.\n\nEn cas de question, répondez à ce mail ou contactez vos interlocuteurs habituels :\n\n{signature}\n\nMerci pour votre collaboration !"
+msgstr ""
+"Bonjour {long_profile_name},\n"
+"\n"
+"Le groupe {group_name} vous envoie ce message par avance : en raison d'une "
+"limitation temporaire de notre service d'envoi de mails, le message "
+"contenant votre bon de commande risque de ne pas vous parvenir à temps. Il "
+"est conservé, mais délivré avec un retard imprévisible, parfois de plusieurs "
+"jours.\n"
+"\n"
+"Pour que vous puissiez préparer la permanence sans attendre, nous vous "
+"l'envoyons dès maintenant via la boîte du responsable.\n"
+"\n"
+"Votre bon de commande pour {permanence} est disponible ici :\n"
+"{download_link}\n"
+"\n"
+"Ce lien est valable 30 jours. Si vous recevez plus tard le message initial, "
+"identique, vous pouvez simplement l'ignorer : seul ce document compte.\n"
+"\n"
+"En cas de question, répondez à ce mail ou contactez vos interlocuteurs "
+"habituels :\n"
+"\n"
+"{signature}\n"
+"\n"
+"Merci pour votre collaboration !"
 
-#: admin/emaillog.py:132
+#: admin/emaillog.py:141
+msgid "Recipient"
+msgstr "Destinataire"
+
+#: admin/emaillog.py:154
 msgid "Manual resend"
 msgstr "Renvoi manuel"
 
-#: admin/emaillog.py:151
-msgid "Open in my mailbox"
-msgstr "Ouvrir dans ma messagerie"
+#: admin/emaillog.py:181
+msgid "Open my mailbox"
+msgstr "Ouvrir ma messagerie"
 
-#: admin/emaillog.py:153
+#: admin/emaillog.py:183
 msgid "Download the xlsx"
-msgstr "Télécharger le fichier xlsx"
+msgstr "Télécharger le xlsx"
 
 #: admin/forms.py:17 admin/forms.py:32 admin/forms.py:35 admin/forms.py:38
 msgid "Email content"
@@ -566,7 +593,7 @@ msgid "Permanence to merge into this one"
 msgstr "Permanence à fusionner dans celle-ci"
 
 #: admin/forms.py:101 models/permanence.py:98
-#: templates/repanier/admin/confirm_invoice.html:99
+#: templates/repanier/admin/confirm_invoice.html:100
 msgid "Payment date"
 msgstr "Date du paiement"
 
@@ -575,7 +602,7 @@ msgid "File to import"
 msgstr "Fichier à importer"
 
 #: admin/forms.py:135 admin/forms.py:169 models/invoice.py:791
-#: templates/repanier/admin/confirm_invoice.html:201
+#: templates/repanier/admin/confirm_invoice.html:202
 msgid "Accounting reference"
 msgstr "Référence comptable"
 
@@ -591,22 +618,22 @@ msgid "Short name"
 msgstr "Nom abrégé"
 
 #: admin/forms.py:155 models/invoice.py:776
-#: templates/repanier/admin/confirm_invoice.html:109
-#: templates/repanier/admin/confirm_invoice.html:190
+#: templates/repanier/admin/confirm_invoice.html:110
+#: templates/repanier/admin/confirm_invoice.html:191
 msgid "Amount due as calculated by Repanier"
 msgstr "Montant dû calculé par Repanier"
 
 #: admin/forms.py:162 models/invoice.py:782
 #: templates/repanier/admin/closing_adjust_basket_partial.html:47
 #: templates/repanier/admin/closing_adjust_offer_partial.html:81
-#: templates/repanier/admin/confirm_invoice.html:113
-#: templates/repanier/admin/confirm_invoice.html:194
+#: templates/repanier/admin/confirm_invoice.html:114
+#: templates/repanier/admin/confirm_invoice.html:195
 msgid "Amount claimed by the producers"
 msgstr "Montant réclamé par les producteurs"
 
 #: admin/group.py:160 admin/group.py:161
 #: templates/repanier/admin/closing_adjust_oob.html:9
-#: templates/repanier/admin/confirm_invoice.html:214
+#: templates/repanier/admin/confirm_invoice.html:215
 #: templates/repanier/dashboard.html:100 templates/repanier/who_is_who.html:28
 msgid "Members"
 msgstr "Membres"
@@ -626,7 +653,7 @@ msgstr "Frais"
 msgid "Minimum order amount for free shipping cost"
 msgstr "Montant minimum à commander pour éviter les frais"
 
-#: admin/group.py:317 admin/producer.py:403
+#: admin/group.py:317 admin/producer.py:405
 msgid "Advanced options"
 msgstr "Paramètres avancés"
 
@@ -1864,7 +1891,7 @@ msgstr "Clôture"
 msgid "Delivery"
 msgstr "Livraison"
 
-#: const.py:309 email/email_order.py:36 models/poll.py:66
+#: const.py:309 email/email_order.py:37 models/poll.py:66
 #: views/btn_confirm_order_ajax.py:38 views/permanence_exports_view.py:117
 msgid "Order"
 msgstr "Commande"
@@ -2021,7 +2048,7 @@ msgstr ""
 msgid "Reminder: you are registered for a task for this permanence!"
 msgstr "Rappel : Vous êtes inscrit(e) à une tâche pour cette permanence !"
 
-#: email/email_offer.py:199 email/email_order.py:81 email/email_reminder.py:143
+#: email/email_offer.py:199 email/email_order.py:82 email/email_reminder.py:143
 #: templates/repanier/select_task.html:10
 msgid "Access the preparation lists to do my task"
 msgstr "Accéder aux listes de préparation pour faire ma tâche"
@@ -2046,12 +2073,12 @@ msgstr "Me rappeler avant la clôture (si je n'ai pas commandé)"
 msgid "Several orders are now open"
 msgstr "Plusieurs commandes viennent d'ouvrir"
 
-#: email/email_order.py:75
+#: email/email_order.py:76
 #: templates/repanier/preparation/preparation_page.html:28
 msgid "Order lists (xlsx)"
 msgstr "Listes de commandes (xlsx)"
 
-#: email/email_order.py:225
+#: email/email_order.py:229
 msgid ""
 "⚠ Mail not sent to our producer {} because the minimum order value has not "
 "been reached."
@@ -2059,7 +2086,7 @@ msgstr ""
 "⚠ Mail non transmis au producteur {} car le minimum de commande n'a pas été "
 "atteint."
 
-#: email/email_order.py:344 templates/repanier/customer_history_form.html:10
+#: email/email_order.py:348 templates/repanier/customer_history_form.html:10
 #: templates/repanier/customer_invoice_form.html:39
 #: templates/repanier/member_guide_de.html:38
 #: templates/repanier/member_guide_en.html:38
@@ -2073,7 +2100,7 @@ msgstr ""
 msgid "History"
 msgstr "Historique"
 
-#: email/email_order.py:431
+#: email/email_order.py:435
 msgid "⚠ Order cancelled"
 msgstr "⚠ Commande annulée"
 
@@ -2238,7 +2265,10 @@ msgid ""
 "Membership fee bank movements cannot be entered manually or imported. The "
 "membership fee is managed via the Configuration screen and applied "
 "automatically at order closing."
-msgstr "Les mouvements bancaires de cotisation ne peuvent être encodés manuellement ni importés. La cotisation est gérée via l'écran Configuration et appliquée automatiquement à la clôture des commandes."
+msgstr ""
+"Les mouvements bancaires de cotisation ne peuvent être encodés manuellement "
+"ni importés. La cotisation est gérée via l'écran Configuration et appliquée "
+"automatiquement à la clôture des commandes."
 
 #: models/bankaccount.py:323
 msgid "Account opening"
@@ -3239,7 +3269,10 @@ msgid ""
 "Timestamp of the last transition to OPENED. The opening mail goes only to "
 "members without a purchase on this permanence updated after this timestamp "
 "(they already saw the current offer)."
-msgstr "Horodatage de la dernière transition vers OPENED. Le mail d'ouverture ne part que vers les membres sans achat sur cette permanence mis à jour après cet horodatage (ils ont déjà vu l'offre en cours)."
+msgstr ""
+"Horodatage de la dernière transition vers OPENED. Le mail d'ouverture ne "
+"part que vers les membres sans achat sur cette permanence mis à jour après "
+"cet horodatage (ils ont déjà vu l'offre en cours)."
 
 #: models/permanence.py:175
 msgid "Opening mail slot"
@@ -3262,7 +3295,11 @@ msgid ""
 "Deprecated, kept for history only: no longer used to filter the opening "
 "mail. Since opened_on exists, the opening mail goes to every eligible member "
 "without a purchase updated after the last opening of the permanence."
-msgstr "Obsolète, conservé uniquement pour l'historique : ne sert plus à filtrer le mail d'ouverture. Depuis que opened_on existe, le mail d'ouverture part vers tout membre éligible sans achat mis à jour après la dernière ouverture de la permanence."
+msgstr ""
+"Obsolète, conservé uniquement pour l'historique : ne sert plus à filtrer le "
+"mail d'ouverture. Depuis que opened_on existe, le mail d'ouverture part vers "
+"tout membre éligible sans achat mis à jour après la dernière ouverture de la "
+"permanence."
 
 #: models/permanence.py:201
 msgid "Offers from"
@@ -3532,7 +3569,7 @@ msgstr "Représente ce groupement d'achats"
 #: models/producer.py:191 models/product.py:158
 #: templates/repanier/admin/closing_adjust_oob.html:9
 #: templates/repanier/admin/confirm_duplicate_product.html:7
-#: templates/repanier/admin/confirm_invoice.html:214
+#: templates/repanier/admin/confirm_invoice.html:215
 #: templates/repanier/admin/import_stock.html:7
 msgid "Products"
 msgstr "Produits"
@@ -3553,7 +3590,7 @@ msgstr "GROUPE"
 msgid "PRODUCER"
 msgstr "PRODUCTEUR"
 
-#: models/producer.py:461 templates/repanier/admin/confirm_invoice.html:196
+#: models/producer.py:461 templates/repanier/admin/confirm_invoice.html:197
 #: xlsx/xlsx_order_producer.py:316 xlsx/xlsx_order_producer.py:356
 #: xlsx/xlsx_order_producer.py:521 xlsx/xlsx_order_producer.py:548
 msgid "excl. VAT"
@@ -4563,7 +4600,7 @@ msgstr "Fiche produit catalogue"
 #: templates/repanier/admin/closing_adjust_oob.html:12
 #: templates/repanier/admin/closing_deposits.html:4
 #: templates/repanier/admin/closing_deposits_partial.html:3
-#: templates/repanier/admin/confirm_invoice.html:223
+#: templates/repanier/admin/confirm_invoice.html:224
 #: xlsx/xlsx_order_customer.py:1078 xlsx/xlsx_order_customer.py:1080
 msgid "Deposits"
 msgstr "Consignes"
@@ -4736,51 +4773,51 @@ msgstr ""
 "A quelles dates voulez-vous générer des permanences sur le modèle de celle-"
 "ci ?"
 
-#: templates/repanier/admin/confirm_invoice.html:81
+#: templates/repanier/admin/confirm_invoice.html:82
 msgid "blocking"
 msgstr "bloquant(s)"
 
-#: templates/repanier/admin/confirm_invoice.html:89
+#: templates/repanier/admin/confirm_invoice.html:90
 msgid "warnings"
 msgstr "avertissement(s)"
 
-#: templates/repanier/admin/confirm_invoice.html:120
+#: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
 msgstr ""
 "Je marque mon accord pour facturer, les provisions des membres sont "
 "enregistrées dans le compte bancaire"
 
-#: templates/repanier/admin/confirm_invoice.html:121
+#: templates/repanier/admin/confirm_invoice.html:122
 msgid "Closing balance: blocking findings."
 msgstr "Bilan de clôture : anomalies bloquantes."
 
-#: templates/repanier/admin/confirm_invoice.html:124
+#: templates/repanier/admin/confirm_invoice.html:125
 msgid "Please wait while payments are calculated"
 msgstr "Veuillez patienter pendant le calcul des paiements"
 
-#: templates/repanier/admin/confirm_invoice.html:143
+#: templates/repanier/admin/confirm_invoice.html:144
 msgid "Review before closing"
 msgstr "À vérifier avant clôture"
 
-#: templates/repanier/admin/confirm_invoice.html:157
+#: templates/repanier/admin/confirm_invoice.html:158
 msgid "Select all producers."
 msgstr "Tous les producteurs."
 
-#: templates/repanier/admin/confirm_invoice.html:160
+#: templates/repanier/admin/confirm_invoice.html:161
 msgid "Unforeseen"
 msgstr "Imprévus"
 
-#: templates/repanier/admin/confirm_invoice.html:162
+#: templates/repanier/admin/confirm_invoice.html:163
 msgid "Please indicate the producers you wish to pay"
 msgstr "Veuillez indiquer les producteurs que vous souhaitez payer"
 
-#: templates/repanier/admin/confirm_invoice.html:196
+#: templates/repanier/admin/confirm_invoice.html:197
 #: xlsx/xlsx_order_producer.py:324 xlsx/xlsx_order_producer.py:362
 #: xlsx/xlsx_order_producer.py:527 xlsx/xlsx_order_producer.py:554
 msgid "incl. VAT"
 msgstr "avec TVA"
 
-#: templates/repanier/admin/confirm_invoice.html:234
+#: templates/repanier/admin/confirm_invoice.html:235
 msgid "Select a producer to display products."
 msgstr "Sélectionnez un producteur pour afficher les produits."
 

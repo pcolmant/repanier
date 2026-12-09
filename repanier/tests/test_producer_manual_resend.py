@@ -1,13 +1,15 @@
 import datetime
+import re
 from unittest.mock import patch
 
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Permission, User
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from repanier.const import EmailNature, SaleStatus
 from repanier.email.email_order import email_order
+from repanier.models.customer import Customer
 from repanier.models.emaillog import EmailLog
 from repanier.models.permanence import Permanence
 from repanier.models.producer import Producer
@@ -143,6 +145,57 @@ class ProducerManualResendTest(TestCase):
             ),
             content,
         )
+        # The two links are icon buttons with terse tooltips (at most
+        # three words), like the action buttons of the permanence rows.
+        self.assertIn("repanier-a-tooltip", content)
+        tooltips = re.findall(r'data-repanier-tooltip="([^"]*)"', content)
+        self.assertTrue(tooltips)
+        for tooltip in tooltips:
+            self.assertLessEqual(len(tooltip.split()), 3)
+
+    def test_recipient_column_merges_customer_and_producer(self):
+        mail.outbox.clear()
+        email_order(self.permanence.id, everything=True)
+        staff_user = create_staff_member(
+            "recipient-admin@example.org", "recipient-admin@example.org"
+        )
+        staff_user.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="repanier",
+                codename="view_emaillog",
+            )
+        )
+        self.client.force_login(staff_user)
+        response = self.client.get(
+            reverse("admin:repanier_emaillog_changelist")
+        )
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        # The producer closing mail row shows the producer name in the
+        # merged recipient column; the two half-empty columns are gone
+        # (the auto-generated English header with them).
+        self.assertIn("Ferme Zero", content)
+        self.assertNotIn("Customer short basket name", content)
+        # A mail addressed to a member shows his short basket name.
+        customer = Customer.objects.create(
+            user=User.objects.create_user(
+                username="recipient@example.org",
+                email="recipient@example.org",
+                password="x",
+            ),
+            short_basket_name="Membre Test",
+            may_order=True,
+        )
+        EmailLog.objects.create(
+            customer=customer,
+            recipient_email="recipient@example.org",
+            permanence=self.permanence,
+            nature=EmailNature.OTHER,
+        )
+        response = self.client.get(
+            reverse("admin:repanier_emaillog_changelist")
+        )
+        self.assertContains(response, "Membre Test")
 
     def test_admin_shows_no_resend_for_non_producer_mails(self):
         mail.outbox.clear()

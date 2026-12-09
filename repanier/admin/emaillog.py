@@ -98,8 +98,7 @@ def _manual_resend_mailto(email_log):
 class EmailLogAdmin(admin.ModelAdmin):
     list_display = (
         "recipient_email",
-        "customer__short_basket_name",
-        "producer",
+        "recipient",
         "permanence",
         "nature",
         "status",
@@ -131,6 +130,26 @@ class EmailLogAdmin(admin.ModelAdmin):
     date_hierarchy = "updated_at"
     ordering = ("-updated_at",)
 
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("customer", "producer", "permanence")
+        )
+
+    @admin.display(
+        description=gettext_lazy("Recipient"),
+    )
+    def recipient(self, obj):
+        # The mail is either addressed to a member or to a producer,
+        # never to both: one merged column instead of two half-empty
+        # ones.
+        if obj.customer_id is not None:
+            return obj.customer.short_basket_name
+        if obj.producer_id is not None:
+            return obj.producer.short_profile_name
+        return "-"
+
     @admin.display(
         description=gettext_lazy("Manual resend"),
     )
@@ -148,10 +167,18 @@ class EmailLogAdmin(admin.ModelAdmin):
                 ),
             ),
         )
+        # Same icon buttons as the permanence rows; the tooltips stay
+        # terse (at most three words).
         return format_html(
-            '<a href="{}">{}</a> - <a href="{}" target="_blank">{}</a>',
+            '<div class="repanier-button-row">'
+            '<a class="repanier-a-tooltip repanier-a-info" href="{}" '
+            'data-repanier-tooltip="{}"><i class="fas fa-envelope"></i></a> '
+            '<a class="repanier-a-tooltip repanier-a-info" href="{}" '
+            'target="_blank" data-repanier-tooltip="{}">'
+            '<i class="fas fa-download"></i></a>'
+            "</div>",
             _manual_resend_mailto(obj),
-            gettext_lazy("Open in my mailbox"),
+            gettext_lazy("Open my mailbox"),
             download_url,
             gettext_lazy("Download the xlsx"),
         )

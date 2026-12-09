@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Repanier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:03+0000\n"
+"POT-Creation-Date: 2026-12-09 07:44+0100\n"
 "PO-Revision-Date: 2026-12-04 11:24+0100\n"
 "Last-Translator: Patrick Colmant <pcolmant@gmail.com>\n"
 "Language-Team: Repanier\n"
@@ -503,12 +503,12 @@ msgstr ""
 "Een toeslag van %(surcharge)s%% op de leveringen \"%(group)s\" wordt "
 "toegepast%(customer_price)s."
 
-#: admin/emaillog.py:49
+#: admin/emaillog.py:52
 msgid "Your order sheet (sent ahead of time)"
 msgstr "Uw bestelfiche (vooraf toegezonden)"
 
-#: admin/emaillog.py:56
-#,  python-brace-format
+#: admin/emaillog.py:59
+#, python-brace-format
 msgid ""
 "Hello {long_profile_name},\n"
 "\n"
@@ -532,17 +532,44 @@ msgid ""
 "{signature}\n"
 "\n"
 "Thank you for your cooperation!"
-msgstr "Beste {long_profile_name},\n\nGroep {group_name} stuurt u dit bericht vooraf: door een tijdelijke beperking van onze maildienst bestaat het risico dat het bericht met uw bestelfiche niet op tijd aankomt. Het wordt bewaard, maar geleverd met een onvoorspelbare vertraging, soms meerdere dagen.\n\nOpdat u de permanentie zonder wachten kunt voorbereiden, sturen we die u nu al toe via het postvak van de verantwoordelijke.\n\nUw bestelfiche voor {permanence} is hier beschikbaar:\n{download_link}\n\nDeze link is 30 dagen geldig. Ontvangt u later het oorspronkelijke, identieke bericht, dan kunt u dat eenvoudig negeren: enkel dit document telt.\n\nBij vragen kunt u op deze mail antwoorden of uw vertrouwde contactpersonen contacteren:\n\n{signature}\n\nBedankt voor uw medewerking!"
+msgstr ""
+"Beste {long_profile_name},\n"
+"\n"
+"Groep {group_name} stuurt u dit bericht vooraf: door een tijdelijke "
+"beperking van onze maildienst bestaat het risico dat het bericht met uw "
+"bestelfiche niet op tijd aankomt. Het wordt bewaard, maar geleverd met een "
+"onvoorspelbare vertraging, soms meerdere dagen.\n"
+"\n"
+"Opdat u de permanentie zonder wachten kunt voorbereiden, sturen we die u nu "
+"al toe via het postvak van de verantwoordelijke.\n"
+"\n"
+"Uw bestelfiche voor {permanence} is hier beschikbaar:\n"
+"{download_link}\n"
+"\n"
+"Deze link is 30 dagen geldig. Ontvangt u later het oorspronkelijke, "
+"identieke bericht, dan kunt u dat eenvoudig negeren: enkel dit document "
+"telt.\n"
+"\n"
+"Bij vragen kunt u op deze mail antwoorden of uw vertrouwde contactpersonen "
+"contacteren:\n"
+"\n"
+"{signature}\n"
+"\n"
+"Bedankt voor uw medewerking!"
 
-#: admin/emaillog.py:132
+#: admin/emaillog.py:141
+msgid "Recipient"
+msgstr "Ontvanger"
+
+#: admin/emaillog.py:154
 msgid "Manual resend"
 msgstr "Handmatig opnieuw versturen"
 
-#: admin/emaillog.py:151
-msgid "Open in my mailbox"
-msgstr "Openen in mijn postvak"
+#: admin/emaillog.py:181
+msgid "Open my mailbox"
+msgstr "Open mijn postvak"
 
-#: admin/emaillog.py:153
+#: admin/emaillog.py:183
 msgid "Download the xlsx"
 msgstr "Het xlsx-bestand downloaden"
 
@@ -561,7 +588,7 @@ msgid "Permanence to merge into this one"
 msgstr "Uitdelingsronde om in deze samen te voegen"
 
 #: admin/forms.py:101 models/permanence.py:98
-#: templates/repanier/admin/confirm_invoice.html:99
+#: templates/repanier/admin/confirm_invoice.html:100
 msgid "Payment date"
 msgstr "Betaaldatum"
 
@@ -570,7 +597,7 @@ msgid "File to import"
 msgstr "Te importeren bestand"
 
 #: admin/forms.py:135 admin/forms.py:169 models/invoice.py:791
-#: templates/repanier/admin/confirm_invoice.html:201
+#: templates/repanier/admin/confirm_invoice.html:202
 msgid "Accounting reference"
 msgstr "Boekhoudreferentie"
 
@@ -586,22 +613,22 @@ msgid "Short name"
 msgstr "Korte naam"
 
 #: admin/forms.py:155 models/invoice.py:776
-#: templates/repanier/admin/confirm_invoice.html:109
-#: templates/repanier/admin/confirm_invoice.html:190
+#: templates/repanier/admin/confirm_invoice.html:110
+#: templates/repanier/admin/confirm_invoice.html:191
 msgid "Amount due as calculated by Repanier"
 msgstr "Verschuldigd bedrag zoals berekend door Repanier"
 
 #: admin/forms.py:162 models/invoice.py:782
 #: templates/repanier/admin/closing_adjust_basket_partial.html:47
 #: templates/repanier/admin/closing_adjust_offer_partial.html:81
-#: templates/repanier/admin/confirm_invoice.html:113
-#: templates/repanier/admin/confirm_invoice.html:194
+#: templates/repanier/admin/confirm_invoice.html:114
+#: templates/repanier/admin/confirm_invoice.html:195
 msgid "Amount claimed by the producers"
 msgstr "Door de producenten geclaimd bedrag"
 
 #: admin/group.py:160 admin/group.py:161
 #: templates/repanier/admin/closing_adjust_oob.html:9
-#: templates/repanier/admin/confirm_invoice.html:214
+#: templates/repanier/admin/confirm_invoice.html:215
 #: templates/repanier/dashboard.html:100 templates/repanier/who_is_who.html:28
 msgid "Members"
 msgstr "Leden"
@@ -621,7 +648,7 @@ msgstr "Verzendkosten"
 msgid "Minimum order amount for free shipping cost"
 msgstr "Minimaal bestelbedrag om geen verzendkosten te betalen"
 
-#: admin/group.py:317 admin/producer.py:403
+#: admin/group.py:317 admin/producer.py:405
 msgid "Advanced options"
 msgstr "Geavanceerde opties"
 
@@ -1857,7 +1884,7 @@ msgstr "Sluiting"
 msgid "Delivery"
 msgstr "Levering"
 
-#: const.py:309 email/email_order.py:36 models/poll.py:66
+#: const.py:309 email/email_order.py:37 models/poll.py:66
 #: views/btn_confirm_order_ajax.py:38 views/permanence_exports_view.py:117
 msgid "Order"
 msgstr "Bestelling"
@@ -2014,7 +2041,7 @@ msgstr ""
 msgid "Reminder: you are registered for a task for this permanence!"
 msgstr "Herinnering: u bent ingeschreven voor een taak bij deze uitdeling!"
 
-#: email/email_offer.py:199 email/email_order.py:81 email/email_reminder.py:143
+#: email/email_offer.py:199 email/email_order.py:82 email/email_reminder.py:143
 #: templates/repanier/select_task.html:10
 msgid "Access the preparation lists to do my task"
 msgstr "Ga naar de voorbereidingslijsten om mijn taak uit te voeren"
@@ -2039,12 +2066,12 @@ msgstr "Herinner me vóór de bestelsluiting (als ik nog niet heb besteld)"
 msgid "Several orders are now open"
 msgstr "Meerdere bestellingen zijn nu open"
 
-#: email/email_order.py:75
+#: email/email_order.py:76
 #: templates/repanier/preparation/preparation_page.html:28
 msgid "Order lists (xlsx)"
 msgstr "Bestellijsten (xlsx)"
 
-#: email/email_order.py:225
+#: email/email_order.py:229
 msgid ""
 "⚠ Mail not sent to our producer {} because the minimum order value has not "
 "been reached."
@@ -2052,7 +2079,7 @@ msgstr ""
 "⚠ Mail niet verstuurd naar onze producent {} omdat de minimale bestelwaarde "
 "niet werd bereikt."
 
-#: email/email_order.py:344 templates/repanier/customer_history_form.html:10
+#: email/email_order.py:348 templates/repanier/customer_history_form.html:10
 #: templates/repanier/customer_invoice_form.html:39
 #: templates/repanier/member_guide_de.html:38
 #: templates/repanier/member_guide_en.html:38
@@ -2066,7 +2093,7 @@ msgstr ""
 msgid "History"
 msgstr "Historiek"
 
-#: email/email_order.py:431
+#: email/email_order.py:435
 msgid "⚠ Order cancelled"
 msgstr "⚠ Bestelling geannuleerd"
 
@@ -2225,7 +2252,10 @@ msgid ""
 "Membership fee bank movements cannot be entered manually or imported. The "
 "membership fee is managed via the Configuration screen and applied "
 "automatically at order closing."
-msgstr "Bankbewegingen van de lidmaatschapsbijdrage kunnen niet manueel ingegeven of geïmporteerd worden. De lidmaatschapsbijdrage wordt beheerd via het scherm Configuratie en automatisch toegepast bij het afsluiten van de bestellingen."
+msgstr ""
+"Bankbewegingen van de lidmaatschapsbijdrage kunnen niet manueel ingegeven of "
+"geïmporteerd worden. De lidmaatschapsbijdrage wordt beheerd via het scherm "
+"Configuratie en automatisch toegepast bij het afsluiten van de bestellingen."
 
 #: models/bankaccount.py:323
 msgid "Account opening"
@@ -3228,7 +3258,10 @@ msgid ""
 "Timestamp of the last transition to OPENED. The opening mail goes only to "
 "members without a purchase on this permanence updated after this timestamp "
 "(they already saw the current offer)."
-msgstr "Tijdstempel van de laatste overgang naar OPENED. De openingsmail gaat enkel naar leden zonder aankoop op deze permanentie die na dit tijdstempel werd bijgewerkt (zij hebben het huidige aanbod al gezien)."
+msgstr ""
+"Tijdstempel van de laatste overgang naar OPENED. De openingsmail gaat enkel "
+"naar leden zonder aankoop op deze permanentie die na dit tijdstempel werd "
+"bijgewerkt (zij hebben het huidige aanbod al gezien)."
 
 #: models/permanence.py:175
 msgid "Opening mail slot"
@@ -3251,7 +3284,11 @@ msgid ""
 "Deprecated, kept for history only: no longer used to filter the opening "
 "mail. Since opened_on exists, the opening mail goes to every eligible member "
 "without a purchase updated after the last opening of the permanence."
-msgstr "Verouderd, enkel voor de geschiedenis bewaard: wordt niet meer gebruikt om de openingsmail te filteren. Sinds opened_on bestaat, gaat de openingsmail naar elk geschikt lid zonder aankoop bijgewerkt na de laatste opening van de permanentie."
+msgstr ""
+"Verouderd, enkel voor de geschiedenis bewaard: wordt niet meer gebruikt om "
+"de openingsmail te filteren. Sinds opened_on bestaat, gaat de openingsmail "
+"naar elk geschikt lid zonder aankoop bijgewerkt na de laatste opening van de "
+"permanentie."
 
 #: models/permanence.py:201
 msgid "Offers from"
@@ -3521,7 +3558,7 @@ msgstr "Vertegenwoordigt dit voedselteam"
 #: models/producer.py:191 models/product.py:158
 #: templates/repanier/admin/closing_adjust_oob.html:9
 #: templates/repanier/admin/confirm_duplicate_product.html:7
-#: templates/repanier/admin/confirm_invoice.html:214
+#: templates/repanier/admin/confirm_invoice.html:215
 #: templates/repanier/admin/import_stock.html:7
 msgid "Products"
 msgstr "Producten"
@@ -3542,7 +3579,7 @@ msgstr "GROEP"
 msgid "PRODUCER"
 msgstr "PRODUCENT"
 
-#: models/producer.py:461 templates/repanier/admin/confirm_invoice.html:196
+#: models/producer.py:461 templates/repanier/admin/confirm_invoice.html:197
 #: xlsx/xlsx_order_producer.py:316 xlsx/xlsx_order_producer.py:356
 #: xlsx/xlsx_order_producer.py:521 xlsx/xlsx_order_producer.py:548
 msgid "excl. VAT"
@@ -4554,7 +4591,7 @@ msgstr "Productfiche in catalogus"
 #: templates/repanier/admin/closing_adjust_oob.html:12
 #: templates/repanier/admin/closing_deposits.html:4
 #: templates/repanier/admin/closing_deposits_partial.html:3
-#: templates/repanier/admin/confirm_invoice.html:223
+#: templates/repanier/admin/confirm_invoice.html:224
 #: xlsx/xlsx_order_customer.py:1078 xlsx/xlsx_order_customer.py:1080
 msgid "Deposits"
 msgstr "Statiegelden"
@@ -4725,51 +4762,51 @@ msgid ""
 "this one?"
 msgstr "Op welke data wilt u uitdelingen genereren naar het model van deze?"
 
-#: templates/repanier/admin/confirm_invoice.html:81
+#: templates/repanier/admin/confirm_invoice.html:82
 msgid "blocking"
 msgstr "blokkerend"
 
-#: templates/repanier/admin/confirm_invoice.html:89
+#: templates/repanier/admin/confirm_invoice.html:90
 msgid "warnings"
 msgstr "waarschuwingen"
 
-#: templates/repanier/admin/confirm_invoice.html:120
+#: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
 msgstr ""
 "Ik ga akkoord met factureren; de provisies van de leden zijn op de "
 "bankrekening geregistreerd."
 
-#: templates/repanier/admin/confirm_invoice.html:121
+#: templates/repanier/admin/confirm_invoice.html:122
 msgid "Closing balance: blocking findings."
 msgstr "Afsluitingsbalans: blokkerende vaststellingen."
 
-#: templates/repanier/admin/confirm_invoice.html:124
+#: templates/repanier/admin/confirm_invoice.html:125
 msgid "Please wait while payments are calculated"
 msgstr "Geduld a.u.b. terwijl de betalingen worden berekend"
 
-#: templates/repanier/admin/confirm_invoice.html:143
+#: templates/repanier/admin/confirm_invoice.html:144
 msgid "Review before closing"
 msgstr "Controleren voor afsluiting"
 
-#: templates/repanier/admin/confirm_invoice.html:157
+#: templates/repanier/admin/confirm_invoice.html:158
 msgid "Select all producers."
 msgstr "Alle producenten."
 
-#: templates/repanier/admin/confirm_invoice.html:160
+#: templates/repanier/admin/confirm_invoice.html:161
 msgid "Unforeseen"
 msgstr "Onvoorziene"
 
-#: templates/repanier/admin/confirm_invoice.html:162
+#: templates/repanier/admin/confirm_invoice.html:163
 msgid "Please indicate the producers you wish to pay"
 msgstr "Geef de producenten aan die u wilt betalen"
 
-#: templates/repanier/admin/confirm_invoice.html:196
+#: templates/repanier/admin/confirm_invoice.html:197
 #: xlsx/xlsx_order_producer.py:324 xlsx/xlsx_order_producer.py:362
 #: xlsx/xlsx_order_producer.py:527 xlsx/xlsx_order_producer.py:554
 msgid "incl. VAT"
 msgstr "incl. btw"
 
-#: templates/repanier/admin/confirm_invoice.html:234
+#: templates/repanier/admin/confirm_invoice.html:235
 msgid "Select a producer to display products."
 msgstr "Alle producenten."
 
@@ -4814,13 +4851,17 @@ msgstr "Zonder openingsmail te versturen"
 #: templates/repanier/admin/confirm_open_order.html:37
 msgid ""
 "One opening mail per member, sent at a quiet moment so it is actually read."
-msgstr "Eén openingsmail per lid, verstuurd op een rustig moment zodat ze effectief gelezen wordt."
+msgstr ""
+"Eén openingsmail per lid, verstuurd op een rustig moment zodat ze effectief "
+"gelezen wordt."
 
 #: templates/repanier/admin/confirm_open_order.html:37
 msgid ""
 "Members who already ordered since the last opening do not receive the mail "
 "again: they already saw the current offer."
-msgstr "Leden die sinds de laatste opening al besteld hebben, ontvangen de mail niet opnieuw: zij hebben het huidige aanbod al gezien."
+msgstr ""
+"Leden die sinds de laatste opening al besteld hebben, ontvangen de mail niet "
+"opnieuw: zij hebben het huidige aanbod al gezien."
 
 #: templates/repanier/admin/confirm_open_order.html:44
 msgid "Open the orders now"
@@ -6240,7 +6281,8 @@ msgstr "Voorbereidingsspoor"
 
 #: views/accounting_exports_view.py:720
 msgid "Preparation events trace for the selected scope."
-msgstr "Overzicht van de voorbereidingsgebeurtenissen voor het geselecteerde bereik."
+msgstr ""
+"Overzicht van de voorbereidingsgebeurtenissen voor het geselecteerde bereik."
 
 #: views/accounting_exports_view.py:730
 msgid "Analysis / Control"
