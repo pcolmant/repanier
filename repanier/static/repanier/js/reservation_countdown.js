@@ -22,7 +22,10 @@
         if (days > 0) {
             return days + " d " + pad(hours) + ":" + pad(minutes);
         }
-        return pad(hours) + ":" + pad(minutes) + ":" + pad(seconds);
+        if (hours > 0) {
+            return hours + ":" + pad(minutes) + ":" + pad(seconds);
+        }
+        return pad(minutes) + ":" + pad(seconds);
     }
 
     function applyFragments(fragments) {
