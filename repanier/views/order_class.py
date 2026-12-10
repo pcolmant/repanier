@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.generic import ListView
 
-from repanier.const import EMPTY_STRING
+from repanier.const import DECIMAL_ZERO, EMPTY_STRING
 from repanier.models.customer import Customer
 from repanier.models.lut import LUT_DepartmentForCustomer
 from repanier.models.offeritem import OfferItemReadOnly
@@ -150,6 +150,23 @@ class OrderView(ListView):
         context["communication"] = self.communication
         context["q"] = self.q
         context["may_order"] = self.may_order
+        if self.is_basket and self.may_order:
+            # First paint of the basket view banner status dot: the same
+            # fragment the AJAX refreshes on every cart change.
+            from repanier.models.invoice import CustomerInvoice
+            from repanier.tools import my_basket
+
+            customer_invoice = CustomerInvoice.objects.filter(
+                permanence_id=self.permanence.id, customer_id=self.customer.id
+            ).first()
+            context["basket_dot"] = my_basket(
+                customer_invoice.is_order_confirm_send if customer_invoice else False,
+                (
+                    customer_invoice.get_total_price_with_tax()
+                    if customer_invoice is not None
+                    else DECIMAL_ZERO
+                ),
+            )["#basket_view_dot"]
         context[
             "display_anonymous_order_form"
         ] = REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM

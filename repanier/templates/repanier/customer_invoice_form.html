@@ -57,7 +57,7 @@
                     </a>
                     {% if download_invoice %}
                         <a href="{% url 'repanier:download_customer_invoice' object.id %}" class="btn btn-outline-secondary btn-sm">
-                            <i class="bi bi-download"></i> {% translate "Export" %}
+                            <i class="bi bi-download"></i> {{ download_label }}
                         </a>
                     {% endif %}
                 </div>

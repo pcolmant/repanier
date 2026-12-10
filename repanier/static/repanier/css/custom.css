@@ -295,6 +295,8 @@ a.button {
     max-height: 300px;
     min-width: 80px;
     overflow-y: auto;
+    /* Above the sticky basket-view banner (z-index 1020) */
+    z-index: 1035;
 }
 
 .quantity-dropdown .quantity-option {
@@ -591,6 +593,74 @@ a.button {
 .repanier-meta {
     color: var(--repanier-meta) !important;
     font-size: 0.8rem;
+}
+
+/* Basket view: a sticky banner names the view, so the member always
+   knows he is in "My basket" while scrolling. */
+.basket-view-banner {
+    position: sticky;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--repanier-primary, #2a4329);
+    color: #fff;
+    text-decoration: none;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.375rem;
+    margin: 0 0 0.75rem 0;
+}
+
+@media only screen and (max-width: 767px) {
+    .basket-view-banner {
+        top: 92px;
+    }
+}
+
+/* The banner dot reads from a distance: a notch larger than the
+   navbar one, same colors and pulse. */
+.basket-view-banner .basket-status-dot {
+    width: 0.75em;
+    height: 0.75em;
+}
+
+/* Title zone scrolls back to the top; the back link returns to the
+   plain order screen. */
+.basket-view-banner-title {
+    /* Fills the space up to the back link: the whole zone between the
+       "My basket" label and the arrow is clickable (scroll to top). */
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #fff;
+    text-decoration: none;
+}
+
+.basket-view-back {
+    color: #fff;
+    text-decoration: none;
+    opacity: 0.85;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.basket-view-back:hover {
+    color: #fff;
+    opacity: 1;
+    text-decoration: underline;
+}
+
+@media only screen and (min-width: 768px) and (max-width: 976px) {
+    .basket-view-banner {
+        top: 42px;
+    }
+}
+
+@media only screen and (min-width: 977px) {
+    .basket-view-banner {
+        top: 88px;
+    }
 }
 
 /* Basket status dot in the navbar: orange while the basket is not

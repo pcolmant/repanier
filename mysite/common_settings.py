@@ -146,8 +146,10 @@ REPANIER_SETTINGS_BREVO_WEBHOOK_TOKEN = config.get(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_BREVO_WEBHOOK_TOKEN", fallback=EMPTY_STRING
 )
 
-REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER = config.getboolean(
-    "REPANIER_SETTINGS", "REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER", fallback=False
+# The confirmation step is on as soon as the site sets a grace period
+# for the unconfirmed-order reservation: no grace, no confirmation.
+REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER = config.has_option(
+    "REPANIER_SETTINGS", "REPANIER_SETTINGS_ORDER_CONFIRMATION_GRACE"
 )
 # The grace of the unconfirmed-order reservation, in minutes. Default:
 # one hour. A test site may shorten it (e.g. 12) not to wait an hour

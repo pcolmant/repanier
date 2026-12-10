@@ -2,18 +2,13 @@
 <div class="modal-dialog modal-lg">
     <div class="modal-content">
         <div class="modal-header">
-            <h4 class="modal-title">{% translate "Confirmation cancelled" %}</h4>
+            <h4 class="modal-title">{% translate "Modified confirmation" %}</h4>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
         </div>
         <div class="modal-body">
-            <p class="mb-1">{% translate "Your change cancelled the previous confirmation." %}</p>
-            <p class="mb-3">{% translate "Check your basket, then confirm your order again." %}</p>
-
-            <p class="text-danger fw-bold mb-3">
-                {% translate "⚠ Unconfirmed orders will be cancelled." %}
-            </p>
-
-            <p class="mb-0">{% translate "You can increase the order quantities as long as the orders are open." %}</p>
+            <p class="mb-3">{% translate "Your previously confirmed quantities remain reserved." %}</p>
+            <p class="mb-1">{% translate "The additional quantities require a new confirmation of your basket to be taken into account." %}</p>
+            <p class="mb-0">{% translate "While the orders are open, you can still increase your basket quantities." %}</p>
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-success" data-bs-dismiss="modal">{% translate "Close" %}</button>

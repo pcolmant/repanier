@@ -498,19 +498,6 @@ class Customer(models.Model):
 
     get_purchase_counter.short_description = _("Purchases in the last 12 months")
 
-    def my_order_confirmation_email_send_to(self):
-        to_email = (self.user.email,)
-        sent_to = ", ".join(to_email) if to_email is not None else EMPTY_STRING
-        if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
-            msg_confirmation = _(
-                "Order confirmed. An email containing this order summary has been sent to {}."
-            ).format(sent_to)
-        else:
-            msg_confirmation = _(
-                "An email containing this order summary has been sent to {}."
-            ).format(sent_to)
-        return msg_confirmation
-
     def get_html_unsubscribe_mail_footer(self):
         return mark_safe(
             '<br><br><hr/><br><a href="{}">{}</a>'.format(

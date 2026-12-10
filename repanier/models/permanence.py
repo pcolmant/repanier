@@ -710,7 +710,7 @@ class Permanence(models.Model):
                     delivery_id__in=deliveries_id
                 )
             for customer_invoice in customer_invoice_qs:
-                customer_invoice.cancel_if_unconfirmed(send_mail=send_mail)
+                customer_invoice.cancel_if_unconfirmed()
         if everything:
             # Add membership fee
             if (

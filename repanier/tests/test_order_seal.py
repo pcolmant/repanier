@@ -130,7 +130,10 @@ class OrderSealTest(AjaxFixtureMixin, TestCase):
 
 
 @override_settings(
-    SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+    REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=True,
 )
 class DownloadOrderConfirmationTest(AjaxFixtureMixin, TestCase):
     @classmethod
@@ -189,6 +192,14 @@ class DownloadOrderConfirmationTest(AjaxFixtureMixin, TestCase):
     def test_unconfirmed_order_gets_a_404(self):
         self._login()
         self.assertEqual(self.client.get(self._url()).status_code, 404)
+
+    def test_without_forced_confirmation_the_basket_is_downloadable(self):
+        # No seal exists on a site which does not force the
+        # confirmation: the document is the live basket summary, not a
+        # confirmation — downloadable while the invoice is not booked.
+        with override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False):
+            self._login()
+            self.assertEqual(self.client.get(self._url()).status_code, 200)
 
     def test_booked_invoice_gets_a_404(self):
         self.customer_invoice.confirm_order()

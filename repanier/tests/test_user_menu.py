@@ -215,13 +215,13 @@ class UserMenuTest(TestCase):
         request.user = self.user
         request.user.customer_id = self.customer.id
         html = render_user_menu(request, permanence_id=first.id)
-        self.assertIn("14", html)
-        self.assertNotIn("7", html)
+        self.assertIn("14,05", html)
+        self.assertNotIn("7,20", html)
         self.assertIn(f'href="{reverse("repanier:order_view", args=(first.id,))}?is_basket=yes"', html)
         # Coming from the other permanence, the other basket shows
         html = render_user_menu(request, permanence_id=second.id)
-        self.assertIn("7", html)
-        self.assertNotIn("14", html)
+        self.assertIn("7,20", html)
+        self.assertNotIn("14,05", html)
 
     def test_basket_shortcut_hidden_on_other_screens(self):
         # Tasks, profile, home... keep the navbar free of the basket

@@ -1,10 +1,8 @@
 from django.http import Http404, JsonResponse
 from django.utils import translation
-from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET
 
 from repanier.const import SaleStatus
-from repanier.email.email_order import export_order_2_1_customer
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.permanence import Permanence
@@ -46,9 +44,9 @@ def btn_confirm_order_ajax(request):
     customer_invoice.confirm_order()
     customer_invoice.save()
 
-    filename = "{}-{}.xlsx".format(_("Order"), permanence)
-    export_order_2_1_customer(customer, filename, permanence)
-
+    # No confirmation mail: the seal, the badge in the box and the
+    # downloadable document are the proof. The box fragments below
+    # already carry the badge and the download link.
     json_dict = my_basket(
         customer_invoice.is_order_confirm_send,
         customer_invoice.get_total_price_with_tax(),

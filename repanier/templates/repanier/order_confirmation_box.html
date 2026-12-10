@@ -24,27 +24,26 @@
                     <span class="badge text-bg-success"><i class="bi bi-patch-check" aria-hidden="true"></i> {% translate "Order confirmed" %}{% if order_confirmed_at_display %} {% blocktranslate with datetime=order_confirmed_at_display %}on {{ datetime }}{% endblocktranslate %}{% endif %}</span>
                 </p>
                 {% if download_url %}
-                    <a href="{{ download_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download my confirmation (Excel)" %}</a><br>
+                    <a href="{{ download_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a><br>
                 {% endif %}
-                <p class="small text-muted">{{ email_sent_to }}</p>
             {% endif %}
             {% if reservation_deadline_iso %}
-                <div class="alert alert-warning reservation-alert small{% if has_confirmed_floor %} mt-1{% endif %}" role="alert"
+                <div class="alert reservation-alert small{% if reservation_danger %} alert-danger{% else %} alert-warning{% endif %}{% if has_confirmed_floor %} mt-1{% endif %}" role="alert"
                      data-reservation-extended="{% if reservation_extended %}1{% endif %}"
                      data-reservation-popup-title="{% translate 'Your basket is about to be cancelled' %}"
-                     data-reservation-extend-text="{% translate 'Your unconfirmed basket will be cancelled in ten minutes. Do you want to extend it?' %}"
-                     data-reservation-final-text="{% translate 'Your unconfirmed basket will be cancelled in ten minutes. It can no longer be extended.' %}"
-                     data-reservation-extend-label="{% translate 'Extend' %}"
-                     data-reservation-later-label="{% translate 'Later' %}"
+                     data-reservation-final-text="{% translate 'Your unconfirmed basket will be cancelled in ten minutes and the stock will be released. It can no longer be extended. To keep your basket, confirm it now.' %}"
+                     data-reservation-confirm-url="{{ order_url }}?is_basket=yes"
+                     data-reservation-confirm-label="{% translate 'Confirm my order' %}"{% if has_confirmed_floor %}
+                     data-reservation-floor-text="{% translate 'Your previously confirmed quantities remain reserved.' %}"{% endif %}
                      data-reservation-ok-label="{% translate 'Close' %}">
                     <i class="bi bi-hourglass-split" aria-hidden="true"></i>
                     {% if has_confirmed_floor %}
                         {% translate "Your changes are not confirmed: they will be cancelled in" %}
-                        <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}"></span>
+                        <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}">{{ reservation_initial_display }}</span>
                         <span class="text-body-secondary">{% translate "(your previously confirmed quantities remain reserved)" %}</span>
                     {% else %}
                         {% translate "Your unconfirmed basket will be cancelled and the stock released in" %}
-                        <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}"></span>
+                        <span class="fw-bold reservation-countdown" data-reservation-deadline="{{ reservation_deadline_iso }}" data-reservation-url="{{ reservation_url }}">{{ reservation_initial_display }}</span>
                     {% endif %}
                     {% if may_extend_reservation %}
                         {# Revealed by the countdown within the last ten minutes; the server rules on the call. #}
@@ -63,11 +62,15 @@
                 <a href="{{ order_url }}?is_basket=yes" class="btn btn-success{% if confirm_disabled %} disabled{% endif %}">{% translate "➜ Go to the confirmation step of my order." %}</a>
             {% endif %}
             {% if confirm_basket %}
-                <button id="btn_confirm_order" class="btn btn-success{% if confirm_disabled %} disabled{% endif %}" onclick="btn_receive_order_email();">
-                    <span class="bi bi-floppy" aria-hidden="true"></span>&nbsp;&nbsp;{{ confirm_button_label }}
-                </button>
-                {% if confirm_disabled and confirm_disabled_reason %}
-                    <div class="small text-muted mt-1">{{ confirm_disabled_reason }}</div>
+                {% if summary_download_url %}
+                    <a href="{{ summary_download_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a>
+                {% else %}
+                    <button id="btn_confirm_order" class="btn btn-success{% if confirm_disabled %} disabled{% endif %}" onclick="btn_receive_order_email();">
+                        <span class="bi bi-floppy" aria-hidden="true"></span>&nbsp;&nbsp;{{ confirm_button_label }}
+                    </button>
+                    {% if confirm_disabled and confirm_disabled_reason %}
+                        <div class="small text-muted mt-1">{{ confirm_disabled_reason }}</div>
+                    {% endif %}
                 {% endif %}
             {% endif %}
         </div>

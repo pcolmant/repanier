@@ -4,12 +4,42 @@
 // purchase of the basket, and no modification ever pushes it — the
 // member owns a single window (one hour, extendable once). This
 // countdown is only its mirror: it displays the time left, shows the
-// extend popup within the last ten minutes (the no-way-back notice
-// when the extension was already used), and asks the server once for
+// no-way-back notice once within the last ten minutes when the
+// extension has already been used, and asks the server once for
 // the refreshed confirmation box when it reaches zero (the server
 // then reverts the expired delta).
 (function () {
     "use strict";
+
+    // The popup is shown once per deadline, not once per box render or
+    // per page navigation: every cart change re-injects the box (a
+    // fresh DOM) and switching between the order and basket screens
+    // reloads the page, so the flag lives outside the DOM, in the
+    // session storage. A new deadline (the one-shot extension) earns
+    // the final no-way-back notice.
+    var POPUP_STORAGE_KEY = "repanier_reservation_popup_shown_for";
+    var popupShownForDeadline = null;
+
+    function wasPopupShown(deadline) {
+        if (popupShownForDeadline === deadline) {
+            return true;
+        }
+        try {
+            return window.sessionStorage.getItem(POPUP_STORAGE_KEY) === String(deadline);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function markPopupShown(deadline) {
+        popupShownForDeadline = deadline;
+        try {
+            window.sessionStorage.setItem(POPUP_STORAGE_KEY, String(deadline));
+        } catch (e) {
+            // Private mode or blocked storage: the in-memory flag
+            // still avoids the spam within one page.
+        }
+    }
 
     function pad(value) {
         return (value < 10 ? "0" : "") + value;
@@ -38,7 +68,7 @@
         });
     }
 
-    function fetchFragments(url) {
+    function fetchFragments(url, reloadIfStale) {
         if (!url || !window.fetch) {
             return;
         }
@@ -47,7 +77,15 @@
                 if (!response.ok) throw new Error("reservation call " + response.status);
                 return response.json();
             })
-            .then(applyFragments)
+            .then(function (data) {
+                applyFragments(data);
+                // The expiry reverted quantities: the product list of
+                // the screen still displays them. A full reload shows
+                // the truth at once (the filters live in the URL).
+                if (reloadIfStale && data.products_stale) {
+                    window.location.reload();
+                }
+            })
             .catch(function () {
                 // The countdown stays at zero; the server applies the
                 // same rule on the next page load anyway.
@@ -72,27 +110,32 @@
     }
 
     function showReservationPopup(el) {
+        // One single popup on the whole journey: the no-way-back
+        // notice, once the one-shot extension has been used. It also
+        // carries the way out: confirm the basket now. On the basket
+        // screen the confirm button is triggered directly; from the
+        // order screen the popup leads to the confirmation step.
         var timer = el.closest("[data-reservation-popup-title]") || el.parentElement;
-        var extended = timer.getAttribute("data-reservation-extended") === "1";
-        var title = timer.getAttribute("data-reservation-popup-title") || "";
-        var text = timer.getAttribute(
-            extended ? "data-reservation-final-text" : "data-reservation-extend-text"
-        ) || "";
         var wrapper = document.createElement("div");
-        var footer = extended
-            ? '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' +
-              (timer.getAttribute("data-reservation-ok-label") || "OK") + "</button>"
-            : '<button type="button" class="btn btn-warning" data-popup-extend>' +
-              (timer.getAttribute("data-reservation-extend-label") || "") + "</button>" +
-              '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' +
-              (timer.getAttribute("data-reservation-later-label") || "") + "</button>";
+        var text = timer.getAttribute("data-reservation-final-text") || "";
+        var title = timer.getAttribute("data-reservation-popup-title") || "";
+        var confirmLabel = timer.getAttribute("data-reservation-confirm-label") || "";
+        var floorText = timer.getAttribute("data-reservation-floor-text") || "";
+        if (floorText) {
+            text += "</p><p>" + floorText;
+        }
         wrapper.innerHTML =
             '<div class="modal fade" tabindex="-1" aria-hidden="true">' +
             '<div class="modal-dialog modal-dialog-centered"><div class="modal-content">' +
             '<div class="modal-header"><h5 class="modal-title">' + title + "</h5>" +
             '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>' +
             '<div class="modal-body"><p>' + text + "</p></div>" +
-            '<div class="modal-footer">' + footer + "</div>" +
+            '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-success" data-popup-confirm>' +
+            confirmLabel + "</button>" +
+            '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' +
+            (timer.getAttribute("data-reservation-ok-label") || "OK") + "</button>" +
+            "</div>" +
             "</div></div></div>";
         var modalEl = wrapper.firstElementChild;
         document.body.appendChild(modalEl);
@@ -100,16 +143,15 @@
         modalEl.addEventListener("hidden.bs.modal", function () {
             modalEl.remove();
         });
-        var extendButton = modalEl.querySelector("[data-popup-extend]");
-        if (extendButton) {
-            var extendTarget = timer.querySelector("[data-extend-reservation]");
-            extendButton.addEventListener("click", function () {
-                modal.hide();
-                if (extendTarget) {
-                    fetchFragments(extendTarget.getAttribute("data-extend-reservation"));
-                }
-            });
-        }
+        modalEl.querySelector("[data-popup-confirm]").addEventListener("click", function () {
+            modal.hide();
+            var confirmButton = document.getElementById("btn_confirm_order");
+            if (confirmButton && !confirmButton.classList.contains("disabled")) {
+                confirmButton.click();
+            } else {
+                window.location.assign(timer.getAttribute("data-reservation-confirm-url") || "#top");
+            }
+        });
         modal.show();
     }
 
@@ -133,14 +175,13 @@
                 el.classList.add("text-danger");
                 setReservationDotDanger(true);
                 window.clearInterval(timer);
-                fetchFragments(el.getAttribute("data-reservation-url"));
+                fetchFragments(el.getAttribute("data-reservation-url"), true);
             } else {
                 el.textContent = format(remaining);
                 // Ten minutes left: switch the alert and the navbar
                 // dot to the danger colour, reveal the one-shot
-                // extension button and show the popup once (extend
-                // proposal, or the no-way-back notice when the
-                // extension was already used).
+                // extension button and, only when the extension was
+                // already used, show the no-way-back notice once.
                 if (remaining < 600000) {
                     el.classList.add("text-danger");
                     var alert = el.closest(".reservation-alert");
@@ -150,8 +191,17 @@
                     }
                     setReservationDotDanger(true);
                     revealExtendButton(el);
-                    if (!el.dataset.popupShown) {
-                        el.dataset.popupShown = "1";
+                    // The single popup of the journey: the no-way-back
+                    // notice, only when the one-shot extension has
+                    // already been used. Before that, the extend
+                    // button revealed in the box carries the offer.
+                    var reservationHost =
+                        el.closest("[data-reservation-popup-title]") || el.parentElement;
+                    if (
+                        reservationHost.getAttribute("data-reservation-extended") === "1" &&
+                        !wasPopupShown(deadline)
+                    ) {
+                        markPopupShown(deadline);
                         showReservationPopup(el);
                     }
                 } else {

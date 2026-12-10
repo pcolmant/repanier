@@ -39,15 +39,6 @@ class CustomerLanguageTest(TestCase):
             self.assertEqual(probe(customer), "en")
             self.assertEqual(translation.get_language(), "fr")
 
-    def test_the_order_confirmation_mail_is_decorated(self):
-        from repanier.email.email_order import export_order_2_1_customer
-
-        # functools.wraps keeps the name and marks the wrap
-        self.assertEqual(
-            export_order_2_1_customer.__name__, "export_order_2_1_customer"
-        )
-        self.assertTrue(hasattr(export_order_2_1_customer, "__wrapped__"))
-
 
 class CustomerLanguageFieldTest(TestCase):
     """The language of a member lives on his Customer - set at his

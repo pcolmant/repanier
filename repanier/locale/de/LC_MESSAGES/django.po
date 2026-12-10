@@ -2169,10 +2169,6 @@ msgstr ""
 msgid "History"
 msgstr "Verlauf"
 
-#: email/email_order.py:463
-msgid "⚠ Order cancelled"
-msgstr "⚠ Bestellung storniert"
-
 #: email/email_order.py:506 templates/repanier/customer_history_form.html:41
 #: templates/repanier/order_confirmation_box.html:27
 msgid "Download my confirmation (Excel)"
@@ -2492,20 +2488,6 @@ msgid ""
 "Content of the order confirmation email sent to the consumers concerned"
 msgstr ""
 "Inhalt der Bestellbestätigungs-E-Mail, gesendet an die betroffenen Kunden"
-
-#: models/configuration.py:190
-msgid ""
-"Content of the order confirmation email sent to the member who confirmed"
-msgstr ""
-"Inhalt der Bestellbestätigungs-E-Mail an das Mitglied, das bestätigt hat"
-
-#: models/configuration.py:192
-msgid ""
-"No attachment: the member downloads his confirmation himself via the link. "
-"Leave empty to use the default text."
-msgstr ""
-"Kein Anhang: das Mitglied lädt seine Bestätigung selbst über den Link "
-"herunter. Leer lassen, um den Standardtext zu verwenden."
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
@@ -2876,17 +2858,6 @@ msgstr "Aufgaben in den letzten 12 Monaten"
 msgid "Purchases in the last 12 months"
 msgstr "Einkäufe in den letzten 12 Monaten"
 
-#: models/customer.py:506
-msgid ""
-"Order confirmed. An email containing this order summary has been sent to {}."
-msgstr ""
-"Warenkorb bestätigt: Eine E-Mail mit dieser Zusammenfassung wurde an {} "
-"gesendet."
-
-#: models/customer.py:510
-msgid "An email containing this order summary has been sent to {}."
-msgstr "Eine Zusammenfassungs-E-Mail dieses Warenkorbs wurde an {} gesendet."
-
 #: models/customer.py:518
 msgid "Stop receiving mails from {}"
 msgstr "Keine E-Mails von {} mehr erhalten"
@@ -3076,10 +3047,6 @@ msgstr "Mitgliedsbeitrag gültig bis, vor dieser Ausgabe"
 #: models/invoice.py:419
 msgid "Confirm my order"
 msgstr "Meinen Warenkorb bestätigen"
-
-#: models/invoice.py:422
-msgid "Receive an email containing this order summary."
-msgstr "Eine E-Mail mit der Zusammenfassung dieses Warenkorbs erhalten."
 
 #: models/invoice.py:427
 msgid "Orders are closed."
@@ -5109,28 +5076,6 @@ msgstr "Link erzeugen oder erneuern"
 msgid "Revoke access"
 msgstr "Zugriff widerrufen"
 
-#: templates/repanier/communication_confirm_order.html:5
-msgid "Confirmation cancelled"
-msgstr "Bestätigung annulliert"
-
-#: templates/repanier/communication_confirm_order.html:9
-msgid "Your change cancelled the previous confirmation."
-msgstr "Ihre Änderung hat die vorherige Bestätigung annulliert."
-
-#: templates/repanier/communication_confirm_order.html:10
-msgid "Check your basket, then confirm your order again."
-msgstr "Prüfen Sie Ihren Warenkorb und bestätigen Sie ihn erneut."
-
-#: templates/repanier/communication_confirm_order.html:13
-msgid "⚠ Unconfirmed orders will be cancelled."
-msgstr "⚠ Nicht bestätigte Warenkörbe werden annulliert."
-
-#: templates/repanier/communication_confirm_order.html:16 tools.py:734
-msgid "You can increase the order quantities as long as the orders are open."
-msgstr ""
-"Sie können die Mengen Ihres Warenkorbs erhöhen, solange die Bestellungen "
-"offen sind."
-
 #: templates/repanier/communication_permanence_board.html:5
 msgid "Personal communication"
 msgstr "Persönliche Mitteilung"
@@ -5499,30 +5444,10 @@ msgstr "am %(datetime)s"
 msgid "Your basket is about to be cancelled"
 msgstr "Ihr Warenkorb wird in Kürze annulliert"
 
-#: templates/repanier/order_confirmation_box.html:35
-msgid ""
-"Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
-"extend it?"
-msgstr ""
-"Ihr unbestätigter Warenkorb wird in zehn Minuten annulliert. Möchten Sie ihn"
-" verlängern?"
-
-#: templates/repanier/order_confirmation_box.html:36
-msgid ""
-"Your unconfirmed basket will be cancelled in ten minutes. It can no longer "
-"be extended."
-msgstr ""
-"Ihr unbestätigter Warenkorb wird in zehn Minuten annulliert. Er kann nicht "
-"mehr verlängert werden."
-
 #: templates/repanier/order_confirmation_box.html:37
 #: templates/repanier/order_confirmation_box.html:51
 msgid "Extend"
 msgstr "Verlängern"
-
-#: templates/repanier/order_confirmation_box.html:38
-msgid "Later"
-msgstr "Später"
 
 #: templates/repanier/order_confirmation_box.html:42
 msgid "Your changes are not confirmed: they will be cancelled in"
@@ -6324,15 +6249,6 @@ msgid ""
 msgstr ""
 "Ihre Rechnungen für diesen Lieferpunkt werden an {name} gesendet, der die "
 "Zahlungen zentralisiert."
-
-#: tools.py:228
-#, python-brace-format
-msgid ""
-"Please pay a prepayment of {payment} to the bank account {name} {number} "
-"with communication {communication}."
-msgstr ""
-"Bitte überweisen Sie eine Vorauszahlung von {payment} auf das Bankkonto "
-"{name} {number} mit dem Verwendungszweck {communication}."
 
 #: tools.py:236
 msgid "Your account balance is sufficient"
@@ -7583,10 +7499,49 @@ msgstr "Verbleibender Bestand"
 msgid "Stock check"
 msgstr "Bestandskontrolle"
 
-msgid "Including this basket of {amount}, your account balance is {balance}."
-msgstr ""
-"Inklusive dieses Warenkorbs von {amount} beträgt der Saldo Ihres Kontos "
-"{balance}."
-
 msgid "Basket history"
 msgstr "Warenkorbverlauf"
+
+msgid "Including your basket, your account balance is {balance}."
+msgstr "Inklusive Ihres Warenkorbs beträgt der Saldo Ihres Kontos {balance}."
+
+msgid ""
+"Please pay an adequate prepayment to the bank account {name} {number} with "
+"communication {communication}."
+msgstr ""
+"Bitte zahlen Sie einen angemessenen Vorschuss auf das Bankkonto {name} "
+"{number} mit der Mitteilung {communication}."
+
+msgid ""
+"While the orders are open, you can still increase your basket quantities."
+msgstr ""
+"Solange die Bestellungen offen sind, können Sie die Mengen Ihres Warenkorbs "
+"noch erhöhen."
+
+msgid "Your previously confirmed quantities remain reserved."
+msgstr "Ihre zuvor bestätigten Mengen bleiben reserviert."
+
+#: repanier/templates/repanier/order_confirmation_box.html:35
+msgid ""
+"Your unconfirmed basket will be cancelled in ten minutes and the stock will "
+"be released. It can no longer be extended. To keep your basket, confirm it "
+"now."
+msgstr ""
+"Ihr nicht bestätigter Korb wird in zehn Minuten annulliert und der "
+"Lagerbestand freigegeben. Eine Verlängerung ist nicht mehr möglich. Um Ihren"
+" Korb zu behalten, bestätigen Sie ihn jetzt."
+
+#: repanier/templates/repanier/communication_confirm_order.html:7
+msgid "Modified confirmation"
+msgstr "Geänderte Bestätigung"
+
+#: repanier/templates/repanier/communication_confirm_order.html:7
+msgid ""
+"The additional quantities require a new confirmation of your basket to be "
+"taken into account."
+msgstr ""
+"Die zusätzlichen Mengen erfordern eine neue Bestätigung Ihres Korbs, um "
+"berücksichtigt zu werden."
+
+msgid "Download my basket (Excel)"
+msgstr "Meinen Korb herunterladen (Excel)"

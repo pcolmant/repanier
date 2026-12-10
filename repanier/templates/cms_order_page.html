@@ -158,6 +158,18 @@
 
             <!-- Colonne principale de droite (produits) -->
             <div class="col-12 col-lg-9">
+                {% if is_basket and may_order %}
+                    <div class="basket-view-banner">
+                        <a href="#top" class="basket-view-banner-title" aria-label="{% translate 'Back to top' %}">
+                            <span class="bi bi-cart" aria-hidden="true"></span>
+                            <span id="basket_view_dot">{% if basket_dot %}{{ basket_dot }}{% endif %}</span>
+                            <strong>{% translate "My basket" %}</strong>
+                        </a>
+                        <a href="{{ permanence.get_order_url }}" class="basket-view-back">
+                            <span class="bi bi-arrow-left" aria-hidden="true"></span> {% translate "All products" %}
+                        </a>
+                    </div>
+                {% endif %}
                 {% block product_list %}{% endblock product_list %}
             </div>
         </div>

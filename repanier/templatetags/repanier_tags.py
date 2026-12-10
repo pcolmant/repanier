@@ -40,6 +40,26 @@ def repanier_admins(*args, **kwargs):
     )
 
 
+def basket_toggle_url(request, permanence_id) -> str:
+    """The basket shortcut href: on the plain order screen it leads to
+    the basket screen, and on the basket screen it comes back to the
+    plain order screen."""
+    p_permanence_id = sint(permanence_id)
+    if p_permanence_id <= 0:
+        return EMPTY_STRING
+    order_path = reverse("repanier:order_view", args=(p_permanence_id,))
+    if request.path == order_path and sboolean(request.GET.get("is_basket", False)):
+        return order_path
+    return f"{order_path}?is_basket=yes"
+
+
+@register.simple_tag(takes_context=True)
+def repanier_basket_url(context, permanence_id=0):
+    """Same toggle for the other basket shortcuts of the layout (the
+    mobile amount button of the navbar)."""
+    return basket_toggle_url(context["request"], permanence_id)
+
+
 @register.simple_tag(takes_context=True)
 def repanier_user(context, *args, **kwargs):
     from repanier.apps import REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
@@ -86,14 +106,7 @@ def repanier_user(context, *args, **kwargs):
                 "repanier:customer_history_view", args=(user.customer_id,)
             )
     if basket_permanence_id > 0:
-        order_path = reverse("repanier:order_view", args=(basket_permanence_id,))
-        # The basket shortcut toggles: on the plain order screen it leads
-        # to the basket screen, and on the basket screen it comes back to
-        # the plain order screen.
-        if request.path == order_path and sboolean(request.GET.get("is_basket", False)):
-            basket_url = order_path
-        else:
-            basket_url = f"{order_path}?is_basket=yes"
+        basket_url = basket_toggle_url(request, basket_permanence_id)
     # A real amount computed server-side is shown at once; the neutral
     # placeholder stays hidden until the order screens reveal it (their
     # cart JS also fills the real amount).

@@ -191,52 +191,40 @@ def get_base_unit(order_unit, qty=0):
 def payment_message(customer, permanence, customer_invoice):
     from repanier.accounting_policy import AccountingPolicy
 
-    total_price_with_tax = customer_invoice.get_total_price_with_tax()
     bank_account_number = apps.REPANIER_SETTINGS_BANK_ACCOUNT
 
     html_customer_last_balance = const.EMPTY_STRING
-    ask_payment = False
-    # balance = const.REPANIER_MONEY_ZERO
-    # balance = const.DECIMAL_ZERO
+    html_customer_payment_needed = const.EMPTY_STRING
 
-    # if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER or customer_invoice.is_order_confirm_send:
-    if AccountingPolicy.manage_accounting():
+    # The balance and the prepayment request only make sense on a site
+    # managing its own bank: internal bank mode.
+    if AccountingPolicy.is_internal_bank():
         balance = customer.get_admin_balance()
         if balance.amount != const.DECIMAL_ZERO:
             if balance.amount < const.DECIMAL_ZERO:
                 html_balance = f'<font color="#bd0926">{balance}</font>'
-                ask_payment = True
             else:
                 html_balance = f"{balance}"
-            html_customer_last_balance = _("Including this basket of {amount}, your account balance is {balance}.").format(
-                amount=total_price_with_tax,
+            html_customer_last_balance = _(
+                "Including your basket, your account balance is {balance}."
+            ).format(
                 balance=html_balance,
             )
-    else:
-        ask_payment = (bank_account_number != const.EMPTY_STRING) and total_price_with_tax.amount > const.DECIMAL_ZERO
-        balance = -total_price_with_tax
 
-    if customer_invoice.customer_id != customer_invoice.customer_charged_id:
-        html_customer_payment_needed = _("Invoices for this delivery point are sent to {name} who is responsible for collecting the payments.").format(
-            name=customer_invoice.customer_charged.long_basket_name
-        )
-    else:
-        if ask_payment:
-            if balance.amount < const.DECIMAL_ZERO:
-                communication = f"{customer.short_basket_name} ({permanence.short_name_v2})" if permanence.short_name_v2 else customer.short_basket_name
-                group_name = settings.REPANIER_SETTINGS_GROUP_NAME
-                customer_payment_needed = _("Please pay a prepayment of {payment} to the bank account {name} {number} with communication {communication}.").format(
-                    payment= -balance,
-                    name= group_name,
-                    number= bank_account_number,
-                    communication= communication,
-                )
-                html_customer_payment_needed = f'<font color="#bd0926">{customer_payment_needed}</font>'
-            else:
-                customer_payment_needed = _("Your account balance is sufficient") if balance.amount != const.DECIMAL_ZERO else const.EMPTY_STRING
-                html_customer_payment_needed = f'<font color="#51a351">{customer_payment_needed}.</font>'
-        else:
-            html_customer_payment_needed = const.EMPTY_STRING
+        if customer_invoice.customer_id != customer_invoice.customer_charged_id:
+            html_customer_payment_needed = _("Invoices for this delivery point are sent to {name} who is responsible for collecting the payments.").format(
+                name=customer_invoice.customer_charged.long_basket_name
+            )
+        elif balance.amount < const.DECIMAL_ZERO:
+            customer_payment_needed = _("Please pay an adequate prepayment to the bank account {name} {number} with communication {communication}.").format(
+                name=settings.REPANIER_SETTINGS_GROUP_NAME,
+                number=bank_account_number,
+                communication=customer.short_basket_name,
+            )
+            html_customer_payment_needed = f'<font color="#bd0926">{customer_payment_needed}</font>'
+        elif balance.amount > const.DECIMAL_ZERO:
+            customer_payment_needed = _("Your account balance is sufficient")
+            html_customer_payment_needed = f'<font color="#51a351">{customer_payment_needed}.</font>'
 
     return html_customer_last_balance, html_customer_payment_needed
 
@@ -565,7 +553,13 @@ def my_basket(is_order_confirm_send, order_amount):
 
     The same fragment feeds the basket button (#my_basket) and its
     summary on the prepared order page (#prepared_amount_visible_xs).
+    Callers may pass a plain Decimal (an empty basket has no invoice
+    yet): normalize it for the template and the comparisons.
     """
+    from repanier.fields.RepanierMoneyField import RepanierMoney
+
+    if not isinstance(order_amount, RepanierMoney):
+        order_amount = RepanierMoney(order_amount)
     msg_html = render_to_string(
         "repanier/my_basket.html",
         {
@@ -579,9 +573,23 @@ def my_basket(is_order_confirm_send, order_amount):
             "show_icon": order_amount.amount > const.DECIMAL_ZERO,
         },
     )
+    dot_html = const.EMPTY_STRING
+    if order_amount.amount > const.DECIMAL_ZERO:
+        if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER and not is_order_confirm_send:
+            dot_title = _("Basket to confirm")
+            dot_class = " basket-status-pending"
+        else:
+            dot_title = _("Basket confirmed")
+            dot_class = const.EMPTY_STRING
+        dot_html = mark_safe(
+            '<span class="basket-status-dot{}" title="{}"></span>'.format(
+                dot_class, dot_title
+            )
+        )
     return {
         "#my_basket": msg_html,
         "#prepared_amount_visible_xs": msg_html,
+        "#basket_view_dot": dot_html,
     }
 
 
@@ -730,7 +738,7 @@ def get_html_basket_message(customer, permanence, status, customer_invoice):
         if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
             detail_msgs.append(
                 _(
-                    "You can increase the order quantities as long as the orders are open."
+                    "While the orders are open, you can still increase your basket quantities."
                 )
             )
         else:

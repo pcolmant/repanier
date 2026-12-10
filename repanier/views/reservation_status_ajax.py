@@ -77,10 +77,17 @@ def reservation_status_ajax(request):
     that very moment, and the refreshed confirmation box is returned.
     """
     permanence, customer, customer_invoice = _get_invoice_or_404(request)
-    customer_invoice.expire_reservation()
-    return JsonResponse(
-        _build_reservation_response(request, permanence, customer, customer_invoice)
+    result = customer_invoice.expire_reservation()
+    json_dict = _build_reservation_response(
+        request, permanence, customer, customer_invoice
     )
+    if result in ("reverted", "restored"):
+        # The quantities displayed in the product list no longer match:
+        # the countdown JS reloads the screen once the refreshed box is
+        # in place. Nothing to do: no reload, the member keeps his
+        # scroll.
+        json_dict["products_stale"] = True
+    return JsonResponse(json_dict)
 
 
 @never_cache

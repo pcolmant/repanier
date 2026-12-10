@@ -2146,10 +2146,6 @@ msgstr ""
 msgid "History"
 msgstr "Historial"
 
-#: email/email_order.py:463
-msgid "⚠ Order cancelled"
-msgstr "⚠ Pedido cancelado"
-
 #: email/email_order.py:506 templates/repanier/customer_history_form.html:41
 #: templates/repanier/order_confirmation_box.html:27
 msgid "Download my confirmation (Excel)"
@@ -2466,20 +2462,6 @@ msgid ""
 msgstr ""
 "Contenido del correo de confirmación de pedido enviado a los consumidores "
 "afectados"
-
-#: models/configuration.py:190
-msgid ""
-"Content of the order confirmation email sent to the member who confirmed"
-msgstr ""
-"Contenido del mail de confirmación de pedido enviado al miembro que confirmó"
-
-#: models/configuration.py:192
-msgid ""
-"No attachment: the member downloads his confirmation himself via the link. "
-"Leave empty to use the default text."
-msgstr ""
-"Sin adjunto: el miembro descarga él mismo su confirmación mediante el "
-"enlace. Dejar vacío para usar el texto por defecto."
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
@@ -2847,15 +2829,6 @@ msgstr "Participaciones en los últimos 12 meses"
 msgid "Purchases in the last 12 months"
 msgstr "Compras en los últimos 12 meses"
 
-#: models/customer.py:506
-msgid ""
-"Order confirmed. An email containing this order summary has been sent to {}."
-msgstr "Cesta confirmada: se ha enviado un correo con el resumen a {}."
-
-#: models/customer.py:510
-msgid "An email containing this order summary has been sent to {}."
-msgstr "Se ha enviado un correo con el resumen de esta cesta a {}."
-
 #: models/customer.py:518
 msgid "Stop receiving mails from {}"
 msgstr "Dejar de recibir correos de {}"
@@ -3041,10 +3014,6 @@ msgstr "Cuota de socio válida hasta, antes de esta permanencia"
 #: models/invoice.py:419
 msgid "Confirm my order"
 msgstr "Confirmar mi cesta"
-
-#: models/invoice.py:422
-msgid "Receive an email containing this order summary."
-msgstr "Recibir un correo con el resumen de esta cesta."
 
 #: models/invoice.py:427
 msgid "Orders are closed."
@@ -5055,28 +5024,6 @@ msgstr "Generar o renovar el enlace"
 msgid "Revoke access"
 msgstr "Revocar acceso"
 
-#: templates/repanier/communication_confirm_order.html:5
-msgid "Confirmation cancelled"
-msgstr "Confirmación anulada"
-
-#: templates/repanier/communication_confirm_order.html:9
-msgid "Your change cancelled the previous confirmation."
-msgstr "Su modificación anuló la confirmación anterior."
-
-#: templates/repanier/communication_confirm_order.html:10
-msgid "Check your basket, then confirm your order again."
-msgstr "Compruebe su cesta y confírmela de nuevo."
-
-#: templates/repanier/communication_confirm_order.html:13
-msgid "⚠ Unconfirmed orders will be cancelled."
-msgstr "⚠ Las cestas no confirmadas se anulan."
-
-#: templates/repanier/communication_confirm_order.html:16 tools.py:734
-msgid "You can increase the order quantities as long as the orders are open."
-msgstr ""
-"Puede aumentar las cantidades de su cesta mientras los pedidos estén "
-"abiertos."
-
 #: templates/repanier/communication_permanence_board.html:5
 msgid "Personal communication"
 msgstr "Comunicación personal"
@@ -5444,28 +5391,10 @@ msgstr "el %(datetime)s"
 msgid "Your basket is about to be cancelled"
 msgstr "Su cesta va a ser anulada"
 
-#: templates/repanier/order_confirmation_box.html:35
-msgid ""
-"Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
-"extend it?"
-msgstr ""
-"Su cesta no confirmada se anulará en diez minutos. ¿Quiere prorrogarla?"
-
-#: templates/repanier/order_confirmation_box.html:36
-msgid ""
-"Your unconfirmed basket will be cancelled in ten minutes. It can no longer "
-"be extended."
-msgstr ""
-"Su cesta no confirmada se anulará en diez minutos. Ya no se puede prorrogar."
-
 #: templates/repanier/order_confirmation_box.html:37
 #: templates/repanier/order_confirmation_box.html:51
 msgid "Extend"
 msgstr "Prorrogar"
-
-#: templates/repanier/order_confirmation_box.html:38
-msgid "Later"
-msgstr "Más tarde"
 
 #: templates/repanier/order_confirmation_box.html:42
 msgid "Your changes are not confirmed: they will be cancelled in"
@@ -6258,15 +6187,6 @@ msgid ""
 msgstr ""
 "Las facturas de este punto de entrega se envían a {name}, quien es "
 "responsable de cobrar los pagos."
-
-#: tools.py:228
-#, python-brace-format
-msgid ""
-"Please pay a prepayment of {payment} to the bank account {name} {number} "
-"with communication {communication}."
-msgstr ""
-"Por favor, realice un pago anticipado de {payment} a la cuenta bancaria "
-"{name} {number} con la comunicación {communication}."
 
 #: tools.py:236
 msgid "Your account balance is sufficient"
@@ -7512,9 +7432,48 @@ msgstr "Stock restante"
 msgid "Stock check"
 msgstr "Control de stock"
 
-msgid "Including this basket of {amount}, your account balance is {balance}."
-msgstr ""
-"Incluyendo esta cesta de {amount}, el saldo de su cuenta es {balance}."
-
 msgid "Basket history"
 msgstr "Historial de cestas"
+
+msgid "Including your basket, your account balance is {balance}."
+msgstr "Incluyendo su cesta, el saldo de su cuenta es {balance}."
+
+msgid ""
+"Please pay an adequate prepayment to the bank account {name} {number} with "
+"communication {communication}."
+msgstr ""
+"Por favor, pague un anticipo adecuado en la cuenta bancaria {name} {number} "
+"con la comunicación {communication}."
+
+msgid ""
+"While the orders are open, you can still increase your basket quantities."
+msgstr ""
+"Mientras los pedidos estén abiertos, todavía puede aumentar las cantidades "
+"de su cesta."
+
+msgid "Your previously confirmed quantities remain reserved."
+msgstr "Las cantidades confirmadas anteriormente siguen reservadas."
+
+#: repanier/templates/repanier/order_confirmation_box.html:35
+msgid ""
+"Your unconfirmed basket will be cancelled in ten minutes and the stock will "
+"be released. It can no longer be extended. To keep your basket, confirm it "
+"now."
+msgstr ""
+"Su cesta no confirmada se anulará en diez minutos y el stock quedará libre. "
+"Ya no es posible prorrogarla. Para conservar su cesta, confírmela ahora."
+
+#: repanier/templates/repanier/communication_confirm_order.html:7
+msgid "Modified confirmation"
+msgstr "Confirmación modificada"
+
+#: repanier/templates/repanier/communication_confirm_order.html:7
+msgid ""
+"The additional quantities require a new confirmation of your basket to be "
+"taken into account."
+msgstr ""
+"Las cantidades adicionales requieren una nueva confirmación de su cesta para"
+" ser tenidas en cuenta."
+
+msgid "Download my basket (Excel)"
+msgstr "Descargar mi cesta (Excel)"

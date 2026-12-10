@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
@@ -29,6 +30,13 @@ class CustomerInvoiceView(DetailView):
         context = super().get_context_data(**kwargs)
         context["REPANIER_MANAGE_MEMBER_BALANCES"] = AccountingPolicy.manage_member_balances()
         context["REPANIER_USE_DEPOSITS"] = AccountingPolicy.use_deposits()
+        # Without the mandatory confirmation the document is the
+        # basket, not a confirmation.
+        context["download_label"] = (
+            _("Download my confirmation (Excel)")
+            if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
+            else _("Download my basket (Excel)")
+        )
         context["my_invoices"] = self.my_invoices
         customer_invoice = context["object"]
         # The permanence the member came from travels in the URL third

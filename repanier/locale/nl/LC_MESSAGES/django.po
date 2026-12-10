@@ -2159,10 +2159,6 @@ msgstr ""
 msgid "History"
 msgstr "Historiek"
 
-#: email/email_order.py:463
-msgid "⚠ Order cancelled"
-msgstr "⚠ Bestelling geannuleerd"
-
 #: email/email_order.py:506 templates/repanier/customer_history_form.html:41
 #: templates/repanier/order_confirmation_box.html:27
 msgid "Download my confirmation (Excel)"
@@ -2482,20 +2478,6 @@ msgid ""
 msgstr ""
 "Inhoud van de mail met de orderbevestiging, verstuurd aan de betrokken "
 "klanten"
-
-#: models/configuration.py:190
-msgid ""
-"Content of the order confirmation email sent to the member who confirmed"
-msgstr ""
-"Inhoud van de orderbevestigingsmail verzonden naar het lid dat bevestigde"
-
-#: models/configuration.py:192
-msgid ""
-"No attachment: the member downloads his confirmation himself via the link. "
-"Leave empty to use the default text."
-msgstr ""
-"Geen bijlage: het lid downloadt zelf zijn bevestiging via de link. Laat leeg"
-" om de standaardtekst te gebruiken."
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
@@ -2866,15 +2848,6 @@ msgstr "Taken in de laatste 12 maanden"
 msgid "Purchases in the last 12 months"
 msgstr "Aankopen in de laatste 12 maanden"
 
-#: models/customer.py:506
-msgid ""
-"Order confirmed. An email containing this order summary has been sent to {}."
-msgstr "Bestelling bevestigd: een samenvattingsmail werd naar {} gestuurd."
-
-#: models/customer.py:510
-msgid "An email containing this order summary has been sent to {}."
-msgstr "Een samenvattingsmail van de bestelling werd naar {} gestuurd."
-
 #: models/customer.py:518
 msgid "Stop receiving mails from {}"
 msgstr "Geen mails van {} meer ontvangen"
@@ -3065,10 +3038,6 @@ msgstr "Lidgeld geldig tot, vóór deze uitdeling"
 #: models/invoice.py:419
 msgid "Confirm my order"
 msgstr "Mijn bestelling bevestigen"
-
-#: models/invoice.py:422
-msgid "Receive an email containing this order summary."
-msgstr "Een samenvattingsmail van mijn bestelling ontvangen."
 
 #: models/invoice.py:427
 msgid "Orders are closed."
@@ -5083,28 +5052,6 @@ msgstr "Koppeling genereren of vernieuwen"
 msgid "Revoke access"
 msgstr "Toegang intrekken"
 
-#: templates/repanier/communication_confirm_order.html:5
-msgid "Confirmation cancelled"
-msgstr "Bevestiging geannuleerd"
-
-#: templates/repanier/communication_confirm_order.html:9
-msgid "Your change cancelled the previous confirmation."
-msgstr "Uw wijziging heeft de vorige bevestiging geannuleerd."
-
-#: templates/repanier/communication_confirm_order.html:10
-msgid "Check your basket, then confirm your order again."
-msgstr "Controleer uw bestelling en bevestig die opnieuw."
-
-#: templates/repanier/communication_confirm_order.html:13
-msgid "⚠ Unconfirmed orders will be cancelled."
-msgstr "⚠ Niet-bevestigde bestellingen worden geannuleerd."
-
-#: templates/repanier/communication_confirm_order.html:16 tools.py:734
-msgid "You can increase the order quantities as long as the orders are open."
-msgstr ""
-"U kunt producten toevoegen en bestelde hoeveelheden verhogen zolang de "
-"bestellingen open zijn."
-
 #: templates/repanier/communication_permanence_board.html:5
 msgid "Personal communication"
 msgstr "Persoonlijke mededeling"
@@ -5474,30 +5421,10 @@ msgstr "op %(datetime)s"
 msgid "Your basket is about to be cancelled"
 msgstr "Uw bestelling wordt zo geannuleerd"
 
-#: templates/repanier/order_confirmation_box.html:35
-msgid ""
-"Your unconfirmed basket will be cancelled in ten minutes. Do you want to "
-"extend it?"
-msgstr ""
-"Uw niet-bevestigde bestelling wordt binnen tien minuten geannuleerd. Wilt u "
-"die verlengen?"
-
-#: templates/repanier/order_confirmation_box.html:36
-msgid ""
-"Your unconfirmed basket will be cancelled in ten minutes. It can no longer "
-"be extended."
-msgstr ""
-"Uw niet-bevestigde bestelling wordt binnen tien minuten geannuleerd. Ze kan "
-"niet meer worden verlengd."
-
 #: templates/repanier/order_confirmation_box.html:37
 #: templates/repanier/order_confirmation_box.html:51
 msgid "Extend"
 msgstr "Verlengen"
-
-#: templates/repanier/order_confirmation_box.html:38
-msgid "Later"
-msgstr "Later"
 
 #: templates/repanier/order_confirmation_box.html:42
 msgid "Your changes are not confirmed: they will be cancelled in"
@@ -6293,15 +6220,6 @@ msgid ""
 msgstr ""
 "Uw facturen voor dit leveringspunt worden naar {name} gestuurd, die de "
 "betalingen centraliseert."
-
-#: tools.py:228
-#, python-brace-format
-msgid ""
-"Please pay a prepayment of {payment} to the bank account {name} {number} "
-"with communication {communication}."
-msgstr ""
-"Stort a.u.b. een vooruitbetaling van {payment} op de bankrekening {name} "
-"{number} met mededeling {communication}."
 
 #: tools.py:236
 msgid "Your account balance is sufficient"
@@ -7552,9 +7470,49 @@ msgstr "Resterende voorraad"
 msgid "Stock check"
 msgstr "Voorraadcontrole"
 
-msgid "Including this basket of {amount}, your account balance is {balance}."
-msgstr ""
-"Inclusief dit mandje van {amount} is het saldo van uw rekening {balance}."
-
 msgid "Basket history"
 msgstr "Mandjeshistoriek"
+
+msgid "Including your basket, your account balance is {balance}."
+msgstr "Inclusief uw mandje is het saldo van uw rekening {balance}."
+
+msgid ""
+"Please pay an adequate prepayment to the bank account {name} {number} with "
+"communication {communication}."
+msgstr ""
+"Gelieve een passend voorschot te betalen op de bankrekening {name} {number} "
+"met de mededeling {communication}."
+
+msgid ""
+"While the orders are open, you can still increase your basket quantities."
+msgstr ""
+"Zolang de bestellingen open zijn, kunt u de hoeveelheden in uw mandje nog "
+"verhogen."
+
+msgid "Your previously confirmed quantities remain reserved."
+msgstr "Uw eerder bevestigde aantallen blijven gereserveerd."
+
+#: repanier/templates/repanier/order_confirmation_box.html:35
+msgid ""
+"Your unconfirmed basket will be cancelled in ten minutes and the stock will "
+"be released. It can no longer be extended. To keep your basket, confirm it "
+"now."
+msgstr ""
+"Uw niet-bevestigde mandje wordt over tien minuten geannuleerd en de voorraad"
+" wordt vrijgegeven. Verlengen is niet meer mogelijk. Om uw mandje te "
+"behouden, bevestig het nu."
+
+#: repanier/templates/repanier/communication_confirm_order.html:7
+msgid "Modified confirmation"
+msgstr "Gewijzigde bevestiging"
+
+#: repanier/templates/repanier/communication_confirm_order.html:7
+msgid ""
+"The additional quantities require a new confirmation of your basket to be "
+"taken into account."
+msgstr ""
+"De extra aantallen vereisen een nieuwe bevestiging van uw mandje om in "
+"aanmerking te komen."
+
+msgid "Download my basket (Excel)"
+msgstr "Mijn mandje downloaden (Excel)"

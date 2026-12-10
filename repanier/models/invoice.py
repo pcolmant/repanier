@@ -400,27 +400,47 @@ class CustomerInvoice(Invoice):
                 else PickupSlot.objects.none()
             )
             confirm_button_label = EMPTY_STRING
+            summary_download_url = EMPTY_STRING
+            # Without the mandatory confirmation there is no seal: the
+            # downloadable document is the basket itself, not a
+            # confirmation.
+            download_label = (
+                _("Download my confirmation (Excel)")
+                if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
+                else _("Download my basket (Excel)")
+            )
             confirm_disabled_reason = EMPTY_STRING
             if self.is_order_confirm_send:
                 # Nothing to confirm.
                 show_confirm_basket = False
                 show_goto_basket = False
-                email_sent_to = self.customer.my_order_confirmation_email_send_to()
             else:
-                show_confirm_basket = is_basket
                 # The confirm button (basket page) and the go to basket
-                # link (order page) replace each other.
+                # link (order page) replace each other. Both only make
+                # sense while the orders are open: closed orders keep
+                # the closed-orders message alone.
+                show_confirm_basket = is_basket and self.status == SaleStatus.OPENED
                 show_goto_basket = bool(
                     settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
                     and not is_basket
+                    and self.status == SaleStatus.OPENED
                 )
                 if is_basket:
                     if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
                         confirm_button_label = _("Confirm my order")
                     else:
-                        confirm_button_label = _(
-                            "Receive an email containing this order summary."
-                        )
+                        # No email summary: the member downloads the
+                        # document directly, which spares a mail per
+                        # basket. Same conditions as the replaced
+                        # button: open orders, deliverable basket.
+                        if (
+                            self.status == SaleStatus.OPENED
+                            and not self.is_confirm_disabled(permanence)
+                        ):
+                            summary_download_url = reverse(
+                                "repanier:download_order_confirmation",
+                                args=(self.id,),
+                            )
                 if is_basket and self.is_confirm_disabled(permanence):
                     # An explicit reason under the disabled button.
                     if self.status != SaleStatus.OPENED:
@@ -431,7 +451,6 @@ class CustomerInvoice(Invoice):
                         confirm_disabled_reason = _(
                             "Add a product to your basket first."
                         )
-                email_sent_to = EMPTY_STRING
 
             if self.order_confirmed_at is not None:
                 order_confirmed_at_display = date_format(
@@ -463,6 +482,8 @@ class CustomerInvoice(Invoice):
             # reserving stock one hour after the last modification.
             reservation_deadline_iso = EMPTY_STRING
             reservation_url = EMPTY_STRING
+            reservation_initial_display = EMPTY_STRING
+            reservation_danger = False
             has_confirmed_floor = False
             may_extend_reservation = False
             reservation_extend_url = EMPTY_STRING
@@ -480,6 +501,23 @@ class CustomerInvoice(Invoice):
                     self.refresh_from_db(fields=["reservation_expires_at"])
                 if self.reservation_expires_at is not None:
                     reservation_deadline_iso = self.reservation_expires_at.isoformat()
+                    # Initial paint of the countdown: the server renders
+                    # the remaining time and the warning/danger colour
+                    # so the box never flashes yellow-then-red.
+                    remaining_seconds = max(
+                        0,
+                        int(
+                            (self.reservation_expires_at - timezone.now()).total_seconds()
+                        ),
+                    )
+                    reservation_danger = remaining_seconds <= 600
+                    minutes, seconds = divmod(remaining_seconds, 60)
+                    hours, minutes = divmod(minutes, 60)
+                    reservation_initial_display = (
+                        "{}:{:02d}:{:02d}".format(hours, minutes, seconds)
+                        if hours
+                        else "{:02d}:{:02d}".format(minutes, seconds)
+                    )
                     reservation_url = "{}?pe={}&ba={}".format(
                         reverse("repanier:reservation_status_ajax"),
                         permanence.id,
@@ -504,6 +542,23 @@ class CustomerInvoice(Invoice):
                             1 if is_basket else 0,
                         )
 
+            # The box holds nothing (closed orders, confirmed basket
+            # without a downloadable document...): no empty card, the
+            # span stays empty.
+            if not any(
+                (
+                    basket_message,
+                    delivery_message,
+                    pickup_slots,
+                    self.is_order_confirm_send,
+                    reservation_deadline_iso,
+                    has_confirmed_floor and not self.is_order_confirm_send,
+                    show_goto_basket,
+                    show_confirm_basket,
+                )
+            ):
+                return {"#span_btn_confirm_order": mark_safe(EMPTY_STRING)}
+
             confirm_box = render_to_string(
                 "repanier/order_confirmation_box.html",
                 {
@@ -512,18 +567,21 @@ class CustomerInvoice(Invoice):
                     # as html.
                     "delivery_message": mark_safe(delivery_message),
                     "is_order_confirm_send": self.is_order_confirm_send,
-                    "email_sent_to": email_sent_to,
                     "order_confirmed_at_display": order_confirmed_at_display,
                     "download_url": download_url,
+                    "download_label": download_label,
                     "last_confirmation_url": last_confirmation_url,
                     "confirm_disabled_reason": confirm_disabled_reason,
                     "reservation_deadline_iso": reservation_deadline_iso,
+                    "reservation_initial_display": reservation_initial_display,
+                    "reservation_danger": reservation_danger,
                     "reservation_url": reservation_url,
                     "has_confirmed_floor": has_confirmed_floor,
                     "may_extend_reservation": may_extend_reservation,
                     "reservation_extend_url": reservation_extend_url,
                     "reservation_extended": self.reservation_extended_at is not None,
                     "confirm_basket": show_confirm_basket,
+                    "summary_download_url": summary_download_url,
                     "goto_basket": show_goto_basket,
                     "confirm_disabled": self.is_confirm_disabled(permanence),
                     "confirm_button_label": confirm_button_label,
@@ -1099,31 +1157,16 @@ class CustomerInvoice(Invoice):
             status=new_permanence.status,
         )
 
-    def cancel_if_unconfirmed(self, send_mail=True):
+    def cancel_if_unconfirmed(self):
         """Closing: the unconfirmed delta dies, the confirmed floor
-        survives (the confirmed quantities go to the producer). The
-        cancellation mail is only sent when the whole order dies."""
+        survives (the confirmed quantities go to the producer). No
+        cancellation mail: the countdown on the order screen is the
+        warning, and closing sends no mail to the members anymore."""
         if (
             settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
             and not self.is_order_confirm_send
             and self.has_purchase
         ):
-            from repanier.models.purchase import PurchaseWoReceiver
-
-            has_floor = (
-                PurchaseWoReceiver.objects.filter(customer_invoice_id=self.id)
-                .aggregate(sum_floor=Sum("quantity_confirmed"))["sum_floor"]
-                or DECIMAL_ZERO
-            ) > DECIMAL_ZERO
-            if send_mail and not has_floor:
-                from repanier.email.email_order import export_order_2_1_customer
-
-                filename = "{}-{}.xlsx".format(_("Cancelled order"), self.permanence)
-
-                export_order_2_1_customer(
-                    self.customer, filename, self.permanence, cancel_order=True
-                )
-
             self._revert_to_floor()
             # The surviving content is the confirmed floor: when it is
             # byte-for-byte the sealed order, the confirmation is back
@@ -1167,7 +1210,13 @@ class CustomerInvoice(Invoice):
         document still reflects the sealed snapshot: the export reads
         quantity_ordered up to WAIT_FOR_SEND, and at SEND the copied
         invoiced quantities match. Beyond SEND (booked) the document
-        would diverge from the seal."""
+        would diverge from the seal.
+
+        On a site without the mandatory confirmation there is no seal:
+        the document is the live basket summary, downloadable up to
+        SEND."""
+        if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
+            return self.status <= SaleStatus.SEND
         return (
             self.is_order_confirm_send
             and bool(self.order_seal)

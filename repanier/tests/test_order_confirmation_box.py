@@ -72,10 +72,10 @@ class ConfirmationBoxFixtureMixin:
             customer_invoice.save()
         return customer_invoice, permanence
 
-    def _confirmation_box(self, customer_invoice, permanence, is_basket):
+    def _confirmation_box(self, customer_invoice, permanence, is_basket, basket_message=""):
         with translation.override("en"):
             fragment = customer_invoice.get_html_my_order_confirmation(
-                permanence=permanence, is_basket=is_basket
+                permanence=permanence, is_basket=is_basket, basket_message=basket_message
             )["#span_btn_confirm_order"]
         self.maxDiff = None
         return fragment
@@ -89,11 +89,14 @@ class ConfirmationBoxWithoutForcedConfirmationTest(
         customer_invoice, permanence = self.build_fixture()
         self.assertEqual(self._confirmation_box(customer_invoice, permanence, False), "")
 
-    def test_basket_page_shows_a_confirm_button(self):
+    def test_basket_page_shows_a_download_link(self):
         customer_invoice, permanence = self.build_fixture()
         fragment = self._confirmation_box(customer_invoice, permanence, True)
-        self.assertIn('id="btn_confirm_order"', fragment)
-        self.assertIn("Receive an email containing this order summary.", fragment)
+        # No email button: the summary is downloaded directly, which
+        # spares a mail per basket.
+        self.assertNotIn('id="btn_confirm_order"', fragment)
+        self.assertIn("Download my basket (Excel)", fragment)
+        self.assertIn("download-order-confirmation/", fragment)
         # The history lives in the user menu, not in the box.
         self.assertNotIn("History", fragment)
         # No warnings and no go to basket link when the group does not
@@ -105,6 +108,39 @@ class ConfirmationBoxWithoutForcedConfirmationTest(
         customer_invoice, permanence = self.build_fixture(with_purchase=False)
         fragment = self._confirmation_box(customer_invoice, permanence, True)
         self.assertIn('class="btn btn-success disabled"', fragment)
+
+
+class ConfirmationBoxWithoutInternalBankTest(ConfirmationBoxFixtureMixin, TestCase):
+    """Not the site's own bank: the box shows neither the balance nor
+    the prepayment request — those only make sense in internal bank
+    mode."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.core.cache import cache
+
+        # The accounting mode is cached process-wide: reset it around
+        # this class so the fixture configuration is the one read.
+        cache.delete("repanier_accounting_mode")
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",
+            bank_account="BE99 9999 9999 9999",
+            currency="100",
+            accounting_mode="200",  # AccountingMode.PRODUCER_SELLER
+        )
+
+    def setUp(self):
+        from django.core.cache import cache
+
+        self.addCleanup(cache.delete, "repanier_accounting_mode")
+        cache.delete("repanier_accounting_mode")
+
+    def test_the_box_shows_no_balance_lines(self):
+        customer_invoice, permanence = self.build_fixture()
+        fragment = self._confirmation_box(customer_invoice, permanence, True)
+        self.assertNotIn("account balance", fragment)
+        self.assertNotIn("prepayment", fragment)
 
 
 @MUST_CONFIRM
@@ -136,19 +172,49 @@ class ConfirmationBoxWithForcedConfirmationTest(ConfirmationBoxFixtureMixin, Tes
         self.assertIn("Confirm my order", fragment)
         self.assertNotIn("Unconfirmed orders will be cancelled.", fragment)
 
-    def test_closed_permanence_locks_the_go_to_basket_link(self):
+    def test_closed_permanence_removes_the_go_to_basket_link(self):
         customer_invoice, permanence = self.build_fixture()
         # The lock is read on the invoice status: an invoice no longer
-        # open (the permanence is being closed) locks the confirm step.
+        # open (the permanence is being closed) removes the confirm
+        # step link altogether.
         customer_invoice.status = SaleStatus.WAIT_FOR_CLOSED
         customer_invoice.save()
         fragment = self._confirmation_box(customer_invoice, permanence, False)
-        self.assertIn('class="btn btn-success disabled"', fragment)
+        self.assertNotIn("confirmation step of my order", fragment)
+        self.assertNotIn('class="btn btn-success disabled"', fragment)
 
-    def test_order_already_confirmed_shows_the_email_notice_only_once(self):
+    def test_closed_permanence_removes_the_confirm_button(self):
+        # On the basket page, the closed-orders message alone remains:
+        # no disabled confirm button, no disabled reason under it. The
+        # basket message is built by the caller (the view), as in the
+        # real flow.
+        customer_invoice, permanence = self.build_fixture()
+        customer_invoice.status = SaleStatus.WAIT_FOR_CLOSED
+        customer_invoice.save()
+        from repanier.tools import get_html_basket_message
+
+        with translation.override("en"):
+            basket_message = get_html_basket_message(
+                customer_invoice.customer,
+                permanence,
+                customer_invoice.status,
+                customer_invoice,
+            )
+        fragment = self._confirmation_box(
+            customer_invoice, permanence, True, basket_message=basket_message
+        )
+        self.assertNotIn('id="btn_confirm_order"', fragment)
+        self.assertNotIn("small text-muted mt-1", fragment)
+        self.assertIn("The orders are closed.", fragment)
+
+    def test_order_already_confirmed_shows_the_badge_only(self):
         customer_invoice, permanence = self.build_fixture(order_confirm_send=True)
         fragment = self._confirmation_box(customer_invoice, permanence, True)
-        self.assertIn("An email containing this order summary has been sent to", fragment)
+        # The email notice is gone: the badge and the download button
+        # tell the whole story.
+        self.assertNotIn(
+            "An email containing this order summary has been sent to", fragment
+        )
         # The history lives in the user menu, not in the box.
         self.assertNotIn("History", fragment)
         # Everything confirm-ish disappears

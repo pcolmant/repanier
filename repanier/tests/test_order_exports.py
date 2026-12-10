@@ -318,11 +318,9 @@ class ProducerClosingMailLinkTest(TestCase):
                     os.path.isfile(os.path.join(media, permanence.export_xlsx))
                 )
                 # The staff closing mail carries the exports link and no xlsx
-                # attachment. Only the per-customer closing mail (transactional,
-                # with payment info) keeps its own xlsx.
-                # Note: the auto-created coordinator reuses the very first
-                # customer, so recipient filtering cannot tell the two mails
-                # apart — count attachments instead.
+                # attachment. The members receive no closing mail any more:
+                # their proof is the downloadable document in Repanier, and
+                # the cancellation notice is the countdown on their screen.
                 # (image attachments = the Repanier logo embedded via cid)
                 def has_real_attachment(m):
                     for a in m.attachments:
@@ -332,8 +330,7 @@ class ProducerClosingMailLinkTest(TestCase):
                     return False
 
                 attached = [m for m in mail.outbox if has_real_attachment(m)]
-                self.assertEqual(len(attached), 1)
-                self.assertEqual(attached[0].to, [customer.user.email])
+                self.assertEqual(len(attached), 0)
                 staff_mails = [m for m in mail.outbox if not has_real_attachment(m)]
                 self.assertTrue(staff_mails)
 

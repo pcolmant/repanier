@@ -38,7 +38,7 @@
                                                 <div>
                                                     <a href="{% url 'repanier:customer_invoice_view' not_invoiced.id object.id %}" class="btn btn-outline-secondary btn-sm">{% translate "Pending purchase" %}</a>
                                                     {% if not_invoiced.may_download_order_confirmation %}
-                                                        <a href="{% url 'repanier:download_order_confirmation' not_invoiced.id %}" class="btn btn-outline-secondary btn-sm" target="_blank"><i class="bi bi-download" aria-hidden="true"></i> {% translate "Download my confirmation (Excel)" %}</a>
+                                                        <a href="{% url 'repanier:download_order_confirmation' not_invoiced.id %}" class="btn btn-outline-secondary btn-sm ms-2" target="_blank"><i class="bi bi-download" aria-hidden="true"></i> {{ download_label }}</a>
                                                     {% endif %}
                                                     <span class="ms-2 fw-semibold {% if total_price < 0 %}text-success{% else %}text-danger{% endif %}">{{ total_price }}</span>
                                                     <div class="small text-muted mt-1">

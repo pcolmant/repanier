@@ -1,7 +1,9 @@
 import datetime
 from types import SimpleNamespace
 
+from django.conf import settings
 from django.http import Http404
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
 from repanier.const import SaleStatus
 from repanier.models import Customer
@@ -29,6 +31,13 @@ class CustomerHistoryView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["REPANIER_MANAGE_MEMBER_BALANCES"] = AccountingPolicy.manage_member_balances()
+        # Without the mandatory confirmation the document is the
+        # basket, not a confirmation.
+        context["download_label"] = (
+            _("Download my confirmation (Excel)")
+            if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
+            else _("Download my basket (Excel)")
+        )
         context["my_invoices"] = self.my_invoices
         # The permanence the member came from travels in the URL third
         # segment: the navbar basket follows it.

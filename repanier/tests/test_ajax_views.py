@@ -287,4 +287,6 @@ class QuantityDropdownBasketFlagTest(AjaxFixtureMixin, TestCase):
     def test_order_ajax_with_flag_refreshes_the_confirmation_box(self):
         response = self._order(2, is_basket="yes")
         fragment = response.json()["#span_btn_confirm_order"]
-        self.assertIn('id="btn_confirm_order"', fragment)
+        # Without must-confirm, the box carries the download link which
+        # replaced the email-summary button.
+        self.assertIn("download-order-confirmation", fragment)

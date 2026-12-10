@@ -281,7 +281,6 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             return HttpResponseRedirect(self.get_redirect_to_change_list_url())
 
         template_offer_mail = []
-        template_cancel_order_mail = []
         email_will_be_sent, email_will_be_sent_to = RepanierEmail.send_email_to_who()
 
         if email_will_be_sent:
@@ -322,32 +321,10 @@ class PermanenceInPreparationAdmin(SaleAdmin):
             )
             template_offer_mail.append(template.render(context))
 
-            if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
-                template = Template(
-                    repanier.apps.REPANIER_SETTINGS_CONFIG.cancel_order_customer_mail_v2
-                )
-
-                context = TemplateContext(
-                    {
-                        "name": _("Long name"),
-                        "long_basket_name": _("Long name"),
-                        "basket_name": _("Short name"),
-                        "short_basket_name": _("Short name"),
-                        "permanence_link": mark_safe(
-                            '<a href="#">{}</a>'.format(permanence)
-                        ),
-                        "signature": order_responsible["html_signature"],
-                    }
-                )
-                template_cancel_order_mail.append(template.render(context))
-
         form = OpenAndSendOfferForm(
             initial={
                 "template_offer_customer_mail": mark_safe(
                     "<br>==============<br>".join(template_offer_mail)
-                ),
-                "template_cancel_order_customer_mail": mark_safe(
-                    "<br>==============<br>".join(template_cancel_order_mail)
                 ),
             }
         )

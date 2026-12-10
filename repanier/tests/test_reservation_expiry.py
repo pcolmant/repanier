@@ -260,6 +260,30 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         self.assertEqual(invoice.reservation_expires_at, deadline)
         self.assertIsNone(invoice.reservation_extended_at)
 
+    def test_the_status_response_flags_a_stale_product_list(self):
+        self._order(self.customer, D("2"))
+        invoice = self._invoice(self.customer)
+        self.client.login(username="client@example.com", password="x")
+        # The countdown is still running: nothing was reverted, the
+        # screen stays as it is.
+        response = self.client.get(
+            reverse("repanier:reservation_status_ajax"),
+            {"pe": self.permanence.id, "ba": 1},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("products_stale", response.json())
+        # The countdown ran out: the unconfirmed quantities are gone,
+        # the product list of the screen must reload.
+        self._expire(invoice)
+        response = self.client.get(
+            reverse("repanier:reservation_status_ajax"),
+            {"pe": self.permanence.id, "ba": 1},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["products_stale"])
+
     def test_closing_reverts_the_unconfirmed_delta_to_the_floor(self):
         from repanier.task import task_order
 

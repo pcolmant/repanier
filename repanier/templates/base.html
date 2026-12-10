@@ -68,7 +68,7 @@
                 {% else %}
                     <span id="link_to_order_or_filter_view" class="d-lg-none"></span>
                     {% if user.is_authenticated and not hide_cart_button %}
-                        <a href="{% url "repanier:order_view" permanence_id %}?is_basket=yes"
+                        <a href="{% repanier_basket_url permanence_id %}"
                            class="btn btn-outline-success d-lg-none ms-auto me-2">
                             <span id="prepared_amount_visible_xs"></span>
                         </a>
