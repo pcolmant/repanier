@@ -153,7 +153,7 @@ def _permanence_offer_context(permanence, base_url):
         permanence_id=permanence.id,
         is_active=True,
         order_unit__lt=OrderUnit.DEPOSIT,
-    ).order_by("order_sort_order_v2")
+    ).order_by("preparation_sort_order_v2")
     offer_detail = "<ul>{}</ul>".format(
         "".join(
             "<li>{producer}, {product}</li>".format(

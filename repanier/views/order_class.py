@@ -224,7 +224,7 @@ class OrderView(ListView):
                 long_name_v2__icontains=self.q,
             )
 
-        qs = qs.order_by("order_sort_order_v2")
+        qs = qs.order_by("preparation_sort_order_v2")
         if self.is_like:
             qs = qs.filter(product__likes__id=self.user.id)
         return qs.distinct()

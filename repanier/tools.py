@@ -624,9 +624,7 @@ def reorder_offer_items(permanence_id):
         "producer__short_profile_name",
     )
     for offer_item in reorder_queryset:
-        offer_item.producer_sort_order_v2 = (
-            offer_item.order_sort_order_v2
-        ) = offer_item.preparation_sort_order_v2 = i
+        offer_item.producer_sort_order_v2 = offer_item.preparation_sort_order_v2 = i
         offer_item.save()
         if i < 9999:
             i += 1

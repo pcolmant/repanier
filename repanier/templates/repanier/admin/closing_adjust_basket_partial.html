@@ -22,7 +22,7 @@
       <tbody>
         {% for p in purchases %}
         <tr>
-          <td><strong>{{ p.offer_item.long_name_v2 }}</strong></td>
+          <td><strong>{{ p.offer_item.get_long_name_with_producer_price }}</strong></td>
           <td>
             <span class="repanier-money-input-container">
               <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>

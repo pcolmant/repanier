@@ -560,7 +560,7 @@ class PermanenceDoneAdmin(SaleAdmin):
         ).exclude(order_unit=OrderUnit.DEPOSIT).select_related(
             "product", "producer", "department_for_customer"
         ).order_by(
-            "producer_sort_order_v2", "long_name_v2"
+            "preparation_sort_order_v2"
         )
         if producer is not None:
             offers = offers.filter(producer_id=producer.id)
@@ -928,7 +928,10 @@ class PermanenceDoneAdmin(SaleAdmin):
                 permanence_id=permanence.id,
                 offer_item_id=offer_item.id,
                 is_box_content=False,
-            ).select_related("customer").order_by("customer__short_basket_name")
+            ).select_related("customer").order_by(
+                "quantity_for_preparation_sort_order",
+                "customer__short_basket_name",
+            )
         )
 
         if request.method == "POST":
@@ -1021,7 +1024,7 @@ class PermanenceDoneAdmin(SaleAdmin):
                 is_box_content=False,
             )
             .select_related("offer_item", "offer_item__department_for_customer")
-            .order_by("offer_item__long_name_v2")
+            .order_by("offer_item__preparation_sort_order_v2")
         )
         all_weight = bool(purchases) and all(_is_weight_offer(p.offer_item) for p in purchases)
 

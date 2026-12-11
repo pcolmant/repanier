@@ -57,7 +57,7 @@ def export_producer_by_product(permanence, producer, wb=None):
             producer_id=producer.id,
             quantity_invoiced__gt=DECIMAL_ZERO,
         )
-        .order_by("department_for_customer", "producer_sort_order_v2")
+        .order_by("producer_sort_order_v2")
         .iterator()
     )
     offer_item = next_row(offer_items)

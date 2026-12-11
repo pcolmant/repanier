@@ -1754,7 +1754,7 @@ class Permanence(models.Model):
             qs = OfferItemReadOnly.objects.filter(
                 permanence_id=self.id,
                 product__in=new_products,
-            ).order_by("order_sort_order_v2")
+            ).order_by("preparation_sort_order_v2")
             department_for_customer_save = None
             for o in qs:
                 if department_for_customer_save != o.department_for_customer:

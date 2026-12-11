@@ -94,7 +94,7 @@ def export_offer(permanence: "Permanence", wb: Optional[Workbook] = None) -> Wor
                 is_active=True,
             )
             .order_by(
-                "order_sort_order_v2",
+                "preparation_sort_order_v2",
             )
         )
 
