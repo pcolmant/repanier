@@ -16,16 +16,28 @@
     .caisse-metric .label { font-size: 12px; color: #666; display: block; }
     .caisse-metric .value { font-size: 18px; font-weight: 600; }
     .caisse-layout { display: flex; gap: 16px; align-items: stretch; height: calc(100vh - 220px); min-height: 300px; }
-    .caisse-left { flex: 0 0 33.333%; max-width: 33.333%; min-width: 320px; overflow-y: auto; }
-    .caisse-right { flex: 1 1 66.666%; min-width: 320px; overflow-y: auto; }
-    .caisse-producer { border: 1px solid #ddd; border-radius: 4px; margin-bottom: 8px; background: #fff; }
-    .caisse-producer.selected { border-color: #79aec8; box-shadow: 0 0 0 1px #79aec8; }
-    .caisse-producer-header { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-    .caisse-producer-name { font-weight: 600; min-width: 140px; }
-    .caisse-producer-amounts { color: #444; font-size: 13px; }
-    .caisse-producer-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-    .caisse-producer-edit { padding: 0 10px 10px 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 13px; }
-    .caisse-producer-edit-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+    .caisse-left { flex: 0 0 44%; max-width: 44%; min-width: 420px; overflow-y: auto; }
+    .caisse-right { flex: 1 1 56%; min-width: 320px; overflow-y: auto; }
+    .caisse-producer-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
+    .caisse-producer-table th, .caisse-producer-table td { padding: 8px 6px; border-bottom: 1px solid #e6e6e6; vertical-align: middle; }
+    .caisse-producer-table th { background: #f3f3f3; font-size: 12px; color: #555; position: sticky; top: 0; z-index: 1; }
+    .caisse-producer-table tr.caisse-producer:last-child td { border-bottom: none; }
+    .caisse-producer-table tr.caisse-producer.selected td { background: #eef7fb; }
+    .caisse-producer-table tr.caisse-producer.selected td:first-child { box-shadow: inset 3px 0 0 #79aec8; }
+    .caisse-producer-table tr.caisse-producer.not-invoiced td { color: #777; background: #fafafa; }
+    .caisse-producer-table tr.caisse-producer.not-invoiced.selected td { background: #f3f8fa; }
+    .caisse-producer-table .col-check { width: 52px; text-align: center; }
+    .caisse-producer-table .col-calc { width: 100px; white-space: nowrap; }
+    .caisse-producer-table .col-claimed { width: 170px; }
+    .caisse-producer-table .col-diff { width: 90px; white-space: nowrap; font-size: 12px; }
+    .caisse-producer-table .col-ref { width: 90px; }
+    .caisse-producer-table .col-actions { width: 1%; white-space: nowrap; text-align: right; }
+    .caisse-producer-table input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .caisse-producer-name-btn { background: none; border: none; padding: 0; margin: 0; font: inherit; font-weight: 600; color: #205067; cursor: pointer; text-align: left; text-decoration: underline; }
+    .caisse-producer-name-btn:hover, .caisse-producer-name-btn:focus { color: #417690; }
+    .caisse-producer-meta { display: block; font-size: 11px; color: #777; font-weight: normal; margin-top: 2px; }
+    .caisse-producer-table input[type="text"] { max-width: 100%; box-sizing: border-box; }
+    .caisse-producer-table .repanier-money-input-container { max-width: 150px; width: 100%; }
     .caisse-detail { border: 1px solid #ddd; border-radius: 4px; background: #fff; min-height: 120px; padding: 12px; }
     .caisse-detail table { width: 100%; }
     .caisse-detail-empty { color: #666; padding: 24px; text-align: center; }
@@ -37,12 +49,6 @@
     .caisse-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
     .caisse-badge-danger { background: #f8d7da; color: #842029; }
     .caisse-badge-warning { background: #fff3cd; color: #664d03; }
-    .caisse-left #all-producers,
-    .caisse-left .producer_invoiced_form { width: 18px; height: 18px; cursor: pointer; flex: 0 0 auto; }
-    .caisse-left label.caisse-producer-name { cursor: pointer; margin: 0; }
-    .caisse-producer.not-invoiced { background: #fafafa; }
-    .caisse-producer.not-invoiced .caisse-producer-name,
-    .caisse-producer.not-invoiced .caisse-producer-amounts { color: #777; }
     @media (max-width: 1100px) {
         .caisse-layout { flex-direction: column; height: auto; }
         .caisse-left, .caisse-right { flex: 1 1 auto; max-width: 100%; width: 100%; overflow: visible; }
@@ -61,7 +67,7 @@
 
 {% block content %}
 <div id="content-main">
-    <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form" onsubmit="var b=document.getElementById('myDIV');var s=document.getElementById('myDIVsubmitted');if(b&&s){b.style.display='none';s.style.display='block';}">{% csrf_token %}
+    <form action="{{ form_url }}" method="post" id="repanier_confirm_action_form" onsubmit="var b=document.getElementById('myDIV');var s=document.getElementById('myDIVsubmitted');var r=document.getElementById('caisse-recap');if(b&&s){b.style.display='none';s.style.display='block';}if(r){r.style.display='none';}">{% csrf_token %}
         {{ producer_invoiced_formset.management_form }}
         <input type="hidden" name="{{ action_checkbox_name }}" value="{{ permanence.id|unlocalize }}"/>
         <input type="hidden" name="action" value="{{ action }}"/>
@@ -117,13 +123,24 @@
                     <span class="label">{% translate "Amount claimed by the producers" %}</span>
                     <div class="value" id="caisse-total-to-be-invoiced">{{ total_to_be_invoiced }}</div>
                 </div>
+                <div class="caisse-metric">
+                    <span class="label">{% translate "Difference" %}</span>
+                    <div class="value" id="caisse-total-difference" data-loss-label="{% translate 'Group loss' %}" data-gain-label="{% translate 'Group gain' %}">—</div>
+                </div>
             </div>
             {% if is_invoice_manager %}
-            <div style="display:flex; justify-content:flex-end; margin-top:10px; gap:8px; align-items:center;">
+            <div style="display:flex; justify-content:flex-end; margin-top:10px; gap:8px; align-items:flex-start; flex-wrap:wrap;">
+                <div id="caisse-recap" style="display:none; border:1px solid #d4a72c; background:#fff8e1; padding:10px 12px; border-radius:4px; font-size:13px; max-width:520px;">
+                    <div id="caisse-recap-text" style="margin-bottom:8px; white-space:pre-line;"></div>
+                    <div style="display:flex; gap:8px; justify-content:flex-end;">
+                        <button type="button" class="button" onclick="document.getElementById('caisse-recap').style.display='none'; document.getElementById('myDIV').style.display='';">{% translate "Cancel" %}</button>
+                        <button type="submit" name="apply" class="button default" onclick="this.form.dataset.confirmed='1';">{% translate "Confirm" %}</button>
+                    </div>
+                </div>
                 <div id="myDIV">
-                    <input type="submit" name="apply" value="{% translate "I agree to invoice; member provisions are recorded in the bank account" %}" class="default"
+                    <button type="button" class="button default" style="min-height:36px;"
                            {% if closing_blocking %}disabled title="{% translate 'Closing balance: blocking findings.' %}"{% endif %}
-                           onclick="if(!this.form.reportValidity()){return false;}">
+                           onclick="return showInvoiceRecap(this.form);">{% translate "I agree to invoice; member provisions are recorded in the bank account" %}</button>
                 </div>
                 <div id="myDIVsubmitted" style="display:none;">{% translate "Please wait while payments are calculated" %}</div>
             </div>
@@ -174,70 +191,86 @@
                     {% include "repanier/admin/closing_unforeseen_partial.html" with success_message=None %}
                 </div>
 
+                <table class="caisse-producer-table">
+                    <thead>
+                        <tr>
+                            {% if is_invoice_manager %}<th class="col-check">{% translate "Invoice" %}</th>{% else %}<th style="display:none;"></th>{% endif %}
+                            <th>{% translate "Producer" %}</th>
+                            <th class="col-calc">{% translate "Calculated" %}</th>
+                            <th class="col-claimed">{% translate "Claimed" %}</th>
+                            <th class="col-diff">{% translate "Difference" %}</th>
+                            <th class="col-ref">{% translate "Reference" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                 {% for f_form in producer_invoiced_formset %}
-                <div class="caisse-producer{% if initial_producer_id and f_form.id.value|stringformat:'s' == initial_producer_id %} selected{% endif %}" data-producer-id="{{ f_form.id.value|unlocalize }}">
-                    <div class="caisse-producer-header">
-                        {{ f_form.id.as_hidden }}
-                        {{ f_form.invoice_by_basket.as_hidden }}
-                        {{ f_form.closing_count.as_hidden }}
-                        {{ f_form.deposit_count.as_hidden }}
-                        {{ f_form.has_deposit_products.as_hidden }}
-                        {% if is_invoice_manager %}
-                        <input id="id_form-{{ forloop.counter0 }}-selected"
-                               name="form-{{ forloop.counter0 }}-selected"
-                               class="producer_invoiced_form"
-                               onClick="toggle('all-producers', 'id_form-{{ forloop.counter0 }}-selected' , 'producer_invoiced_form'); updateInvoiceSelectionCount();"
-                               autocomplete="off" type="checkbox" checked>
-                        <label class="caisse-producer-name" for="id_form-{{ forloop.counter0 }}-selected">{{ f_form.short_profile_name.value }}</label>
-                        {% else %}
-                        <span class="caisse-producer-name">{{ f_form.short_profile_name.value }}</span>
-                        {% endif %}
-                    </div>
-                    <div class="caisse-producer-edit">
-                        <div class="caisse-producer-edit-row">
-                            <span>{% translate "Amount due as calculated by Repanier" %}: <strong id="producer-calculated-{{ f_form.id.value|unlocalize }}">{{ f_form.calculated_invoiced_balance.value }}</strong></span>
-                        </div>
-                        {% if not f_form.represent_this_buyinggroup.value %}
-                        <div class="caisse-producer-edit-row">
-                            <span>{% translate "Amount claimed by the producers" %}:</span>
-                            {{ f_form.to_be_invoiced_balance }}
-                            <span>{% if f_form.producer_price_are_wo_vat.value %}{% translate "excl. VAT" %}{% else %}{% translate "incl. VAT" %}{% endif %}</span>
-                        </div>
-                        {% endif %}
-                        {% if not f_form.represent_this_buyinggroup.value %}
-                        <div class="caisse-producer-edit-row">
-                            <span>{% translate "Accounting reference" %}:</span>
-                            {{ f_form.invoice_reference }}
-                        </div>
-                        {% endif %}
-                        {% if f_form.has_closing_products.value or f_form.has_deposit_products.value %}
-                        <div class="caisse-producer-edit-row" style="width:100%; justify-content:flex-end; gap:8px;">
-                            {% if f_form.has_closing_products.value %}
-                            <button type="button"
-                               id="producer-products-btn-{{ f_form.id.value|unlocalize }}"
-                               class="button"
-                               style="min-height:36px; box-sizing:border-box;"
-                               data-products-url="{% url 'admin:permanence-closing-products' permanence.id %}?producer={{ f_form.id.value|unlocalize }}"
-                               data-producer-id="{{ f_form.id.value|unlocalize }}"
-                               onclick="loadProducerProducts(this)">{% if f_form.invoice_by_basket.value %}{% translate "Members" %}{% else %}{% translate "Products" %}{% endif %} ({{ f_form.closing_count.value|default:0 }})</button>
+                        <tr class="caisse-producer{% if initial_producer_id and f_form.id.value|stringformat:'s' == initial_producer_id %} selected{% endif %}"
+                            data-producer-id="{{ f_form.id.value|unlocalize }}"
+                            data-producer-name="{{ f_form.short_profile_name.value }}"
+                            {% if f_form.has_closing_products.value %}data-products-url="{% url 'admin:permanence-closing-products' permanence.id %}?producer={{ f_form.id.value|unlocalize }}"{% endif %}
+                            {% if f_form.has_deposit_products.value %}data-deposits-url="{% url 'admin:permanence-closing-deposits' permanence.id %}?producer={{ f_form.id.value|unlocalize }}"{% endif %}
+                            data-products-label="{% if f_form.invoice_by_basket.value %}{% translate "Members" %}{% else %}{% translate "Products" %}{% endif %} ({{ f_form.closing_count.value|default:0 }})"
+                            data-deposits-label="{% translate "Deposits" %} ({{ f_form.deposit_count.value|default:0 }})"
+                            data-has-products="{% if f_form.has_closing_products.value %}1{% else %}0{% endif %}"
+                            data-has-deposits="{% if f_form.has_deposit_products.value %}1{% else %}0{% endif %}">
+                            {% if is_invoice_manager %}
+                            <td class="col-check">
+                                {{ f_form.id.as_hidden }}
+                                {{ f_form.invoice_by_basket.as_hidden }}
+                                {{ f_form.closing_count.as_hidden }}
+                                {{ f_form.deposit_count.as_hidden }}
+                                {{ f_form.has_deposit_products.as_hidden }}
+                                <input id="id_form-{{ forloop.counter0 }}-selected"
+                                       name="form-{{ forloop.counter0 }}-selected"
+                                       class="producer_invoiced_form"
+                                       onClick="toggle('all-producers', 'id_form-{{ forloop.counter0 }}-selected' , 'producer_invoiced_form'); updateInvoiceSelectionCount();"
+                                       autocomplete="off" type="checkbox" checked>
+                            </td>
+                            {% else %}
+                            <td style="display:none;">
+                                {{ f_form.id.as_hidden }}
+                                {{ f_form.invoice_by_basket.as_hidden }}
+                                {{ f_form.closing_count.as_hidden }}
+                                {{ f_form.deposit_count.as_hidden }}
+                                {{ f_form.has_deposit_products.as_hidden }}
+                            </td>
                             {% endif %}
-                            {% if f_form.has_deposit_products.value %}
-                            <button type="button"
-                               id="producer-deposits-btn-{{ f_form.id.value|unlocalize }}"
-                               class="button"
-                               style="min-height:36px; box-sizing:border-box;"
-                               data-products-url="{% url 'admin:permanence-closing-deposits' permanence.id %}?producer={{ f_form.id.value|unlocalize }}"
-                               data-producer-id="{{ f_form.id.value|unlocalize }}"
-                               onclick="loadProducerProducts(this)">{% translate "Deposits" %} ({{ f_form.deposit_count.value|default:0 }})</button>
-                            {% endif %}
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
+                            <td>
+                                <button type="button" class="caisse-producer-name-btn"
+                                        onclick="selectProducerRow('{{ f_form.id.value|unlocalize }}')">{{ f_form.short_profile_name.value }}</button>
+                                <span class="caisse-producer-meta">
+                                    {% if f_form.producer_price_are_wo_vat.value %}{% translate "excl. VAT" %}{% else %}{% translate "incl. VAT" %}{% endif %}
+                                </span>
+                            </td>
+                            <td class="col-calc">
+                                <span id="producer-calculated-{{ f_form.id.value|unlocalize }}">{{ f_form.calculated_invoiced_balance.value }}</span>
+                            </td>
+                            <td class="col-claimed">
+                                {% if not f_form.represent_this_buyinggroup.value %}
+                                    {{ f_form.to_be_invoiced_balance }}
+                                {% else %}
+                                    <span style="color:#777;">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-diff"><span class="producer-diff" style="font-size:12px; white-space:nowrap;" data-loss-label="{% translate 'Group loss' %}" data-gain-label="{% translate 'Group gain' %}"></span></td>
+                            <td class="col-ref">
+                                {% if not f_form.represent_this_buyinggroup.value %}
+                                    {{ f_form.invoice_reference }}
+                                {% else %}
+                                    <span style="color:#777;">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
                 {% endfor %}
+                    </tbody>
+                </table>
             </div>
-
             <div class="caisse-right">
+                <div id="caisse-detail-header" style="display:none; margin-bottom:8px; padding:8px 10px; border:1px solid #ddd; border-radius:4px; background:#f8f9fa; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <strong id="caisse-detail-producer-name" style="margin-right:auto;"></strong>
+                    <button type="button" id="caisse-detail-products-btn" class="button" style="display:none; min-height:32px; padding:2px 10px;" onclick="loadProducerDetail('products')"></button>
+                    <button type="button" id="caisse-detail-deposits-btn" class="button" style="display:none; min-height:32px; padding:2px 10px;" onclick="loadProducerDetail('deposits')"></button>
+                </div>
                 <div class="caisse-detail" id="closing-products-detail">
                     <div class="caisse-detail-empty">{% translate "Select a producer to display products." %}</div>
                 </div>
@@ -245,7 +278,92 @@
         </div>
     </form>
 </div>
-<script>
+
+<script>function parseMoneyText(value) {
+    if (value === null || value === undefined) return null;
+    var s = String(value).replace(/\u00a0/g, ' ').replace(/[^\d,.\- ]/g, '').trim();
+    if (!s) return null;
+    s = s.replace(/ /g, '');
+    var lastComma = s.lastIndexOf(',');
+    var lastDot = s.lastIndexOf('.');
+    if (lastComma > -1 && lastDot > -1) {
+        if (lastComma > lastDot) { s = s.replace(/\./g, '').replace(',', '.'); }
+        else { s = s.replace(/,/g, ''); }
+    } else if (lastComma > -1) {
+        s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+        s = s.replace(/,/g, '');
+    }
+    var n = parseFloat(s);
+    return isFinite(n) ? n : null;
+}
+function formatMoney(n) {
+    var fixed = (Math.round((n + Number.EPSILON) * 100) / 100).toFixed(2).replace('.', ',');
+    return fixed + ' \u20ac';
+}
+function updateInvoiceTotals() {
+    var rows = document.querySelectorAll('tr.caisse-producer');
+    var calcTotal = 0;
+    var claimTotal = 0;
+    var hasCalc = false;
+    var hasClaim = false;
+    rows.forEach(function(row) {
+        var cb = row.querySelector('.producer_invoiced_form');
+        var included = cb ? cb.checked : true;
+        var calcEl = row.querySelector('[id^="producer-calculated-"]');
+        var calc = parseMoneyText(calcEl ? calcEl.textContent : null);
+        var claimInput = row.querySelector('td.col-claimed input[type="text"], td.col-claimed input:not([type="hidden"])');
+        var claim = parseMoneyText(claimInput ? claimInput.value : null);
+        var diffCell = row.querySelector('.producer-diff');
+        if (diffCell) {
+            if (calc !== null && claim !== null) {
+                var d = Math.round((claim - calc) * 100) / 100;
+                if (d === 0) {
+                    diffCell.textContent = '';
+                    diffCell.style.color = '#666';
+                    diffCell.title = '';
+                } else if (d > 0) {
+                    diffCell.textContent = '+' + formatMoney(d);
+                    diffCell.style.color = '#b91c1c';
+                    diffCell.title = diffCell.getAttribute('data-loss-label') || '';
+                } else {
+                    diffCell.textContent = formatMoney(d);
+                    diffCell.style.color = '#1a7f37';
+                    diffCell.title = diffCell.getAttribute('data-gain-label') || '';
+                }
+                row.dataset.hasDiff = (d === 0) ? '0' : '1';
+            } else {
+                diffCell.textContent = '';
+                diffCell.title = '';
+                row.dataset.hasDiff = '0';
+            }
+        }
+        if (!included) return;
+        if (calc !== null) { calcTotal += calc; hasCalc = true; }
+        if (claim !== null) { claimTotal += claim; hasClaim = true; }
+    });
+    var calcOut = document.getElementById('caisse-total-calculated');
+    if (calcOut && hasCalc) calcOut.textContent = formatMoney(calcTotal);
+    var claimOut = document.getElementById('caisse-total-to-be-invoiced');
+    if (claimOut && hasClaim) claimOut.textContent = formatMoney(claimTotal);
+    var diffOut = document.getElementById('caisse-total-difference');
+    if (diffOut && hasCalc && hasClaim) {
+        var diff = Math.round((claimTotal - calcTotal) * 100) / 100;
+        if (diff === 0) {
+            diffOut.textContent = formatMoney(0);
+            diffOut.style.color = '#666';
+            diffOut.title = '';
+        } else if (diff > 0) {
+            diffOut.textContent = '+' + formatMoney(diff) + ' (' + (diffOut.getAttribute('data-loss-label') || '') + ')';
+            diffOut.style.color = '#b91c1c';
+            diffOut.title = diffOut.getAttribute('data-loss-label') || '';
+        } else {
+            diffOut.textContent = formatMoney(diff) + ' (' + (diffOut.getAttribute('data-gain-label') || '') + ')';
+            diffOut.style.color = '#1a7f37';
+            diffOut.title = diffOut.getAttribute('data-gain-label') || '';
+        }
+    }
+}
 function updateInvoiceSelectionCount() {
     var boxes = document.querySelectorAll('.producer_invoiced_form');
     var total = boxes.length;
@@ -260,25 +378,129 @@ function updateInvoiceSelectionCount() {
     targets.forEach(function(el) {
         if (!el) return;
         var label = el.getAttribute('data-label') || '';
-        el.textContent = label ? (label + ' : ' + text) : text;
+        el.textContent = (total > 0 && label) ? (label + ' : ' + text) : (total > 0 ? text : '');
     });
+    updateInvoiceTotals();
+}
+function showInvoiceRecap(form) {
+    if (!form.reportValidity()) { return false; }
+    var c = document.getElementById('caisse-selected-count-bar');
+    var t = document.getElementById('caisse-total-to-be-invoiced');
+    var d = document.getElementById('caisse-total-difference');
+    var tLabel = (t && t.closest('.caisse-metric') && t.closest('.caisse-metric').querySelector('.label')) ? t.closest('.caisse-metric').querySelector('.label').textContent.trim() : '';
+    var dLabel = (d && d.closest('.caisse-metric') && d.closest('.caisse-metric').querySelector('.label')) ? d.closest('.caisse-metric').querySelector('.label').textContent.trim() : '';
+    var lines = [];
+    if (c && c.textContent.trim()) lines.push(c.textContent.trim());
+    if (tLabel && t && t.textContent.trim()) lines.push(tLabel + ' : ' + t.textContent.trim());
+    if (dLabel && d && d.textContent.trim() && d.textContent.trim() !== '—') lines.push(dLabel + ' : ' + d.textContent.trim());
+    var box = document.getElementById('caisse-recap');
+    var text = document.getElementById('caisse-recap-text');
+    if (box && text) {
+        text.textContent = lines.join('\n');
+        box.style.display = '';
+        document.getElementById('myDIV').style.display = 'none';
+    }
+    return false;
+}
+function toggleAdjustRow(rowId, cellId, url) {
+    var row = document.getElementById(rowId);
+    if (!row) return;
+    var mainRowId = rowId.replace(/^adjust-offer-/, 'product-row-').replace(/^adjust-basket-/, 'basket-row-').replace(/^adjust-deposit-/, 'deposit-row-');
+    var mainRow = document.getElementById(mainRowId);
+    var isHidden = row.style.display === 'none' || getComputedStyle(row).display === 'none';
+    document.querySelectorAll('tr.caisse-row-selected').forEach(function(r){ r.classList.remove('caisse-row-selected'); });
+    if (isHidden) {
+        document.querySelectorAll('tr[id^="adjust-offer-"], tr[id^="adjust-basket-"], tr[id^="adjust-deposit-"]').forEach(function(other) {
+            if (other.id === rowId) return;
+            other.style.display = 'none';
+            var c = other.querySelector('td');
+            if (c) { c.innerHTML = ''; }
+        });
+        row.style.display = 'table-row';
+        if (mainRow) { mainRow.classList.add('caisse-row-selected'); }
+        htmx.ajax('GET', url, {target: '#' + cellId, swap: 'innerHTML'});
+    } else {
+        row.style.display = 'none';
+        var cell = document.getElementById(cellId);
+        if (cell) { cell.innerHTML = ''; }
+    }
+}
+var currentProducerId = null;
+function selectProducerRow(producerId) {
+    var row = document.querySelector('tr.caisse-producer[data-producer-id="' + producerId + '"]');
+    if (!row) return;
+    document.querySelectorAll('tr.caisse-producer').forEach(function(el) {
+        el.classList.toggle('selected', el.getAttribute('data-producer-id') === String(producerId));
+    });
+    currentProducerId = String(producerId);
+    var name = row.getAttribute('data-producer-name') || '';
+    var header = document.getElementById('caisse-detail-header');
+    var nameEl = document.getElementById('caisse-detail-producer-name');
+    var pBtn = document.getElementById('caisse-detail-products-btn');
+    var dBtn = document.getElementById('caisse-detail-deposits-btn');
+    if (nameEl) nameEl.textContent = name;
+    if (pBtn) {
+        var hasP = row.getAttribute('data-has-products') === '1';
+        pBtn.style.display = hasP ? '' : 'none';
+        pBtn.textContent = row.getAttribute('data-products-label') || '';
+        pBtn.dataset.url = row.getAttribute('data-products-url') || '';
+        pBtn.classList.toggle('default', hasP);
+    }
+    if (dBtn) {
+        var hasD = row.getAttribute('data-has-deposits') === '1';
+        dBtn.style.display = hasD ? '' : 'none';
+        dBtn.textContent = row.getAttribute('data-deposits-label') || '';
+        dBtn.dataset.url = row.getAttribute('data-deposits-url') || '';
+        dBtn.classList.toggle('default', !hasP && hasD);
+    }
+    if (header) header.style.display = (name ? 'flex' : 'none');
+    var defaultUrl = row.getAttribute('data-products-url') || row.getAttribute('data-deposits-url') || '';
+    if (defaultUrl) loadProducerDetailUrl(defaultUrl, pBtn && row.getAttribute('data-has-products') === '1' ? pBtn : dBtn);
+}
+function loadProducerDetail(kind) {
+    var row = currentProducerId ? document.querySelector('tr.caisse-producer[data-producer-id="' + currentProducerId + '"]') : null;
+    if (!row) return;
+    var btn = kind === 'deposits' ? document.getElementById('caisse-detail-deposits-btn') : document.getElementById('caisse-detail-products-btn');
+    var url = kind === 'deposits' ? row.getAttribute('data-deposits-url') : row.getAttribute('data-products-url');
+    if (url) loadProducerDetailUrl(url, btn);
+}
+function loadProducerDetailUrl(url, activeBtn) {
+    var pBtn = document.getElementById('caisse-detail-products-btn');
+    var dBtn = document.getElementById('caisse-detail-deposits-btn');
+    [pBtn, dBtn].forEach(function(b){ if (b) b.classList.toggle('default', b === activeBtn); });
+    var target = document.getElementById('closing-products-detail');
+    if (!target || !url) return;
+    target.innerHTML = '<div class="caisse-detail-empty">...</div>';
+    if (window.htmx) {
+        htmx.ajax('GET', url, {target: target, swap: 'innerHTML'});
+    } else {
+        fetch(url, {headers: {'HX-Request': 'true'}})
+            .then(function(r){ return r.text(); })
+            .then(function(html){ target.innerHTML = html; });
+    }
 }
 document.body.addEventListener('htmx:configRequest', function(evt) {
     var token = document.querySelector('#repanier_confirm_action_form [name=csrfmiddlewaretoken]');
     if (token) { evt.detail.headers['X-CSRFToken'] = token.value; }
 });
+document.addEventListener('input', function(evt) {
+    if (evt.target && evt.target.closest('.caisse-producer-table')) {
+        updateInvoiceTotals();
+    }
+});
 document.body.addEventListener('unforeseenSaved', function(evt) {
     var pid = evt.detail && (evt.detail.producerId || evt.detail.value && evt.detail.value.producerId);
     if (!pid) return;
-    var selected = document.querySelector('.caisse-producer.selected button[data-products-url]');
-    if (selected && String(selected.getAttribute('data-producer-id')) === String(pid)) {
-        loadProducerProducts(selected);
+    if (currentProducerId && String(currentProducerId) === String(pid)) {
+        var row = document.querySelector('tr.caisse-producer[data-producer-id="' + currentProducerId + '"]');
+        var url = row ? row.getAttribute('data-products-url') : null;
+        if (url) loadProducerDetailUrl(url, document.getElementById('caisse-detail-products-btn'));
     }
 });
 var pendingAdjustOfferId = null;
 function openAdjustOffer(producerId, offerItemId) {
     pendingAdjustOfferId = String(offerItemId);
-    loadProducerProducts(String(producerId));
+    selectProducerRow(String(producerId));
 }
 document.body.addEventListener('htmx:afterSwap', function(evt) {
     var target = evt.detail && evt.detail.target;
@@ -294,8 +516,7 @@ document.body.addEventListener('htmx:afterSwap', function(evt) {
         return;
     }
     if (target.id === 'zero-invoiced-block') {
-        var selected = document.querySelector('.caisse-producer.selected button[data-products-url]');
-        if (selected) { loadProducerProducts(selected); }
+        if (currentProducerId) selectProducerRow(currentProducerId);
         return;
     }
     if (!pendingAdjustOfferId) return;
@@ -330,62 +551,11 @@ document.body.addEventListener('htmx:afterSettle', function(evt) {
     if (!target) return;
     if (target.id === 'unforeseen-container' || (target.querySelector && target.querySelector('#unforeseen-container'))) {
         setTimeout(dedupeUnforeseenSelect2, 0);
-        setTimeout(dedupeUnforeseenSelect2, 50);
-        setTimeout(dedupeUnforeseenSelect2, 250);
     }
 });
-function toggleAdjustRow(rowId, cellId, url) {
-    var row = document.getElementById(rowId);
-    if (!row) return;
-    var mainRowId = rowId.replace(/^adjust-offer-/, 'product-row-').replace(/^adjust-basket-/, 'basket-row-').replace(/^adjust-deposit-/, 'deposit-row-');
-    var mainRow = document.getElementById(mainRowId);
-    var isHidden = row.style.display === 'none' || getComputedStyle(row).display === 'none';
-    document.querySelectorAll('tr.caisse-row-selected').forEach(function(r){ r.classList.remove('caisse-row-selected'); });
-    if (isHidden) {
-        document.querySelectorAll('tr[id^="adjust-offer-"], tr[id^="adjust-basket-"], tr[id^="adjust-deposit-"]').forEach(function(other) {
-            if (other.id === rowId) return;
-            other.style.display = 'none';
-            var c = other.querySelector('td');
-            if (c) { c.innerHTML = ''; }
-        });
-        row.style.display = 'table-row';
-        if (mainRow) { mainRow.classList.add('caisse-row-selected'); }
-        htmx.ajax('GET', url, {target: '#' + cellId, swap: 'innerHTML'});
-    } else {
-        row.style.display = 'none';
-        var cell = document.getElementById(cellId);
-        if (cell) { cell.innerHTML = ''; }
-    }
-}
-function loadProducerProducts(btnOrId) {
-    var btn, producerId, url;
-    if (typeof btnOrId === 'string' || typeof btnOrId === 'number') {
-        producerId = String(btnOrId);
-        btn = document.querySelector('[data-producer-id="' + producerId + '"][data-products-url]');
-        if (!btn) return;
-        url = btn.getAttribute('data-products-url');
-    } else {
-        btn = btnOrId;
-        producerId = btn.getAttribute('data-producer-id');
-        url = btn.getAttribute('data-products-url');
-    }
-    document.querySelectorAll('.caisse-producer').forEach(function(el) {
-        el.classList.toggle('selected', el.getAttribute('data-producer-id') === producerId);
-    });
-    var target = document.getElementById('closing-products-detail');
-    if (!target || !url) return;
-    target.innerHTML = '<div class="caisse-detail-empty">...</div>';
-    if (window.htmx) {
-        htmx.ajax('GET', url, {target: target, swap: 'innerHTML'});
-    } else {
-        fetch(url, {headers: {'HX-Request': 'true'}})
-            .then(function(r){ return r.text(); })
-            .then(function(html){ target.innerHTML = html; });
-    }
-}
 document.addEventListener('DOMContentLoaded', function() {
     var initial = '{{ initial_producer_id|default:""|unlocalize }}';
-    if (initial) { loadProducerProducts(initial); }
+    if (initial) { selectProducerRow(initial); }
     updateInvoiceSelectionCount();
 });
 </script>

@@ -14,13 +14,13 @@
         hx-swap="innerHTML"
         style="margin-top:8px;">
     {% csrf_token %}
-    <div style="display:grid; grid-template-columns: 66fr 17fr 17fr; gap:24px; margin-bottom:8px; padding:8px; background:#fafafa; border:1px solid #ddd;">
-      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
-        <span>{% translate "Name (this delivery)" %}</span>
+    <div style="display:grid; grid-template-columns: minmax(0,66fr) minmax(120px,17fr) minmax(120px,17fr); gap:24px; margin-bottom:8px; padding:8px; background:#fafafa; border:1px solid #ddd; align-items:end;">
+      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; min-width:0;">
+        <span style="min-height:2.6em; display:flex; align-items:flex-end;">{% translate "Name (this delivery)" %}</span>
         <input type="text" name="offer_long_name" value="{{ offer_item.long_name_v2 }}" maxlength="100" style="width:100%;">
       </label>
-      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
-        <span>{% translate "Producer unit price" %}</span>
+      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; min-width:0;">
+        <span style="min-height:2.6em; display:flex; align-items:flex-end;">{% translate "Producer unit price" %}</span>
         <span class="repanier-money-input-container" style="width:100%;">
           {% if not repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
           <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
@@ -28,8 +28,8 @@
           {% if repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
         </span>
       </label>
-      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
-        <span>{% translate "Deposit" %}</span>
+      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; min-width:0;">
+        <span style="min-height:2.6em; display:flex; align-items:flex-end;">{% translate "Deposit" %}</span>
         <span class="repanier-money-input-container" style="width:100%;">
           {% if not repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
           <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>

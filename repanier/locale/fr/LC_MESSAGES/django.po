@@ -4760,6 +4760,9 @@ msgstr "Aucun produit dans cette livraison."
 msgid "Cancel"
 msgstr "Annuler"
 
+msgid "Confirm"
+msgstr "Confirmer"
+
 #: templates/repanier/admin/closing_zero_invoiced_block.html:5
 msgid "Ordered lines with zero invoiced quantity"
 msgstr "Lignes commandées avec quantité facturée à zéro"
@@ -4916,6 +4919,12 @@ msgstr "Tous les producteurs."
 
 msgid "Producers to invoice"
 msgstr "Producteurs à facturer"
+
+msgid "Group loss"
+msgstr "Perte pour le groupe"
+
+msgid "Group gain"
+msgstr "Gain pour le groupe"
 
 #: templates/repanier/admin/confirm_invoice.html:161
 msgid "Add unforeseen purchase"
