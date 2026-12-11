@@ -934,11 +934,6 @@ class PermanenceDoneAdmin(SaleAdmin):
 
             apply_rule_of_3 = is_preview and is_weight and rule_of_3_target is not None
             for purchase in purchases:
-                if apply_rule_of_3:
-                    comment_raw = request.POST.get(f"comment_{purchase.id}")
-                    if comment_raw is not None:
-                        purchase.comment = comment_raw
-                    continue
                 _apply_purchase_line_edit(purchase, offer_item, request.POST, is_weight)
 
             new_quantities = None
@@ -1033,11 +1028,6 @@ class PermanenceDoneAdmin(SaleAdmin):
 
             with transaction.atomic():
                 for purchase in purchases:
-                    if apply_rule_of_3:
-                        comment_raw = request.POST.get(f"comment_{purchase.id}")
-                        if comment_raw is not None:
-                            purchase.comment = comment_raw
-                        continue
                     _apply_purchase_line_edit(
                         purchase, purchase.offer_item, request.POST, _is_weight_offer(purchase.offer_item)
                     )
