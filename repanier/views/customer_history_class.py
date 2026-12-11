@@ -31,6 +31,12 @@ class CustomerHistoryView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["REPANIER_MANAGE_MEMBER_BALANCES"] = AccountingPolicy.manage_member_balances()
+        # The group status block (projection after invoicing) is a
+        # member-facing display: it follows the same switch as the
+        # "who is who" transparency features.
+        from repanier.apps import REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
+
+        context["display_who_is_who"] = REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
         # Without the mandatory confirmation the document is the
         # basket, not a confirmation.
         context["download_label"] = (

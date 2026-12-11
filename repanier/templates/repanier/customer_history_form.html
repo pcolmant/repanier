@@ -26,7 +26,7 @@
                             {% endif %}
                         {% endwith %}
                     </div>
-                    {% include "repanier/_group_status_block.html" %}
+                    {% if display_who_is_who %}{% include "repanier/_group_status_block.html" %}{% endif %}
                     {% if not_invoiced_customer_invoice_set or not_invoiced_bank_account_set %}
                         <div class="card shadow-sm bg-white text-body mb-4">
                             <div class="card-header"><h2 class="h6 mb-0">{% translate "Pending" %}</h2></div>
