@@ -711,3 +711,28 @@ a.button {
 .reservation-alert.alert-danger {
     border-left: 4px solid var(--bs-danger);
 }
+
+/* The confirmation seal (badge) is the proof the member looks for:
+ * a readable size on every order screen, and a text that wraps
+ * inside the card header instead of overflowing it. The icon stays
+ * at the left of the whole text: a flex row, the wrap happens in the
+ * text column only. */
+.order-confirmed-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    padding: 0.5em 0.9em;
+    border-radius: 0.5rem;
+}
+
+.order-confirmed-badge .bi {
+    flex: 0 0 auto;
+    margin-right: 0.45em;
+    font-size: 2rem;
+    line-height: 1;
+}

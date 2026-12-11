@@ -458,6 +458,24 @@ class CustomerInvoice(Invoice):
                 )
             else:
                 order_confirmed_at_display = EMPTY_STRING
+            # The seal text leads with the timestamp and names the
+            # delivery point when the basket is tied to one: that is
+            # where the member will be served.
+            if not self.is_order_confirm_send:
+                confirmed_label = EMPTY_STRING
+            elif self.delivery is not None and order_confirmed_at_display:
+                confirmed_label = _(
+                    "Basket confirmed on {datetime}. Your delivery point is {delivery_point}."
+                ).format(
+                    datetime=order_confirmed_at_display,
+                    delivery_point=self.delivery.get_delivery_display(),
+                )
+            elif order_confirmed_at_display:
+                confirmed_label = _("Basket confirmed on {datetime}.").format(
+                    datetime=order_confirmed_at_display
+                )
+            else:
+                confirmed_label = _("Order confirmed")
             if self.may_download_order_confirmation:
                 download_url = reverse(
                     "repanier:download_order_confirmation", args=(self.id,)
@@ -568,6 +586,7 @@ class CustomerInvoice(Invoice):
                     "delivery_message": mark_safe(delivery_message),
                     "is_order_confirm_send": self.is_order_confirm_send,
                     "order_confirmed_at_display": order_confirmed_at_display,
+                    "confirmed_label": confirmed_label,
                     "download_url": download_url,
                     "download_label": download_label,
                     "last_confirmation_url": last_confirmation_url,
@@ -1214,12 +1233,15 @@ class CustomerInvoice(Invoice):
 
         On a site without the mandatory confirmation there is no seal:
         the document is the live basket summary, downloadable up to
-        SEND."""
+        SEND. With the mandatory confirmation, the confirmation flag
+        is the gate: it is cleared on every modification, so the
+        document never shows a stale content — the seal itself is not
+        required (baskets confirmed before the seal existed are
+        downloadable too)."""
         if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
             return self.status <= SaleStatus.SEND
         return (
             self.is_order_confirm_send
-            and bool(self.order_seal)
             and self.status <= SaleStatus.SEND
         )
 

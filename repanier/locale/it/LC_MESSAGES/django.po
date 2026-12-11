@@ -7478,3 +7478,13 @@ msgstr ""
 
 msgid "Download my basket (Excel)"
 msgstr "Scaricare il mio paniere (Excel)"
+
+#: repanier/models/invoice.py:465
+msgid ""
+"Basket confirmed on {datetime}. Your delivery point is {delivery_point}."
+msgstr ""
+"Paniere confermato il {datetime}. Il suo punto di ritiro {delivery_point}."
+
+#: repanier/models/invoice.py:465
+msgid "Basket confirmed on {datetime}."
+msgstr "Paniere confermato il {datetime}."

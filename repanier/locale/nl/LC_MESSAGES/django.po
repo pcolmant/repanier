@@ -7516,3 +7516,12 @@ msgstr ""
 
 msgid "Download my basket (Excel)"
 msgstr "Mijn mandje downloaden (Excel)"
+
+#: repanier/models/invoice.py:465
+msgid ""
+"Basket confirmed on {datetime}. Your delivery point is {delivery_point}."
+msgstr "Mandje bevestigd op {datetime}. Uw afhaling {delivery_point}."
+
+#: repanier/models/invoice.py:465
+msgid "Basket confirmed on {datetime}."
+msgstr "Mandje bevestigd op {datetime}."

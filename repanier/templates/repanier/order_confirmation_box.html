@@ -21,7 +21,7 @@
             {% endif %}
             {% if is_order_confirm_send %}
                 <p>
-                    <span class="badge text-bg-success"><i class="bi bi-patch-check" aria-hidden="true"></i> {% translate "Order confirmed" %}{% if order_confirmed_at_display %} {% blocktranslate with datetime=order_confirmed_at_display %}on {{ datetime }}{% endblocktranslate %}{% endif %}</span>
+                    <span class="badge text-bg-success order-confirmed-badge"><i class="bi bi-patch-check" aria-hidden="true"></i> {{ confirmed_label }}</span>
                 </p>
                 {% if download_url %}
                     <a href="{{ download_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a><br>
