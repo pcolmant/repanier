@@ -43,6 +43,25 @@ class ExportTokenTest(TestCase):
 
 
 class SaveExportTest(TestCase):
+    def test_save_sanitizes_the_filename(self):
+        # The export file name embeds the permanence name, and a
+        # permanence may carry slashes in its name (a date like
+        # 12/12/2026): without sanitizing, the save fails and the
+        # exports page stays on "available at the closing" forever.
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                permanence = Permanence.objects.create(
+                    permanence_date=timezone.now().date()
+                )
+                from openpyxl import Workbook
+
+                wb = Workbook()
+                relative = save_permanence_export(
+                    permanence, wb, "Commande-livraison du 12/12/2026.xlsx"
+                )
+                self.assertNotIn("/", os.path.basename(relative))
+                self.assertTrue(os.path.isfile(os.path.join(media, relative)))
+
     def test_save_writes_file_and_updates_permanence(self):
         with tempfile.TemporaryDirectory() as media:
             with override_settings(MEDIA_ROOT=media):

@@ -30,6 +30,14 @@ def export_storage_dir(permanence_id):
     return os.path.join(settings.MEDIA_ROOT, EXPORT_DIR, str(permanence_id))
 
 
+def sanitize_filename(filename):
+    """File names embed the permanence name, which may carry slashes
+    (a date like 12/12/2026) or other characters a filesystem refuses:
+    turn them into dashes."""
+    forbidden = '\\/:*?"<>|'
+    return "".join("-" if ch in forbidden else ch for ch in filename)
+
+
 def save_permanence_export(permanence, wb, filename):
     """Persist the order xlsx once at closing time. Returns the stored path
     relative to MEDIA_ROOT (what Permanence.export_xlsx keeps)."""
@@ -37,6 +45,7 @@ def save_permanence_export(permanence, wb, filename):
 
     directory = export_storage_dir(permanence.id)
     os.makedirs(directory, exist_ok=True)
+    filename = sanitize_filename(filename)
     path = os.path.join(directory, filename)
     wb.save(path)
     relative = os.path.join(EXPORT_DIR, str(permanence.id), filename)
