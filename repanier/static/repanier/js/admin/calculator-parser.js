@@ -133,10 +133,13 @@ function parse(code) {
 }
 
 // ## Part Three – The evaluation
-function evaluateAsFloat(code) {
+function evaluateAsFloat(code, decimals) {
     // The "=" trailing the formula is the trigger of the computation.
     if (!code.includes("=")) {
         return code;
+    }
+    if (decimals === undefined || decimals === null) {
+        decimals = 2;
     }
     function evaluate(obj) {
         switch (obj.type) {
@@ -171,9 +174,10 @@ function evaluateAsFloat(code) {
             // the field.
             return code;
         }
-        var fixed = result.toFixed(2);
-        if (fixed === "-0.00") {
-            fixed = "0.00";
+        var fixed = result.toFixed(decimals);
+        var zero = (0).toFixed(decimals);
+        if (fixed === "-" + zero) {
+            fixed = zero;
         }
         return fixed.replaceAll(".", ",");
     } catch (error) {

@@ -52,7 +52,10 @@
         <tr>
           <td><strong>{{ p.customer.short_basket_name }}</strong></td>
           <td>
-            <input type="text" name="qty_{{ p.id|unlocalize }}" value="{{ p.quantity_invoiced|floatformat:'-4' }}" style="width:90px;" inputmode="decimal">
+            <span class="repanier-money-input-container">
+              <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
+              <input type="text" name="qty_{{ p.id|unlocalize }}" value="{{ p.quantity_invoiced|floatformat:'-4' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value, 4)" style="width:90px;" inputmode="decimal">
+            </span>
           </td>
           {% if is_weight %}
           <td>
