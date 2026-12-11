@@ -124,31 +124,31 @@ class IsIntoOfferToggleTest(TestCase):
         before_customers, before_producers = self.get_aggregates()
         self.client.force_login(user=self.staff)
         url = reverse("repanier:is_into_offer", args=[self.product.id])
-        # The surgical toggle runs on a bounded query budget: with
-        # 12 open baskets the full recalculation would need more
-        # than 100 queries, the surgical one stays far below 40
+        # The toggle is a pure catalogue flag change: it must stay cheap
+        # and never touch the open offer/baskets.
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get(url)
         self.assertLessEqual(len(queries), 40)
         self.assertEqual(response.status_code, 200)
-        # The product is out of offer, its offer item too
+        # The product catalogue flag is toggled, but the current offer
+        # item is left untouched (it will be refreshed at next opening).
         self.product.refresh_from_db()
         self.assertFalse(self.product.is_into_offer)
         offer_item = OfferItemReadOnly.objects.get(
             permanence_id=self.permanence.id, product_id=self.product.id
         )
-        self.assertFalse(offer_item.may_order)
+        self.assertTrue(offer_item.may_order)
         # Nothing of the baskets moved: the aggregates did not move
         after_customers, after_producers = self.get_aggregates()
         self.assertEqual(before_customers, after_customers)
         self.assertEqual(before_producers, after_producers)
         # The full recalculation of the permanence finds nothing to fix
-        # either: the surgical path left nothing behind
+        # either: the toggle left nothing behind
         self.permanence.calculate_order_amount()
         final_customers, final_producers = self.get_aggregates()
         self.assertEqual(before_customers, final_customers)
         self.assertEqual(before_producers, final_producers)
-        # Toggling back restores the offer
+        # Toggling back restores the catalogue flag, offer item still untouched
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         self.product.refresh_from_db()

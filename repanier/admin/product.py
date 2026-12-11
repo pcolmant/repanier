@@ -38,7 +38,6 @@ from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.task import task_product
 from repanier.tools import (
-    update_offer_item,
     get_repanier_template_name,
     get_repanier_static_name,
 )
@@ -814,7 +813,6 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
 
     def save_model(self, request, product, form, change):
         super().save_model(request, product, form, change)
-        update_offer_item(product=product)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
