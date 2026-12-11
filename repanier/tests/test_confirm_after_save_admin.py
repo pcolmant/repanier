@@ -121,6 +121,27 @@ class ConfirmAfterSaveTest(TestCase):
         form = PurchaseForm(instance=self._purchase())
         self.assertFalse(form.fields["confirm_after_save"].initial)
 
+    def test_the_checkbox_is_prechecked_when_adding_a_purchase(self):
+        # Adding a purchase on behalf of a member signs the
+        # confirmation as the responsible by default: the staff may
+        # force the validation of a not-yet-confirmed order.
+        from types import SimpleNamespace
+
+        from repanier import middleware
+
+        request = RequestFactory().get(
+            "/coordi/repanier/purchase/add/",
+            {"permanence": self.permanence.id, "customer": self.customer.id},
+        )
+        request.resolver_match = SimpleNamespace(kwargs={})
+        previous = getattr(middleware.threading_local, "repanier_request", None)
+        middleware.threading_local.repanier_request = request
+        try:
+            form = PurchaseForm()
+        finally:
+            middleware.threading_local.repanier_request = previous
+        self.assertTrue(form.fields["confirm_after_save"].initial)
+
     def test_saving_with_the_checkbox_re_signs_as_admin(self):
         self.customer_invoice.confirm_order()
         self.customer_invoice.save()

@@ -346,7 +346,7 @@ class PurchaseForm(forms.ModelForm):
     confirm_after_save = forms.BooleanField(
         label=_("Confirm this order after saving"),
         required=False,
-        initial=False,
+        initial=True,
         help_text=_(
             "Signed by you as the responsible. Leave unchecked to cancel the confirmation of a confirmed order: the seal stays as the reference of the confirmed quantities."
         ),
@@ -375,13 +375,12 @@ class PurchaseForm(forms.ModelForm):
             ).first()
             if customer_invoice is not None:
                 delivery_point_id = customer_invoice.delivery_id
-                # Pre-checked only when the order is already confirmed:
-                # saving re-signs it by default.
-                self.fields["confirm_after_save"].initial = (
-                    customer_invoice.is_order_confirm_send
-                )
             else:
                 delivery_point_id = None
+            # Checked by default: adding a purchase on behalf of a
+            # member signs the confirmation as the responsible — the
+            # staff may force the validation of a not-yet-confirmed
+            # order. Untick the box to leave the order unconfirmed.
             producer_id = query_params.get("producer", None)
             producer_field.initial = producer_id
         else:
