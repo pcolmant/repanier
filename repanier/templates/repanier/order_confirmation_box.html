@@ -20,11 +20,11 @@
                 <span id="pickup_slot_error" role="alert"></span>
             {% endif %}
             {% if is_order_confirm_send %}
-                <p>
+                <p class="order-confirmed-line">
                     <span class="badge text-bg-success order-confirmed-badge"><i class="bi bi-patch-check" aria-hidden="true"></i> {{ confirmed_label }}</span>
                 </p>
                 {% if download_url %}
-                    <a href="{{ download_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a><br>
+                    <a href="{{ download_url }}" class="btn btn-outline-secondary btn-sm mt-2" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a><br>
                 {% endif %}
             {% endif %}
             {% if reservation_deadline_iso %}

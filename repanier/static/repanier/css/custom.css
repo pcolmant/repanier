@@ -736,3 +736,8 @@ a.button {
     font-size: 2rem;
     line-height: 1;
 }
+
+/* Balanced breathing room around the seal inside the card header. */
+.order-confirmed-line {
+    margin: 0.75rem 0 0.5rem;
+}
