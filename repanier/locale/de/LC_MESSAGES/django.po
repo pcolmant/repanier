@@ -4927,13 +4927,16 @@ msgstr "Vor dem Abschluss prüfen"
 msgid "Select all producers."
 msgstr "Alle Produzenten."
 
+msgid "Producers to invoice"
+msgstr "Abzurechnende Produzenten"
+
 #: templates/repanier/admin/confirm_invoice.html:161
-msgid "Unforeseen"
-msgstr "Unvorhergesehene"
+msgid "Add unforeseen purchase"
+msgstr "Unvorhergesehenen Kauf hinzufügen"
 
 #: templates/repanier/admin/confirm_invoice.html:163
-msgid "Please indicate the producers you wish to pay"
-msgstr "Bitte geben Sie die Produzenten an, die Sie bezahlen möchten"
+msgid "Please select the producers you wish to invoice"
+msgstr "Bitte wählen Sie die Produzenten aus, die Sie abrechnen möchten"
 
 #: templates/repanier/admin/confirm_invoice.html:197
 #: xlsx/xlsx_order_producer.py:324 xlsx/xlsx_order_producer.py:362

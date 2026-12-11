@@ -4884,13 +4884,16 @@ msgstr "Rivedi prima della chiusura"
 msgid "Select all producers."
 msgstr "Seleziona tutti i produttori."
 
+msgid "Producers to invoice"
+msgstr "Produttori da fatturare"
+
 #: templates/repanier/admin/confirm_invoice.html:161
-msgid "Unforeseen"
-msgstr "Imprevisto"
+msgid "Add unforeseen purchase"
+msgstr "Aggiungi acquisto imprevisto"
 
 #: templates/repanier/admin/confirm_invoice.html:163
-msgid "Please indicate the producers you wish to pay"
-msgstr "Indica i produttori che desideri pagare"
+msgid "Please select the producers you wish to invoice"
+msgstr "Selezionate i produttori che desiderate fatturare"
 
 #: templates/repanier/admin/confirm_invoice.html:197
 #: xlsx/xlsx_order_producer.py:324 xlsx/xlsx_order_producer.py:362

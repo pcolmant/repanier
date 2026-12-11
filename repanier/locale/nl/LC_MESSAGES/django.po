@@ -4903,13 +4903,16 @@ msgstr "Controleren voor afsluiting"
 msgid "Select all producers."
 msgstr "Alle producenten."
 
+msgid "Producers to invoice"
+msgstr "Te factureren producenten"
+
 #: templates/repanier/admin/confirm_invoice.html:161
-msgid "Unforeseen"
-msgstr "Onvoorziene"
+msgid "Add unforeseen purchase"
+msgstr "Onvoorziene aankoop toevoegen"
 
 #: templates/repanier/admin/confirm_invoice.html:163
-msgid "Please indicate the producers you wish to pay"
-msgstr "Geef de producenten aan die u wilt betalen"
+msgid "Please select the producers you wish to invoice"
+msgstr "Selecteer de producenten die u wilt factureren"
 
 #: templates/repanier/admin/confirm_invoice.html:197
 #: xlsx/xlsx_order_producer.py:324 xlsx/xlsx_order_producer.py:362
