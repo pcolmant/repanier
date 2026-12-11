@@ -156,13 +156,9 @@ def _parse_rule_of_3_target(post):
 
 
 def _is_weight_offer(offer_item):
-    # PC_KG is sold by piece but billed by actual weight, so it must remain
-    # adjustable even when wrapped (pre-packed/pre-weighed).
-    if offer_item.order_unit == OrderUnit.PC_KG:
-        return True
-    return (not offer_item.wrapped) and offer_item.order_unit in [
-        OrderUnit.KG, OrderUnit.LT,
-    ]
+    # KG/LT/PC_KG are invoiced by actual weight. They may be individually
+    # wrapped (pre-packed) but still need weight/amount adjustment at closing.
+    return offer_item.order_unit in [OrderUnit.KG, OrderUnit.LT, OrderUnit.PC_KG]
 
 
 def _apply_purchase_line_edit(purchase, offer_item, post, is_weight):
