@@ -277,6 +277,9 @@ REPANIER_SETTINGS_BOOTSTRAP_ICON_PATH = get_repanier_css_name(
 REPANIER_SETTINGS_CUSTOM_CSS_PATH = get_repanier_css_name(
     os.path.join("css", "custom.css")
 )
+REPANIER_SETTINGS_CUSTOM_REPANIER_CSS_PATH = get_repanier_css_name(
+    os.path.join("css", "custom-repanier.css")
+)
 REPANIER_SETTINGS_BOOTSTRAP_JS_PATH = get_repanier_css_name(
     os.path.join("bootstrap", "js", "bootstrap.bundle.min.js")
 )
@@ -634,19 +637,13 @@ CKEDITOR_SETTINGS = {
     ],
     "forcePasteAsPlainText": "true",
     "format_tags": "p;h2;h3;h4;h5",
-    # format_test = { element : 'span', attributes : { 'class' : 'test' }, styles: { color: 'blue'}, 'name': 'Test Name' };
     "contentsCss": "{}{}".format(STATIC_URL, REPANIER_SETTINGS_BOOTSTRAP_CSS_PATH),
-    # NOTE: Some versions of CKEditor will pre-sanitize your text before
-    # passing it to the web server, rendering the above settings useless.
-    # To ensure this does not happen, you may need to add
-    # the following parameters to CKEDITOR_SETTINGS:
     "basicEntities": False,
     "entities": False,
     "enterMode": 2,
-    # Do not dispaly the HTML Path below the edit window
     "removePlugins": "elementspath",
-    # 'stylesSet' : 'my_styles:{}js/ckeditor-styles.js'.format(STATIC_URL),
-    # 'stylesSet': format_lazy('default:{}', reverse_lazy('admin:cascade_texticon_wysiwig_config')),
+    # Autoriser les balises <style> et les attributs style inline dans l'éditeur (CKEditor ACF)
+    "extraAllowedContent": "style[*]{*}(*);*[style]",
 }
 
 CKEDITOR_SETTINGS_MODEL2 = {
@@ -675,43 +672,27 @@ CKEDITOR_SETTINGS_MODEL2 = {
         ],
         ["Source"],
     ],
-    # 'extraPlugins': 'simplebox',
     "forcePasteAsPlainText": "true",
-    # 'skin': 'moono',
     "contentsCss": "{}{}".format(STATIC_URL, REPANIER_SETTINGS_BOOTSTRAP_CSS_PATH),
     "removeFormatTags": "iframe,big,code,del,dfn,em,font,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,u,var",
     "basicEntities": False,
     "entities": False,
     "enterMode": 2,
     "removePlugins": "elementspath",
+    # Même règle ACF que CKEDITOR_SETTINGS
+    "extraAllowedContent": "style[*]{*}(*);*[style]",
 }
 
-# Drag & Drop Images
-# TEXT_SAVE_IMAGE_FUNCTION = 'djangocms_text_ckeditor.picture_save.create_picture_plugin'
+# djangocms-text-ckeditor 5.1.7 : format dict (TEXT_ADDITIONAL_TAGS supprimé)
+TEXT_ADDITIONAL_ATTRIBUTES = {
+    "*": {"class", "style", "scrolling", "allowfullscreen", "frameborder"},
+    "span": set(),
+    "iframe": set(),
+    "style": {"type", "media"},
+}
 
-# djangocms-text-ckeditor uses html5lib to sanitize HTML
-# to avoid security issues and to check for correct HTML code.
-# Sanitisation may strip tags usesful for some use cases such as iframe;
-# you may customize the tags and attributes allowed by overriding
-# the TEXT_ADDITIONAL_TAGS and TEXT_ADDITIONAL_ATTRIBUTES settings:
-# djangocms_text_ckeditor
-TEXT_ADDITIONAL_ATTRIBUTES = ("class", "scrolling", "allowfullscreen", "frameborder")
-TEXT_ADDITIONAL_TAGS = ("span", "iframe")
-# djangocms_text
-# settings.TEXT_ADDITIONAL_ATTRIBUTES: (text.W002) The TEXT_ADDITIONAL_ATTRIBUTES setting has changed.
-# Please use the TEXT_ADDITIONAL_ATTRIBUTES setting with a dictionary instead. Have an entry for each tag and specify allowed attributes for the tag as a set.
-#         HINT: TEXT_ADDITIONAL_ATTRIBUTES = {"*": {'allowfullscreen', 'class', 'frameborder', 'scrolling'}}
-# settings.TEXT_ADDITIONAL_TAGS: (text.W001) The TEXT_ADDITIONAL_TAGS setting is deprecated and will be removed in a future release.
-# Please use the TEXT_ADDITIONAL_ATTRIBUTES setting with a dictionary instead. Have an entry for each tag and specify allowed attributes for the tag as a set.
-#         HINT: TEXT_ADDITIONAL_ATTRIBUTES = {"span": set(), "iframe": set()"}
-# TEXT_ADDITIONAL_ATTRIBUTES = {
-#     "*": {"allowfullscreen", "class", "frameborder", "scrolling"},
-#     "span": set(),
-#     "iframe": set(),
-# }
 TEXT_HTML_SANITIZE = True
 TEXT_INLINE_EDITING = False
-
 FILER_ENABLE_LOGGING = False
 FILER_IMAGE_USE_ICON = True
 FILER_ALLOW_REGULAR_USERS_TO_ADD_ROOT_FOLDERS = True
