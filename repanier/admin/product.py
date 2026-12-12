@@ -773,16 +773,21 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
         self.change_list_template = "admin/repanier/product/change_list.html"
         allowed = [25, 50, 100, 200]
         per_page = request.GET.get("per_page")
-        if per_page:
+        if per_page is not None:
+            q = request.GET.copy()
+            q.pop("per_page", None)
+            q.pop("all", None)
             try:
                 value = int(per_page)
                 if value in allowed:
-                    self.list_per_page = value
-                else:
-                    self.list_per_page = 50
+                    request.session["product_per_page"] = value
             except (TypeError, ValueError):
-                self.list_per_page = 50
-        else:
+                pass
+            url = request.path
+            qs = q.urlencode()
+            return HttpResponseRedirect(f"{url}?{qs}" if qs else url)
+        self.list_per_page = request.session.get("product_per_page", 50)
+        if self.list_per_page not in allowed:
             self.list_per_page = 50
         extra_context = extra_context or {}
         extra_context["product_per_page_choices"] = allowed
