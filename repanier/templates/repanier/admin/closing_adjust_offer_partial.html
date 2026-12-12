@@ -52,6 +52,7 @@
             <span class="repanier-money-input-container">
               <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
               <input type="text" name="qty_{{ p.id|unlocalize }}" value="{{ p.quantity_invoiced|floatformat:'-4' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value, 4)" style="width:90px;" inputmode="decimal">
+              {% if not is_weight %}<input type="hidden" name="price_{{ p.id|unlocalize }}" value="{{ p.purchase_price.amount|floatformat:'2' }}" data-skip-auto="">{% endif %}
             </span>
           </td>
           {% if is_weight %}
@@ -59,7 +60,7 @@
             <span class="repanier-money-input-container">
               {% if not repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
               <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
-              <input type="text" name="price_{{ p.id|unlocalize }}" value="{{ p.purchase_price.amount|floatformat:'2' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value);(function(inp){var f=inp.closest('form');var up=f?f.querySelector('[name=offer_producer_unit_price]'):null;var tr=inp.closest('tr');var q=tr?tr.querySelector('[name^=qty_]'):null;if(!up||!q)return;var upv=parseFloat(String(up.value).replace(/\s/g,'').replace(',','.'));var pv=parseFloat(String(inp.value).replace(/\s/g,'').replace(',','.'));if(upv&&isFinite(pv)){q.value=String((pv/upv).toFixed(4)).replace('.',',');q.dispatchEvent(new Event('input',{bubbles:true}));}})(this)" style="width:90px;">
+              <input type="text" name="price_{{ p.id|unlocalize }}" value="{{ p.purchase_price.amount|floatformat:'2' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value);(function(inp){if(inp.dataset.skipAuto==='1'){inp.dataset.skipAuto='';return;}var f=inp.closest('form');var up=f?f.querySelector('[name=offer_producer_unit_price]'):null;var tr=inp.closest('tr');var q=tr?tr.querySelector('[name^=qty_]'):null;if(!up||!q)return;var upv=parseFloat(String(up.value).replace(/\s/g,'').replace(',','.'));var pv=parseFloat(String(inp.value).replace(/\s/g,'').replace(',','.'));if(upv&&isFinite(pv)){q.dataset.skipAuto='1';q.value=String((pv/upv).toFixed(4)).replace('.',',');q.dispatchEvent(new Event('input',{bubbles:true}));}})(this)" style="width:90px;">
               {% if repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
             </span>
           </td>
@@ -95,11 +96,9 @@
       <span style="color:#666; font-size:12px;">{% translate "Distribute this total over invoiced quantities." %}</span>
     </div>
     {% endif %}
-    {% if is_preview %}
-    <div style="margin-bottom:8px; padding:8px; background:#fff3cd; border:1px solid #ffeeba; color:#856404;">
+    <div id="caisse-adjust-preview-warning" style="display:{% if is_preview %}block{% else %}none{% endif %}; margin-bottom:8px; padding:8px; background:#fff3cd; border:1px solid #ffeeba; color:#856404;">
       {% translate "Preview only — changes are not saved yet." %}
     </div>
-    {% endif %}
     {% if preview_warning %}
     <div style="margin-bottom:8px; padding:8px; background:#f8d7da; border:1px solid #f5c6cb; color:#721c24;">
       {{ preview_warning }}
