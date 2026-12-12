@@ -306,6 +306,8 @@ La caja es la pantalla de trabajo para una permanencia cerrada. Aquí el equipo 
 
 > **Ejemplo completo:** en la distribución, el productor "Hortelano" entregó 9 manojos de zanahorias en lugar de 10. En la caja, abra "Hortelano", haga clic en *Productos*, ajuste la cantidad facturada. Si un producto no llegó en absoluto, use *No entregado*: el socio no será facturado por él, pero el pedido original sigue visible.
 
+> **Modificar una cantidad o un importe:** durante un ajuste, cambiar la cantidad recalcula automáticamente el importe (cantidad × precio unitario). Para productos por peso/volumen (kg, L, pieza por kg), cambiar el importe también recalcula la cantidad. La regla de tres solo está disponible cuando hay más de una línea y todas son productos por peso/volumen. Mientras el ajuste no se guarde, se muestra un mensaje de aviso y el marco se vuelve amarillo.
+
 ## Envases / devoluciones
 
 Los envases permiten gestionar embalajes retornables (botellas, tarros, cajas...) durante la distribución. Un envase está vinculado a un **productor** y a un **valor de envase**.

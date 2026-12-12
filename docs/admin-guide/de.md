@@ -304,6 +304,8 @@ Die Kasse ist der Arbeitsbildschirm für eine geschlossene Permanenz. Hier erfas
 
 > **Vollständiges Beispiel:** Bei der Verteilung lieferte Erzeuger "Gemüsebauer" 9 Karottenbunde statt 10. In der Kasse öffnen Sie "Gemüsebauer", klicken auf *Produkte* und passen die abgerechnete Menge an. Kam ein Produkt gar nicht an, nutzen Sie *Nicht geliefert*: Das Mitglied wird nicht dafür berechnet, aber die ursprüngliche Bestellung bleibt sichtbar.
 
+> **Menge oder Betrag ändern:** Bei einer Anpassung berechnet eine Mengenänderung automatisch den Betrag (Menge × Stückpreis). Bei Produkten nach Gewicht/Volumen (kg, l, Stück pro kg) berechnet eine Betragsänderung auch die Menge. Der Dreisatz ist nur verfügbar, wenn es mehr als eine Zeile gibt und alle Zeilen Gewichts-/Volumenprodukte sind. Solange die Anpassung nicht gespeichert ist, wird eine Warnmeldung angezeigt und der Rahmen wird gelb.
+
 ## Pfand / Rückgaben
 
 Pfand ermöglicht die Verwaltung von Rückgabeverpackungen (Flaschen, Gläser, Kisten...) während der Verteilung. Ein Pfand ist mit einem **Erzeuger** und einem **Pfandwert** verknüpft.

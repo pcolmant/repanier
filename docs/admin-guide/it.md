@@ -304,6 +304,8 @@ La cassa è lo schermo di lavoro per una permanenza chiusa. Qui il team registra
 
 > **Esempio completo:** alla distribuzione, il produttore "Ortolano" ha consegnato 9 mazzi di carote invece di 10. In cassa, aprire "Ortolano", cliccare *Prodotti*, regolare la quantità fatturata. Se un prodotto non è arrivato affatto, usare *Non consegnato*: il socio non sarà fatturato per quel prodotto, ma l'ordine originale resta visibile.
 
+> **Modificare una quantità o un importo:** durante una regolazione, modificare la quantità ricalcola automaticamente l'importo (quantità × prezzo unitario). Per i prodotti a peso/volume (kg, L, pezzo al kg), modificare l'importo ricalcola anche la quantità. La regola del tre è disponibile solo quando c'è più di una riga e tutte le righe sono prodotti a peso/volume. Finché la regolazione non è salvata, viene mostrato un messaggio di avviso e il riquadro diventa giallo.
+
 ## Vuoti a rendere / resi
 
 I vuoti a rendere permettono di gestire gli imballaggi restituibili (bottiglie, vasetti, casse...) durante la distribuzione. Un vuoto è collegato a un **produttore** e a un **valore del vuoto**.

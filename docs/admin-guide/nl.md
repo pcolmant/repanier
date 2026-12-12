@@ -306,6 +306,8 @@ De kassa is het werkscherm voor een gesloten permanence. Hier encodeert het team
 
 > **Volledig voorbeeld:** bij de verdeling leverde producent "Groenteteler" 9 bosjes wortelen in plaats van 10. In de kassa open je "Groenteteler", klik je op *Producten* en pas je de gefactureerde hoeveelheid aan. Als een product helemaal niet aankwam, gebruik je *Niet geleverd*: het lid wordt er niet voor gefactureerd, maar de oorspronkelijke bestelling blijft zichtbaar.
 
+> **Hoeveelheid of bedrag wijzigen:** bij een aanpassing herberekent een wijziging van de hoeveelheid automatisch het bedrag (hoeveelheid × eenheidsprijs). Voor producten per gewicht/volume (kg, l, stuk per kg) herberekent een wijziging van het bedrag ook de hoeveelheid. De regel van drie is alleen beschikbaar wanneer er meer dan één lijn is en alle lijnen producten per gewicht/volume zijn. Zolang de aanpassing niet is opgeslagen, verschijnt een waarschuwing en krijgt het kader een gele rand.
+
 ## Statiegeld / retouren
 
 Statiegeld laat toe retourverpakkingen (flessen, potten, kratten...) te beheren tijdens de verdeling. Een statiegeld is gekoppeld aan een **producent** en een **statiegeldwaarde**.

@@ -306,6 +306,8 @@ The cash desk is the working screen for a closed permanence. This is where the t
 
 > **Complete example:** at distribution, producer "Vegetable grower" delivered 9 bunches of carrots instead of 10. In the cash desk, open "Vegetable grower", click *Products*, adjust the invoiced quantity. If a product did not arrive at all, use *Not delivered*: the member will not be invoiced for it, but the original order remains visible.
 
+> **Changing a quantity or amount:** during an adjustment, changing the quantity automatically recalculates the amount (quantity × unit price). For weight/volume products (kg, L, piece by kg), changing the amount also recalculates the quantity. The rule of three is available only when there is more than one line and all lines are weight/volume products. As long as the adjustment is not saved, a warning message is shown and the frame turns yellow.
+
 ## Deposits / returns
 
 Deposits allow you to manage returnable packaging (bottles, jars, crates...) during distribution. A deposit is linked to a **producer** and a **deposit value**.

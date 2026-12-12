@@ -306,6 +306,8 @@ La caisse est l'écran de travail pour une permanence clôturée. C'est là que 
 
 > **Exemple complet :** à la distribution, le producteur "Maraîcher" a livré 9 bottes de carottes au lieu de 10. En caisse, vous ouvrez "Maraîcher", cliquez sur *Produits*, ajustez la quantité facturée. Si un produit n'est pas arrivé du tout, utilisez *Non livré* : le membre ne sera pas facturé pour ce produit, mais la commande initiale reste visible.
 
+> **Modification d'une quantité ou d'un montant :** lors d'un ajustement, modifier la quantité recalcule automatiquement le montant (quantité × prix unitaire). Pour les produits au poids/volume (kg, L, pièce au kg), modifier le montant recalcule aussi la quantité. La règle de 3 est disponible uniquement lorsqu'il y a plusieurs lignes et qu'elles sont toutes au poids/volume. Tant que l'ajustement n'est pas enregistré, un message d'avertissement s'affiche et le cadre devient jaune.
+
 ## Consignes / dépôts
 
 Les consignes permettent de gérer les retours d'emballages (bouteilles, bocaux, cagettes...) lors de la distribution. Une consigne est liée à un **producteur** et à une **valeur de consigne**.
