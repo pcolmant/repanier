@@ -10,7 +10,7 @@ from django.core.checks import messages
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse_lazy, reverse, path
-from django.utils.html import format_html
+from django.utils.html import format_html, mark_safe
 from django.utils.translation import gettext_lazy as _
 from import_export import resources, fields
 from import_export.admin import ImportExportMixin
@@ -447,14 +447,10 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
         "get_reference_display",
         "get_long_name_with_customer_price",
         "get_row_actions",
-        "producer_unit_price",
-        "stock",
+        "get_htmx_producer_unit_price",
+        "get_htmx_stock",
     )
     list_display_links = ("get_long_name_with_customer_price",)
-    list_editable = (
-        "producer_unit_price",
-        "stock",
-    )
     readonly_fields = ("is_updated_on",)
     list_select_related = ("producer", "department_for_customer")
     list_per_page = 16
@@ -780,9 +776,192 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
                 "<int:product_id>/duplicate-product/",
                 self.admin_site.admin_view(self.duplicate_product),
                 name="duplicate-product",
-            )
+            ),
+            path(
+                "<int:product_id>/inline-update/",
+                self.admin_site.admin_view(self.inline_update),
+                name="product-inline-update",
+            ),
         ]
         return custom_urls + urls
+
+    def get_long_name_with_customer_price(self, product):
+        return format_html(
+            '<span id="product-long-name-{}">{}</span>',
+            product.pk,
+            product.get_long_name_with_customer_price(),
+        )
+
+    get_long_name_with_customer_price.short_description = _("Customer tariff")
+    get_long_name_with_customer_price.admin_order_field = "long_name_v2"
+
+    def _render_inline_price(self, product, error=None, display_value=None):
+        from decimal import Decimal, ROUND_HALF_UP
+        from django.utils.html import escape
+        import repanier.apps as repanier_apps
+
+        amount = product.producer_unit_price.amount
+        if product.order_unit == OrderUnit.DEPOSIT:
+            amount = abs(amount)
+        value = display_value if display_value is not None else amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        currency_after = repanier_apps.REPANIER_SETTINGS_AFTER_AMOUNT
+        if repanier_apps.REPANIER_SETTINGS_CURRENCY_DISPLAY == "?":
+            currency_icon = mark_safe('<i class="fas fa-euro-sign"></i>')
+        else:
+            currency_icon = escape(repanier_apps.REPANIER_SETTINGS_CURRENCY_DISPLAY)
+        prefix = "" if currency_after else format_html('<span class="repanier-money-input-icon">{}</span>', currency_icon)
+        suffix = format_html('<span class="repanier-money-input-icon">{}</span>', currency_icon) if currency_after else ""
+        error_html = (
+            format_html('<div style="color:#ba2121;font-size:11px;">{}</div>', error)
+            if error else ""
+        )
+        post_url = reverse("admin:product-inline-update", args=[product.pk])
+        return format_html(
+            '<span id="product-price-{}">'
+            '<span class="repanier-money-input-container">'
+            '{}'
+            '<span class="repanier-money-input-calculator" title="{}"><i class="fa-solid fa-calculator"></i></span>'
+            '<input type="text" name="value" value="{}" class="repanier-money-input-field" style="width:90px;" '
+            'form="product-inline-noform" '
+            'hx-post="{}" hx-target="#product-price-{}" hx-swap="outerHTML" hx-trigger="change" '
+            'hx-vals=\'{{"field":"producer_unit_price"}}\' hx-include="this" '
+            'oninput="this.value=evaluateAsFloat(this.value)" '
+            'onkeydown="if(event.key===\'Enter\'){{event.preventDefault();this.dispatchEvent(new Event(\'change\',{{bubbles:true}}));}}">'
+            '{}'
+            '</span>{}'
+            '</span>',
+            product.pk,
+            prefix,
+            _("Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)."),
+            value,
+            post_url,
+            product.pk,
+            suffix,
+            error_html,
+        )
+
+    def _render_inline_stock(self, product, error=None, display_value=None):
+        from decimal import Decimal
+
+        value = product.stock
+        # avoid normalize() scientific notation (e.g. 10 -> 1E+1)
+        if value == value.to_integral_value():
+            display = str(value.quantize(Decimal("1")))
+        else:
+            display = format(value.normalize(), "f").rstrip("0").rstrip(".")
+        if display_value is not None:
+            display = display_value
+        error_html = (
+            format_html('<div style="color:#ba2121;font-size:11px;">{}</div>', error)
+            if error else ""
+        )
+        post_url = reverse("admin:product-inline-update", args=[product.pk])
+        return format_html(
+            '<span id="product-stock-{}">'
+            '<input type="text" name="value" value="{}" style="width:80px;" '
+            'form="product-inline-noform" '
+            'hx-post="{}" hx-target="#product-stock-{}" hx-swap="outerHTML" hx-trigger="change" '
+            'hx-vals=\'{{"field":"stock"}}\' hx-include="this" '
+            'onkeydown="if(event.key===\'Enter\'){{event.preventDefault();this.dispatchEvent(new Event(\'change\',{{bubbles:true}}));}}">'
+            '{}'
+            '</span>',
+            product.pk,
+            display,
+            post_url,
+            product.pk,
+            error_html,
+        )
+
+    def get_htmx_producer_unit_price(self, product):
+        return self._render_inline_price(product)
+
+    get_htmx_producer_unit_price.short_description = _("Producer unit price")
+    get_htmx_producer_unit_price.admin_order_field = "producer_unit_price"
+
+    def get_htmx_stock(self, product):
+        return self._render_inline_stock(product)
+
+    get_htmx_stock.short_description = _("Stock")
+    get_htmx_stock.admin_order_field = "stock"
+
+    def inline_update(self, request, product_id, product=None):
+        from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+        from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
+
+        if request.method != "POST":
+            return HttpResponseBadRequest("POST required")
+        if not self.has_change_permission(request):
+            return HttpResponseForbidden("Forbidden")
+
+        product = Product.objects.filter(id=product_id).select_related("producer").first()
+        if product is None:
+            return HttpResponseBadRequest("Unknown product")
+
+        field = request.POST.get("field")
+        raw_value = (request.POST.get("value") or "").strip().replace(" ", "").replace("\u00a0", "")
+
+        try:
+            return self._inline_update_field(request, product, field, raw_value)
+        except Exception as e:
+            if field == "producer_unit_price":
+                return HttpResponse(self._render_inline_price(product, error=str(e), display_value=raw_value))
+            if field == "stock":
+                return HttpResponse(self._render_inline_stock(product, error=str(e), display_value=raw_value))
+            return HttpResponseBadRequest(str(e))
+
+    def _inline_update_field(self, request, product, field, raw_value):
+        from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+        from django.http import HttpResponse, HttpResponseBadRequest
+
+        if field == "producer_unit_price":
+            # accept decimal comma or dot
+            raw = raw_value.replace(",", ".")
+            try:
+                amount = Decimal(raw)
+            except (InvalidOperation, ValueError):
+                return HttpResponse(self._render_inline_price(product, error=_("Invalid value: %(value)s") % {"value": raw_value}, display_value=raw_value))
+            if amount < DECIMAL_ZERO:
+                return HttpResponse(self._render_inline_price(product, error=_("The price must be greater than or equal to zero."), display_value=raw_value))
+            if product.order_unit == OrderUnit.DEPOSIT:
+                amount = -abs(amount)
+            from repanier.fields.RepanierMoneyField import RepanierMoney
+            product.producer_unit_price = RepanierMoney(
+                amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            )
+            product.recalculate_prices()
+            product.save(update_fields=["producer_unit_price", "producer_vat", "customer_unit_price", "customer_vat"])
+            response = HttpResponse(self._render_inline_price(product))
+            # refresh the customer price/name cell (depends on price)
+            name_html = format_html(
+                '<span id="product-long-name-{}" hx-swap-oob="true">{}</span>',
+                product.pk,
+                product.get_long_name_with_customer_price(),
+            )
+            response.write(name_html)
+            return response
+
+        if field == "stock":
+            raw = raw_value.replace(",", ".")
+            try:
+                stock = Decimal(raw)
+            except (InvalidOperation, ValueError):
+                return HttpResponse(self._render_inline_stock(product, error=_("Invalid value: %(value)s") % {"value": raw_value}, display_value=raw_value))
+            if stock < DECIMAL_ZERO:
+                return HttpResponse(self._render_inline_stock(product, error=_("The stock must be greater than or equal to zero."), display_value=raw_value))
+            # enforce integer stock for piece-like units (same rule as admin form)
+            if product.order_unit in {
+                OrderUnit.PC,
+                OrderUnit.PC_PRICE_KG,
+                OrderUnit.PC_PRICE_LT,
+                OrderUnit.PC_PRICE_PC,
+                OrderUnit.PC_KG,
+            } and stock != stock.to_integral_value():
+                return HttpResponse(self._render_inline_stock(product, error=_("The stock must be an integer."), display_value=raw_value))
+            product.stock = stock
+            product.save(update_fields=["stock"])
+            return HttpResponse(self._render_inline_stock(product))
+
+        return HttpResponseBadRequest("Unknown field")
 
     def get_row_actions(self, product):
         return format_html(
@@ -834,5 +1013,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
     class Media:
         js = (
             "admin/js/jquery.init.js",
-            get_repanier_static_name("js/admin/confirm_exit.js"),
+            "repanier/htmx/js/htmx.min.js",
+            get_repanier_static_name("js/admin/calculator-parser.js"),
+            get_repanier_static_name("js/admin/product_inline_edit.js"),
         )
