@@ -7540,3 +7540,18 @@ msgstr "Mandje bevestigd op {datetime}. Uw afhaling {delivery_point}."
 #: repanier/models/invoice.py:465
 msgid "Basket confirmed on {datetime}."
 msgstr "Mandje bevestigd op {datetime}."
+
+msgid "Retry"
+msgstr "Opnieuw proberen"
+
+msgid "If needed, reload the page (Ctrl+F5)."
+msgstr "Herlaad indien nodig de pagina (Ctrl+F5)."
+
+msgid "Loading is taking longer than expected."
+msgstr "Het laden duurt langer dan verwacht."
+
+msgid "Loading…"
+msgstr "Laden…"
+
+msgid "Loading failed."
+msgstr "Laden mislukt."

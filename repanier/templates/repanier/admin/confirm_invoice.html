@@ -408,6 +408,33 @@ function showInvoiceRecap(form) {
     }
     return false;
 }
+function setAdjustLoading(cellId, url) {
+    var cell = document.getElementById(cellId);
+    if (!cell) return;
+    if (cell._adjustLoadTimer) { clearTimeout(cell._adjustLoadTimer); cell._adjustLoadTimer = null; }
+    if (url) { cell._adjustLoadUrl = url; }
+    cell.innerHTML = '<div class="caisse-detail-empty" data-adjust-loading="1"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}</div>';
+    cell._adjustLoadTimer = setTimeout(function() {
+        var c = document.getElementById(cellId);
+        if (!c || !c.querySelector('[data-adjust-loading]')) return;
+        var retryUrl = c._adjustLoadUrl || url || '';
+        c.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
+            + '<div style="margin-bottom:8px;">{% translate "Loading is taking longer than expected." %}</div>'
+            + '<button type="button" class="button" data-adjust-retry="1">{% translate "Retry" %}</button>'
+            + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+            + '</div>';
+        var btn = c.querySelector('[data-adjust-retry]');
+        if (btn) btn.addEventListener('click', function() { if (retryUrl) { loadAdjustRow(cellId, retryUrl); } });
+    }, 10000);
+}
+function clearAdjustLoading(cellId) {
+    var cell = document.getElementById(cellId);
+    if (cell && cell._adjustLoadTimer) { clearTimeout(cell._adjustLoadTimer); cell._adjustLoadTimer = null; }
+}
+function loadAdjustRow(cellId, url) {
+    setAdjustLoading(cellId, url);
+    htmx.ajax('GET', url, {target: '#' + cellId, swap: 'innerHTML'});
+}
 function toggleAdjustRow(rowId, cellId, url) {
     var row = document.getElementById(rowId);
     if (!row) return;
@@ -420,13 +447,14 @@ function toggleAdjustRow(rowId, cellId, url) {
             if (other.id === rowId) return;
             other.style.display = 'none';
             var c = other.querySelector('td');
-            if (c) { c.innerHTML = ''; }
+            if (c) { clearAdjustLoading(c.id); c.innerHTML = ''; }
         });
         row.style.display = 'table-row';
         if (mainRow) { mainRow.classList.add('caisse-row-selected'); }
-        htmx.ajax('GET', url, {target: '#' + cellId, swap: 'innerHTML'});
+        loadAdjustRow(cellId, url);
     } else {
         row.style.display = 'none';
+        clearAdjustLoading(cellId);
         var cell = document.getElementById(cellId);
         if (cell) { cell.innerHTML = ''; }
     }
@@ -494,6 +522,42 @@ function loadProducerDetailUrl(url, activeBtn) {
 document.body.addEventListener('htmx:configRequest', function(evt) {
     var token = document.querySelector('#repanier_confirm_action_form [name=csrfmiddlewaretoken]');
     if (token) { evt.detail.headers['X-CSRFToken'] = token.value; }
+});
+function isAdjustCellTarget(target) {
+    return target && target.id && target.id.indexOf('adjust-') === 0 && target.id.indexOf('-cell-') !== -1;
+}
+document.body.addEventListener('htmx:beforeRequest', function(evt) {
+    var t = evt.detail && evt.detail.target;
+    if (!isAdjustCellTarget(t)) return;
+    var path = evt.detail.pathInfo && (evt.detail.pathInfo.requestPath || evt.detail.pathInfo.path);
+    if (path) { t._adjustLoadUrl = path; }
+    if (!t.querySelector('[data-adjust-loading]')) {
+        setAdjustLoading(t.id, t._adjustLoadUrl || '');
+    }
+});
+document.body.addEventListener('htmx:beforeSwap', function(evt) {
+    var t = evt.detail && evt.detail.target;
+    if (isAdjustCellTarget(t)) { clearAdjustLoading(t.id); }
+});
+function showAdjustLoadError(target) {
+    if (!isAdjustCellTarget(target)) return;
+    clearAdjustLoading(target.id);
+    var retryUrl = target._adjustLoadUrl || '';
+    target.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
+        + '<div style="margin-bottom:8px;">{% translate "Loading failed." %}</div>'
+        + (retryUrl ? '<button type="button" class="button" data-adjust-retry="1">{% translate "Retry" %}</button>' : '')
+        + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+        + '</div>';
+    var btn = target.querySelector('[data-adjust-retry]');
+    if (btn && retryUrl) btn.addEventListener('click', function() { loadAdjustRow(target.id, retryUrl); });
+}
+document.body.addEventListener('htmx:responseError', function(evt) {
+    var t = evt.detail && evt.detail.target;
+    showAdjustLoadError(t);
+});
+document.body.addEventListener('htmx:sendError', function(evt) {
+    var t = evt.detail && evt.detail.target;
+    showAdjustLoadError(t);
 });
 document.addEventListener('input', function(evt) {
     if (evt.target && evt.target.closest('.caisse-producer-table')) {

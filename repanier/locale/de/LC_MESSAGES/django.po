@@ -7569,3 +7569,18 @@ msgstr "Korb bestätigt am {datetime}. Ihr Abholpunkt {delivery_point}."
 #: repanier/models/invoice.py:465
 msgid "Basket confirmed on {datetime}."
 msgstr "Korb bestätigt am {datetime}."
+
+msgid "Retry"
+msgstr "Erneut versuchen"
+
+msgid "If needed, reload the page (Ctrl+F5)."
+msgstr "Laden Sie die Seite bei Bedarf neu (Ctrl+F5)."
+
+msgid "Loading is taking longer than expected."
+msgstr "Das Laden dauert länger als erwartet."
+
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+msgid "Loading failed."
+msgstr "Laden fehlgeschlagen."
