@@ -201,14 +201,7 @@
             </div>
         {% endblock %}
     </main>
-
-    <footer class="footer">
-        <div class="container-fluid">
-            <p class="text-muted mb-0">
-                {% static_alias "footer" %}
-            </p>
-        </div>
-    </footer>
+    {% static_alias "footer" %}
 {% endspaceless %}
 {% render_block "js" %}
 {% render_block "lastjs" %}
