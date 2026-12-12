@@ -85,11 +85,15 @@
                     <div class="value">
                         <select id="caisse-permanence-menu" style="font-size:16px; font-weight:600; max-width:100%; width:100%;"
                                 data-url-pattern="{% url 'admin:permanence-invoice' 0 %}"
-                                onchange="var id=parseInt(this.value,10); if(id>0){window.location.href=this.getAttribute('data-url-pattern').replace('/0/invoice/', '/'+id+'/invoice/');}">
+                                onchange="switchPermanence(this)">
                             {% for p in caisse_permanences %}
                                 <option value="{{ p.id|unlocalize }}"{% if p.id == permanence.id %} selected{% endif %}>{{ p }}</option>
                             {% endfor %}
                         </select>
+                        <div id="caisse-permanence-loading" style="display:none; font-size:12px; color:#666; margin-top:6px;">
+                            <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}
+                            <span style="margin-left:8px; color:#856404;">{% translate "If needed, reload the page (Ctrl+F5)." %}</span>
+                        </div>
                     </div>
                     <div style="font-size:12px;color:#666; display:flex; flex-direction:column; gap:6px; margin-top:4px;">
                         {% if closing_blocking %}
@@ -497,6 +501,27 @@ function selectProducerRow(producerId) {
         if (target) target.innerHTML = '<div class="caisse-detail-empty">&mdash;</div>';
     }
 }
+function switchPermanence(selectEl) {
+    var id = parseInt(selectEl.value, 10);
+    if (!(id > 0)) return;
+    var url = (selectEl.getAttribute('data-url-pattern') || '').replace('/0/invoice/', '/' + id + '/invoice/');
+    if (!url) return;
+    var loading = document.getElementById('caisse-permanence-loading');
+    if (loading) {
+        loading.style.display = 'block';
+        loading.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}';
+    }
+    selectEl.disabled = true;
+    setTimeout(function() {
+        if (loading) {
+            loading.innerHTML = '<span style="color:#856404;">{% translate "Loading is taking longer than expected." %}</span> '
+                + '<a href="' + url.replace(/"/g, '&quot;') + '">{% translate "Retry" %}</a>'
+                + '<span style="margin-left:8px; color:#856404;">{% translate "If needed, reload the page (Ctrl+F5)." %}</span>';
+        }
+        selectEl.disabled = false;
+    }, 10000);
+    window.location.href = url;
+}
 function loadProducerDetail(kind) {
     var row = currentProducerId ? document.querySelector('tr.caisse-producer[data-producer-id="' + currentProducerId + '"]') : null;
     if (!row) return;
@@ -504,19 +529,57 @@ function loadProducerDetail(kind) {
     var url = kind === 'deposits' ? row.getAttribute('data-deposits-url') : row.getAttribute('data-products-url');
     if (url) loadProducerDetailUrl(url, btn);
 }
+function setDetailLoading(url, activeBtnId) {
+    var target = document.getElementById('closing-products-detail');
+    if (!target) return;
+    if (target._detailLoadTimer) { clearTimeout(target._detailLoadTimer); target._detailLoadTimer = null; }
+    if (url) { target._detailLoadUrl = url; }
+    if (activeBtnId) { target._detailActiveBtnId = activeBtnId; }
+    target.innerHTML = '<div class="caisse-detail-empty" data-detail-loading="1"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}</div>';
+    target._detailLoadTimer = setTimeout(function() {
+        var t = document.getElementById('closing-products-detail');
+        if (!t || !t.querySelector('[data-detail-loading]')) return;
+        var retryUrl = t._detailLoadUrl || url || '';
+        var retryBtnId = t._detailActiveBtnId || activeBtnId || '';
+        t.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
+            + '<div style="margin-bottom:8px;">{% translate "Loading is taking longer than expected." %}</div>'
+            + (retryUrl ? '<button type="button" class="button" data-detail-retry="1">{% translate "Retry" %}</button>' : '')
+            + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+            + '</div>';
+        var btn = t.querySelector('[data-detail-retry]');
+        if (btn && retryUrl) btn.addEventListener('click', function() {
+            var activeBtn = retryBtnId ? document.getElementById(retryBtnId) : null;
+            loadProducerDetailUrl(retryUrl, activeBtn);
+        });
+    }, 10000);
+}
+function clearDetailLoading() {
+    var target = document.getElementById('closing-products-detail');
+    if (target && target._detailLoadTimer) { clearTimeout(target._detailLoadTimer); target._detailLoadTimer = null; }
+}
 function loadProducerDetailUrl(url, activeBtn) {
     var pBtn = document.getElementById('caisse-detail-products-btn');
     var dBtn = document.getElementById('caisse-detail-deposits-btn');
     [pBtn, dBtn].forEach(function(b){ if (b) b.classList.toggle('default', b === activeBtn); });
     var target = document.getElementById('closing-products-detail');
     if (!target || !url) return;
-    target.innerHTML = '<div class="caisse-detail-empty">...</div>';
+    setDetailLoading(url, activeBtn ? activeBtn.id : '');
     if (window.htmx) {
         htmx.ajax('GET', url, {target: target, swap: 'innerHTML'});
     } else {
         fetch(url, {headers: {'HX-Request': 'true'}})
             .then(function(r){ return r.text(); })
-            .then(function(html){ target.innerHTML = html; });
+            .then(function(html){ clearDetailLoading(); target.innerHTML = html; })
+            .catch(function() {
+                clearDetailLoading();
+                target.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
+                    + '<div style="margin-bottom:8px;">{% translate "Loading failed." %}</div>'
+                    + '<button type="button" class="button" data-detail-retry="1">{% translate "Retry" %}</button>'
+                    + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+                    + '</div>';
+                var btn = target.querySelector('[data-detail-retry]');
+                if (btn) btn.addEventListener('click', function() { loadProducerDetailUrl(url, activeBtn); });
+            });
     }
 }
 document.body.addEventListener('htmx:configRequest', function(evt) {
@@ -528,16 +591,23 @@ function isAdjustCellTarget(target) {
 }
 document.body.addEventListener('htmx:beforeRequest', function(evt) {
     var t = evt.detail && evt.detail.target;
-    if (!isAdjustCellTarget(t)) return;
-    var path = evt.detail.pathInfo && (evt.detail.pathInfo.requestPath || evt.detail.pathInfo.path);
-    if (path) { t._adjustLoadUrl = path; }
-    if (!t.querySelector('[data-adjust-loading]')) {
-        setAdjustLoading(t.id, t._adjustLoadUrl || '');
+    if (isAdjustCellTarget(t)) {
+        var path = evt.detail.pathInfo && (evt.detail.pathInfo.requestPath || evt.detail.pathInfo.path);
+        if (path) { t._adjustLoadUrl = path; }
+        if (!t.querySelector('[data-adjust-loading]')) {
+            setAdjustLoading(t.id, t._adjustLoadUrl || '');
+        }
+        return;
+    }
+    if (t && t.id === 'closing-products-detail') {
+        var dpath = evt.detail.pathInfo && (evt.detail.pathInfo.requestPath || evt.detail.pathInfo.path);
+        if (dpath) { t._detailLoadUrl = dpath; }
     }
 });
 document.body.addEventListener('htmx:beforeSwap', function(evt) {
     var t = evt.detail && evt.detail.target;
     if (isAdjustCellTarget(t)) { clearAdjustLoading(t.id); }
+    if (t && t.id === 'closing-products-detail') { clearDetailLoading(); }
 });
 function showAdjustLoadError(target) {
     if (!isAdjustCellTarget(target)) return;
@@ -551,13 +621,31 @@ function showAdjustLoadError(target) {
     var btn = target.querySelector('[data-adjust-retry]');
     if (btn && retryUrl) btn.addEventListener('click', function() { loadAdjustRow(target.id, retryUrl); });
 }
+function showDetailLoadError(target) {
+    if (!target || target.id !== 'closing-products-detail') return;
+    clearDetailLoading();
+    var retryUrl = target._detailLoadUrl || '';
+    var retryBtnId = target._detailActiveBtnId || '';
+    target.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
+        + '<div style="margin-bottom:8px;">{% translate "Loading failed." %}</div>'
+        + (retryUrl ? '<button type="button" class="button" data-detail-retry="1">{% translate "Retry" %}</button>' : '')
+        + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+        + '</div>';
+    var btn = target.querySelector('[data-detail-retry]');
+    if (btn && retryUrl) btn.addEventListener('click', function() {
+        var activeBtn = retryBtnId ? document.getElementById(retryBtnId) : null;
+        loadProducerDetailUrl(retryUrl, activeBtn);
+    });
+}
 document.body.addEventListener('htmx:responseError', function(evt) {
     var t = evt.detail && evt.detail.target;
     showAdjustLoadError(t);
+    showDetailLoadError(t);
 });
 document.body.addEventListener('htmx:sendError', function(evt) {
     var t = evt.detail && evt.detail.target;
     showAdjustLoadError(t);
+    showDetailLoadError(t);
 });
 document.addEventListener('input', function(evt) {
     if (evt.target && evt.target.closest('.caisse-producer-table')) {
@@ -633,6 +721,15 @@ document.body.addEventListener('htmx:afterSettle', function(evt) {
     if (!target) return;
     if (target.id === 'unforeseen-container' || (target.querySelector && target.querySelector('#unforeseen-container'))) {
         setTimeout(dedupeUnforeseenSelect2, 0);
+    }
+});
+window.addEventListener('pageshow', function() {
+    var sel = document.getElementById('caisse-permanence-menu');
+    var loading = document.getElementById('caisse-permanence-loading');
+    if (sel) sel.disabled = false;
+    if (loading) {
+        loading.style.display = 'none';
+        loading.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}';
     }
 });
 document.addEventListener('DOMContentLoaded', function() {
