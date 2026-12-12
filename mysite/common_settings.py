@@ -277,9 +277,6 @@ REPANIER_SETTINGS_BOOTSTRAP_ICON_PATH = get_repanier_css_name(
 REPANIER_SETTINGS_CUSTOM_CSS_PATH = get_repanier_css_name(
     os.path.join("css", "custom.css")
 )
-REPANIER_SETTINGS_CUSTOM_REPANIER_CSS_PATH = get_repanier_css_name(
-    os.path.join("css", "custom-repanier.css")
-)
 REPANIER_SETTINGS_BOOTSTRAP_JS_PATH = get_repanier_css_name(
     os.path.join("bootstrap", "js", "bootstrap.bundle.min.js")
 )
