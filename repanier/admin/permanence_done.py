@@ -258,6 +258,7 @@ def _preview_warning(apply_rule_of_3, new_quantities):
 class PermanenceDoneAdmin(PerPageAdminMixin, SaleAdmin):
     change_list_template = "admin/repanier/change_list_per_page.html"
     per_page_change_list_template = "admin/repanier/change_list_per_page.html"
+    per_page_default = 25
     list_display = (
         "get_permanence_admin_display",
         "get_row_actions",
