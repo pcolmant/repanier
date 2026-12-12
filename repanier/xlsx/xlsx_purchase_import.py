@@ -210,7 +210,7 @@ def handle_uploaded_purchase(request, permanence, file_to_import, *args):
     )
 
     # Preserve original behavior: prefix error messages with sheet name
-    if error and error_msg and not error_msg.startswith(_("The permanence doesn't exist.")):
+    if error and error_msg and not error_msg.startswith(str(_("The permanence doesn't exist."))):
         ws_name = format_worksheet_title(permanence)
         error_msg = f"{ws_name} > {error_msg}"
 
