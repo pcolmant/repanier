@@ -685,7 +685,8 @@ CKEDITOR_SETTINGS_MODEL2 = {
 
 # djangocms-text-ckeditor 5.1.7 : format dict (TEXT_ADDITIONAL_TAGS supprimé)
 TEXT_ADDITIONAL_ATTRIBUTES = {
-    "*": {"class", "style", "scrolling", "allowfullscreen", "frameborder"},
+    "*": {"class", "id", "style", "scrolling", "allowfullscreen", "frameborder"},
+    "a": {"href", "target", "rel", "title", "class", "id"},
     "span": set(),
     "iframe": set(),
     "style": {"type", "media"},
