@@ -795,7 +795,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
     get_long_name_with_customer_price.short_description = _("Customer tariff")
     get_long_name_with_customer_price.admin_order_field = "long_name_v2"
 
-    def _render_inline_price(self, product, error=None, display_value=None):
+    def _render_inline_price(self, product, error=None, display_value=None, saved=False):
         from decimal import Decimal, ROUND_HALF_UP
         from django.utils.html import escape
         import repanier.apps as repanier_apps
@@ -815,6 +815,10 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             format_html('<div style="color:#ba2121;font-size:11px;">{}</div>', error)
             if error else ""
         )
+        if saved and not error:
+            saved_html = format_html('<span class="repanier-money-input-icon repanier-inline-saved" data-saved="1" style="color:#1f7a3a;width:2.2em;padding:0;text-align:center;flex:0 0 2.2em;" title="{}">&#10003;</span>', _('Saved'))
+        else:
+            saved_html = mark_safe('<span class="repanier-money-input-icon repanier-inline-saved" style="color:#1f7a3a;width:2.2em;padding:0;text-align:center;flex:0 0 2.2em;">&nbsp;</span>')
         post_url = reverse("admin:product-inline-update", args=[product.pk])
         return format_html(
             '<span id="product-price-{}">'
@@ -828,6 +832,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             'oninput="this.value=evaluateAsFloat(this.value)" '
             'onkeydown="if(event.key===\'Enter\'){{event.preventDefault();this.dispatchEvent(new Event(\'change\',{{bubbles:true}}));}}">'
             '{}'
+            '{}'
             '</span>{}'
             '</span>',
             product.pk,
@@ -837,10 +842,11 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             post_url,
             product.pk,
             suffix,
+            saved_html,
             error_html,
         )
 
-    def _render_inline_stock(self, product, error=None, display_value=None):
+    def _render_inline_stock(self, product, error=None, display_value=None, saved=False):
         from decimal import Decimal
 
         value = product.stock
@@ -855,20 +861,27 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             format_html('<div style="color:#ba2121;font-size:11px;">{}</div>', error)
             if error else ""
         )
+        if saved and not error:
+            saved_html = format_html('<span class="repanier-money-input-icon repanier-inline-saved" data-saved="1" style="color:#1f7a3a;width:2.2em;padding:0;text-align:center;flex:0 0 2.2em;" title="{}">&#10003;</span>', _('Saved'))
+        else:
+            saved_html = mark_safe('<span class="repanier-money-input-icon repanier-inline-saved" style="color:#1f7a3a;width:2.2em;padding:0;text-align:center;flex:0 0 2.2em;">&nbsp;</span>')
         post_url = reverse("admin:product-inline-update", args=[product.pk])
         return format_html(
             '<span id="product-stock-{}">'
-            '<input type="text" name="value" value="{}" style="width:80px;" '
+            '<span class="repanier-money-input-container">'
+            '<input type="text" name="value" value="{}" class="repanier-money-input-field" style="width:80px;" '
             'form="product-inline-noform" '
             'hx-post="{}" hx-target="#product-stock-{}" hx-swap="outerHTML" hx-trigger="change" '
             'hx-vals=\'{{"field":"stock"}}\' hx-include="this" '
             'onkeydown="if(event.key===\'Enter\'){{event.preventDefault();this.dispatchEvent(new Event(\'change\',{{bubbles:true}}));}}">'
-            '{}'
+            '{}' 
+            '</span>{}'
             '</span>',
             product.pk,
             display,
             post_url,
             product.pk,
+            saved_html,
             error_html,
         )
 
@@ -930,7 +943,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             )
             product.recalculate_prices()
             product.save(update_fields=["producer_unit_price", "producer_vat", "customer_unit_price", "customer_vat"])
-            response = HttpResponse(self._render_inline_price(product))
+            response = HttpResponse(self._render_inline_price(product, saved=True))
             # refresh the customer price/name cell (depends on price)
             name_html = format_html(
                 '<span id="product-long-name-{}" hx-swap-oob="true">{}</span>',
@@ -959,7 +972,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
                 return HttpResponse(self._render_inline_stock(product, error=_("The stock must be an integer."), display_value=raw_value))
             product.stock = stock
             product.save(update_fields=["stock"])
-            return HttpResponse(self._render_inline_stock(product))
+            return HttpResponse(self._render_inline_stock(product, saved=True))
 
         return HttpResponseBadRequest("Unknown field")
 
