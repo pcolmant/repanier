@@ -847,15 +847,13 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
                 '<div style="margin-top:4px; font-size:11px; color:#9a6700; line-height:1.3;">'
                 '<span>{} {}{}</span> '
                 '<button type="button" class="button" style="padding:0 6px; min-width:0; font-size:11px; line-height:1.6;" '
-                'hx-post="{}" hx-target="#product-price-{}" hx-swap="outerHTML" '
-                'hx-confirm="{}">{}</button>'
+                'hx-post="{}" hx-target="#product-price-{}" hx-swap="outerHTML">{}</button>'
                 '</div>',
                 _("Last invoiced:"),
                 display_last,
                 format_html(" ({})", date_txt) if date_txt else "",
                 apply_url,
                 product.pk,
-                _("Apply this price to the catalog?"),
                 _("Apply"),
             )
         if saved and not error:
