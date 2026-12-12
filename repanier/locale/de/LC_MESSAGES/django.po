@@ -7584,3 +7584,15 @@ msgstr "Wird geladen…"
 
 msgid "Loading failed."
 msgstr "Laden fehlgeschlagen."
+
+msgid "No recent invoiced price found."
+msgstr "Kein kürzlich abgerechneter Preis gefunden."
+
+msgid "Apply"
+msgstr "Anwenden"
+
+msgid "Last invoiced:"
+msgstr "Zuletzt abgerechnet:"
+
+msgid "Apply this price to the catalog?"
+msgstr "Diesen Preis auf den Katalog anwenden?"

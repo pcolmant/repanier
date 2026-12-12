@@ -782,6 +782,11 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
                 self.admin_site.admin_view(self.inline_update),
                 name="product-inline-update",
             ),
+            path(
+                "<int:product_id>/apply-last-price/",
+                self.admin_site.admin_view(self.apply_last_price),
+                name="product-apply-last-price",
+            ),
         ]
         return custom_urls + urls
 
@@ -795,8 +800,21 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
     get_long_name_with_customer_price.short_description = _("Customer tariff")
     get_long_name_with_customer_price.admin_order_field = "long_name_v2"
 
+    def _get_last_offer_price_diff(self, product):
+        last = getattr(product, "last_offer_unit_price", None)
+        if last is None:
+            return None
+        from decimal import Decimal
+
+        last_amount = last.amount if hasattr(last, "amount") else Decimal(str(last))
+        current = product.producer_unit_price.amount
+        if last_amount == current:
+            return None
+        return last_amount
+
     def _render_inline_price(self, product, error=None, display_value=None, saved=False):
         from decimal import Decimal, ROUND_HALF_UP
+        from django.utils.formats import date_format
         from django.utils.html import escape
         import repanier.apps as repanier_apps
 
@@ -815,6 +833,31 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             format_html('<div style="color:#ba2121;font-size:11px;">{}</div>', error)
             if error else ""
         )
+        diff_html = mark_safe("")
+        last_amount = self._get_last_offer_price_diff(product)
+        if last_amount is not None and not error:
+            display_last = last_amount
+            if product.order_unit == OrderUnit.DEPOSIT:
+                display_last = abs(display_last)
+            display_last = display_last.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            last_date = getattr(product, "last_offer_permanence_date", None)
+            date_txt = date_format(last_date, "SHORT_DATE_FORMAT") if last_date else ""
+            apply_url = reverse("admin:product-apply-last-price", args=[product.pk])
+            diff_html = format_html(
+                '<div style="margin-top:4px; font-size:11px; color:#9a6700; line-height:1.3;">'
+                '<span>{} {}{}</span> '
+                '<button type="button" class="button" style="padding:0 6px; min-width:0; font-size:11px; line-height:1.6;" '
+                'hx-post="{}" hx-target="#product-price-{}" hx-swap="outerHTML" '
+                'hx-confirm="{}">{}</button>'
+                '</div>',
+                _("Last invoiced:"),
+                display_last,
+                format_html(" ({})", date_txt) if date_txt else "",
+                apply_url,
+                product.pk,
+                _("Apply this price to the catalog?"),
+                _("Apply"),
+            )
         if saved and not error:
             saved_html = format_html('<span class="repanier-money-input-icon repanier-inline-saved" data-saved="1" style="color:#1f7a3a;width:2.2em;padding:0;text-align:center;flex:0 0 2.2em;" title="{}">&#10003;</span>', _('Saved'))
         else:
@@ -833,7 +876,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             'onkeydown="if(event.key===\'Enter\'){{event.preventDefault();this.dispatchEvent(new Event(\'change\',{{bubbles:true}}));}}">'
             '{}'
             '{}'
-            '</span>{}'
+            '</span>{}{}'
             '</span>',
             product.pk,
             prefix,
@@ -844,6 +887,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             suffix,
             saved_html,
             error_html,
+            diff_html,
         )
 
     def _render_inline_stock(self, product, error=None, display_value=None, saved=False):
@@ -976,6 +1020,58 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
 
         return HttpResponseBadRequest("Unknown field")
 
+    def apply_last_price(self, request, product_id, product=None):
+        from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
+        from repanier.const import SaleStatus
+        from repanier.models.offeritem import OfferItemReadOnly
+
+        if request.method != "POST":
+            return HttpResponseBadRequest("POST required")
+        if not self.has_change_permission(request):
+            return HttpResponseForbidden("Forbidden")
+
+        product = Product.objects.filter(id=product_id).select_related("producer").first()
+        if product is None:
+            return HttpResponseBadRequest("Unknown product")
+
+        last_offer = (
+            OfferItemReadOnly.objects.filter(
+                product_id=product.id,
+                permanence__status__in=[
+                    SaleStatus.SEND,
+                    SaleStatus.INVOICED,
+                    SaleStatus.ARCHIVED,
+                ],
+            )
+            .order_by("-permanence__permanence_date", "-id")
+            .only("producer_unit_price", "permanence_id")
+            .first()
+        )
+        if last_offer is None:
+            return HttpResponse(self._render_inline_price(product, error=str(_("No recent invoiced price found."))))
+
+        last_amount = last_offer.producer_unit_price.amount
+        if last_amount == product.producer_unit_price.amount:
+            product.last_offer_unit_price = last_amount
+            product.last_offer_permanence_date = None
+            return HttpResponse(self._render_inline_price(product, saved=True))
+
+        product.producer_unit_price = last_offer.producer_unit_price
+        product.recalculate_prices()
+        product.save(
+            update_fields=["producer_unit_price", "producer_vat", "customer_unit_price", "customer_vat"]
+        )
+        product.last_offer_unit_price = product.producer_unit_price.amount
+        product.last_offer_permanence_date = None
+        response = HttpResponse(self._render_inline_price(product, saved=True))
+        name_html = format_html(
+            '<span id="product-long-name-{}" hx-swap-oob="true">{}</span>',
+            product.pk,
+            product.get_long_name_with_customer_price(),
+        )
+        response.write(name_html)
+        return response
+
     def get_row_actions(self, product):
         return format_html(
             '<div class="repanier-button-row">'
@@ -1007,9 +1103,40 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
         super().save_model(request, product, form, change)
 
     def get_queryset(self, request):
+        from django.db.models import OuterRef, Subquery
+        from repanier.const import SaleStatus
+        from repanier.models.offeritem import OfferItemReadOnly
+
         qs = super().get_queryset(request)
         qs = qs.filter(is_box=False).exclude(order_unit=OrderUnit.MEMBERSHIP_FEE)
-        return qs
+        latest_price = (
+            OfferItemReadOnly.objects.filter(
+                product_id=OuterRef("pk"),
+                permanence__status__in=[
+                    SaleStatus.SEND,
+                    SaleStatus.INVOICED,
+                    SaleStatus.ARCHIVED,
+                ],
+            )
+            .order_by("-permanence__permanence_date", "-id")
+            .values("producer_unit_price")[:1]
+        )
+        latest_permanence_date = (
+            OfferItemReadOnly.objects.filter(
+                product_id=OuterRef("pk"),
+                permanence__status__in=[
+                    SaleStatus.SEND,
+                    SaleStatus.INVOICED,
+                    SaleStatus.ARCHIVED,
+                ],
+            )
+            .order_by("-permanence__permanence_date", "-id")
+            .values("permanence__permanence_date")[:1]
+        )
+        return qs.annotate(
+            last_offer_unit_price=Subquery(latest_price),
+            last_offer_permanence_date=Subquery(latest_permanence_date),
+        )
 
     def get_import_formats(self):
         """

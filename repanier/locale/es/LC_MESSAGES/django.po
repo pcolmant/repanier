@@ -7516,3 +7516,15 @@ msgstr "Cargando…"
 
 msgid "Loading failed."
 msgstr "Error al cargar."
+
+msgid "No recent invoiced price found."
+msgstr "No se encontró ningún precio facturado reciente."
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Last invoiced:"
+msgstr "Último precio facturado:"
+
+msgid "Apply this price to the catalog?"
+msgstr "¿Aplicar este precio al catálogo?"

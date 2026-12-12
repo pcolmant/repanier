@@ -7555,3 +7555,15 @@ msgstr "Laden…"
 
 msgid "Loading failed."
 msgstr "Laden mislukt."
+
+msgid "No recent invoiced price found."
+msgstr "Geen recent gefactureerde prijs gevonden."
+
+msgid "Apply"
+msgstr "Toepassen"
+
+msgid "Last invoiced:"
+msgstr "Laatst gefactureerd:"
+
+msgid "Apply this price to the catalog?"
+msgstr "Deze prijs toepassen op de catalogus?"
