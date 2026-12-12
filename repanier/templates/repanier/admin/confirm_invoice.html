@@ -502,6 +502,8 @@ document.addEventListener('input', function(evt) {
     if (evt.target && evt.target.closest('#closing-products-detail') && evt.target.matches('input[name^="qty_"], input[name^="price_"], input[name^="comment_"], input[name="offer_long_name"], input[name="offer_producer_unit_price"], input[name="offer_unit_deposit"]')) {
         var w = document.getElementById('caisse-adjust-preview-warning');
         if (w) w.style.display = 'block';
+        var frame = evt.target.closest('#closing-products-detail > div');
+        if (frame) { frame.style.border = '2px solid #f0ad4e'; }
     }
 });
 document.body.addEventListener('unforeseenSaved', function(evt) {
