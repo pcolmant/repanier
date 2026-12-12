@@ -7599,3 +7599,6 @@ msgstr "Diesen Preis auf den Katalog anwenden?"
 
 msgid "Never sold"
 msgstr "Nie verkauft"
+
+msgid "Products per page"
+msgstr "Produkte pro Seite"

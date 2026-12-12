@@ -437,7 +437,7 @@ class ProductDataForm(forms.ModelForm):
 
 @admin.register(Product)
 class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
-    change_list_template = None  # get default admin selection to use customized product change_list template
+    change_list_template = "admin/repanier/product/change_list.html"
     form = ProductDataForm
     change_list_url = reverse_lazy("admin:repanier_product_changelist")
     resource_class = ProductResource
@@ -767,6 +767,25 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             extra_context["add_product_for_producer_url"] = (
                 f"{reverse('admin:repanier_product_add')}?producer={selected_producer.pk}"
             )
+        return super().changelist_view(request, extra_context=extra_context)
+
+    def changelist_view(self, request, extra_context=None):
+        allowed = [25, 50, 100, 200]
+        per_page = request.GET.get("per_page")
+        if per_page:
+            try:
+                value = int(per_page)
+                if value in allowed:
+                    self.list_per_page = value
+                else:
+                    self.list_per_page = 50
+            except (TypeError, ValueError):
+                self.list_per_page = 50
+        else:
+            self.list_per_page = 50
+        extra_context = extra_context or {}
+        extra_context["product_per_page_choices"] = allowed
+        extra_context["product_per_page_current"] = self.list_per_page
         return super().changelist_view(request, extra_context=extra_context)
 
     def get_urls(self):

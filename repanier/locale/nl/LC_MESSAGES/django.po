@@ -7570,3 +7570,6 @@ msgstr "Deze prijs toepassen op de catalogus?"
 
 msgid "Never sold"
 msgstr "Nooit verkocht"
+
+msgid "Products per page"
+msgstr "Producten per pagina"
