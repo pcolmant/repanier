@@ -4690,8 +4690,8 @@ msgstr "Diesen Gesamtbetrag auf die abgerechneten Mengen verteilen."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:65
 #: templates/repanier/admin/closing_adjust_offer_partial.html:100
-msgid "Preview only — changes are not saved yet."
-msgstr "Nur Vorschau — Änderungen sind noch nicht gespeichert."
+msgid "Preview only — click Save to keep your changes."
+msgstr "Nur Vorschau — klicken Sie auf "Speichern", um Ihre Änderungen zu behalten."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:79
 msgid "Catalogue producer sheet"

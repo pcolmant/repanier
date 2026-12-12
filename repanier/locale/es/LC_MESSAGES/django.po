@@ -4648,8 +4648,8 @@ msgstr "Distribuir este total sobre las cantidades facturadas."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:65
 #: templates/repanier/admin/closing_adjust_offer_partial.html:100
-msgid "Preview only — changes are not saved yet."
-msgstr "Solo vista previa — los cambios aún no se han guardado."
+msgid "Preview only — click Save to keep your changes."
+msgstr "Solo vista previa — haz clic en "Guardar" para conservar los cambios."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:79
 msgid "Catalogue producer sheet"
