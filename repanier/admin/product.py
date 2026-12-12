@@ -770,6 +770,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
         return super().changelist_view(request, extra_context=extra_context)
 
     def changelist_view(self, request, extra_context=None):
+        self.change_list_template = "admin/repanier/product/change_list.html"
         allowed = [25, 50, 100, 200]
         per_page = request.GET.get("per_page")
         if per_page:
