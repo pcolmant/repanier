@@ -453,8 +453,8 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
     list_display_links = ("get_long_name_with_customer_price",)
     readonly_fields = ("is_updated_on",)
     list_select_related = ("producer", "department_for_customer")
-    list_per_page = 16
-    list_max_show_all = 16
+    list_per_page = 50
+    list_max_show_all = 200
     filter_horizontal = ("production_mode",)
     ordering = ("department_for_customer", "long_name_v2")
     search_fields = ("long_name_v2", "reference")
