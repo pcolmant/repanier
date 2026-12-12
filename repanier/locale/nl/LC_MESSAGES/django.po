@@ -7567,3 +7567,6 @@ msgstr "Laatst gefactureerd:"
 
 msgid "Apply this price to the catalog?"
 msgstr "Deze prijs toepassen op de catalogus?"
+
+msgid "Never sold"
+msgstr "Nooit verkocht"

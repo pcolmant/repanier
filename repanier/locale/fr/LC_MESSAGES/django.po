@@ -7582,3 +7582,6 @@ msgstr "Dernier prix facturé :"
 
 msgid "Apply this price to the catalog?"
 msgstr "Appliquer ce prix au catalogue ?"
+
+msgid "Never sold"
+msgstr "Jamais vendu"

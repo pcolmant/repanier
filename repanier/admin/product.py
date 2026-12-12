@@ -835,6 +835,7 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
         )
         diff_html = mark_safe("")
         last_amount = self._get_last_offer_price_diff(product)
+        last_raw = getattr(product, "last_offer_unit_price", None)
         if last_amount is not None and not error:
             display_last = last_amount
             if product.order_unit == OrderUnit.DEPOSIT:
@@ -855,6 +856,11 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
                 apply_url,
                 product.pk,
                 _("Apply"),
+            )
+        elif last_raw is None and not error:
+            diff_html = format_html(
+                '<div style="margin-top:4px; font-size:11px; color:#888; line-height:1.3;">{}</div>',
+                _("Never sold"),
             )
         if saved and not error:
             saved_html = format_html('<span class="repanier-money-input-icon repanier-inline-saved" data-saved="1" style="color:#1f7a3a;width:2.2em;padding:0;text-align:center;flex:0 0 2.2em;" title="{}">&#10003;</span>', _('Saved'))

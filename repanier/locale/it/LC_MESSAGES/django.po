@@ -7530,3 +7530,6 @@ msgstr "Ultimo prezzo fatturato:"
 
 msgid "Apply this price to the catalog?"
 msgstr "Applicare questo prezzo al catalogo?"
+
+msgid "Never sold"
+msgstr "Mai venduto"

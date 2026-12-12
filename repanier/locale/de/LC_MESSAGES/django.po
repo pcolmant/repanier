@@ -7596,3 +7596,6 @@ msgstr "Zuletzt abgerechnet:"
 
 msgid "Apply this price to the catalog?"
 msgstr "Diesen Preis auf den Katalog anwenden?"
+
+msgid "Never sold"
+msgstr "Nie verkauft"
