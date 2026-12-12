@@ -215,8 +215,6 @@ class RepanierEmail(EmailMultiAlternatives):
                 time.sleep(1 + int(random() * 3))
             attempt_counter += 1
             try:
-                if settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO:
-                    self.bcc = [settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO]
                 if email_log is None:
                     email_log = self._ensure_email_log(customer, email_to)
                 email_send = bool(self.send())
@@ -342,7 +340,6 @@ class RepanierEmail(EmailMultiAlternatives):
                 ("Started on", started_label),
                 ("DJANGO_SETTINGS_LANGUAGE", settings.DJANGO_SETTINGS_LANGUAGE),
                 ("DJANGO_SETTINGS_LOGGING", settings.DJANGO_SETTINGS_LOGGING),
-                ("REPANIER_SETTINGS_BCC_ALL_EMAIL_TO", settings.REPANIER_SETTINGS_BCC_ALL_EMAIL_TO),
                 ("REPANIER_SETTINGS_BOOTSTRAP_CSS", settings.REPANIER_SETTINGS_BOOTSTRAP_CSS),
                 ("REPANIER_SETTINGS_COUNTRY", settings.REPANIER_SETTINGS_COUNTRY),
                 ("REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER", settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER),

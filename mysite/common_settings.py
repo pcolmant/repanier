@@ -132,9 +132,6 @@ REPANIER_SETTINGS_COORDINATOR_PHONE = config.get(
 REPANIER_SETTINGS_COUNTRY = config.get(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_COUNTRY", fallback="be"
 )
-REPANIER_SETTINGS_BCC_ALL_EMAIL_TO = config.get(
-    "REPANIER_SETTINGS", "REPANIER_SETTINGS_BCC_ALL_EMAIL_TO", fallback=EMPTY_STRING
-)
 # The signing key of the Repanier passport: the same value in the ini
 # of every site of the repanier.be family lets a sign in on one site
 # open the member sessions on the others. Empty falls back on the

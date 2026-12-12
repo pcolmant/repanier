@@ -101,7 +101,7 @@ class BrevoWebhookTest(TestCase):
         self.assertFalse(self.customer.valid_email)
         self.assertEqual(self.log.status, EmailDeliveryStatus.DELIVERED)
 
-    @override_settings(DEBUG=False, REPANIER_SETTINGS_BCC_ALL_EMAIL_TO="")
+    @override_settings(DEBUG=False)
     def test_smtp_acceptance_leaves_current_validity_unchanged(self):
         Customer.objects.filter(pk=self.customer.pk).update(valid_email=False)
         email = RepanierEmail(
@@ -217,7 +217,7 @@ class BrevoWebhookTest(TestCase):
         self.assertEqual(self.post(event=123).status_code, 204)
         self.assertEqual(self.post(email=123).status_code, 204)
 
-    @override_settings(DEBUG=False, REPANIER_SETTINGS_BCC_ALL_EMAIL_TO="")
+    @override_settings(DEBUG=False)
     def test_smtp_completion_does_not_overwrite_webhook_status(self):
         def send_and_deliver(message):
             log = EmailLog.objects.get(message_id=message.extra_headers["Message-ID"])
@@ -240,7 +240,7 @@ class BrevoWebhookTest(TestCase):
         self.assertFalse(should_send)
         self.assertTrue(message)
 
-    @override_settings(DEBUG=False, REPANIER_SETTINGS_BCC_ALL_EMAIL_TO="")
+    @override_settings(DEBUG=False)
     def test_smtp_completion_does_not_undo_hard_bounce(self):
         def send_and_bounce(message):
             self.post(
