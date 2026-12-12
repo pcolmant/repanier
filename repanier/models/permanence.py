@@ -1930,4 +1930,4 @@ class PermanenceDone(Permanence):
     class Meta:
         proxy = True
         verbose_name = _("Offer in payment")
-        verbose_name_plural = _("Offers in payment")
+        verbose_name_plural = _("Offers history")
