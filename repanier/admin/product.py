@@ -802,6 +802,32 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
     get_long_name_with_customer_price.short_description = _("Customer tariff")
     get_long_name_with_customer_price.admin_order_field = "long_name_v2"
 
+    def _attach_last_offer_price(self, product):
+        if hasattr(product, "last_offer_unit_price"):
+            return
+        from repanier.const import SaleStatus
+        from repanier.models.offeritem import OfferItemReadOnly
+
+        last_offer = (
+            OfferItemReadOnly.objects.filter(
+                product_id=product.id,
+                permanence__status__in=[
+                    SaleStatus.SEND,
+                    SaleStatus.INVOICED,
+                    SaleStatus.ARCHIVED,
+                ],
+            )
+            .order_by("-permanence__permanence_date", "-id")
+            .select_related("permanence")
+            .first()
+        )
+        if last_offer is None:
+            product.last_offer_unit_price = None
+            product.last_offer_permanence_date = None
+        else:
+            product.last_offer_unit_price = last_offer.producer_unit_price.amount
+            product.last_offer_permanence_date = last_offer.permanence.permanence_date
+
     def _get_last_offer_price_diff(self, product):
         last = getattr(product, "last_offer_unit_price", None)
         if last is None:
@@ -819,6 +845,8 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         from django.utils.formats import date_format
         from django.utils.html import escape
         import repanier.apps as repanier_apps
+
+        self._attach_last_offer_price(product)
 
         amount = product.producer_unit_price.amount
         if product.order_unit == OrderUnit.DEPOSIT:
