@@ -461,7 +461,13 @@ function selectProducerRow(producerId) {
     }
     if (header) header.style.display = (name ? 'flex' : 'none');
     var defaultUrl = row.getAttribute('data-products-url') || row.getAttribute('data-deposits-url') || '';
-    if (defaultUrl) loadProducerDetailUrl(defaultUrl, pBtn && row.getAttribute('data-has-products') === '1' ? pBtn : dBtn);
+    if (defaultUrl) {
+        loadProducerDetailUrl(defaultUrl, pBtn && row.getAttribute('data-has-products') === '1' ? pBtn : dBtn);
+    } else {
+        var target = document.getElementById('closing-products-detail');
+        [pBtn, dBtn].forEach(function(b){ if (b) b.classList.remove('default'); });
+        if (target) target.innerHTML = '<div class="caisse-detail-empty">&mdash;</div>';
+    }
 }
 function loadProducerDetail(kind) {
     var row = currentProducerId ? document.querySelector('tr.caisse-producer[data-producer-id="' + currentProducerId + '"]') : null;
