@@ -4691,7 +4691,7 @@ msgstr "Diesen Gesamtbetrag auf die abgerechneten Mengen verteilen."
 #: templates/repanier/admin/closing_adjust_basket_partial.html:65
 #: templates/repanier/admin/closing_adjust_offer_partial.html:100
 msgid "Preview only — click Save to keep your changes."
-msgstr "Nur Vorschau — klicken Sie auf "Speichern", um Ihre Änderungen zu behalten."
+msgstr "Nur Vorschau — klicken Sie auf \"Speichern\", um Ihre Änderungen zu behalten."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:79
 msgid "Catalogue producer sheet"

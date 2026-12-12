@@ -4670,7 +4670,7 @@ msgstr "Verdeel dit totaal over de gefactureerde hoeveelheden."
 #: templates/repanier/admin/closing_adjust_basket_partial.html:65
 #: templates/repanier/admin/closing_adjust_offer_partial.html:100
 msgid "Preview only — click Save to keep your changes."
-msgstr "Alleen voorbeeld — klik op "Opslaan" om uw wijzigingen te bewaren."
+msgstr "Alleen voorbeeld — klik op \"Opslaan\" om uw wijzigingen te bewaren."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:79
 msgid "Catalogue producer sheet"

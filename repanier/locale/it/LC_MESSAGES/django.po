@@ -4657,7 +4657,7 @@ msgstr "Distribuisci questo totale sulle quantità fatturate."
 #: templates/repanier/admin/closing_adjust_basket_partial.html:65
 #: templates/repanier/admin/closing_adjust_offer_partial.html:100
 msgid "Preview only — click Save to keep your changes."
-msgstr "Solo anteprima — fai clic su "Salva" per conservare le modifiche."
+msgstr "Solo anteprima — fai clic su \"Salva\" per conservare le modifiche."
 
 #: templates/repanier/admin/closing_adjust_basket_partial.html:79
 msgid "Catalogue producer sheet"
