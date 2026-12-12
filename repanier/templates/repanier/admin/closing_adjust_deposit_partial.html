@@ -34,6 +34,10 @@
       </tbody>
     </table>
 
+    <div id="caisse-adjust-preview-warning" style="display:none; margin-bottom:8px; padding:8px; background:#fff3cd; border:1px solid #ffeeba; color:#856404;">
+      {% translate "Preview only — click Save to keep your changes." %}
+    </div>
+
     <input type="hidden" name="mark_not_returned" value="" data-mark-not-returned>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <button type="submit" class="button default" onclick="var h=this.closest('form').querySelector('[data-mark-not-returned]');if(h){h.value='';}">{% translate "Save" %}</button>
