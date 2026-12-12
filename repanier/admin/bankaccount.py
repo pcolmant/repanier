@@ -8,6 +8,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from import_export import resources, fields
 from import_export.admin import ImportExportMixin
+from repanier.admin.per_page_mixin import PerPageAdminMixin
 from import_export.formats.base_formats import CSV, XLSX, XLS
 from repanier.admin.admin_filter import AdminFilterBankAccountStatus
 from repanier.const import (
@@ -631,7 +632,9 @@ class AdminFilterBankAccountProducer(admin.RelatedOnlyFieldListFilter):
 
 
 @admin.register(BankAccount)
-class BankAccountAdmin(ImportExportMixin, admin.ModelAdmin):
+class BankAccountAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
+    change_list_template = "admin/repanier/change_list_per_page_import_export.html"
+    per_page_change_list_template = "admin/repanier/change_list_per_page_import_export.html"
     form = BankAccountDataForm
     resource_class = BankAccountResource
 
@@ -693,8 +696,8 @@ class BankAccountAdmin(ImportExportMixin, admin.ModelAdmin):
                 (_("Accounting link"), {"fields": accounting_fields})
             )
         return fieldsets
-    list_per_page = 16
-    list_max_show_all = 16
+    list_per_page = 50
+    list_max_show_all = 200
     list_display = [
         "operation_date",
         "get_justification",

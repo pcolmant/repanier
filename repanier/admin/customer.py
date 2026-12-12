@@ -21,6 +21,7 @@ from import_export import resources, fields
 from import_export.admin import ImportExportMixin
 from import_export.formats.base_formats import CSV, XLSX
 from import_export.widgets import CharWidget, ForeignKeyWidget
+from repanier.admin.per_page_mixin import PerPageAdminMixin
 
 from repanier.const import (
     BankAccountBusinessReason,
@@ -338,7 +339,9 @@ class CustomerWithUserDataForm(UserDataForm):
         fields = "__all__"
 
 @admin.register(Customer)
-class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
+class CustomerWithUserDataAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
+    change_list_template = "admin/repanier/change_list_per_page_import_export.html"
+    per_page_change_list_template = "admin/repanier/change_list_per_page_import_export.html"
     form = CustomerWithUserDataForm
     resource_class = CustomerResource
     list_display = ("short_basket_name",)
@@ -352,8 +355,8 @@ class CustomerWithUserDataAdmin(ImportExportMixin, admin.ModelAdmin):
         if AccountingPolicy.use_groups() and Customer.objects.filter(is_group=True).exists():
             filters.append("group")
         return filters
-    list_per_page = 16
-    list_max_show_all = 16
+    list_per_page = 50
+    list_max_show_all = 200
     autocomplete_fields = ["group"]
 
     def has_delete_permission(self, request, customer=None):

@@ -7573,3 +7573,6 @@ msgstr "Nooit verkocht"
 
 msgid "Products per page"
 msgstr "Producten per pagina"
+
+msgid "Items per page"
+msgstr "Items per pagina"

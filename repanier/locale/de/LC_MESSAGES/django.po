@@ -7602,3 +7602,6 @@ msgstr "Nie verkauft"
 
 msgid "Products per page"
 msgstr "Produkte pro Seite"
+
+msgid "Items per page"
+msgstr "Einträge pro Seite"

@@ -29,6 +29,7 @@ from repanier.admin.sale import (
     ProducerAutocomplete,
     SaleAdmin,
 )
+from repanier.admin.per_page_mixin import PerPageAdminMixin
 from repanier.admin.tools import (
     check_cancel_in_post,
     check_permanence,
@@ -90,7 +91,9 @@ class PermanenceMergeAutocomplete(autocomplete.Select2QuerySetView):
 
 
 @admin.register(PermanenceInPreparation)
-class PermanenceInPreparationAdmin(SaleAdmin):
+class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
+    change_list_template = "admin/repanier/change_list_per_page.html"
+    per_page_change_list_template = "admin/repanier/change_list_per_page.html"
     list_display = (
         "get_permanence_admin_display",
         "get_row_actions",

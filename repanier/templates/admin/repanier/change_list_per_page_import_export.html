@@ -3,9 +3,9 @@
 
 {% block result_list %}
 <div style="margin: 6px 0 8px 0; font-size: 12px; color: #666; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-  <span>{% translate "Products per page" %}:</span>
-  {% for n in product_per_page_choices %}
-    {% if n == product_per_page_current %}
+  <span>{% translate "Items per page" %}:</span>
+  {% for n in admin_per_page_choices %}
+    {% if n == admin_per_page_current %}
       <strong>{{ n }}</strong>
     {% else %}
       <a href="?{% for k,v in request.GET.items %}{% if k != 'per_page' and k != 'p' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}per_page={{ n }}">{{ n }}</a>

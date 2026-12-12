@@ -12,6 +12,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from import_export import resources, fields
 from import_export.admin import ImportExportMixin
+from repanier.admin.per_page_mixin import PerPageAdminMixin
 from import_export.formats.base_formats import CSV, XLSX
 from import_export.widgets import CharWidget
 from repanier.const import (
@@ -196,15 +197,17 @@ class ProducerDataForm(forms.ModelForm):
         fields = "__all__"
 
 @admin.register(Producer)
-class ProducerAdmin(ImportExportMixin, admin.ModelAdmin):
+class ProducerAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
+    change_list_template = "admin/repanier/change_list_per_page_import_export.html"
+    per_page_change_list_template = "admin/repanier/change_list_per_page_import_export.html"
     form = ProducerDataForm
     resource_class = ProducerResource
     change_list_url = reverse_lazy("admin:repanier_producer_changelist")
 
     search_fields = ("short_profile_name", "email")
     ordering = ("short_profile_name",)
-    list_per_page = 20
-    list_max_show_all = 20
+    list_per_page = 50
+    list_max_show_all = 200
     list_filter = ("invoice_by_basket",)
     actions = None
 

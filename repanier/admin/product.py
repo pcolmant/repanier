@@ -22,6 +22,7 @@ from repanier.admin.admin_filter import (
     AdminFilterOrderUnit,
 )
 from repanier.admin.tools import check_cancel_in_post, check_product
+from repanier.admin.per_page_mixin import PerPageAdminMixin
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
     LUT_ALL_VAT,
@@ -436,8 +437,9 @@ class ProductDataForm(forms.ModelForm):
         }
 
 @admin.register(Product)
-class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
-    change_list_template = "admin/repanier/product/change_list.html"
+class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
+    change_list_template = "admin/repanier/change_list_per_page_import_export.html"
+    per_page_change_list_template = "admin/repanier/change_list_per_page_import_export.html"
     form = ProductDataForm
     change_list_url = reverse_lazy("admin:repanier_product_changelist")
     resource_class = ProductResource
@@ -767,31 +769,6 @@ class ProductAdmin(ImportExportMixin, admin.ModelAdmin):
             extra_context["add_product_for_producer_url"] = (
                 f"{reverse('admin:repanier_product_add')}?producer={selected_producer.pk}"
             )
-        return super().changelist_view(request, extra_context=extra_context)
-
-    def changelist_view(self, request, extra_context=None):
-        self.change_list_template = "admin/repanier/product/change_list.html"
-        allowed = [25, 50, 100, 200]
-        per_page = request.GET.get("per_page")
-        if per_page is not None:
-            q = request.GET.copy()
-            q.pop("per_page", None)
-            q.pop("all", None)
-            try:
-                value = int(per_page)
-                if value in allowed:
-                    request.session["product_per_page"] = value
-            except (TypeError, ValueError):
-                pass
-            url = request.path
-            qs = q.urlencode()
-            return HttpResponseRedirect(f"{url}?{qs}" if qs else url)
-        self.list_per_page = request.session.get("product_per_page", 50)
-        if self.list_per_page not in allowed:
-            self.list_per_page = 50
-        extra_context = extra_context or {}
-        extra_context["product_per_page_choices"] = allowed
-        extra_context["product_per_page_current"] = self.list_per_page
         return super().changelist_view(request, extra_context=extra_context)
 
     def get_urls(self):

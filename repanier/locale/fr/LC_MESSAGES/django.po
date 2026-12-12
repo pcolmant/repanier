@@ -7588,3 +7588,6 @@ msgstr "Jamais vendu"
 
 msgid "Products per page"
 msgstr "Produits par page"
+
+msgid "Items per page"
+msgstr "Éléments par page"

@@ -27,6 +27,7 @@ from repanier.admin.forms import (
 from repanier.admin.sale import SaleAdmin
 from repanier.accounting_policy import AccountingPolicy
 from repanier.accounting_closing import ClosingBalance
+from repanier.admin.per_page_mixin import PerPageAdminMixin
 from repanier.admin.tools import (
     check_permanence,
     check_cancel_in_post,
@@ -254,7 +255,9 @@ def _preview_warning(apply_rule_of_3, new_quantities):
 
 
 @admin.register(PermanenceDone)
-class PermanenceDoneAdmin(SaleAdmin):
+class PermanenceDoneAdmin(PerPageAdminMixin, SaleAdmin):
+    change_list_template = "admin/repanier/change_list_per_page.html"
+    per_page_change_list_template = "admin/repanier/change_list_per_page.html"
     list_display = (
         "get_permanence_admin_display",
         "get_row_actions",
