@@ -191,10 +191,13 @@ Menú: **Gestionar > Productos**. El catálogo de productos es la base de las of
 
 ### Puntos prácticos
 
-- **Precio y stock editables en la lista:** en la lista de productos, puede ajustar rápidamente un precio o stock. Repanier pide confirmación si sale de la página con cambios sin guardar.
-- **Decimales:** las cantidades permitidas se adaptan al tipo de producto. Ejemplo: un producto por kg puede aceptar 1,250 kg; un producto por unidad se expresa en unidades enteras.
+- **Precio y stock editables en la lista:** en la lista de productos, el precio de productor y el stock se modifican directamente en la fila (guardado automático al cambiar). Sin botón global «Guardar».
+- **Diferencia de precio facturado:** si el último precio facturado (permanencia enviada/facturada/archivada) difiere del precio de catálogo, la lista muestra la diferencia y un botón **Aplicar** para actualizar el catálogo. Esta acción es explícita y no modifica las ofertas abiertas.
+- **Nunca vendido:** la indicación «Nunca vendido» aparece cuando el producto aún no se ha vendido en una permanencia enviada/facturada/archivada.
+- **Visualización de la lista:** un selector permite elegir el número de productos por página (25/50/100/200).
+- **Decimales:** las cantidades permitidas se adaptan al tipo de producto. Ejemplo: un producto por kg puede aceptar 1,250 kg; un producto por pieza se expresa en unidades enteras.
 - **Producto inactivo:** desactive un producto de temporada en lugar de eliminarlo.
-- **Envase:** vea la sección dedicada más abajo, porque su comportamiento en caja es específico.
+- **Envase:** vea la sección dedicada más abajo, ya que su comportamiento en caja es específico.
 
 > **Ejemplo:** para manzanas vendidas por peso, elija *Kg*, precio 2,80 €/kg, cantidad mínima 0,500 kg. Para una tarta vendida por unidad, elija *Pieza*, precio 8,50 €, paso 1.
 

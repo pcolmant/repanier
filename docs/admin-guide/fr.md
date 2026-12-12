@@ -191,7 +191,10 @@ Menu : **Gérer > Produits**. Le catalogue produit sert de base aux offres. Dans
 
 ### Points pratiques
 
-- **Prix et stock modifiables en liste :** dans la liste des produits, vous pouvez ajuster rapidement un prix ou un stock. Repanier demande confirmation si vous quittez la page avec des modifications non enregistrées.
+- **Prix et stock modifiables en liste :** dans la liste des produits, le prix producteur et le stock se modifient directement dans la ligne (enregistrement automatique à la modification). Pas de bouton « Enregistrer » global.
+- **Écart de prix facturé :** si le dernier prix facturé (permanence envoyée/facturée/archivée) diffère du prix catalogue, la liste affiche l’écart et un bouton **Appliquer** pour mettre à jour le catalogue. Cette action est explicite et ne modifie pas les offres ouvertes.
+- **Jamais vendu :** l’indication « Jamais vendu » apparaît quand le produit n’a pas encore été vendu dans une permanence envoyée/facturée/archivée.
+- **Affichage de la liste :** un sélecteur permet de choisir le nombre de produits par page (25/50/100/200).
 - **Décimales :** les quantités autorisées s'adaptent au type de produit. Exemple : un produit au kg peut accepter 1,250 kg ; un produit à la pièce s'exprime en unités entières.
 - **Produit inactif :** désactivez un produit saisonnier plutôt que de le supprimer.
 - **Consigne :** voir la section dédiée ci-dessous, car son comportement en caisse est spécifique.

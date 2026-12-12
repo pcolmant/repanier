@@ -191,8 +191,11 @@ Menu: **Manage > Products**. The product catalog is the base for offers. In a pe
 
 ### Practical points
 
-- **Price and stock editable in list:** in the product list, you can quickly adjust a price or stock. Repanier asks for confirmation if you leave the page with unsaved changes.
-- **Decimals:** allowed quantities adapt to product type. Example: a kg product can accept 1.250 kg; a unit product is expressed in whole units.
+- **Price and stock editable in list:** in the product list, producer price and stock are edited directly in the row (auto-saved on change). No global "Save" button.
+- **Invoiced price difference:** if the latest invoiced price (sent/invoiced/archived permanence) differs from the catalog price, the list shows the difference and an **Apply** button to update the catalog. This action is explicit and does not change open offers.
+- **Never sold:** the "Never sold" label appears when the product has not yet been sold in a sent/invoiced/archived permanence.
+- **List display:** a selector lets you choose the number of products per page (25/50/100/200).
+- **Decimals:** allowed quantities adapt to product type. Example: a kg product can accept 1.250 kg; a piece product is expressed in whole units.
 - **Inactive product:** deactivate a seasonal product rather than deleting it.
 - **Deposit:** see the dedicated section below, as its cash desk behaviour is specific.
 

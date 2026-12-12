@@ -189,10 +189,13 @@ Menu: **Gestione > Prodotti**. Il catalogo prodotti è la base delle offerte. In
 
 ### Punti pratici
 
-- **Prezzo e stock modificabili in elenco:** nell'elenco prodotti potete modificare rapidamente prezzo o stock. Repanier chiede conferma se lasciate la pagina con modifiche non salvate.
-- **Decimali:** le quantità ammesse si adattano al tipo di prodotto. Esempio: un prodotto al kg può accettare 1,250 kg; un prodotto a pezzo si esprime in unità intere.
-- **Prodotto inattivo:** disattivare un prodotto stagionale invece di eliminarlo.
-- **Vuoto a rendere:** vedere la sezione dedicata sotto, perché il comportamento in cassa è specifico.
+- **Prezzo e stock modificabili in elenco:** nell'elenco prodotti, il prezzo produttore e lo stock si modificano direttamente nella riga (salvataggio automatico alla modifica). Nessun pulsante globale «Salva».
+- **Differenza di prezzo fatturato:** se l'ultimo prezzo fatturato (permanenza inviata/fatturata/archiviata) è diverso dal prezzo di catalogo, l'elenco mostra la differenza e un pulsante **Applica** per aggiornare il catalogo. L'azione è esplicita e non modifica le offerte aperte.
+- **Mai venduto:** l'indicazione «Mai venduto» appare quando il prodotto non è ancora stato venduto in una permanenza inviata/fatturata/archiviata.
+- **Visualizzazione elenco:** un selettore permette di scegliere il numero di prodotti per pagina (25/50/100/200).
+- **Decimali:** le quantità consentite si adattano al tipo di prodotto. Esempio: un prodotto al kg può accettare 1,250 kg; un prodotto a pezzo si esprime in unità intere.
+- **Prodotto inattivo:** disattivate un prodotto stagionale invece di eliminarlo.
+- **Vuoto a rendere:** vedere la sezione dedicata qui sotto, perché il suo comportamento in cassa è specifico.
 
 > **Esempio:** per mele vendute a peso, scegliere *Kg*, prezzo 2,80 €/kg, quantità minima 0,500 kg. Per una torta venduta a pezzo, scegliere *Pezzo*, prezzo 8,50 €, passo 1.
 

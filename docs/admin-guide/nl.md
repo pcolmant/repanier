@@ -191,10 +191,13 @@ Menu: **Beheren > Producten**. De productcatalogus is de basis voor aanbiedingen
 
 ### Praktische punten
 
-- **Prijs en voorraad bewerkbaar in lijst:** in de productlijst kan je snel een prijs of voorraad aanpassen. Repanier vraagt bevestiging als je de pagina verlaat met niet-opgeslagen wijzigingen.
-- **Decimalen:** toegestane hoeveelheden passen zich aan het producttype aan. Voorbeeld: een kg-product kan 1,250 kg accepteren; een stukproduct wordt in hele eenheden uitgedrukt.
+- **Prijs en voorraad bewerkbaar in lijst:** in de productlijst kunnen producentenprijs en voorraad rechtstreeks in de rij worden aangepast (automatisch opgeslagen bij wijziging). Geen globale knop "Opslaan".
+- **Verschil met gefactureerde prijs:** als de laatst gefactureerde prijs (verzonden/gefactureerde/gearchiveerde permanence) verschilt van de catalogusprijs, toont de lijst het verschil en een knop **Toepassen** om de catalogus bij te werken. Deze actie is expliciet en wijzigt open offertes niet.
+- **Nooit verkocht:** de vermelding "Nooit verkocht" verschijnt wanneer het product nog niet is verkocht in een verzonden/gefactureerde/gearchiveerde permanence.
+- **Lijstweergave:** een selector laat toe het aantal producten per pagina te kiezen (25/50/100/200).
+- **Decimalen:** toegestane hoeveelheden passen zich aan het producttype aan. Voorbeeld: een kg-product kan 1,250 kg accepteren; een stuk-product wordt in hele eenheden uitgedrukt.
 - **Inactief product:** deactiveer een seizoensproduct in plaats van het te verwijderen.
-- **Statiegeld:** zie de aparte sectie hieronder, want het kassagedrag is specifiek.
+- **Statiegeld:** zie de speciale sectie hieronder, want het gedrag in de kassa is specifiek.
 
 > **Voorbeeld:** voor appels per gewicht, kies *Kg*, prijs €2,80/kg, minimumhoeveelheid 0,500 kg. Voor een taart per stuk, kies *Stuk*, prijs €8,50, stap van 1.
 

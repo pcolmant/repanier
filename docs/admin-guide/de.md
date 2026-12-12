@@ -189,10 +189,13 @@ Menü: **Verwalten > Produkte**. Der Produktkatalog ist die Basis für Angebote.
 
 ### Praktische Hinweise
 
-- **Preis und Bestand in Liste bearbeitbar:** In der Produktliste können Sie schnell Preis oder Bestand anpassen. Repanier bittet um Bestätigung, wenn Sie die Seite mit ungespeicherten Änderungen verlassen.
+- **Preis und Bestand in Liste bearbeitbar:** In der Produktliste können Erzeugerpreis und Bestand direkt in der Zeile geändert werden (automatisch beim Ändern gespeichert). Kein globaler „Speichern“-Button.
+- **Abweichung zum abgerechneten Preis:** Wenn der zuletzt abgerechnete Preis (gesendete/abgerechnete/archivierte Permanenz) vom Katalogpreis abweicht, zeigt die Liste die Abweichung und eine Schaltfläche **Anwenden**, um den Katalog zu aktualisieren. Diese Aktion ist explizit und ändert offene Angebote nicht.
+- **Nie verkauft:** Die Angabe „Nie verkauft“ erscheint, wenn das Produkt in keiner gesendeten/abgerechneten/archivierten Permanenz verkauft wurde.
+- **Listenanzeige:** Ein Selektor ermöglicht die Anzahl der Produkte pro Seite zu wählen (25/50/100/200).
 - **Dezimalstellen:** Erlaubte Mengen passen sich dem Produkttyp an. Beispiel: Ein kg-Produkt kann 1,250 kg akzeptieren; ein Stückprodukt wird in ganzen Einheiten angegeben.
-- **Inaktives Produkt:** Saisonprodukt deaktivieren statt löschen.
-- **Pfand:** siehe den eigenen Abschnitt unten, da das Kassenverhalten spezifisch ist.
+- **Inaktives Produkt:** Deaktivieren Sie ein Saisonprodukt, statt es zu löschen.
+- **Pfand:** Siehe den entsprechenden Abschnitt unten, da das Kassenverhalten speziell ist.
 
 > **Beispiel:** Für Äpfel nach Gewicht wählen Sie *Kg*, Preis 2,80 €/kg, Mindestmenge 0,500 kg. Für einen Kuchen pro Stück wählen Sie *Stück*, Preis 8,50 €, Schritt 1.
 
