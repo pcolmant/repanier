@@ -2,10 +2,7 @@
 <div style="border:1px solid #ddd; padding:10px; margin:4px 0; background:#fafafa;">
   <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
     <strong>{{ offer_item.get_long_name_with_producer_price }}</strong>
-    <span style="color:#666; font-size:12px;">
-      {% translate "Producer unit price" %}: {{ offer_item.producer_unit_price }}
-      {% if is_weight %}— {% translate "Rule of 3" %} {% translate "available" %}{% endif %}
-    </span>
+    {% if is_weight and purchases|length > 1 %}<span style="color:#666; font-size:12px;">{% translate "Rule of 3" %} {% translate "available" %}</span>{% endif %}
   </div>
 
   <form method="post"
@@ -61,9 +58,8 @@
           <td>
             <span class="repanier-money-input-container">
               {% if not repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
-              <button type="button" class="button" style="padding:0 6px; margin:0 4px 0 0; min-width:0; font-size:11px; line-height:1.8; background:#f5f5f5; color:#1f7a3a;" title="{% translate "Qty invoiced" %} = {% translate "Amount" %} / {% translate "Producer unit price" %}" onclick="(function(btn){var f=btn.closest('form');var up=f.querySelector('[name=offer_producer_unit_price]');var tr=btn.closest('tr');var q=tr.querySelector('[name^=qty_]');var p=tr.querySelector('[name^=price_]');if(!up||!q||!p)return;var upv=parseFloat(String(up.value).replace(/\s/g,'').replace(',','.'));var pv=parseFloat(String(p.value).replace(/\s/g,'').replace(',','.'));if(upv){q.value=String((pv/upv).toFixed(4)).replace('.',',');q.dispatchEvent(new Event('input',{bubbles:true}));}})(this)">&#8592;<i class="fa-solid fa-calculator" style="margin-left:3px;"></i></button>
               <span class="repanier-money-input-calculator" title="{% translate "Calculator: type a formula like 4*2,20= and the field keeps only the result (decimal comma, a dot groups thousands)." %}"><i class="fa-solid fa-calculator"></i></span>
-              <input type="text" name="price_{{ p.id|unlocalize }}" value="{{ p.purchase_price.amount|floatformat:'2' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value)" style="width:90px;">
+              <input type="text" name="price_{{ p.id|unlocalize }}" value="{{ p.purchase_price.amount|floatformat:'2' }}" class="repanier-money-input-field" oninput="this.value=evaluateAsFloat(this.value);(function(inp){var f=inp.closest('form');var up=f?f.querySelector('[name=offer_producer_unit_price]'):null;var tr=inp.closest('tr');var q=tr?tr.querySelector('[name^=qty_]'):null;if(!up||!q)return;var upv=parseFloat(String(up.value).replace(/\s/g,'').replace(',','.'));var pv=parseFloat(String(inp.value).replace(/\s/g,'').replace(',','.'));if(upv&&isFinite(pv)){q.value=String((pv/upv).toFixed(4)).replace('.',',');q.dispatchEvent(new Event('input',{bubbles:true}));}})(this)" style="width:90px;">
               {% if repanier_currency_after %}<span class="repanier-money-input-icon">{{ repanier_currency_str|safe }}</span>{% endif %}
             </span>
           </td>
@@ -78,7 +74,7 @@
       </tbody>
     </table>
 
-    {% if is_weight %}
+    {% if is_weight and purchases|length > 1 %}
     <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:8px; padding:8px; background:#fff; border:1px solid #eee;">
       <span style="font-weight:600;">{% translate "Rule of 3" %}</span>
       <label>

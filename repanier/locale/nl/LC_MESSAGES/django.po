@@ -4654,6 +4654,9 @@ msgstr "Geen aankopen voor deze producent in deze levering."
 msgid "Rule of 3"
 msgstr "Regel van drie"
 
+msgid "Rule of 3 not available because at least one product is not sold by weight or volume."
+msgstr "Regel van 3 niet beschikbaar omdat minstens één product niet per gewicht of volume wordt verkocht."
+
 #: templates/repanier/admin/closing_adjust_basket_partial.html:60
 #: templates/repanier/admin/closing_adjust_offer_partial.html:94
 msgid "Preview distribution"
