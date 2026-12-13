@@ -21,7 +21,7 @@
   <div style="display:flex; gap:24px; flex-wrap:wrap; margin-bottom:16px;">
     <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
       <h2 style="margin-top:0;">{% translate "Product A" %}</h2>
-      <p><strong><a href="{% url 'admin:repanier_product_change' left.pk %}">{{ left }}</a></strong></p>
+      <p><strong><a href="{% url 'admin:repanier_product_change' left.pk %}">{{ left }}</a></strong><br><span style="color:#666; font-size:11px;">ID: {{ left.pk|unlocalize }}</span></p>
       <p>{% translate "Reference" %}: {{ left.reference|default:"-" }}<br>
          {% translate "Unit" %}: {{ left.get_order_unit_display }}<br>
          {% translate "Avg weight" %}: {{ left.order_average_weight }}<br>
@@ -33,7 +33,7 @@
     </div>
     <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
       <h2 style="margin-top:0;">{% translate "Product B" %}</h2>
-      <p><strong><a href="{% url 'admin:repanier_product_change' right.pk %}">{{ right }}</a></strong></p>
+      <p><strong><a href="{% url 'admin:repanier_product_change' right.pk %}">{{ right }}</a></strong><br><span style="color:#666; font-size:11px;">ID: {{ right.pk|unlocalize }}</span></p>
       <p>{% translate "Reference" %}: {{ right.reference|default:"-" }}<br>
          {% translate "Unit" %}: {{ right.get_order_unit_display }}<br>
          {% translate "Avg weight" %}: {{ right.order_average_weight }}<br>
