@@ -7783,3 +7783,9 @@ msgstr "Línea de oferta en conflicto no encontrada (solo se puede eliminar la l
 
 msgid "Delete this line (this product will be the duplicate)"
 msgstr "Eliminar esta línea (este producto será el duplicado)"
+
+msgid "Cannot merge: conflicting offer item lines for the duplicate cannot be deleted automatically in: {}."
+msgstr "No se puede fusionar: las líneas de oferta en conflicto del duplicado no se pueden eliminar automáticamente en: {}."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
+msgstr "Productos fusionados. Conservado: {}. Duplicado desactivado: {}. Las líneas de oferta en conflicto del duplicado se eliminaron y el historial restante se vinculó."

@@ -7851,3 +7851,9 @@ msgstr "Konfliktierende Angebotszeile nicht gefunden (nur die Zeile des Duplikat
 
 msgid "Delete this line (this product will be the duplicate)"
 msgstr "Diese Zeile löschen (dieses Produkt wird das Duplikat)"
+
+msgid "Cannot merge: conflicting offer item lines for the duplicate cannot be deleted automatically in: {}."
+msgstr "Zusammenführung nicht möglich: Konfliktierende Angebotszeilen des Duplikats können nicht automatisch gelöscht werden in: {}."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
+msgstr "Produkte zusammengeführt. Behalten: {}. Duplikat deaktiviert: {}. Konfliktierende Angebotszeilen des Duplikats wurden gelöscht und der verbleibende Verlauf wurde zugeordnet."

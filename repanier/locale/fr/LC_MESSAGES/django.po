@@ -7837,3 +7837,9 @@ msgstr "Ligne d'offre en conflit introuvable (seule la ligne du doublon/source p
 
 msgid "Delete this line (this product will be the duplicate)"
 msgstr "Supprimer cette ligne (ce produit sera le doublon)"
+
+msgid "Cannot merge: conflicting offer item lines for the duplicate cannot be deleted automatically in: {}."
+msgstr "Fusion impossible : les lignes d'offre en conflit du doublon ne peuvent pas être supprimées automatiquement dans : {}."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
+msgstr "Produits fusionnés. Conservé : {}. Doublon désactivé : {}. Les lignes d'offre en conflit du doublon ont été supprimées et l'historique restant a été rattaché."

@@ -7822,3 +7822,9 @@ msgstr "Conflicterende aanbodregel niet gevonden (alleen de regel van het duplic
 
 msgid "Delete this line (this product will be the duplicate)"
 msgstr "Deze regel verwijderen (dit product wordt het duplicaat)"
+
+msgid "Cannot merge: conflicting offer item lines for the duplicate cannot be deleted automatically in: {}."
+msgstr "Kan niet samenvoegen: conflicterende aanbodregels van het duplicaat kunnen niet automatisch worden verwijderd in: {}."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
+msgstr "Producten samengevoegd. Behouden: {}. Duplicaat gedeactiveerd: {}. Conflicterende aanbodregels van het duplicaat zijn verwijderd en de resterende geschiedenis is gekoppeld."
