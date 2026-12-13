@@ -42,6 +42,7 @@
         <th>{% translate "Score" %}</th>
         <th>{% translate "Producer" %}</th>
         <th>{% translate "Product" %}</th>
+        <th style="text-align:center;">{% translate "Action" %}</th>
         <th>{% translate "Similar product" %}</th>
       </tr>
     </thead>
@@ -58,16 +59,16 @@
           <a href="{% url 'admin:repanier_product_change' pair.left.pk %}">{% if pair.left.reference %}{{ pair.left.reference }} - {% endif %}{% if pair.left.department_for_customer %}{{ pair.left.department_for_customer }} - {% endif %}{{ pair.left.get_long_name_with_producer_price }}</a>
           {% if pair.left.last_offer_date %}<div style="color:#666; font-size:11px;">{% translate "Last offer" %}: {{ pair.left.last_offer_date|date:"d/m/Y" }}</div>{% endif %}
         </td>
+        <td style="vertical-align:middle; text-align:center; white-space:nowrap;">
+          <a class="button" href="{% url 'admin:product-merge' %}?left={{ pair.left.pk|unlocalize }}&right={{ pair.right.pk|unlocalize }}" title="{% translate 'Merge' %}">&#8646; {% translate "Merge" %}</a>
+        </td>
         <td>
           <a href="{% url 'admin:repanier_product_change' pair.right.pk %}">{% if pair.right.reference %}{{ pair.right.reference }} - {% endif %}{% if pair.right.department_for_customer %}{{ pair.right.department_for_customer }} - {% endif %}{{ pair.right.get_long_name_with_producer_price }}</a>
           {% if pair.right.last_offer_date %}<div style="color:#666; font-size:11px;">{% translate "Last offer" %}: {{ pair.right.last_offer_date|date:"d/m/Y" }}</div>{% endif %}
         </td>
-        <td style="vertical-align:top; white-space:nowrap;">
-          <a class="button" href="{% url 'admin:product-merge' %}?left={{ pair.left.pk|unlocalize }}&right={{ pair.right.pk|unlocalize }}">{% translate "Merge" %}</a>
-        </td>
       </tr>
       {% empty %}
-      <tr><td colspan="4">{% translate "No potential duplicates found." %}</td></tr>
+      <tr><td colspan="5">{% translate "No potential duplicates found." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
