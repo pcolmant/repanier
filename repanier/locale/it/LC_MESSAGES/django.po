@@ -7557,3 +7557,39 @@ msgstr "Diverso dall'ultimo prezzo fatturato"
 
 msgid "Invoiced price"
 msgstr "Prezzo fatturato"
+
+msgid "Possible duplicate product(s) for this producer:"
+msgstr "Possibili prodotti simili/duplicati per questo produttore:"
+
+msgid "Potential duplicate products"
+msgstr "Possibili prodotti duplicati"
+
+msgid "Minimum score"
+msgstr "Punteggio minimo"
+
+msgid "Score"
+msgstr "Punteggio"
+
+msgid "Similar product"
+msgstr "Prodotto simile"
+
+msgid "exact"
+msgstr "esatto"
+
+msgid "same department"
+msgstr "stesso reparto"
+
+msgid "Last offer"
+msgstr "Ultima offerta"
+
+msgid "No potential duplicates found."
+msgstr "Nessun possibile duplicato trovato."
+
+msgid "This report compares active products of the same producer using fuzzy name matching. Review before merging or deactivating duplicates."
+msgstr "Questo rapporto confronta i prodotti attivi dello stesso produttore in base alla somiglianza del nome. Verificare prima di unire o disattivare i duplicati."
+
+msgid "Find duplicates"
+msgstr "Trova duplicati"
+
+msgid "No quantity available (sold out / invalid min-step)."
+msgstr "Nessuna quantità disponibile (esaurito / min./passo non valido)."

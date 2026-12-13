@@ -7594,3 +7594,39 @@ msgstr "Verschillend van laatst gefactureerde prijs"
 
 msgid "Invoiced price"
 msgstr "Gefactureerde prijs"
+
+msgid "Possible duplicate product(s) for this producer:"
+msgstr "Mogelijke vergelijkbare producten voor deze producent:"
+
+msgid "Potential duplicate products"
+msgstr "Mogelijke dubbele producten"
+
+msgid "Minimum score"
+msgstr "Minimumscore"
+
+msgid "Score"
+msgstr "Score"
+
+msgid "Similar product"
+msgstr "Vergelijkbaar product"
+
+msgid "exact"
+msgstr "exact"
+
+msgid "same department"
+msgstr "zelfde rayon"
+
+msgid "Last offer"
+msgstr "Laatst aangeboden"
+
+msgid "No potential duplicates found."
+msgstr "Geen mogelijke duplicaten gevonden."
+
+msgid "This report compares active products of the same producer using fuzzy name matching. Review before merging or deactivating duplicates."
+msgstr "Dit rapport vergelijkt actieve producten van dezelfde producent op basis van naamgelijkenis. Controleer dit voordat u duplicaten samenvoegt of deactiveert."
+
+msgid "Find duplicates"
+msgstr "Duplicaten zoeken"
+
+msgid "No quantity available (sold out / invalid min-step)."
+msgstr "Geen hoeveelheid beschikbaar (uitverkocht / ongeldige min-stap)."

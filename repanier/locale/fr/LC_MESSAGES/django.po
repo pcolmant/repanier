@@ -7609,3 +7609,39 @@ msgstr "Différent du dernier prix facturé"
 
 msgid "Invoiced price"
 msgstr "Prix facturé"
+
+msgid "Possible duplicate product(s) for this producer:"
+msgstr "Produit(s) similaire(s) possible(s) pour ce producteur :"
+
+msgid "Potential duplicate products"
+msgstr "Doublons potentiels de produits"
+
+msgid "Minimum score"
+msgstr "Score minimum"
+
+msgid "Score"
+msgstr "Score"
+
+msgid "Similar product"
+msgstr "Produit similaire"
+
+msgid "exact"
+msgstr "exact"
+
+msgid "same department"
+msgstr "même rayon"
+
+msgid "Last offer"
+msgstr "Dernière mise en offre"
+
+msgid "No potential duplicates found."
+msgstr "Aucun doublon potentiel trouvé."
+
+msgid "This report compares active products of the same producer using fuzzy name matching. Review before merging or deactivating duplicates."
+msgstr "Ce rapport compare les produits actifs d'un même producteur par similarité de nom. Vérifiez avant de fusionner ou désactiver des doublons."
+
+msgid "Find duplicates"
+msgstr "Trouver les doublons"
+
+msgid "No quantity available (sold out / invalid min-step)."
+msgstr "Aucune quantité disponible (épuisé / min-pas invalide)."
