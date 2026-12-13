@@ -963,6 +963,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             self.message_user(request, _("Products from different producers cannot be merged."), level=contrib_messages.ERROR)
             return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
 
+        from repanier.const import SaleStatus
         # Usage counts for confirmation
         def usage(product):
             last_offer = (
@@ -989,17 +990,58 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         # also include the matching right-side rows for same permanences
         conflict_rows = []
         if conflicts:
+            from repanier.models.purchase import Purchase
+            closed_statuses = {SaleStatus.INVOICED, SaleStatus.ARCHIVED, SaleStatus.CANCELLED}
             conflict_perm_ids = [c.permanence_id for c in conflicts]
-            rows = (
+            rows = list(
                 OfferItemReadOnly.objects.filter(permanence_id__in=conflict_perm_ids, product_id__in=[left.pk, right.pk])
                 .select_related("permanence", "producer", "product")
                 .order_by("-permanence__permanence_date", "permanence_id", "product_id", "id")
             )
-            conflict_rows = list(rows)
+            offer_item_ids = [r.id for r in rows]
+            has_purchase_ids = set(
+                Purchase.objects.filter(offer_item_id__in=offer_item_ids).values_list("offer_item_id", flat=True)
+            )
+            for r in rows:
+                r.has_purchases = r.id in has_purchase_ids
+                r.permanence_is_closed = r.permanence.status in closed_statuses
+                r.can_delete_conflict = (not r.has_purchases) and r.permanence_is_closed
+            conflict_rows = rows
 
         if request.method == "POST":
             canonical_id = request.POST.get("canonical")
             action = request.POST.get("action")
+            if action == "delete_conflict_offer_item":
+                offer_item_id = (request.POST.get("offer_item_id") or "").strip()
+                canonical_id = request.POST.get("canonical")
+                canonical = products_by_id.get(str(canonical_id))
+                duplicate = right if canonical == left else left if canonical == right else None
+                if not offer_item_id.isdigit():
+                    self.message_user(request, _("Invalid offer item."), level=contrib_messages.ERROR)
+                elif duplicate is None:
+                    self.message_user(request, _("Please choose the canonical product to keep."), level=contrib_messages.ERROR)
+                else:
+                    from repanier.models.purchase import Purchase
+                    from repanier.models.offeritem import OfferItemWoReceiver
+                    closed_statuses = {SaleStatus.INVOICED, SaleStatus.ARCHIVED, SaleStatus.CANCELLED}
+                    oi = OfferItemWoReceiver.objects.filter(
+                        pk=offer_item_id,
+                        product_id=duplicate.pk,
+                        permanence_id__in=OfferItemReadOnly.objects.filter(product_id=left.pk).values("permanence_id"),
+                    ).filter(
+                        permanence_id__in=OfferItemReadOnly.objects.filter(product_id=right.pk).values("permanence_id"),
+                    ).select_related("permanence", "product").first()
+                    if oi is None:
+                        self.message_user(request, _("Conflicting offer item not found (only the duplicate/source line can be deleted)."), level=contrib_messages.ERROR)
+                    elif Purchase.objects.filter(offer_item_id=oi.pk).exists():
+                        self.message_user(request, _("Cannot delete this offer item because purchases are linked to it."), level=contrib_messages.ERROR)
+                    elif oi.permanence.status not in closed_statuses:
+                        self.message_user(request, _("Cannot delete this offer item because the permanence is not closed (invoiced/cancelled/archived)."), level=contrib_messages.ERROR)
+                    else:
+                        perm_label = getattr(oi.permanence, "get_permanence_display", lambda: str(oi.permanence))()
+                        oi.delete()
+                        self.message_user(request, format_html(_("Conflicting offer item {} deleted for {} ({}). You can now retry the merge."), oi.pk, oi.product, perm_label))
+                return HttpResponseRedirect(reverse("admin:product-merge") + f"?left={left.pk}&right={right.pk}")
             if action == "not_duplicate":
                 self._record_duplicate_decision(
                     producer=left.producer, left=left, right=right,

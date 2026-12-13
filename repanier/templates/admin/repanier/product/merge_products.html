@@ -59,6 +59,7 @@
           <th>{% translate "Qty invoiced" %}</th>
           <th>{% translate "May order" %}</th>
           <th>{% translate "Active" %}</th>
+          <th>{% translate "Action" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -71,6 +72,26 @@
           <td>{{ oi.quantity_invoiced }}</td>
           <td>{{ oi.may_order }}</td>
           <td>{{ oi.is_active }}</td>
+          <td>
+            {% if oi.can_delete_conflict %}
+              <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="left" value="{{ left.pk|unlocalize }}">
+                <input type="hidden" name="right" value="{{ right.pk|unlocalize }}">
+                <input type="hidden" name="offer_item_id" value="{{ oi.id|unlocalize }}">
+                {% if oi.product_id == left.pk %}
+                  <input type="hidden" name="canonical" value="{{ right.pk|unlocalize }}">
+                {% else %}
+                  <input type="hidden" name="canonical" value="{{ left.pk|unlocalize }}">
+                {% endif %}
+                <button type="submit" class="button" name="action" value="delete_conflict_offer_item" onclick="return confirm('{% translate "Delete this conflicting offer item line?" %}');">{% translate "Delete this line (keep the other product)" %}</button>
+              </form>
+            {% elif oi.has_purchases %}
+              <span style="color:#a94442;">{% translate "Has purchases" %}</span>
+            {% elif not oi.permanence_is_closed %}
+              <span style="color:#a94442;">{% translate "Permanence not closed" %}</span>
+            {% endif %}
+          </td>
         </tr>
         {% endfor %}
       </tbody>

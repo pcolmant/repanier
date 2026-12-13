@@ -7749,3 +7749,36 @@ msgstr "Righe offerta in conflitto (stessa permanenza). Una riga deve essere rim
 
 msgid "Offer item ID"
 msgstr "ID riga offerta"
+
+msgid "Delete this conflicting offer item line?"
+msgstr "Eliminare questa riga offerta in conflitto?"
+
+msgid "Delete this conflict line"
+msgstr "Elimina questa riga in conflitto"
+
+msgid "Has purchases"
+msgstr "Ha acquisti"
+
+msgid "Permanence not closed"
+msgstr "Permanenza non chiusa"
+
+msgid "Invalid offer item."
+msgstr "Riga offerta non valida."
+
+msgid "Conflicting offer item not found."
+msgstr "Riga offerta in conflitto non trovata."
+
+msgid "Cannot delete this offer item because purchases are linked to it."
+msgstr "Impossibile eliminare questa riga offerta perché ci sono acquisti collegati."
+
+msgid "Cannot delete this offer item because the permanence is not closed (invoiced/cancelled/archived)."
+msgstr "Impossibile eliminare questa riga offerta perché la permanenza non è chiusa (fatturata/annullata/archiviata)."
+
+msgid "Conflicting offer item {} deleted for {} ({}). You can now retry the merge."
+msgstr "Riga offerta in conflitto {} eliminata per {} ({}). Ora puoi riprovare l'unione."
+
+msgid "Delete this line (keep the other product)"
+msgstr "Elimina questa riga (mantieni l'altro prodotto)"
+
+msgid "Conflicting offer item not found (only the duplicate/source line can be deleted)."
+msgstr "Riga offerta in conflitto non trovata (solo la riga del duplicato/origine può essere eliminata)."

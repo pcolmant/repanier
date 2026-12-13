@@ -7786,3 +7786,36 @@ msgstr "Conflicterende aanbodregels (zelfde permanence). Eén regel moet worden 
 
 msgid "Offer item ID"
 msgstr "Aanbodregel-ID"
+
+msgid "Delete this conflicting offer item line?"
+msgstr "Deze conflicterende aanbodregel verwijderen?"
+
+msgid "Delete this conflict line"
+msgstr "Deze conflictregel verwijderen"
+
+msgid "Has purchases"
+msgstr "Heeft aankopen"
+
+msgid "Permanence not closed"
+msgstr "Permanence niet afgesloten"
+
+msgid "Invalid offer item."
+msgstr "Ongeldige aanbodregel."
+
+msgid "Conflicting offer item not found."
+msgstr "Conflicterende aanbodregel niet gevonden."
+
+msgid "Cannot delete this offer item because purchases are linked to it."
+msgstr "Kan deze aanbodregel niet verwijderen omdat er aankopen aan gekoppeld zijn."
+
+msgid "Cannot delete this offer item because the permanence is not closed (invoiced/cancelled/archived)."
+msgstr "Kan deze aanbodregel niet verwijderen omdat de permanence niet is afgesloten (gefactureerd/geannuleerd/gearchiveerd)."
+
+msgid "Conflicting offer item {} deleted for {} ({}). You can now retry the merge."
+msgstr "Conflicterende aanbodregel {} verwijderd voor {} ({}). U kunt de samenvoeging opnieuw proberen."
+
+msgid "Delete this line (keep the other product)"
+msgstr "Deze regel verwijderen (het andere product behouden)"
+
+msgid "Conflicting offer item not found (only the duplicate/source line can be deleted)."
+msgstr "Conflicterende aanbodregel niet gevonden (alleen de regel van het duplicaat/de bron kan worden verwijderd)."

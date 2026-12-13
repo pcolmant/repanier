@@ -7801,3 +7801,36 @@ msgstr "Lignes d'offre en conflit (même permanence). Une ligne doit être suppr
 
 msgid "Offer item ID"
 msgstr "ID ligne d'offre"
+
+msgid "Delete this conflicting offer item line?"
+msgstr "Supprimer cette ligne d'offre en conflit ?"
+
+msgid "Delete this conflict line"
+msgstr "Supprimer cette ligne en conflit"
+
+msgid "Has purchases"
+msgstr "A des achats"
+
+msgid "Permanence not closed"
+msgstr "Permanence non clôturée"
+
+msgid "Invalid offer item."
+msgstr "Ligne d'offre invalide."
+
+msgid "Conflicting offer item not found."
+msgstr "Ligne d'offre en conflit introuvable."
+
+msgid "Cannot delete this offer item because purchases are linked to it."
+msgstr "Impossible de supprimer cette ligne d'offre car des achats y sont liés."
+
+msgid "Cannot delete this offer item because the permanence is not closed (invoiced/cancelled/archived)."
+msgstr "Impossible de supprimer cette ligne d'offre car la permanence n'est pas clôturée (facturée/annulée/archivée)."
+
+msgid "Conflicting offer item {} deleted for {} ({}). You can now retry the merge."
+msgstr "Ligne d'offre en conflit {} supprimée pour {} ({}). Vous pouvez relancer la fusion."
+
+msgid "Delete this line (keep the other product)"
+msgstr "Supprimer cette ligne (garder l'autre produit)"
+
+msgid "Conflicting offer item not found (only the duplicate/source line can be deleted)."
+msgstr "Ligne d'offre en conflit introuvable (seule la ligne du doublon/source peut être supprimée)."

@@ -7815,3 +7815,36 @@ msgstr "Konfliktierende Angebotszeilen (gleiche Permanence). Eine Zeile muss vor
 
 msgid "Offer item ID"
 msgstr "Angebotszeilen-ID"
+
+msgid "Delete this conflicting offer item line?"
+msgstr "Diese konfliktierende Angebotszeile löschen?"
+
+msgid "Delete this conflict line"
+msgstr "Diese Konfliktzeile löschen"
+
+msgid "Has purchases"
+msgstr "Hat Käufe"
+
+msgid "Permanence not closed"
+msgstr "Permanence nicht abgeschlossen"
+
+msgid "Invalid offer item."
+msgstr "Ungültige Angebotszeile."
+
+msgid "Conflicting offer item not found."
+msgstr "Konfliktierende Angebotszeile nicht gefunden."
+
+msgid "Cannot delete this offer item because purchases are linked to it."
+msgstr "Diese Angebotszeile kann nicht gelöscht werden, da Käufe damit verknüpft sind."
+
+msgid "Cannot delete this offer item because the permanence is not closed (invoiced/cancelled/archived)."
+msgstr "Diese Angebotszeile kann nicht gelöscht werden, da die Permanence nicht abgeschlossen ist (abgerechnet/storniert/archiviert)."
+
+msgid "Conflicting offer item {} deleted for {} ({}). You can now retry the merge."
+msgstr "Konfliktierende Angebotszeile {} für {} ({}) gelöscht. Sie können die Zusammenführung erneut versuchen."
+
+msgid "Delete this line (keep the other product)"
+msgstr "Diese Zeile löschen (das andere Produkt behalten)"
+
+msgid "Conflicting offer item not found (only the duplicate/source line can be deleted)."
+msgstr "Konfliktierende Angebotszeile nicht gefunden (nur die Zeile des Duplikats/der Quelle kann gelöscht werden)."
