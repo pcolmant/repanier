@@ -212,8 +212,7 @@ class SaleAdmin(admin.ModelAdmin):
         if permanence is not None:
             if SaleStatus.PLANNED.value < permanence.status < SaleStatus.SEND.value:
                 # Let add producer when the Sale is closed to be able to add products in admin.purchase
-                # for a newly added producer. Tools.update_offer_item requires that the producer is present
-                # into the sale to update the offer item required to add a product.
+                # for a newly added producer.
                 readonly_fields.append("producers")
             if (
                 permanence.status >= SaleStatus.CLOSED.value
