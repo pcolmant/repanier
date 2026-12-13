@@ -5,6 +5,7 @@ from os import sep as os_sep
 
 from django import forms
 from django.contrib import admin
+from django.contrib import messages as contrib_messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.checks import messages
 from django.http import HttpResponseRedirect
@@ -434,6 +435,19 @@ class ProductDataForm(forms.ModelForm):
                     _("The increment must be greater than zero."),
                 )
 
+
+        # Non-blocking duplicate warning.
+        long_name = self.cleaned_data.get("long_name_v2")
+        if producer and long_name:
+            from repanier.product_matching import find_similar_products
+
+            self.duplicate_candidates = find_similar_products(
+                name=long_name,
+                producer_id=producer.id,
+                exclude_product_id=self.instance.pk,
+            )
+        else:
+            self.duplicate_candidates = []
     class Meta:
         model = Product
         fields = "__all__"
@@ -1349,6 +1363,33 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
 
     def save_model(self, request, product, form, change):
         super().save_model(request, product, form, change)
+        changed = set(getattr(form, "changed_data", []))
+        if not ({"long_name_v2", "producer", "reference"} & changed):
+            return
+        candidates = getattr(form, "duplicate_candidates", [])
+        if not candidates:
+            return
+        links = []
+        for candidate in candidates:
+            duplicate = candidate["product"]
+            url = reverse("admin:repanier_product_change", args=[duplicate.pk])
+            links.append(
+                format_html(
+                    '<a href="{}" target="_blank">{}</a> ({}%)',
+                    url,
+                    duplicate.get_long_name() or duplicate.reference or f"#{duplicate.pk}",
+                    candidate["score"],
+                )
+            )
+        self.message_user(
+            request,
+            format_html(
+                "{} {}",
+                _("Possible duplicate product(s) for this producer:"),
+                format_html(", ".join(["{}"] * len(links)), *links),
+            ),
+            level=contrib_messages.WARNING,
+        )
 
     def get_queryset(self, request):
         from django.db.models import OuterRef, Subquery
