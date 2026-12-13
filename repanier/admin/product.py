@@ -895,7 +895,6 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                 pass
         # checkboxes: absent means unchecked when the full form is posted
         product.wrapped = request.POST.get("wrapped") in ("on", "true", "1", "True")
-        product.limit_order_quantity_to_stock = request.POST.get("limit_order_quantity_to_stock") in ("on", "true", "1", "True")
 
         product.customer_minimum_order_quantity = self._preview_decimal(request, "customer_minimum_order_quantity", product.customer_minimum_order_quantity or DECIMAL_ZERO)
         product.customer_increment_order_quantity = self._preview_decimal(request, "customer_increment_order_quantity", product.customer_increment_order_quantity or DECIMAL_ZERO)
@@ -942,18 +941,11 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         warnings = []
         q_min = product.customer_minimum_order_quantity or DECIMAL_ZERO
         q_step = product.customer_increment_order_quantity or DECIMAL_ZERO
-        q_alert = getattr(product, "customer_alert_order_quantity", DECIMAL_ZERO) or (q_min * LIMIT_ORDER_QTY_ITEM)
-        if q_alert <= DECIMAL_ZERO:
-            q_alert = q_min * LIMIT_ORDER_QTY_ITEM
-
-        # Stock limit
-        stock_limited = False
-        if product.limit_order_quantity_to_stock and product.stock > DECIMAL_ZERO:
-            q_alert = min(q_alert, product.stock)
-            stock_limited = True
-        elif product.limit_order_quantity_to_stock and product.stock <= DECIMAL_ZERO:
-            q_alert = DECIMAL_ZERO
-            stock_limited = True
+        stock_limited = bool(product.stock and product.stock > DECIMAL_ZERO)
+        try:
+            q_alert = product.get_q_alert()
+        except Exception:
+            q_alert = q_min * LIMIT_ORDER_QTY_ITEM if q_min > DECIMAL_ZERO else DECIMAL_ZERO
 
         if q_min <= DECIMAL_ZERO:
             warnings.append(_("Minimum order quantity should be greater than zero."))
