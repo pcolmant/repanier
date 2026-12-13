@@ -63,7 +63,7 @@
                     <i class="bi bi-list"></i> {% translate "Menu" %}
                 </button>
 
-                {% if not permanence_id %}
+                {% if not REPANIER_IS_REPANIER_SITE or not permanence_id %}
                     <span class="navbar-brand d-lg-none fs-6"><small>{{ REPANIER_GROUP_NAME | truncatechars:25 }}</small></span>
                 {% else %}
                     <span id="link_to_order_or_filter_view" class="d-lg-none"></span>
@@ -78,6 +78,7 @@
                 <!-- Navbar grand écran (Bureau) -->
                 <div class="collapse navbar-collapse" id="navbarNavDropdown">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-center">
+                        {% if REPANIER_IS_REPANIER_SITE %}
                         <li class="nav-item dropdown">
                             <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <span class="bi bi-arrow-left-right"></span>
@@ -94,21 +95,30 @@
                                 <li><a class="dropdown-item" href="https://courtcircuit.repanier.be/" target="_blank">Court Circuit (Péruwelz)</a></li>
                                 <li><a class="dropdown-item" href="https://pigal.repanier.be/" target="_blank">PiGal (Pipaix)</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="https://colibera.be/" target="_blank">Colibéra</a></li>
                                 <li><a class="dropdown-item" href="https://projet.repanier.be/" target="_blank">Projet Repanier</a></li>
                             </ul>
                         </li>
                         {% show_navbar_permanence_menu_desktop %}
+                        {% endif %}
                         <!-- Profondeur augmentée à 3 pour charger les sous-pages -->
                         {% show_menu 0 3 1 1 %}
                     </ul>
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                        {% if REPANIER_IS_REPANIER_SITE %}
                         <li class="nav-item" style="margin-right:1cm;">
                             <a class="nav-link" href="{% url 'repanier:member_guide' %}" title="{% translate 'Help' %}" aria-label="{% translate 'Help' %}">
                                 <span class="bi bi-question-circle fw-bold" aria-hidden="true"></span>
                             </a>
                         </li>
                         {% repanier_user permanence_id=permanence_id %}
+                        {% else %}
+                            {% if user.is_authenticated %}
+                        <li class="nav-item"><span class="nav-link">{{ user.email }}</span></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'repanier:logout' %}">{% translate "Logout" %}</a></li>
+                            {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'repanier:login_form' %}">{% translate "Sign in" %}</a></li>
+                            {% endif %}
+                        {% endif %}
                         {% if REPANIER_DISPLAY_LANGUAGE %}
                             {% language_chooser %}
                         {% endif %}
@@ -124,6 +134,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <div class="offcanvas-body d-flex flex-column">
+                {% if REPANIER_IS_REPANIER_SITE %}
                 <!-- Sélecteur de sites (Switch site) -->
                 <div class="mb-3 pb-3 border-bottom">
                     <ul class="nav flex-column">
@@ -144,7 +155,6 @@
                                     <li class="nav-item"><a class="nav-link py-1 text-secondary" href="https://courtcircuit.repanier.be/" target="_blank">Court Circuit (Péruwelz)</a></li>
                                     <li class="nav-item"><a class="nav-link py-1 text-secondary" href="https://pigal.repanier.be/" target="_blank">PiGal (Pipaix)</a></li>
                                     <li class="nav-item"><hr class="dropdown-divider"></li>
-                                    <li class="nav-item"><a class="nav-link py-1 text-secondary" href="https://colibera.be/" target="_blank">Colibéra</a></li>
                                     <li class="nav-item"><a class="nav-link py-1 text-secondary" href="https://projet.repanier.be/" target="_blank">Projet Repanier</a></li>
                                 </ul>
                             </div>
@@ -152,10 +162,14 @@
                     </ul>
                 </div>
 
+                {% endif %}
+
                 <!-- Menu CMS Principal (Profondeur augmentée à 3) -->
                 <div class="mb-3 pb-3 border-bottom">
                     <ul class="nav flex-column">
+                        {% if REPANIER_IS_REPANIER_SITE %}
                         {% show_navbar_permanence_menu_mobile %}
+                        {% endif %}
                         {% show_menu 0 3 1 1 "menu/menu.html" %}
                     </ul>
                 </div>
@@ -163,12 +177,21 @@
                 <!-- Utilisateur et Sélecteur de langue -->
                 <div class="mt-auto pt-2">
                     <ul class="nav flex-column">
+                        {% if REPANIER_IS_REPANIER_SITE %}
                         <li class="nav-item mb-2">
                             <a class="nav-link" href="{% url 'repanier:member_guide' %}">
                                 <span class="bi bi-question-circle fw-bold" aria-hidden="true"></span> {% translate "Help" %}
                             </a>
                         </li>
                         {% repanier_user permanence_id=permanence_id %}
+                        {% else %}
+                            {% if user.is_authenticated %}
+                        <li class="nav-item mb-2"><span class="nav-link">{{ user.email }}</span></li>
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'repanier:logout' %}">{% translate "Logout" %}</a></li>
+                            {% else %}
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'repanier:login_form' %}">{% translate "Sign in" %}</a></li>
+                            {% endif %}
+                        {% endif %}
                         {% if REPANIER_DISPLAY_LANGUAGE %}
                             <li class="nav-item mt-2">
                                 {% language_chooser %}
