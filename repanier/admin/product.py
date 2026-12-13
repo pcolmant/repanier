@@ -965,9 +965,16 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
 
         # Usage counts for confirmation
         def usage(product):
+            last_offer = (
+                OfferItemReadOnly.objects.filter(product_id=product.pk, may_order=True)
+                .order_by("-permanence__permanence_date", "-id")
+                .values_list("permanence__permanence_date", flat=True)
+                .first()
+            )
             return {
                 "offer_items": OfferItemReadOnly.objects.filter(product_id=product.pk).count(),
                 "aliases": ProductAlias.objects.filter(canonical_product_id=product.pk).count(),
+                "last_offer_date": last_offer,
             }
 
         left_usage = usage(left)

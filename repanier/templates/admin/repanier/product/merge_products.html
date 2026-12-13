@@ -27,6 +27,7 @@
          {% translate "Avg weight" %}: {{ left.order_average_weight }}<br>
          {% translate "Producer price" %}: {{ left.producer_unit_price }}<br>
          {% translate "Active" %}: {% if left.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}<br>
+         {% translate "Last offer" %}: {% if left_usage.last_offer_date %}{{ left_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}<br>
          {% translate "Offer/order history lines" %}: {{ left_usage.offer_items }}<br>
          {% translate "Aliases" %}: {{ left_usage.aliases }}</p>
     </div>
@@ -38,6 +39,7 @@
          {% translate "Avg weight" %}: {{ right.order_average_weight }}<br>
          {% translate "Producer price" %}: {{ right.producer_unit_price }}<br>
          {% translate "Active" %}: {% if right.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}<br>
+         {% translate "Last offer" %}: {% if right_usage.last_offer_date %}{{ right_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}<br>
          {% translate "Offer/order history lines" %}: {{ right_usage.offer_items }}<br>
          {% translate "Aliases" %}: {{ right_usage.aliases }}</p>
     </div>
