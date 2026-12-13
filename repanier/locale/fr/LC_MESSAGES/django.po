@@ -7789,3 +7789,15 @@ msgstr "Produits fusionnés. Conservé : {}. Doublon désactivé : {}. Les ligne
 
 msgid "Cannot merge: both products are used in the same permanence: {}."
 msgstr "Fusion impossible : les deux produits sont utilisés dans la même permanence : {}."
+
+msgid "Cannot merge: both products are used in the same permanence: {} (ID {})."
+msgstr "Fusion impossible : les deux produits sont utilisés dans la même permanence : {} (ID {})."
+
+msgid "Merge blocked: both products are used in the same permanence"
+msgstr "Fusion bloquée : les deux produits sont utilisés dans la même permanence"
+
+msgid "Conflicting offer item lines (same permanence). One line must be removed/corrected before merge."
+msgstr "Lignes d'offre en conflit (même permanence). Une ligne doit être supprimée/corrigée avant la fusion."
+
+msgid "Offer item ID"
+msgstr "ID ligne d'offre"

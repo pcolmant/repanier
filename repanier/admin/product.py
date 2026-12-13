@@ -980,6 +980,23 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         left_usage = usage(left)
         right_usage = usage(right)
 
+        conflicts = list(
+            OfferItemReadOnly.objects.filter(product_id=left.pk)
+            .filter(permanence_id__in=OfferItemReadOnly.objects.filter(product_id=right.pk).values("permanence_id"))
+            .select_related("permanence", "producer")
+            .order_by("-permanence__permanence_date", "-id")[:20]
+        )
+        # also include the matching right-side rows for same permanences
+        conflict_rows = []
+        if conflicts:
+            conflict_perm_ids = [c.permanence_id for c in conflicts]
+            rows = (
+                OfferItemReadOnly.objects.filter(permanence_id__in=conflict_perm_ids, product_id__in=[left.pk, right.pk])
+                .select_related("permanence", "producer", "product")
+                .order_by("-permanence__permanence_date", "permanence_id", "product_id", "id")
+            )
+            conflict_rows = list(rows)
+
         if request.method == "POST":
             canonical_id = request.POST.get("canonical")
             action = request.POST.get("action")
@@ -1013,7 +1030,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                     label = getattr(permanence, "get_permanence_display", lambda: str(permanence))()
                     self.message_user(
                         request,
-                        format_html(_("Cannot merge: both products are used in the same permanence: {}."), label),
+                        format_html(_("Cannot merge: both products are used in the same permanence: {} (ID {})."), label, permanence.id),
                         level=contrib_messages.ERROR,
                     )
                 else:
@@ -1066,6 +1083,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             "right": right,
             "left_usage": left_usage,
             "right_usage": right_usage,
+            "conflict_rows": conflict_rows,
         }
         return render(request, "admin/repanier/product/merge_products.html", context)
 

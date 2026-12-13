@@ -7803,3 +7803,15 @@ msgstr "Produkte zusammengeführt. Behalten: {}. Duplikat deaktiviert: {}. Angeb
 
 msgid "Cannot merge: both products are used in the same permanence: {}."
 msgstr "Zusammenführung nicht möglich: Beide Produkte werden in derselben Permanence verwendet: {}."
+
+msgid "Cannot merge: both products are used in the same permanence: {} (ID {})."
+msgstr "Zusammenführung nicht möglich: Beide Produkte werden in derselben Permanence verwendet: {} (ID {})."
+
+msgid "Merge blocked: both products are used in the same permanence"
+msgstr "Zusammenführung blockiert: Beide Produkte werden in derselben Permanence verwendet"
+
+msgid "Conflicting offer item lines (same permanence). One line must be removed/corrected before merge."
+msgstr "Konfliktierende Angebotszeilen (gleiche Permanence). Eine Zeile muss vor der Zusammenführung entfernt/korrigiert werden."
+
+msgid "Offer item ID"
+msgstr "Angebotszeilen-ID"

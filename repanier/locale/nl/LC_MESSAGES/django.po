@@ -7774,3 +7774,15 @@ msgstr "Producten samengevoegd. Behouden: {}. Duplicaat gedeactiveerd: {}. Aanbo
 
 msgid "Cannot merge: both products are used in the same permanence: {}."
 msgstr "Kan niet samenvoegen: beide producten worden gebruikt in dezelfde permanence: {}."
+
+msgid "Cannot merge: both products are used in the same permanence: {} (ID {})."
+msgstr "Kan niet samenvoegen: beide producten worden gebruikt in dezelfde permanence: {} (ID {})."
+
+msgid "Merge blocked: both products are used in the same permanence"
+msgstr "Samenvoegen geblokkeerd: beide producten worden gebruikt in dezelfde permanence"
+
+msgid "Conflicting offer item lines (same permanence). One line must be removed/corrected before merge."
+msgstr "Conflicterende aanbodregels (zelfde permanence). Eén regel moet worden verwijderd/gecorrigeerd vóór het samenvoegen."
+
+msgid "Offer item ID"
+msgstr "Aanbodregel-ID"

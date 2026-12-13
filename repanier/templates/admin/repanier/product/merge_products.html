@@ -45,6 +45,39 @@
     </div>
   </div>
 
+  {% if conflict_rows %}
+  <div style="margin-bottom:16px; padding:12px; border:1px solid #d9534f; background:#fff5f5;">
+    <h2 style="margin-top:0; color:#a94442;">{% translate "Merge blocked: both products are used in the same permanence" %}</h2>
+    <p style="color:#666;">{% translate "Conflicting offer item lines (same permanence). One line must be removed/corrected before merge." %}</p>
+    <table style="width:100%; border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th>{% translate "Permanence" %}</th>
+          <th>{% translate "Offer item ID" %}</th>
+          <th>{% translate "Product" %}</th>
+          <th>{% translate "Producer" %}</th>
+          <th>{% translate "Qty invoiced" %}</th>
+          <th>{% translate "May order" %}</th>
+          <th>{% translate "Active" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for oi in conflict_rows %}
+        <tr class="{% cycle 'row1' 'row2' %}">
+          <td>{{ oi.permanence }} (ID {{ oi.permanence_id|unlocalize }})</td>
+          <td>{{ oi.id|unlocalize }}</td>
+          <td>{{ oi.product }} (ID {{ oi.product_id|unlocalize }})</td>
+          <td>{{ oi.producer }}</td>
+          <td>{{ oi.quantity_invoiced }}</td>
+          <td>{{ oi.may_order }}</td>
+          <td>{{ oi.is_active }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
   <form method="post" style="margin-bottom:16px; padding:12px; border:1px solid #ddd; background:#f8f8f8;">
     {% csrf_token %}
     <input type="hidden" name="left" value="{{ left.pk|unlocalize }}">

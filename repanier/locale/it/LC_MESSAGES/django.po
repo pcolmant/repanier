@@ -7737,3 +7737,15 @@ msgstr "Prodotti uniti. Mantenuto: {}. Duplicato disattivato: {}. Le righe di st
 
 msgid "Cannot merge: both products are used in the same permanence: {}."
 msgstr "Impossibile unire: entrambi i prodotti sono usati nella stessa permanenza: {}."
+
+msgid "Cannot merge: both products are used in the same permanence: {} (ID {})."
+msgstr "Impossibile unire: entrambi i prodotti sono usati nella stessa permanenza: {} (ID {})."
+
+msgid "Merge blocked: both products are used in the same permanence"
+msgstr "Unione bloccata: entrambi i prodotti sono usati nella stessa permanenza"
+
+msgid "Conflicting offer item lines (same permanence). One line must be removed/corrected before merge."
+msgstr "Righe offerta in conflitto (stessa permanenza). Una riga deve essere rimossa/corretta prima dell'unione."
+
+msgid "Offer item ID"
+msgstr "ID riga offerta"
