@@ -26,6 +26,42 @@ def _unit_category(order_unit):
     return str(order_unit or "")
 
 
+def _name_score(left_norm, right_norm):
+    exact = left_norm == right_norm
+    if exact:
+        return 100, True
+    wratio = fuzz.WRatio(left_norm, right_norm)
+    token_sort = fuzz.token_sort_ratio(left_norm, right_norm)
+    partial = fuzz.partial_ratio(left_norm, right_norm)
+    # partial_ratio is very permissive on short/contained names; cap it.
+    if abs(len(left_norm) - len(right_norm)) > 3:
+        partial = min(partial, 90)
+    score = max(wratio, token_sort, partial)
+    score = min(score, 99)
+
+    a = left_norm.split()
+    b = right_norm.split()
+    if a and b:
+        # Penalize variant substitutions: same structure but a different word
+        # (color/flavor/model) is usually not a duplicate.
+        if len(a) == len(b):
+            diffs = [(x, y) for x, y in zip(a, b) if x != y]
+            if diffs:
+                sim = sum(fuzz.ratio(x, y) for x, y in diffs) / len(diffs)
+                # low similarity between differing tokens => likely variant, not typo
+                if sim < 70:
+                    score = min(score, 78)
+                elif sim < 85:
+                    score = min(score, 88)
+        else:
+            # different token count: check overlap
+            sa, sb = set(a), set(b)
+            jaccard = len(sa & sb) / max(1, len(sa | sb))
+            if jaccard < 0.75:
+                score = min(score, int(55 + 35 * jaccard))
+    return int(score), False
+
+
 def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
     from django.db.models import OuterRef, Subquery
     from repanier.models.offeritem import OfferItemReadOnly
@@ -55,22 +91,14 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
             right_norm = _normalize_name(right.long_name_v2)
             if not right_norm:
                 continue
+            score, exact_name = _name_score(left_norm, right_norm)
             same_conditioning = (
                 getattr(left, "order_unit", None) == getattr(right, "order_unit", None)
                 and getattr(left, "order_average_weight", None) == getattr(right, "order_average_weight", None)
             )
-            exact = left_norm == right_norm and same_conditioning
-            if exact:
-                score = 100
-            else:
-                wratio = fuzz.WRatio(left_norm, right_norm)
-                token_sort = fuzz.token_sort_ratio(left_norm, right_norm)
-                partial = fuzz.partial_ratio(left_norm, right_norm)
-                # partial_ratio is very permissive on short/contained names; cap it.
-                if abs(len(left_norm) - len(right_norm)) > 3:
-                    partial = min(partial, 90)
-                score = max(wratio, token_sort, partial)
-                score = min(score, 99)
+            exact = exact_name and same_conditioning
+            if exact_name and not same_conditioning:
+                score = min(score, 88)
             same_department = bool(
                 left.department_for_customer_id
                 and right.department_for_customer_id
@@ -135,23 +163,15 @@ def find_similar_products(
         other_normalized = _normalize_name(other_name)
         if not other_normalized:
             continue
+        score, exact_name = _name_score(normalized, other_normalized)
         same_conditioning = True
         if order_unit is not None:
             same_conditioning = same_conditioning and order_unit == getattr(product, "order_unit", None)
         if order_average_weight is not None:
             same_conditioning = same_conditioning and order_average_weight == getattr(product, "order_average_weight", None)
-        exact = normalized == other_normalized and same_conditioning
-        if exact:
-            score = 100
-        else:
-            wratio = fuzz.WRatio(normalized, other_normalized)
-            token_sort = fuzz.token_sort_ratio(normalized, other_normalized)
-            partial = fuzz.partial_ratio(normalized, other_normalized)
-            # partial_ratio is very permissive on short/contained names; cap it.
-            if abs(len(normalized) - len(other_normalized)) > 3:
-                partial = min(partial, 90)
-            score = max(wratio, token_sort, partial)
-            score = min(score, 99)
+        exact = exact_name and same_conditioning
+        if exact_name and not same_conditioning:
+            score = min(score, 88)
 
         # Department/rayon weight: same department strengthens, different weakens slightly.
         if department_id and product.department_for_customer_id:
