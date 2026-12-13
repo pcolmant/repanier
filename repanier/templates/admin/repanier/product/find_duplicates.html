@@ -63,7 +63,7 @@
           {% if pair.right.last_offer_date %}<div style="color:#666; font-size:11px;">{% translate "Last offer" %}: {{ pair.right.last_offer_date|date:"d/m/Y" }}</div>{% endif %}
         </td>
         <td style="vertical-align:top; white-space:nowrap;">
-          <a class="button" href="{% url 'admin:product-merge' %}?left={{ pair.left.pk }}&right={{ pair.right.pk }}">{% translate "Merge" %}</a>
+          <a class="button" href="{% url 'admin:product-merge' %}?left={{ pair.left.pk|stringformat:'d' }}&right={{ pair.right.pk|stringformat:'d' }}">{% translate "Merge" %}</a>
         </td>
       </tr>
       {% empty %}

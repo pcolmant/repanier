@@ -941,8 +941,14 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             from django.core.exceptions import PermissionDenied
             raise PermissionDenied
 
-        left_id = request.GET.get("left") or request.POST.get("left")
-        right_id = request.GET.get("right") or request.POST.get("right")
+        def _clean_id(value):
+            if value is None:
+                return None
+            v = str(value).strip().replace("\xa0", "").replace(" ", "")
+            return v if v.isdigit() else None
+
+        left_id = _clean_id(request.GET.get("left") or request.POST.get("left"))
+        right_id = _clean_id(request.GET.get("right") or request.POST.get("right"))
         products = list(
             Product.objects.filter(pk__in=[p for p in [left_id, right_id] if p])
             .select_related("producer", "department_for_customer")
