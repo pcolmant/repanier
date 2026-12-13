@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n admin_urls %}
+{% load i18n l10n admin_urls %}
 
 {% block breadcrumbs %}
 <div class="breadcrumbs">
@@ -24,7 +24,7 @@
       <select name="producer">
         <option value="">{% translate "All producers" %}</option>
         {% for p in producers %}
-          <option value="{{ p.pk }}"{% if selected_producer and p.pk == selected_producer.pk %} selected{% endif %}>{{ p }}</option>
+          <option value="{{ p.pk|unlocalize }}"{% if selected_producer and p.pk == selected_producer.pk %} selected{% endif %}>{{ p }}</option>
         {% endfor %}
       </select>
     </label>
@@ -63,7 +63,7 @@
           {% if pair.right.last_offer_date %}<div style="color:#666; font-size:11px;">{% translate "Last offer" %}: {{ pair.right.last_offer_date|date:"d/m/Y" }}</div>{% endif %}
         </td>
         <td style="vertical-align:top; white-space:nowrap;">
-          <a class="button" href="{% url 'admin:product-merge' %}?left={{ pair.left.pk|stringformat:'d' }}&right={{ pair.right.pk|stringformat:'d' }}">{% translate "Merge" %}</a>
+          <a class="button" href="{% url 'admin:product-merge' %}?left={{ pair.left.pk|unlocalize }}&right={{ pair.right.pk|unlocalize }}">{% translate "Merge" %}</a>
         </td>
       </tr>
       {% empty %}
