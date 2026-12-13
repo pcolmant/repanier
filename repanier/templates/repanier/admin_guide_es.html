@@ -318,6 +318,18 @@
         <div class="alert alert-info"><strong>Ejemplo:</strong> para manzanas vendidas por peso, elija <em>Kg</em>, precio 2,80 €/kg, cantidad mínima 0,500 kg. Para una tarta vendida por unidad, elija <em>Pieza</em>, precio 8,50 €, paso 1.</div>
       </section>
 
+
+        <h3 id="productos-duplicados">Productos duplicados (fusionar)</h3>
+        <p>Menú: <strong>Gestionar &gt; Productos</strong> y luego haga clic en <strong>Buscar duplicados</strong>. Repanier compara productos activos del mismo productor (nombres similares, acondicionamiento, unidad) para ayudar a detectar duplicados.</p>
+        <ul>
+          <li><strong>Informe:</strong> muestra pares posibles (puntuación, mismo departamento, última fecha de oferta). Puede abrir cada producto o iniciar una fusión.</li>
+          <li><strong>Fusionar:</strong> elija el producto que se conservará. El duplicado se desactiva y su nombre se guarda como <em>nombre alternativo</em> (alias) en el producto conservado.</li>
+          <li><strong>Historial:</strong> las ofertas/pedidos/facturas anteriores no se modifican (datos instantánea). Las líneas de historial del duplicado se vinculan al producto conservado.</li>
+          <li><strong>Conflicto en la misma permanencia:</strong> si ambos productos aparecen en la misma permanencia, la fusión solo es posible cuando la línea en conflicto del duplicado puede eliminarse automáticamente (permanencia cerrada: facturada/cancelada/archivada, y sin compras vinculadas). De lo contrario, la fusión se rechaza con un mensaje que indica la permanencia.</li>
+          <li><strong>Sin fusión automática:</strong> la fusión siempre es una acción manual con confirmación explícita.</li>
+          <li><strong>Alias / aprendizaje (superadmin):</strong> los alias de productos y la pantalla de aprendizaje de duplicados sirven para la trazabilidad y el ajuste de reglas. No se usan en la búsqueda normal de pedidos.</li>
+        </ul>
+      </section>
       <section id="permanences" class="mb-5">
         <h2>Permanencias / ofertas</h2>
         <p>Menús: <strong>Gestionar &gt; Ofertas en preparación</strong> e <strong>Histórico de ofertas</strong>. Una permanencia es un periodo de pedido/distribución.</p>

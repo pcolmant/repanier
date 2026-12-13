@@ -318,6 +318,18 @@
         <div class="alert alert-info"><strong>Example:</strong> for apples sold by weight, choose <em>Kg</em>, price €2.80/kg, minimum quantity 0.500 kg. For a pie sold by unit, choose <em>Piece</em>, price €8.50, step of 1.</div>
       </section>
 
+
+        <h3 id="duplicate-products">Duplicate products (merge)</h3>
+        <p>Menu: <strong>Manage &gt; Products</strong>, then click <strong>Find duplicates</strong>. Repanier compares active products from the same producer (similar names, conditioning, unit) to help spot duplicates.</p>
+        <ul>
+          <li><strong>Report:</strong> shows possible pairs (score, same department, last offer date). You can open each product or start a merge.</li>
+          <li><strong>Merge:</strong> choose the product to keep. The duplicate is deactivated and its name is kept as an <em>alternative name</em> (alias) on the kept product.</li>
+          <li><strong>History:</strong> past offers/orders/invoices are not changed (snapshot data). The duplicate's history lines are linked to the kept product.</li>
+          <li><strong>Same-permanence conflict:</strong> if both products appear in the same permanence, merge is possible only when the duplicate's conflicting line can be removed automatically (closed permanence: invoiced/cancelled/archived, and no linked purchases). Otherwise the merge is refused with a message naming the permanence.</li>
+          <li><strong>No automatic merge:</strong> merging is always a manual action with explicit confirmation.</li>
+          <li><strong>Aliases / learning (superadmin):</strong> product aliases and the duplicate-learning screen are for traceability and rule tuning. They are not used in normal order search.</li>
+        </ul>
+      </section>
       <section id="permanences" class="mb-5">
         <h2>Permanences / offers</h2>
         <p>Menus: <strong>Manage &gt; Offers in preparation</strong> and <strong>Offers history</strong>. A permanence is an order/distribution period.</p>

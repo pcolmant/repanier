@@ -286,6 +286,18 @@
         <div class="alert alert-info"><strong>Beispiel:</strong> Für Äpfel nach Gewicht wählen Sie <em>Kg</em>, Preis 2,80 €/kg, Mindestmenge 0,500 kg. Für einen Kuchen pro Stück wählen Sie <em>Stück</em>, Preis 8,50 €, Schritt 1.</div>
       </section>
 
+
+        <h3 id="produkt-duplikate">Produktduplikate (zusammenführen)</h3>
+        <p>Menü: <strong>Verwalten &gt; Produkte</strong>, dann auf <strong>Duplikate finden</strong> klicken. Repanier vergleicht aktive Produkte desselben Erzeugers (ähnliche Namen, Gebinde, Einheit), um Duplikate zu erkennen.</p>
+        <ul>
+          <li><strong>Bericht:</strong> zeigt mögliche Paare (Score, gleiche Abteilung, letztes Angebotsdatum). Sie können jedes Produkt öffnen oder eine Zusammenführung starten.</li>
+          <li><strong>Zusammenführen:</strong> wählen Sie das Produkt, das behalten werden soll. Das Duplikat wird deaktiviert und sein Name als <em>alternativer Name</em> (Alias) beim behaltenen Produkt gespeichert.</li>
+          <li><strong>Verlauf:</strong> frühere Angebote/Bestellungen/Rechnungen werden nicht geändert (Snapshot-Daten). Die Verlaufszeilen des Duplikats werden dem behaltenen Produkt zugeordnet.</li>
+          <li><strong>Konflikt in derselben Permanence:</strong> wenn beide Produkte in derselben Permanence vorkommen, ist die Zusammenführung nur möglich, wenn die konfliktierende Zeile des Duplikats automatisch entfernt werden kann (abgeschlossene Permanence: abgerechnet/storniert/archiviert, und keine verknüpften Käufe). Andernfalls wird die Zusammenführung mit einer Meldung zur Permanence abgelehnt.</li>
+          <li><strong>Keine automatische Zusammenführung:</strong> das Zusammenführen ist immer eine manuelle Aktion mit ausdrücklicher Bestätigung.</li>
+          <li><strong>Aliasse / Lernen (Superadmin):</strong> Produkt-Aliasse und der Lernbildschirm für Duplikate dienen der Nachvollziehbarkeit und der Anpassung der Regeln. Sie werden in der normalen Bestellsuche nicht verwendet.</li>
+        </ul>
+      </section>
       <section id="permanences" class="mb-5">
         <h2>Permanenzen / Angebote</h2>
         <p>Menüs: <strong>Verwalten &gt; Angebote in Vorbereitung</strong> und <strong>Angebotshistorie</strong>. Eine Permanenz ist ein Bestell-/Verteilungszeitraum.</p>

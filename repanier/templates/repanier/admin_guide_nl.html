@@ -296,6 +296,18 @@
         <div class="alert alert-info"><strong>Voorbeeld:</strong> voor appels per gewicht, kies <em>Kg</em>, prijs €2,80/kg, minimumhoeveelheid 0,500 kg. Voor een taart per stuk, kies <em>Stuk</em>, prijs €8,50, stap van 1.</div>
       </section>
 
+
+        <h3 id="dubbele-producten">Dubbele producten (samenvoegen)</h3>
+        <p>Menu: <strong>Beheren &gt; Producten</strong>, daarna klik op <strong>Duplicaten zoeken</strong>. Repanier vergelijkt actieve producten van dezelfde producent (gelijkaardige namen, verpakking, eenheid) om duplicaten te vinden.</p>
+        <ul>
+          <li><strong>Rapport:</strong> toont mogelijke paren (score, zelfde afdeling, laatste aanboddatum). U kunt elk product openen of een samenvoeging starten.</li>
+          <li><strong>Samenvoegen:</strong> kies het product dat behouden blijft. Het duplicaat wordt gedeactiveerd en de naam wordt bewaard als <em>alternatieve naam</em> (alias) bij het behouden product.</li>
+          <li><strong>Geschiedenis:</strong> eerdere aanbiedingen/bestellingen/facturen worden niet gewijzigd (snapshotgegevens). De geschiedenisregels van het duplicaat worden gekoppeld aan het behouden product.</li>
+          <li><strong>Conflict in dezelfde permanence:</strong> als beide producten in dezelfde permanence voorkomen, kan alleen worden samengevoegd wanneer de conflicterende regel van het duplicaat automatisch kan worden verwijderd (afgesloten permanence: gefactureerd/geannuleerd/gearchiveerd, en geen gekoppelde aankopen). Anders wordt de samenvoeging geweigerd met een melding met de permanence.</li>
+          <li><strong>Geen automatische samenvoeging:</strong> samenvoegen is altijd een handmatige actie met expliciete bevestiging.</li>
+          <li><strong>Aliassen / leren (superadmin):</strong> productaliassen en het leer-scherm voor duplicaten dienen voor traceerbaarheid en het afstemmen van regels. Ze worden niet gebruikt in de gewone bestelzoekfunctie.</li>
+        </ul>
+      </section>
       <section id="permanences" class="mb-5">
         <h2>Permanences / aanbiedingen</h2>
         <p>Menu's: <strong>Beheren &gt; Aanbiedingen in voorbereiding</strong> en <strong>Historiek van aanbiedingen</strong>. Een permanence is een bestel-/verdeelperiode.</p>

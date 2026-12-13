@@ -286,6 +286,18 @@
         <div class="alert alert-info"><strong>Esempio:</strong> per mele vendute a peso, scegliere <em>Kg</em>, prezzo 2,80 €/kg, quantità minima 0,500 kg. Per una torta venduta a pezzo, scegliere <em>Pezzo</em>, prezzo 8,50 €, passo 1.</div>
       </section>
 
+
+        <h3 id="prodotti-duplicati">Prodotti duplicati (unione)</h3>
+        <p>Menu: <strong>Gestisci &gt; Prodotti</strong>, poi fare clic su <strong>Trova duplicati</strong>. Repanier confronta i prodotti attivi dello stesso produttore (nomi simili, condizionamento, unità) per aiutare a individuare i duplicati.</p>
+        <ul>
+          <li><strong>Rapporto:</strong> mostra le coppie possibili (punteggio, stesso reparto, ultima data di offerta). È possibile aprire ogni prodotto o avviare un'unione.</li>
+          <li><strong>Unire:</strong> scegliere il prodotto da mantenere. Il duplicato viene disattivato e il suo nome viene conservato come <em>nome alternativo</em> (alias) sul prodotto mantenuto.</li>
+          <li><strong>Storico:</strong> offerte/ordini/fatture passati non vengono modificati (dati snapshot). Le righe di storico del duplicato vengono collegate al prodotto mantenuto.</li>
+          <li><strong>Conflitto nella stessa permanenza:</strong> se entrambi i prodotti compaiono nella stessa permanenza, l'unione è possibile solo quando la riga in conflitto del duplicato può essere rimossa automaticamente (permanenza chiusa: fatturata/annullata/archiviata e nessun acquisto collegato). Altrimenti l'unione viene rifiutata con un messaggio che indica la permanenza.</li>
+          <li><strong>Nessuna unione automatica:</strong> l'unione è sempre un'azione manuale con conferma esplicita.</li>
+          <li><strong>Alias / apprendimento (superadmin):</strong> gli alias dei prodotti e la schermata di apprendimento duplicati servono per la tracciabilità e la regolazione delle regole. Non sono usati nella normale ricerca degli ordini.</li>
+        </ul>
+      </section>
       <section id="permanences" class="mb-5">
         <h2>Permanenze / offerte</h2>
         <p>Menu: <strong>Gestione &gt; Offerte in preparazione</strong> e <strong>Storico offerte</strong>. Una permanenza è un periodo di ordine/distribuzione.</p>

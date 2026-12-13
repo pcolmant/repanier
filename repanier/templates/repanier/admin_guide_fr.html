@@ -332,6 +332,17 @@
         <div class="alert alert-info">
           <strong>Exemple :</strong> pour des pommes vendues au poids, choisissez <em>Kg</em>, prix 2,80 €/kg, quantité minimale 0,500 kg. Pour une tarte vendue à l'unité, choisissez <em>Pièce</em>, prix 8,50 €, quantité par pas de 1.
         </div>
+
+        <h3 id="doublons-produits">Doublons de produits (fusion)</h3>
+        <p>Menu : <strong>Gérer &gt; Produits</strong> puis bouton <strong>Trouver les doublons</strong>. Repanier compare les produits actifs d’un même producteur (noms proches, conditionnement, unité) pour aider à repérer les doublons.</p>
+        <ul>
+          <li><strong>Rapport :</strong> affiche les paires possibles (score, même rayon, dernière mise en offre). Vous pouvez ouvrir chaque fiche produit ou lancer la fusion.</li>
+          <li><strong>Fusion :</strong> choisissez le produit à conserver. Le doublon est désactivé et son nom est conservé comme <em>nom alternatif</em> (alias) sur le produit conservé.</li>
+          <li><strong>Historique :</strong> les anciennes offres/commandes/factures ne sont pas modifiées (données snapshot). Les lignes d’historique du doublon sont rattachées au produit conservé.</li>
+          <li><strong>Conflit même permanence :</strong> si les deux produits apparaissent dans la même permanence, la fusion n’est possible que si la ligne en conflit du doublon peut être supprimée automatiquement (permanence clôturée : facturée/annulée/archivée, et aucun achat lié). Sinon, la fusion est refusée avec un message indiquant la permanence concernée.</li>
+          <li><strong>Pas de fusion automatique :</strong> la fusion est toujours une action manuelle, avec confirmation explicite.</li>
+          <li><strong>Alias / apprentissage (superadmin) :</strong> les alias produits et l’écran d’apprentissage des doublons servent à la traçabilité et à l’ajustement des règles de détection. Ils ne sont pas utilisés dans la recherche/commande habituelle.</li>
+        </ul>
       </section>
       <section id="permanences" class="mb-5">
         <h2>Permanences / offres</h2>
