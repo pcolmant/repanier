@@ -29,9 +29,12 @@ from repanier.const import (
     LUT_ALL_VAT_REVERSE,
     REPANIER_MONEY_ZERO,
     DECIMAL_ZERO,
+    DECIMAL_ONE,
     EMPTY_STRING,
+    LIMIT_ORDER_QTY_ITEM,
     LUT_VAT,
     OrderUnit,
+    RoundUpTo,
 )
 from repanier.middleware import get_request_params, get_query_filters, add_filter
 from repanier.models.lut import LUT_DepartmentForCustomer, LUT_ProductionMode
@@ -462,6 +465,7 @@ class ProductInvoicedPriceFilter(admin.SimpleListFilter):
 class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
     change_list_template = "admin/repanier/change_list_per_page_import_export.html"
     per_page_change_list_template = "admin/repanier/change_list_per_page_import_export.html"
+    change_form_template = "admin/repanier/product/change_form.html"
     form = ProductDataForm
     change_list_url = reverse_lazy("admin:repanier_product_changelist")
     resource_class = ProductResource
@@ -812,8 +816,133 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                 self.admin_site.admin_view(self.apply_last_price),
                 name="product-apply-last-price",
             ),
+            path(
+                "order-preview/",
+                self.admin_site.admin_view(self.order_preview),
+                name="product-order-preview",
+            ),
+            path(
+                "<int:product_id>/order-preview/",
+                self.admin_site.admin_view(self.order_preview),
+                name="product-order-preview-existing",
+            ),
         ]
         return custom_urls + urls
+
+    def _preview_decimal(self, request, name, default=DECIMAL_ZERO):
+        from decimal import Decimal, InvalidOperation
+        raw = request.POST.get(name)
+        if raw is None:
+            raw = request.POST.get(f"{name}_0")
+        if raw is None or raw == "":
+            return default
+        try:
+            return Decimal(str(raw).replace(",", ".").strip())
+        except (InvalidOperation, ValueError):
+            return default
+
+    def _preview_bool(self, request, name, default=False):
+        if name not in request.POST:
+            # unchecked checkbox is absent in POST; keep default when field not posted at all
+            return default
+        return request.POST.get(name) in ("on", "true", "1", "True")
+
+    def order_preview(self, request, product_id=None):
+        from django.http import HttpResponse, HttpResponseBadRequest
+        from django.template.loader import render_to_string
+
+        if request.method != "POST":
+            return HttpResponseBadRequest("POST required")
+
+        user = request.user
+        if not (user.is_order_manager or user.is_invoice_manager or user.is_repanier_staff):
+            return HttpResponse(status=403)
+
+        # Base on existing product when editing, else new.
+        if product_id:
+            product = Product.objects.filter(pk=product_id).first()
+            if product is None:
+                return HttpResponseBadRequest("Unknown product")
+        else:
+            product = Product()
+
+        # Apply posted values (best-effort)
+        order_unit = request.POST.get("order_unit")
+        if order_unit:
+            product.order_unit = order_unit
+        # checkboxes: absent means unchecked when the full form is posted
+        product.wrapped = request.POST.get("wrapped") in ("on", "true", "1", "True")
+        product.limit_order_quantity_to_stock = request.POST.get("limit_order_quantity_to_stock") in ("on", "true", "1", "True")
+
+        product.customer_minimum_order_quantity = self._preview_decimal(request, "customer_minimum_order_quantity", product.customer_minimum_order_quantity or DECIMAL_ZERO)
+        product.customer_increment_order_quantity = self._preview_decimal(request, "customer_increment_order_quantity", product.customer_increment_order_quantity or DECIMAL_ZERO)
+        product.customer_alert_order_quantity = self._preview_decimal(request, "customer_alert_order_quantity", getattr(product, "customer_alert_order_quantity", DECIMAL_ZERO) or DECIMAL_ZERO)
+        product.stock = self._preview_decimal(request, "stock", product.stock or DECIMAL_ZERO)
+        product.order_average_weight = self._preview_decimal(request, "order_average_weight", product.order_average_weight or DECIMAL_ONE)
+
+        producer_price = self._preview_decimal(request, "producer_unit_price", getattr(product.producer_unit_price, "amount", DECIMAL_ZERO) or DECIMAL_ZERO)
+        unit_deposit = self._preview_decimal(request, "unit_deposit", getattr(product.unit_deposit, "amount", DECIMAL_ZERO) or DECIMAL_ZERO)
+        # Use producer price + deposit as indicative unit amount for preview.
+        unit_price_amount = (producer_price + unit_deposit).quantize(RoundUpTo.TWO_DECIMALS)
+
+        warnings = []
+        q_min = product.customer_minimum_order_quantity or DECIMAL_ZERO
+        q_step = product.customer_increment_order_quantity or DECIMAL_ZERO
+        q_alert = getattr(product, "customer_alert_order_quantity", DECIMAL_ZERO) or (q_min * LIMIT_ORDER_QTY_ITEM)
+        if q_alert <= DECIMAL_ZERO:
+            q_alert = q_min * LIMIT_ORDER_QTY_ITEM
+
+        # Stock limit
+        stock_limited = False
+        if product.limit_order_quantity_to_stock and product.stock > DECIMAL_ZERO:
+            q_alert = min(q_alert, product.stock)
+            stock_limited = True
+        elif product.limit_order_quantity_to_stock and product.stock <= DECIMAL_ZERO:
+            q_alert = DECIMAL_ZERO
+            stock_limited = True
+
+        if q_min <= DECIMAL_ZERO:
+            warnings.append(_("Minimum order quantity should be greater than zero."))
+        if q_step <= DECIMAL_ZERO:
+            warnings.append(_("Order increment should be greater than zero."))
+        if q_min > DECIMAL_ZERO and q_step > DECIMAL_ZERO and q_step < q_min:
+            # not always wrong, but worth warning
+            warnings.append(_("Increment is smaller than minimum quantity."))
+        if q_min > q_alert:
+            warnings.append(_("Minimum quantity is greater than available quantity/stock: members will see \"Sold out\"."))
+
+        options = []
+        if q_min > DECIMAL_ZERO and q_step > DECIMAL_ZERO and q_min <= q_alert:
+            q_valid = q_min
+            counter = 0
+            while q_valid <= q_alert and counter <= LIMIT_ORDER_QTY_ITEM:
+                counter += 1
+                label = product.get_display(
+                    qty=q_valid,
+                    order_unit=product.order_unit,
+                    unit_price_amount=unit_price_amount,
+                )
+                options.append({"value": q_valid, "label": label})
+                if q_valid < q_step:
+                    q_valid = q_step
+                else:
+                    q_valid = q_valid + q_step
+
+        if product.order_unit in (OrderUnit.KG, OrderUnit.PC_KG) and not product.wrapped:
+            warnings.append(_("Not wrapped: member will be asked for the actual weight/amount at ordering."))
+
+        context = {
+            "options": options,
+            "warnings": warnings,
+            "q_min": q_min,
+            "q_step": q_step,
+            "q_alert": q_alert,
+            "stock_limited": stock_limited,
+            "unit_price_amount": unit_price_amount,
+            "order_unit": product.order_unit,
+        }
+        html = render_to_string("admin/repanier/product/order_preview.html", context, request=request)
+        return HttpResponse(html)
 
     def get_long_name_with_customer_price(self, product):
         return format_html(

@@ -1,0 +1,68 @@
+{% extends "admin/change_form.html" %}
+{% load i18n static %}
+
+{% block after_field_sets %}
+{{ block.super }}
+<div id="product-order-preview-panel" class="module aligned" style="margin-top:10px;">
+  <h2>{% translate "Member order preview" %}</h2>
+  <div id="product-order-preview"
+       data-preview-url="{% if original %}{% url 'admin:product-order-preview-existing' original.pk %}{% else %}{% url 'admin:product-order-preview' %}{% endif %}">
+    <p class="help">{% translate "Change product fields to refresh the preview." %}</p>
+  </div>
+</div>
+<script>
+(function () {
+  const preview = document.getElementById('product-order-preview');
+  if (!preview) return;
+  const form = preview.closest('form');
+  if (!form) return;
+  const url = preview.dataset.previewUrl;
+  let timer = null;
+  let inflight = null;
+
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  }
+
+  async function refresh() {
+    if (inflight) inflight.abort();
+    inflight = new AbortController();
+    const fd = new FormData(form);
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        body: fd,
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        signal: inflight.signal,
+        credentials: 'same-origin'
+      });
+      if (!resp.ok) return;
+      preview.innerHTML = await resp.text();
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        // keep silent; preview is non-blocking
+      }
+    }
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(refresh, 300);
+  }
+
+  form.addEventListener('change', schedule);
+  form.addEventListener('input', function (e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) schedule();
+  });
+
+  // Initial render
+  schedule();
+})();
+</script>
+{% endblock %}
