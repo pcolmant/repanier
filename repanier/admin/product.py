@@ -820,7 +820,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         return super().changelist_view(request, extra_context=extra_context)
 
     def find_duplicates(self, request):
-        from repanier.product_matching import find_duplicate_pairs, find_similar_products
+        from repanier.product_matching import find_duplicate_pairs, find_similar_products, _normalize_name
 
         producer_id = request.GET.get("producer")
         product_id = request.GET.get("product")
@@ -860,12 +860,19 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                 left_rank = (0, None) if left.last_offer_date is None else (1, -left.last_offer_date.toordinal())
                 right_rank = (0, None) if right.last_offer_date is None else (1, -right.last_offer_date.toordinal())
                 pair_left, pair_right = (left, right) if left_rank <= right_rank else (right, left)
+                same_name = _normalize_name(pair_left.long_name_v2) == _normalize_name(pair_right.long_name_v2)
+                same_conditioning = (
+                    getattr(pair_left, "order_unit", None) == getattr(pair_right, "order_unit", None)
+                    and getattr(pair_left, "order_average_weight", None) == getattr(pair_right, "order_average_weight", None)
+                )
                 pairs.append({
                     "left": pair_left,
                     "right": pair_right,
                     "score": c["score"],
                     "exact": c["exact"],
                     "same_department": c.get("same_department", False),
+                    "same_name": same_name,
+                    "same_conditioning": same_conditioning,
                 })
         else:
             pairs = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score)

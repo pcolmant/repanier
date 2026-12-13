@@ -7704,3 +7704,9 @@ msgstr "Duplikat (sicher)"
 
 msgid "Producer price"
 msgstr "Erzeugerpreis"
+
+msgid "same name, different conditioning"
+msgstr "gleicher Name, andere Gebindegröße"
+
+msgid "same conditioning"
+msgstr "gleiche Gebindegröße"

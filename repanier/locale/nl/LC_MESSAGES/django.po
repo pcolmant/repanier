@@ -7675,3 +7675,9 @@ msgstr "Duplicaat (zeker)"
 
 msgid "Producer price"
 msgstr "Producentenprijs"
+
+msgid "same name, different conditioning"
+msgstr "zelfde naam, andere verpakking/conditionering"
+
+msgid "same conditioning"
+msgstr "zelfde conditionering"

@@ -150,6 +150,10 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
                 if right_rank < left_rank:
                     left, right = right, left
                     left_date, right_date = right_date, left_date
+                same_conditioning_display = (
+                    getattr(left, "order_unit", None) == getattr(right, "order_unit", None)
+                    and getattr(left, "order_average_weight", None) == getattr(right, "order_average_weight", None)
+                )
                 pairs.append(
                     {
                         "left": left,
@@ -157,6 +161,8 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
                         "score": int(score),
                         "exact": exact,
                         "same_department": same_department,
+                        "same_name": exact_name,
+                        "same_conditioning": same_conditioning_display,
                     }
                 )
     pairs.sort(key=lambda p: (-int(p["exact"]), -int(p["same_department"]), -p["score"], p["left"].producer_id, p["left"].id))

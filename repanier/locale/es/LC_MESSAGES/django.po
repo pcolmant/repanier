@@ -7636,3 +7636,9 @@ msgstr "Duplicado (seguro)"
 
 msgid "Producer price"
 msgstr "Precio productor"
+
+msgid "same name, different conditioning"
+msgstr "mismo nombre, acondicionamiento diferente"
+
+msgid "same conditioning"
+msgstr "mismo acondicionamiento"
