@@ -13,12 +13,55 @@
 <script>
 (function () {
   const preview = document.getElementById('product-order-preview');
+  const panel = document.getElementById('product-order-preview-panel');
   if (!preview) return;
   const form = preview.closest('form');
   if (!form) return;
   const url = preview.dataset.previewUrl;
   let timer = null;
   let inflight = null;
+
+  // Place preview to the right of the "Prix et unité" fieldset when possible.
+  function placePanel() {
+    if (!panel) return;
+    const anchor = form.querySelector('#id_producer_unit_price_0, #id_producer_unit_price, #id_order_unit');
+    const fieldset = anchor ? anchor.closest('fieldset') : null;
+    if (!fieldset) return;
+    if (!fieldset.dataset.previewWrapped) {
+      const wrap = document.createElement('div');
+      wrap.style.display = 'flex';
+      wrap.style.gap = '16px';
+      wrap.style.alignItems = 'flex-start';
+      wrap.style.flexWrap = 'wrap';
+      const left = document.createElement('div');
+      left.style.flex = '1 1 420px';
+      left.style.minWidth = '320px';
+      const right = document.createElement('div');
+      right.style.flex = '0 1 420px';
+      right.style.minWidth = '320px';
+      // move form rows / content except legend into left
+      const children = Array.from(fieldset.children);
+      children.forEach(ch => {
+        if (ch.tagName === 'LEGEND' || ch.tagName === 'H2') return;
+        left.appendChild(ch);
+      });
+      wrap.appendChild(left);
+      wrap.appendChild(right);
+      fieldset.appendChild(wrap);
+      fieldset.dataset.previewWrapped = '1';
+      fieldset._previewRight = right;
+    }
+    panel.style.marginTop = '0';
+    panel.style.width = '100%';
+    panel.classList.remove('module', 'aligned');
+    const title = panel.querySelector('h2');
+    if (title) {
+      title.style.marginTop = '0';
+      title.style.paddingLeft = '0';
+    }
+    fieldset._previewRight.appendChild(panel);
+  }
+  placePanel();
 
   function getCookie(name) {
     const value = `; ${document.cookie}`;
