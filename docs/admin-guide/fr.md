@@ -194,6 +194,7 @@ Menu : **Gérer > Produits**. Le catalogue produit sert de base aux offres. Dans
 - **Prix et stock modifiables en liste :** dans la liste des produits, le prix producteur et le stock se modifient directement dans la ligne (enregistrement automatique à la modification). Pas de bouton « Enregistrer » global.
 - **Écart de prix facturé :** si le dernier prix facturé (permanence envoyée/facturée/archivée) diffère du prix catalogue, la liste affiche l’écart et un bouton **Appliquer** pour mettre à jour le catalogue. Cette action est explicite et ne modifie pas les offres ouvertes.
 - **Jamais vendu :** l’indication « Jamais vendu » apparaît quand le produit n’a pas encore été vendu dans une permanence envoyée/facturée/archivée.
+- **Aperçu « Vu par les membres » :** dans la fiche produit (bloc Prix et unité), un aperçu affiche le nom du produit et les choix de quantité vus par les membres. Il se met à jour automatiquement quand vous modifiez le nom, le prix, l’unité, le min/pas, le stock, etc. Pour une consigne, la TVA n’est pas applicable (masquée).
 - **Affichage de la liste :** un sélecteur permet de choisir le nombre de produits par page (25/50/100/200).
 - **Décimales :** les quantités autorisées s'adaptent au type de produit. Exemple : un produit au kg peut accepter 1,250 kg ; un produit à la pièce s'exprime en unités entières.
 - **Produit inactif :** désactivez un produit saisonnier plutôt que de le supprimer.

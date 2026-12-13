@@ -192,6 +192,7 @@ Menü: **Verwalten > Produkte**. Der Produktkatalog ist die Basis für Angebote.
 - **Preis und Bestand in Liste bearbeitbar:** In der Produktliste können Erzeugerpreis und Bestand direkt in der Zeile geändert werden (automatisch beim Ändern gespeichert). Kein globaler „Speichern“-Button.
 - **Abweichung zum abgerechneten Preis:** Wenn der zuletzt abgerechnete Preis (gesendete/abgerechnete/archivierte Permanenz) vom Katalogpreis abweicht, zeigt die Liste die Abweichung und eine Schaltfläche **Anwenden**, um den Katalog zu aktualisieren. Diese Aktion ist explizit und ändert offene Angebote nicht.
 - **Nie verkauft:** Die Angabe „Nie verkauft“ erscheint, wenn das Produkt in keiner gesendeten/abgerechneten/archivierten Permanenz verkauft wurde.
+- **Vorschau „Für Mitglieder sichtbar“:** im Produktformular (Block Preis und Einheit) zeigt eine Vorschau den Produktnamen und die Mengenauswahl, die Mitglieder sehen. Sie aktualisiert sich automatisch bei Änderungen von Name, Preis, Einheit, Min./Schritt, Bestand usw. Für Pfand fällt keine MwSt. an (ausgeblendet).
 - **Listenanzeige:** Ein Selektor ermöglicht die Anzahl der Produkte pro Seite zu wählen (25/50/100/200).
 - **Dezimalstellen:** Erlaubte Mengen passen sich dem Produkttyp an. Beispiel: Ein kg-Produkt kann 1,250 kg akzeptieren; ein Stückprodukt wird in ganzen Einheiten angegeben.
 - **Inaktives Produkt:** Deaktivieren Sie ein Saisonprodukt, statt es zu löschen.

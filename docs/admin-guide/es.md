@@ -194,6 +194,7 @@ Menú: **Gestionar > Productos**. El catálogo de productos es la base de las of
 - **Precio y stock editables en la lista:** en la lista de productos, el precio de productor y el stock se modifican directamente en la fila (guardado automático al cambiar). Sin botón global «Guardar».
 - **Diferencia de precio facturado:** si el último precio facturado (permanencia enviada/facturada/archivada) difiere del precio de catálogo, la lista muestra la diferencia y un botón **Aplicar** para actualizar el catálogo. Esta acción es explícita y no modifica las ofertas abiertas.
 - **Nunca vendido:** la indicación «Nunca vendido» aparece cuando el producto aún no se ha vendido en una permanencia enviada/facturada/archivada.
+- **Vista previa «Visto por los miembros»:** en la ficha del producto (bloque Precio y unidad), una vista previa muestra el nombre del producto y las opciones de cantidad que verán los miembros. Se actualiza automáticamente al cambiar nombre, precio, unidad, mín./paso, stock, etc. Para un envase/consigna, el IVA no es aplicable (oculto).
 - **Visualización de la lista:** un selector permite elegir el número de productos por página (25/50/100/200).
 - **Decimales:** las cantidades permitidas se adaptan al tipo de producto. Ejemplo: un producto por kg puede aceptar 1,250 kg; un producto por pieza se expresa en unidades enteras.
 - **Producto inactivo:** desactive un producto de temporada en lugar de eliminarlo.

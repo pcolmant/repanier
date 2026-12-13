@@ -192,6 +192,7 @@ Menu: **Gestione > Prodotti**. Il catalogo prodotti è la base delle offerte. In
 - **Prezzo e stock modificabili in elenco:** nell'elenco prodotti, il prezzo produttore e lo stock si modificano direttamente nella riga (salvataggio automatico alla modifica). Nessun pulsante globale «Salva».
 - **Differenza di prezzo fatturato:** se l'ultimo prezzo fatturato (permanenza inviata/fatturata/archiviata) è diverso dal prezzo di catalogo, l'elenco mostra la differenza e un pulsante **Applica** per aggiornare il catalogo. L'azione è esplicita e non modifica le offerte aperte.
 - **Mai venduto:** l'indicazione «Mai venduto» appare quando il prodotto non è ancora stato venduto in una permanenza inviata/fatturata/archiviata.
+- **Anteprima «Visto dai membri»:** nella scheda prodotto (blocco Prezzo e unità), un'anteprima mostra il nome del prodotto e le scelte di quantità viste dai membri. Si aggiorna automaticamente quando si modificano nome, prezzo, unità, min/passo, scorta, ecc. Per un deposito cauzionale, l'IVA non è applicabile (nascosta).
 - **Visualizzazione elenco:** un selettore permette di scegliere il numero di prodotti per pagina (25/50/100/200).
 - **Decimali:** le quantità consentite si adattano al tipo di prodotto. Esempio: un prodotto al kg può accettare 1,250 kg; un prodotto a pezzo si esprime in unità intere.
 - **Prodotto inattivo:** disattivate un prodotto stagionale invece di eliminarlo.
