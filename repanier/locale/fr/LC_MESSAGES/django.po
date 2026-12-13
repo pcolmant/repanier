@@ -7645,3 +7645,9 @@ msgstr "Trouver les doublons"
 
 msgid "No quantity available (sold out / invalid min-step)."
 msgstr "Aucune quantité disponible (épuisé / min-pas invalide)."
+
+msgid "Review duplicates"
+msgstr "Voir les doublons"
+
+msgid "Selected product"
+msgstr "Produit sélectionné"

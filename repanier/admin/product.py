@@ -819,15 +819,55 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         return super().changelist_view(request, extra_context=extra_context)
 
     def find_duplicates(self, request):
-        from repanier.product_matching import find_duplicate_pairs
+        from repanier.product_matching import find_duplicate_pairs, find_similar_products
 
         producer_id = request.GET.get("producer")
+        product_id = request.GET.get("product")
         try:
             min_score = int(request.GET.get("min_score", "85") or 85)
         except ValueError:
             min_score = 85
         min_score = max(0, min(100, min_score))
-        pairs = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score)
+
+        focus_product = None
+        pairs = []
+        if product_id:
+            focus_product = Product.objects.filter(pk=product_id).select_related(
+                "producer", "department_for_customer"
+            ).first()
+        if focus_product:
+            producer_id = str(focus_product.producer_id)
+            candidates = find_similar_products(
+                name=focus_product.long_name_v2,
+                producer_id=focus_product.producer_id,
+                department_id=focus_product.department_for_customer_id,
+                order_unit=focus_product.order_unit,
+                exclude_product_id=focus_product.pk,
+                limit=50,
+            )
+            for c in candidates:
+                if c["score"] < min_score and not c["exact"]:
+                    continue
+                left, right = focus_product, c["product"]
+                # ensure dates present for ordering
+                from django.db.models import Subquery, OuterRef
+                from repanier.models.offeritem import OfferItemReadOnly
+                for p in (left, right):
+                    if getattr(p, "last_offer_date", None) is None:
+                        p.last_offer_date = OfferItemReadOnly.objects.filter(product_id=p.pk, may_order=True).order_by("-permanence__permanence_date","-id").values_list("permanence__permanence_date", flat=True).first()
+                left_rank = (0, None) if left.last_offer_date is None else (1, -left.last_offer_date.toordinal())
+                right_rank = (0, None) if right.last_offer_date is None else (1, -right.last_offer_date.toordinal())
+                pair_left, pair_right = (left, right) if left_rank <= right_rank else (right, left)
+                pairs.append({
+                    "left": pair_left,
+                    "right": pair_right,
+                    "score": c["score"],
+                    "exact": c["exact"],
+                    "same_department": c.get("same_department", False),
+                })
+        else:
+            pairs = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score)
+
         producers = Producer.objects.filter(is_active=True).order_by("short_profile_name")
         selected_producer = producers.filter(pk=producer_id).first() if producer_id else None
         context = {
@@ -837,6 +877,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             "pairs": pairs,
             "producers": producers,
             "selected_producer": selected_producer,
+            "focus_product": focus_product,
             "min_score": min_score,
         }
         return render(request, "admin/repanier/product/find_duplicates.html", context)
@@ -1400,14 +1441,13 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         candidates = getattr(form, "duplicate_candidates", [])
         if not candidates:
             return
+        duplicates_url = reverse("admin:product-find-duplicates") + f"?product={product.pk}"
         links = []
         for candidate in candidates:
             duplicate = candidate["product"]
-            url = reverse("admin:repanier_product_change", args=[duplicate.pk])
             links.append(
                 format_html(
-                    '<a href="{}" target="_blank">{}</a> ({}%)',
-                    url,
+                    "{} ({}%)",
                     duplicate.get_long_name() or duplicate.reference or f"#{duplicate.pk}",
                     candidate["score"],
                 )
@@ -1415,8 +1455,10 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         self.message_user(
             request,
             format_html(
-                "{} {}",
+                '{} <a href="{}">{}</a> — {}',
                 _("Possible duplicate product(s) for this producer:"),
+                duplicates_url,
+                _("Review duplicates"),
                 format_html(", ".join(["{}"] * len(links)), *links),
             ),
             level=contrib_messages.WARNING,

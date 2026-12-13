@@ -7630,3 +7630,9 @@ msgstr "Duplicaten zoeken"
 
 msgid "No quantity available (sold out / invalid min-step)."
 msgstr "Geen hoeveelheid beschikbaar (uitverkocht / ongeldige min-stap)."
+
+msgid "Review duplicates"
+msgstr "Duplicaten bekijken"
+
+msgid "Selected product"
+msgstr "Geselecteerd product"

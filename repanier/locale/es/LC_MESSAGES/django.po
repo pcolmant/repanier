@@ -7591,3 +7591,9 @@ msgstr "Buscar duplicados"
 
 msgid "No quantity available (sold out / invalid min-step)."
 msgstr "No hay cantidad disponible (agotado / mín.-paso no válido)."
+
+msgid "Review duplicates"
+msgstr "Revisar duplicados"
+
+msgid "Selected product"
+msgstr "Producto seleccionado"

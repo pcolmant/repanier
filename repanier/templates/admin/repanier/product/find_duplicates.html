@@ -12,7 +12,14 @@
 
 {% block content %}
 <div id="content-main">
+  {% if focus_product %}
+    <p style="margin-bottom: 12px;">
+      <strong>{% translate "Selected product" %}:</strong>
+      <a href="{% url 'admin:repanier_product_change' focus_product.pk %}">{% if focus_product.reference %}{{ focus_product.reference }} - {% endif %}{% if focus_product.department_for_customer %}{{ focus_product.department_for_customer }} - {% endif %}{{ focus_product.get_long_name_with_producer_price }}</a>
+    </p>
+  {% endif %}
   <form method="get" style="margin-bottom: 16px;">
+    {% if focus_product %}<input type="hidden" name="product" value="{{ focus_product.pk }}">{% endif %}
     <label><strong>{% translate "Producer" %}:</strong>
       <select name="producer">
         <option value="">{% translate "All producers" %}</option>
