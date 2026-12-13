@@ -884,6 +884,9 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         order_unit = request.POST.get("order_unit")
         if order_unit:
             product.order_unit = order_unit
+        long_name = request.POST.get("long_name_v2")
+        if long_name is not None:
+            product.long_name_v2 = long_name
         # checkboxes: absent means unchecked when the full form is posted
         product.wrapped = request.POST.get("wrapped") in ("on", "true", "1", "True")
         product.limit_order_quantity_to_stock = request.POST.get("limit_order_quantity_to_stock") in ("on", "true", "1", "True")
@@ -898,6 +901,15 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         unit_deposit = self._preview_decimal(request, "unit_deposit", getattr(product.unit_deposit, "amount", DECIMAL_ZERO) or DECIMAL_ZERO)
         # Use producer price + deposit as indicative unit amount for preview.
         unit_price_amount = (producer_price + unit_deposit).quantize(RoundUpTo.TWO_DECIMALS)
+        # Best-effort update prices for name preview
+        try:
+            product.producer_unit_price = producer_price
+        except Exception:
+            pass
+        try:
+            product.unit_deposit = unit_deposit
+        except Exception:
+            pass
 
         warnings = []
         q_min = product.customer_minimum_order_quantity or DECIMAL_ZERO
@@ -945,6 +957,15 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         if product.order_unit in (OrderUnit.KG, OrderUnit.PC_KG) and not product.wrapped:
             warnings.append(_("Not wrapped: member will be asked for the actual weight/amount at ordering."))
 
+        long_name_display = ""
+        try:
+            if product.id is not None:
+                long_name_display = product.get_long_name_with_customer_price()
+            else:
+                long_name_display = product.get_long_name(customer_price=True)
+        except Exception:
+            long_name_display = product.long_name_v2 or ""
+
         context = {
             "options": options,
             "warnings": warnings,
@@ -954,6 +975,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             "stock_limited": stock_limited,
             "unit_price_amount": unit_price_amount,
             "order_unit": product.order_unit,
+            "long_name_display": long_name_display,
             "debug_values": "unit={} min_raw={} step_raw={} stock_raw={}".format(
                 request.POST.get("order_unit"),
                 request.POST.get("customer_minimum_order_quantity"),
