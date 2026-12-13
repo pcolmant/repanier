@@ -7789,3 +7789,15 @@ msgstr "No se puede fusionar: las líneas de oferta en conflicto del duplicado n
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
 msgstr "Productos fusionados. Conservado: {}. Duplicado desactivado: {}. Las líneas de oferta en conflicto del duplicado se eliminaron y el historial restante se vinculó."
+
+msgid "If the conflicting lines can be removed safely (closed permanence, no purchases), the merge will remove the duplicate line automatically. Otherwise the merge is refused."
+msgstr "Si las líneas en conflicto se pueden eliminar con seguridad (permanencia cerrada, sin compras), la fusión eliminará automáticamente la línea del duplicado. De lo contrario, se rechaza la fusión."
+
+msgid "Can be removed automatically"
+msgstr "Se puede eliminar automáticamente"
+
+msgid "Cannot be removed: purchases exist"
+msgstr "No se puede eliminar: hay compras"
+
+msgid "Cannot be removed: permanence not closed"
+msgstr "No se puede eliminar: permanencia no cerrada"

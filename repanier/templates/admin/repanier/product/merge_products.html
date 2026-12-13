@@ -21,75 +21,52 @@
   <div style="display:flex; gap:24px; flex-wrap:wrap; margin-bottom:16px;">
     <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
       <h2 style="margin-top:0;">{% translate "Product A" %}</h2>
-      <p><strong><a href="{% url 'admin:repanier_product_change' left.pk %}">{{ left }}</a></strong><br><span style="color:#666; font-size:11px;">ID: {{ left.pk|unlocalize }}</span></p>
+      <p><strong><a href="{% url 'admin:repanier_product_change' left.pk %}">{{ left }}</a></strong><br>
+      <span style="color:#666;">{% translate "Last offer" %}: {% if left_usage.last_offer_date %}{{ left_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}</span></p>
       <p>{% translate "Reference" %}: {{ left.reference|default:"-" }}<br>
          {% translate "Unit" %}: {{ left.get_order_unit_display }}<br>
          {% translate "Avg weight" %}: {{ left.order_average_weight }}<br>
          {% translate "Producer price" %}: {{ left.producer_unit_price }}<br>
-         {% translate "Active" %}: {% if left.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}<br>
-         {% translate "Last offer" %}: {% if left_usage.last_offer_date %}{{ left_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}<br>
-         {% translate "Offer/order history lines" %}: {{ left_usage.offer_items }}<br>
-         {% translate "Aliases" %}: {{ left_usage.aliases }}</p>
+         {% translate "Active" %}: {% if left.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</p>
     </div>
     <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
       <h2 style="margin-top:0;">{% translate "Product B" %}</h2>
-      <p><strong><a href="{% url 'admin:repanier_product_change' right.pk %}">{{ right }}</a></strong><br><span style="color:#666; font-size:11px;">ID: {{ right.pk|unlocalize }}</span></p>
+      <p><strong><a href="{% url 'admin:repanier_product_change' right.pk %}">{{ right }}</a></strong><br>
+      <span style="color:#666;">{% translate "Last offer" %}: {% if right_usage.last_offer_date %}{{ right_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}</span></p>
       <p>{% translate "Reference" %}: {{ right.reference|default:"-" }}<br>
          {% translate "Unit" %}: {{ right.get_order_unit_display }}<br>
          {% translate "Avg weight" %}: {{ right.order_average_weight }}<br>
          {% translate "Producer price" %}: {{ right.producer_unit_price }}<br>
-         {% translate "Active" %}: {% if right.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}<br>
-         {% translate "Last offer" %}: {% if right_usage.last_offer_date %}{{ right_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}<br>
-         {% translate "Offer/order history lines" %}: {{ right_usage.offer_items }}<br>
-         {% translate "Aliases" %}: {{ right_usage.aliases }}</p>
+         {% translate "Active" %}: {% if right.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</p>
     </div>
   </div>
 
   {% if conflict_rows %}
   <div style="margin-bottom:16px; padding:12px; border:1px solid #d9534f; background:#fff5f5;">
     <h2 style="margin-top:0; color:#a94442;">{% translate "Merge blocked: both products are used in the same permanence" %}</h2>
-    <p style="color:#666;">{% translate "Conflicting offer item lines (same permanence). One line must be removed/corrected before merge." %}</p>
+    <p style="color:#666;">{% translate "If the conflicting lines can be removed safely (closed permanence, no purchases), the merge will remove the duplicate line automatically. Otherwise the merge is refused." %}</p>
     <table style="width:100%; border-collapse:collapse;">
       <thead>
         <tr>
           <th>{% translate "Permanence" %}</th>
-          <th>{% translate "Offer item ID" %}</th>
           <th>{% translate "Product" %}</th>
-          <th>{% translate "Producer" %}</th>
           <th>{% translate "Qty invoiced" %}</th>
-          <th>{% translate "May order" %}</th>
-          <th>{% translate "Active" %}</th>
-          <th>{% translate "Action" %}</th>
+          <th>{% translate "Status" %}</th>
         </tr>
       </thead>
       <tbody>
         {% for oi in conflict_rows %}
         <tr class="{% cycle 'row1' 'row2' %}">
-          <td>{{ oi.permanence }} (ID {{ oi.permanence_id|unlocalize }})</td>
-          <td>{{ oi.id|unlocalize }}</td>
-          <td>{{ oi.product }} (ID {{ oi.product_id|unlocalize }})</td>
-          <td>{{ oi.producer }}</td>
+          <td>{{ oi.permanence }}</td>
+          <td>{{ oi.product }}</td>
           <td>{{ oi.quantity_invoiced }}</td>
-          <td>{{ oi.may_order }}</td>
-          <td>{{ oi.is_active }}</td>
           <td>
             {% if oi.can_delete_conflict %}
-              <form method="post" style="display:inline;">
-                {% csrf_token %}
-                <input type="hidden" name="left" value="{{ left.pk|unlocalize }}">
-                <input type="hidden" name="right" value="{{ right.pk|unlocalize }}">
-                <input type="hidden" name="offer_item_id" value="{{ oi.id|unlocalize }}">
-                {% if oi.product_id == left.pk %}
-                  <input type="hidden" name="canonical" value="{{ right.pk|unlocalize }}">
-                {% else %}
-                  <input type="hidden" name="canonical" value="{{ left.pk|unlocalize }}">
-                {% endif %}
-                <button type="submit" class="button" name="action" value="delete_conflict_offer_item">{% translate "Delete this line (this product will be the duplicate)" %}</button>
-              </form>
+              {% translate "Can be removed automatically" %}
             {% elif oi.has_purchases %}
-              <span style="color:#a94442;">{% translate "Has purchases" %}</span>
+              {% translate "Cannot be removed: purchases exist" %}
             {% elif not oi.permanence_is_closed %}
-              <span style="color:#a94442;">{% translate "Permanence not closed" %}</span>
+              {% translate "Cannot be removed: permanence not closed" %}
             {% endif %}
           </td>
         </tr>

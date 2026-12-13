@@ -7857,3 +7857,15 @@ msgstr "Zusammenführung nicht möglich: Konfliktierende Angebotszeilen des Dupl
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
 msgstr "Produkte zusammengeführt. Behalten: {}. Duplikat deaktiviert: {}. Konfliktierende Angebotszeilen des Duplikats wurden gelöscht und der verbleibende Verlauf wurde zugeordnet."
+
+msgid "If the conflicting lines can be removed safely (closed permanence, no purchases), the merge will remove the duplicate line automatically. Otherwise the merge is refused."
+msgstr "Wenn die konfliktierenden Zeilen sicher entfernt werden können (abgeschlossene Permanence, keine Käufe), entfernt die Zusammenführung die Duplikatzeile automatisch. Andernfalls wird die Zusammenführung abgelehnt."
+
+msgid "Can be removed automatically"
+msgstr "Kann automatisch entfernt werden"
+
+msgid "Cannot be removed: purchases exist"
+msgstr "Kann nicht entfernt werden: Käufe vorhanden"
+
+msgid "Cannot be removed: permanence not closed"
+msgstr "Kann nicht entfernt werden: Permanence nicht abgeschlossen"

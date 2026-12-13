@@ -7828,3 +7828,15 @@ msgstr "Kan niet samenvoegen: conflicterende aanbodregels van het duplicaat kunn
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
 msgstr "Producten samengevoegd. Behouden: {}. Duplicaat gedeactiveerd: {}. Conflicterende aanbodregels van het duplicaat zijn verwijderd en de resterende geschiedenis is gekoppeld."
+
+msgid "If the conflicting lines can be removed safely (closed permanence, no purchases), the merge will remove the duplicate line automatically. Otherwise the merge is refused."
+msgstr "Als de conflicterende regels veilig kunnen worden verwijderd (afgesloten permanence, geen aankopen), verwijdert de samenvoeging de duplicaatregel automatisch. Anders wordt de samenvoeging geweigerd."
+
+msgid "Can be removed automatically"
+msgstr "Kan automatisch worden verwijderd"
+
+msgid "Cannot be removed: purchases exist"
+msgstr "Kan niet worden verwijderd: er zijn aankopen"
+
+msgid "Cannot be removed: permanence not closed"
+msgstr "Kan niet worden verwijderd: permanence niet afgesloten"

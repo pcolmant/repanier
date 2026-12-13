@@ -7843,3 +7843,15 @@ msgstr "Fusion impossible : les lignes d'offre en conflit du doublon ne peuvent 
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
 msgstr "Produits fusionnés. Conservé : {}. Doublon désactivé : {}. Les lignes d'offre en conflit du doublon ont été supprimées et l'historique restant a été rattaché."
+
+msgid "If the conflicting lines can be removed safely (closed permanence, no purchases), the merge will remove the duplicate line automatically. Otherwise the merge is refused."
+msgstr "Si les lignes en conflit peuvent être supprimées sans risque (permanence clôturée, aucun achat), la fusion supprimera automatiquement la ligne du doublon. Sinon, la fusion est refusée."
+
+msgid "Can be removed automatically"
+msgstr "Peut être supprimée automatiquement"
+
+msgid "Cannot be removed: purchases exist"
+msgstr "Suppression impossible : des achats existent"
+
+msgid "Cannot be removed: permanence not closed"
+msgstr "Suppression impossible : permanence non clôturée"

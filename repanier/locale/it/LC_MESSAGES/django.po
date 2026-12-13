@@ -7791,3 +7791,15 @@ msgstr "Impossibile unire: le righe offerta in conflitto del duplicato non posso
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."
 msgstr "Prodotti uniti. Mantenuto: {}. Duplicato disattivato: {}. Le righe offerta in conflitto del duplicato sono state eliminate e lo storico rimanente è stato collegato."
+
+msgid "If the conflicting lines can be removed safely (closed permanence, no purchases), the merge will remove the duplicate line automatically. Otherwise the merge is refused."
+msgstr "Se le righe in conflitto possono essere rimosse in sicurezza (permanenza chiusa, nessun acquisto), l'unione rimuoverà automaticamente la riga del duplicato. Altrimenti l'unione viene rifiutata."
+
+msgid "Can be removed automatically"
+msgstr "Può essere rimossa automaticamente"
+
+msgid "Cannot be removed: purchases exist"
+msgstr "Impossibile rimuovere: ci sono acquisti"
+
+msgid "Cannot be removed: permanence not closed"
+msgstr "Impossibile rimuovere: permanenza non chiusa"
