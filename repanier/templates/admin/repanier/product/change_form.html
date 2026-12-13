@@ -3,11 +3,9 @@
 
 {% block after_field_sets %}
 {{ block.super }}
-<div id="product-order-preview-panel" class="module aligned" style="margin-top:10px;">
-  <h2>{% translate "Member order preview" %}</h2>
+<div id="product-order-preview-panel" style="margin-top:10px;">
   <div id="product-order-preview"
        data-preview-url="{% if original %}{% url 'admin:product-order-preview-existing' original.pk %}{% else %}{% url 'admin:product-order-preview' %}{% endif %}">
-    <p class="help">{% translate "Change product fields to refresh the preview." %}</p>
   </div>
 </div>
 <script>

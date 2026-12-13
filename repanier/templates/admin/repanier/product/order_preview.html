@@ -1,44 +1,16 @@
 {% load i18n %}
-<div class="module" style="padding:10px; border:1px solid #d9d9d9; border-radius:4px; background:#fafafa;">
-  <h3 style="margin:0 0 8px 0;">{% translate "Member order preview" %}</h3>
-  <div style="font-size:12px; color:#666; margin-bottom:8px;">
-    {% translate "Indicative preview based on current form values." %}
-  </div>
-
-  {% if warnings %}
-    <div style="margin-bottom:8px; padding:8px; background:#fff3cd; border:1px solid #ffeeba; border-radius:4px;">
-      <strong>{% translate "Warnings" %}</strong>
-      <ul style="margin:6px 0 0 18px;">
-        {% for w in warnings %}<li>{{ w }}</li>{% endfor %}
-      </ul>
-    </div>
+<div>
+  <div style="font-weight:700; margin-bottom:6px;">Choix vus par les membres</div>
+  <select class="form-control" style="max-width:360px; min-height: 180px;" size="8">
+    <option selected>---</option>
+    {% for opt in options %}
+      <option>{{ opt.label }}</option>
+    {% endfor %}
+    {% if options %}
+      <option>{% translate "Other qty" %}</option>
+    {% endif %}
+  </select>
+  {% if not options %}
+    <div style="margin-top:6px; color:#b94a48; font-size:12px;">{% translate "No quantity available (sold out / invalid min-step)." %}</div>
   {% endif %}
-
-  <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;">
-    <div style="min-width:260px;">
-      <div style="font-size:12px; color:#666; margin-bottom:4px;">{% translate "Dropdown seen by member" %}</div>
-      <select class="form-control" style="max-width:360px; min-height: 180px;" size="8">
-        <option selected>---</option>
-        {% for opt in options %}
-          <option>{{ opt.label }}</option>
-        {% endfor %}
-        {% if options %}
-          <option>{% translate "Other qty" %}</option>
-        {% endif %}
-      </select>
-      {% if not options %}
-        <div style="margin-top:6px; color:#b94a48; font-size:12px;">{% translate "No quantity available (sold out / invalid min-step)." %}</div>
-      {% endif %}
-    </div>
-
-    <div style="font-size:12px; color:#444;">
-      <div><strong>{% translate "Min" %}:</strong> {{ q_min }}</div>
-      <div><strong>{% translate "Step" %}:</strong> {{ q_step }}</div>
-      <div><strong>{% translate "Max / stock limit" %}:</strong> {{ q_alert }}{% if stock_limited %} ({% translate "stock limited" %}){% endif %}</div>
-      <div><strong>{% translate "Indicative unit price" %}:</strong> {{ unit_price_amount }}</div>
-      <div><strong>{% translate "Unit" %}:</strong> {{ order_unit }}</div>
-      <div><strong>{% translate "Options" %}:</strong> {{ options|length }}</div>
-      {% if debug_values %}<div style="color:#888;">{{ debug_values }}</div>{% endif %}
-    </div>
-  </div>
 </div>
