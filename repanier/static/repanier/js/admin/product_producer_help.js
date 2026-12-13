@@ -76,15 +76,7 @@
     var row = vat.closest(".form-row") || vat.closest(".field-vat_level") || vat.parentElement;
     var isDeposit = String(orderUnit.value) === "300";
     if (row) row.style.display = isDeposit ? "none" : "";
-    if (isDeposit) {
-      // VAT is not applicable on deposits; force "none" (VAT_100) when available.
-      for (var i = 0; i < vat.options.length; i++) {
-        if (String(vat.options[i].value) === "100") {
-          vat.value = "100";
-          break;
-        }
-      }
-    }
+
   }
 
   function init() {

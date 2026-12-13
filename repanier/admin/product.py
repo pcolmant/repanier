@@ -262,8 +262,7 @@ class ProductDataForm(forms.ModelForm):
                         abs_amount = abs(amount)
                         self.initial[field_name] = abs_amount
                         self.fields[field_name].initial = abs_amount
-            if "vat_level" in self.fields:
-                self.initial["vat_level"] = "100"
+            # VAT not applicable on deposits; backend forces it on save.
         quantity_decimal_rules = {
             OrderUnit.PC: {"customer_minimum_order_quantity": 0, "stock": 0},
             OrderUnit.PC_PRICE_KG: {"customer_minimum_order_quantity": 0, "stock": 0},
