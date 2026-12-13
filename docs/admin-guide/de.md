@@ -50,6 +50,15 @@ Die zuverlässigste Momentaufnahme entsteht zum **gleichen Stichtag**: nach der 
 
 > **Wichtig:** immer denselben Stichtag verwenden (nach Abrechnung, Bank erfasst). Nicht abgerechnete Einkäufe getrennt betrachten. Bei Abweichungen Bank, Mitgliedersalden und Produzentenzahlungen prüfen. Dieser Referenzwert zeigt auch den Spielraum der Gruppe für gemeinsame Ausgaben (Website, Raum, Unvorhergesehenes, Feste usw.) und beruht auf dem Vertrauen der Gruppe in den Schatzmeister und in Repanier (Entlastung).
 
+### Hinweise und Bestellungen
+
+Das Dashboard zeigt auch einen Abschnitt **Bestellungen**:
+
+| Indikator | Bedeutung | Zu prüfen |
+| --- | --- | --- |
+| **Preisabweichungen zur Prüfung** | Aktive Produkte, deren Katalogpreis vom zuletzt abgerechneten Preis abweicht. | Gefilterte Liste öffnen, Preis prüfen und **Anwenden** klicken, wenn der neue Preis der Katalogpreis werden soll. |
+| **Nie verkaufte Produkte** | Aktive Produkte, die in keiner gesendeten/abgerechneten/archivierten Permanenz verkauft wurden. | Prüfen, ob sie im Angebot bleiben, korrigiert oder deaktiviert werden sollen. |
+
 ## Konfiguration
 
 Menü: **Verwalten > Parameter... > Konfiguration**. Dies ist die zentrale Einstellung der Gruppe.

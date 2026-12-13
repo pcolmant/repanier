@@ -50,6 +50,15 @@ La photo la plus fiable se prend à une **même date de coupure** : après la fa
 
 > **Important :** utilisez toujours la même coupure (après facturation, banque encodée). Les achats non facturés restent à part. En cas d’écart, vérifiez banque, soldes membres et paiements producteurs. Ce repère indique aussi la marge du groupe (site web, local, imprévus, fêtes, etc.) et repose sur la confiance du groupe envers le trésorier et envers Repanier (décharge).
 
+### Alertes et commandes
+
+Le tableau de bord affiche aussi une section **Commandes** :
+
+| Indicateur | Ce qu’il signifie | À vérifier |
+| --- | --- | --- |
+| **Écarts de prix à valider** | Produits actifs dont le prix catalogue diffère du dernier prix facturé. | Ouvrir la liste filtrée, vérifier le prix puis cliquer sur **Appliquer** si le nouveau prix doit devenir le prix catalogue. |
+| **Produits jamais vendus** | Produits actifs jamais vendus dans une permanence envoyée/facturée/archivée. | Vérifier s’ils doivent rester à l’offre, être corrigés ou désactivés. |
+
 ## Configuration
 
 Menu : **Gérer > Paramètres... > Configuration**. C'est le centre de réglage du groupement.

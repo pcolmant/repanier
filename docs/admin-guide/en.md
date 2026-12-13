@@ -50,6 +50,15 @@ The most reliable snapshot is taken at the **same cut-off**: after invoicing, wh
 
 > **Important:** always use the same cut-off (after invoicing, bank recorded). Keep non-invoiced purchases separate. If there is a difference, check bank, member balances and producer payments. This reference also shows the group's margin for common expenses (website, venue, unexpected costs, events, etc.) and relies on the group's trust in the treasurer and in Repanier (discharge).
 
+### Alerts and orders
+
+The dashboard also shows an **Orders** section:
+
+| Indicator | What it means | What to check |
+| --- | --- | --- |
+| **Price differences to review** | Active products whose catalog price differs from the latest invoiced price. | Open the filtered list, review the price, then click **Apply** if the new price should become the catalog price. |
+| **Never sold products** | Active products never sold in a sent/invoiced/archived permanence. | Check whether they should stay in offer, be corrected, or be deactivated. |
+
 ## Configuration
 
 Menu: **Manage > Parameters... > Configuration**. This is the central setup for the group.

@@ -50,6 +50,15 @@ De meest betrouwbare momentopname neem je op hetzelfde **afsluitmoment**: na fac
 
 > **Belangrijk:** gebruik altijd hetzelfde afsluitmoment (na facturatie, bank ingevoerd). Houd niet-gefactureerde aankopen apart. Bij een verschil: controleer bank, ledensaldo's en producentenbetalingen. Dit referentiecijfer toont ook de marge van de groep voor gemeenschappelijke uitgaven (website, lokaal, onvoorziene kosten, evenementen, enz.) en steunt op het vertrouwen van de groep in de penningmeester en in Repanier (kwijting).
 
+### Meldingen en bestellingen
+
+Het dashboard toont ook een sectie **Bestellingen**:
+
+| Indicator | Betekenis | Te controleren |
+| --- | --- | --- |
+| **Prijsverschillen te valideren** | Actieve producten waarvan de catalogusprijs verschilt van de laatst gefactureerde prijs. | Open de gefilterde lijst, controleer de prijs en klik op **Toepassen** als de nieuwe prijs de catalogusprijs moet worden. |
+| **Nooit verkochte producten** | Actieve producten die nooit verkocht zijn in een verzonden/gefactureerde/gearchiveerde permanence. | Controleer of ze in het aanbod moeten blijven, gecorrigeerd of gedeactiveerd moeten worden. |
+
 ## Configuratie
 
 Menu: **Beheren > Parameters... > Configuratie**. Dit is de centrale instelling van de groep.

@@ -50,6 +50,15 @@ La foto más fiable se toma en la **misma fecha de corte**: después de la factu
 
 > **Importante:** use siempre la misma fecha de corte (después de facturar, banco registrado). Mantenga separadas las compras no facturadas. Si hay diferencia, compruebe banco, saldos de miembros y pagos a productores. Esta referencia también indica el margen del grupo para gastos comunes (sitio web, local, imprevistos, eventos, etc.) y se basa en la confianza del grupo en el tesorero y en Repanier (descargo).
 
+### Alertas y pedidos
+
+El panel también muestra una sección **Pedidos**:
+
+| Indicador | Qué significa | Qué comprobar |
+| --- | --- | --- |
+| **Diferencias de precio a validar** | Productos activos cuyo precio de catálogo difiere del último precio facturado. | Abrir la lista filtrada, comprobar el precio y hacer clic en **Aplicar** si el nuevo precio debe convertirse en el precio de catálogo. |
+| **Productos nunca vendidos** | Productos activos nunca vendidos en una permanencia enviada/facturada/archivada. | Comprobar si deben seguir en oferta, corregirse o desactivarse. |
+
 ## Configuración
 
 Menú: **Gestionar > Parámetros... > Configuración**. Es el centro de ajustes del grupo.

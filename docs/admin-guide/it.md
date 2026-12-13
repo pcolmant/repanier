@@ -50,6 +50,15 @@ L'istantanea più affidabile si fa alla **stessa data di chiusura**: dopo la fat
 
 > **Importante:** usare sempre la stessa data di chiusura (dopo fatturazione, banca registrata). Tenere separati gli acquisti non fatturati. In caso di differenza, verificare banca, saldi membri e pagamenti produttori. Questo riferimento indica anche il margine del gruppo per le spese comuni (sito web, locale, imprevisti, eventi, ecc.) e si basa sulla fiducia del gruppo nel tesoriere e in Repanier (discarico).
 
+### Avvisi e ordini
+
+La dashboard mostra anche una sezione **Ordini**:
+
+| Indicatore | Significato | Da verificare |
+| --- | --- | --- |
+| **Differenze di prezzo da convalidare** | Prodotti attivi il cui prezzo di catalogo differisce dall'ultimo prezzo fatturato. | Aprire l'elenco filtrato, verificare il prezzo e fare clic su **Applica** se il nuovo prezzo deve diventare il prezzo di catalogo. |
+| **Prodotti mai venduti** | Prodotti attivi mai venduti in una permanenza inviata/fatturata/archiviata. | Verificare se devono restare nell'offerta, essere corretti o disattivati. |
+
 ## Configurazione
 
 Menu: **Gestione > Parametri... > Configurazione**. È l'impostazione centrale del gruppo.
