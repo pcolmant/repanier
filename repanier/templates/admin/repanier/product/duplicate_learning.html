@@ -1,0 +1,127 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {% translate "Product duplicate learning" %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p style="max-width:900px; color:#555;">
+    {% translate "Label these pairs to refine duplicate detection rules. No data is saved automatically; copy the generated JSON and share it." %}
+  </p>
+
+  <form method="get" style="margin-bottom: 16px; display:flex; gap:12px; align-items:end; flex-wrap:wrap;">
+    <label><strong>{% translate "Producer" %}:</strong><br>
+      <select name="producer">
+        <option value="">{% translate "All producers" %}</option>
+        {% for p in producers %}
+          <option value="{{ p.pk }}"{% if selected_producer and p.pk == selected_producer.pk %} selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label><strong>{% translate "Minimum score" %}:</strong><br>
+      <input type="number" name="min_score" value="{{ min_score }}" min="0" max="100" style="width: 70px;">
+    </label>
+    <label><strong>{% translate "Limit" %}:</strong><br>
+      <input type="number" name="limit" value="{{ limit }}" min="1" max="200" style="width: 70px;">
+    </label>
+    <button type="submit" class="button">{% translate "Filter" %}</button>
+  </form>
+
+  <p><strong>{% blocktranslate count counter=pairs|length %}{{ counter }} pair.{% plural %}{{ counter }} pairs.{% endblocktranslate %}</strong></p>
+
+  <table id="result_list" style="width:100%; border-collapse: collapse;">
+    <thead>
+      <tr>
+        <th>{% translate "Score" %}</th>
+        <th>{% translate "Product A" %}</th>
+        <th>{% translate "Product B" %}</th>
+        <th>{% translate "Decision" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pair in pairs %}
+      <tr class="{% cycle 'row1' 'row2' %}" data-pair>
+        <td style="vertical-align:top;">
+          <strong>{{ pair.score }}%</strong>
+          {% if pair.exact %}<div style="color:#b94a48;">{% translate "exact" %}</div>{% endif %}
+          {% if pair.same_department %}<div style="color:#666; font-size:11px;">{% translate "same department" %}</div>{% endif %}
+        </td>
+        <td style="vertical-align:top;">
+          <a href="{% url 'admin:repanier_product_change' pair.left.pk %}" target="_blank">
+            {% if pair.left.reference %}{{ pair.left.reference }} - {% endif %}{% if pair.left.department_for_customer %}{{ pair.left.department_for_customer }} - {% endif %}{{ pair.left.get_long_name_with_producer_price }}
+          </a>
+          <div style="color:#666; font-size:11px;">{% translate "Unit" %}: {{ pair.left.get_order_unit_display }} | {% translate "Avg weight" %}: {{ pair.left.order_average_weight }} | {% if pair.left.last_offer_date %}{% translate "Last offer" %}: {{ pair.left.last_offer_date|date:"d/m/Y" }}{% else %}{% translate "Last offer" %}: -{% endif %}</div>
+          <input type="hidden" data-left value="{{ pair.left.pk }}">
+          <input type="hidden" data-left-name value="{{ pair.left.long_name_v2|escape }}">
+        </td>
+        <td style="vertical-align:top;">
+          <a href="{% url 'admin:repanier_product_change' pair.right.pk %}" target="_blank">
+            {% if pair.right.reference %}{{ pair.right.reference }} - {% endif %}{% if pair.right.department_for_customer %}{{ pair.right.department_for_customer }} - {% endif %}{{ pair.right.get_long_name_with_producer_price }}
+          </a>
+          <div style="color:#666; font-size:11px;">{% translate "Unit" %}: {{ pair.right.get_order_unit_display }} | {% translate "Avg weight" %}: {{ pair.right.order_average_weight }} | {% if pair.right.last_offer_date %}{% translate "Last offer" %}: {{ pair.right.last_offer_date|date:"d/m/Y" }}{% else %}{% translate "Last offer" %}: -{% endif %}</div>
+          <input type="hidden" data-right value="{{ pair.right.pk }}">
+          <input type="hidden" data-right-name value="{{ pair.right.long_name_v2|escape }}">
+        </td>
+        <td style="vertical-align:top; min-width:220px;">
+          <label><input type="radio" name="decision-{{ forloop.counter }}" value="duplicate"> {% translate "Duplicate" %}</label><br>
+          <label><input type="radio" name="decision-{{ forloop.counter }}" value="review"> {% translate "To review" %}</label><br>
+          <label><input type="radio" name="decision-{{ forloop.counter }}" value="not_duplicate"> {% translate "Not a duplicate" %}</label>
+          <input type="hidden" data-score value="{{ pair.score }}">
+          <input type="hidden" data-exact value="{{ pair.exact|yesno:'true,false' }}">
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">{% translate "No potential duplicates found." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top:16px;">
+    <button type="button" class="button" id="build-learning-json">{% translate "Generate decisions JSON" %}</button>
+  </div>
+  <div style="margin-top:10px;">
+    <label><strong>{% translate "Decisions (copy/paste)" %}</strong></label><br>
+    <textarea id="learning-json" rows="10" style="width:100%; max-width:1100px; font-family:monospace;"></textarea>
+  </div>
+</div>
+
+<script>
+(function() {
+  const btn = document.getElementById('build-learning-json');
+  const out = document.getElementById('learning-json');
+  if (!btn || !out) return;
+  btn.addEventListener('click', function() {
+    const rows = document.querySelectorAll('[data-pair]');
+    const decisions = [];
+    rows.forEach(function(row) {
+      const left = row.querySelector('[data-left]');
+      const right = row.querySelector('[data-right]');
+      const leftName = row.querySelector('[data-left-name]');
+      const rightName = row.querySelector('[data-right-name]');
+      const score = row.querySelector('[data-score]');
+      const exact = row.querySelector('[data-exact]');
+      const checked = row.querySelector('input[type="radio"]:checked');
+      decisions.push({
+        left_product_id: left ? left.value : null,
+        left_name: leftName ? leftName.value : null,
+        right_product_id: right ? right.value : null,
+        right_name: rightName ? rightName.value : null,
+        score: score ? Number(score.value) : null,
+        exact: exact ? exact.value === 'true' : null,
+        decision: checked ? checked.value : null
+      });
+    });
+    out.value = JSON.stringify({decisions: decisions}, null, 2);
+    out.focus();
+    out.select();
+  });
+})();
+</script>
+{% endblock %}

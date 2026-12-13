@@ -205,6 +205,14 @@ class RepanierToolbar(BasicToolbar):
         )
         position += 1
 
+        if self.request.user.is_superuser or getattr(self.request.user, "is_repanier_admin", False):
+            repanier_menu.add_sideframe_item(
+                _("Product duplicate learning"),
+                url=reverse("admin:product-duplicate-learning"),
+                position=position,
+            )
+            position += 1
+
         repanier_menu.add_break("custom-break", position=position)
         position += 1
 

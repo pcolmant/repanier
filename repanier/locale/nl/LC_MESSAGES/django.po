@@ -7636,3 +7636,36 @@ msgstr "Duplicaten bekijken"
 
 msgid "Selected product"
 msgstr "Geselecteerd product"
+
+msgid "Product duplicate learning"
+msgstr "Leerscherm productduplicaten"
+
+msgid "Label these pairs to refine duplicate detection rules. No data is saved automatically; copy the generated JSON and share it."
+msgstr "Label deze paren om de detectieregels te verfijnen. Er wordt niets automatisch opgeslagen; kopieer de gegenereerde JSON en deel die."
+
+msgid "Limit"
+msgstr "Limiet"
+
+msgid "Product A"
+msgstr "Product A"
+
+msgid "Product B"
+msgstr "Product B"
+
+msgid "Decision"
+msgstr "Beslissing"
+
+msgid "To review"
+msgstr "Te controleren"
+
+msgid "Not a duplicate"
+msgstr "Geen duplicaat"
+
+msgid "Generate decisions JSON"
+msgstr "Beslissingen-JSON genereren"
+
+msgid "Decisions (copy/paste)"
+msgstr "Beslissingen (kopiëren/plakken)"
+
+msgid "Avg weight"
+msgstr "Gem. gewicht"

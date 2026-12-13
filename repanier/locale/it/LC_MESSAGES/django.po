@@ -7599,3 +7599,36 @@ msgstr "Controlla duplicati"
 
 msgid "Selected product"
 msgstr "Prodotto selezionato"
+
+msgid "Product duplicate learning"
+msgstr "Apprendimento duplicati prodotti"
+
+msgid "Label these pairs to refine duplicate detection rules. No data is saved automatically; copy the generated JSON and share it."
+msgstr "Etichetta queste coppie per affinare le regole di rilevamento. Nulla viene salvato automaticamente; copia il JSON generato e condividilo."
+
+msgid "Limit"
+msgstr "Limite"
+
+msgid "Product A"
+msgstr "Prodotto A"
+
+msgid "Product B"
+msgstr "Prodotto B"
+
+msgid "Decision"
+msgstr "Decisione"
+
+msgid "To review"
+msgstr "Da verificare"
+
+msgid "Not a duplicate"
+msgstr "Non è un duplicato"
+
+msgid "Generate decisions JSON"
+msgstr "Genera JSON delle decisioni"
+
+msgid "Decisions (copy/paste)"
+msgstr "Decisioni (copia/incolla)"
+
+msgid "Avg weight"
+msgstr "Peso medio"

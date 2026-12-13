@@ -7651,3 +7651,36 @@ msgstr "Voir les doublons"
 
 msgid "Selected product"
 msgstr "Produit sélectionné"
+
+msgid "Product duplicate learning"
+msgstr "Apprentissage doublons produits"
+
+msgid "Label these pairs to refine duplicate detection rules. No data is saved automatically; copy the generated JSON and share it."
+msgstr "Étiquetez ces paires pour affiner les règles de détection. Rien n’est enregistré automatiquement ; copiez le JSON généré et partagez-le."
+
+msgid "Limit"
+msgstr "Limite"
+
+msgid "Product A"
+msgstr "Produit A"
+
+msgid "Product B"
+msgstr "Produit B"
+
+msgid "Decision"
+msgstr "Décision"
+
+msgid "To review"
+msgstr "À vérifier"
+
+msgid "Not a duplicate"
+msgstr "Pas un doublon"
+
+msgid "Generate decisions JSON"
+msgstr "Générer le JSON des décisions"
+
+msgid "Decisions (copy/paste)"
+msgstr "Décisions (copier/coller)"
+
+msgid "Avg weight"
+msgstr "Poids moyen"

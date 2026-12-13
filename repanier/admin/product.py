@@ -884,9 +884,47 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         }
         return render(request, "admin/repanier/product/find_duplicates.html", context)
 
+    def duplicate_learning(self, request):
+        from django.core.exceptions import PermissionDenied
+        from repanier.product_matching import find_duplicate_pairs
+
+        if not (request.user.is_superuser or getattr(request.user, "is_repanier_admin", False)):
+            raise PermissionDenied
+
+        producer_id = request.GET.get("producer")
+        try:
+            min_score = int(request.GET.get("min_score", "75") or 75)
+        except ValueError:
+            min_score = 75
+        min_score = max(0, min(100, min_score))
+        try:
+            limit = int(request.GET.get("limit", "50") or 50)
+        except ValueError:
+            limit = 50
+        limit = max(1, min(200, limit))
+        pairs = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score, limit=limit)
+        producers = Producer.objects.filter(is_active=True).order_by("short_profile_name")
+        selected_producer = producers.filter(pk=producer_id).first() if producer_id else None
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Product duplicate learning"),
+            "opts": self.model._meta,
+            "pairs": pairs,
+            "producers": producers,
+            "selected_producer": selected_producer,
+            "min_score": min_score,
+            "limit": limit,
+        }
+        return render(request, "admin/repanier/product/duplicate_learning.html", context)
+
     def get_urls(self):
         urls = super().get_urls()
         custom_urls = [
+            path(
+                "duplicate-learning/",
+                self.admin_site.admin_view(self.duplicate_learning),
+                name="product-duplicate-learning",
+            ),
             path(
                 "find-duplicates/",
                 self.admin_site.admin_view(self.find_duplicates),
