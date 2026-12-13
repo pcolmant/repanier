@@ -13,6 +13,13 @@ def _normalize_name(value):
     value = "".join(ch for ch in value if not unicodedata.combining(ch))
     value = value.replace("œ", "oe").replace("æ", "ae")
     value = re.sub(r"[^a-z0-9]+", " ", value)
+    value = re.sub(r"\s+", " ", value).strip()
+    # normalize common unit spellings (70gr / 70 gr / 70 g => 70 g)
+    value = re.sub(r"(\d+)\s*(grammes|gramme|grs|gr|g)\b", r"\1 g", value)
+    value = re.sub(r"(\d+)\s*(kilogrammes|kilogramme|kgs|kg)\b", r"\1 kg", value)
+    value = re.sub(r"(\d+)\s*(millilitres|millilitre|ml)\b", r"\1 ml", value)
+    value = re.sub(r"(\d+)\s*(centilitres|centilitre|cl)\b", r"\1 cl", value)
+    value = re.sub(r"(\d+)\s*(litres|litre|lt|l)\b", r"\1 l", value)
     return re.sub(r"\s+", " ", value).strip()
 
 
