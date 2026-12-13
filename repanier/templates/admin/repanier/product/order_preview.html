@@ -38,6 +38,7 @@
       <div><strong>{% translate "Indicative unit price" %}:</strong> {{ unit_price_amount }}</div>
       <div><strong>{% translate "Unit" %}:</strong> {{ order_unit }}</div>
       <div><strong>{% translate "Options" %}:</strong> {{ options|length }}</div>
+      {% if debug_values %}<div style="color:#888;">{{ debug_values }}</div>{% endif %}
     </div>
   </div>
 </div>

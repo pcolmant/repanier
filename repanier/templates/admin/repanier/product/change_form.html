@@ -42,11 +42,15 @@
         signal: inflight.signal,
         credentials: 'same-origin'
       });
-      if (!resp.ok) return;
-      preview.innerHTML = await resp.text();
+      const text = await resp.text();
+      if (!resp.ok) {
+        preview.innerHTML = '<div class="help" style="color:#b94a48;">Preview error (' + resp.status + ')</div>';
+        return;
+      }
+      preview.innerHTML = text;
     } catch (e) {
       if (e.name !== 'AbortError') {
-        // keep silent; preview is non-blocking
+        preview.innerHTML = '<div class="help" style="color:#b94a48;">Preview error</div>';
       }
     }
   }

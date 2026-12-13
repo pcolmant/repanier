@@ -866,6 +866,17 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         else:
             product = Product()
 
+        try:
+            return self._order_preview_response(request, product)
+        except Exception as e:
+            return HttpResponse(
+                '<div class="help" style="color:#b94a48;">Preview error: {}</div>'.format(e)
+            )
+
+    def _order_preview_response(self, request, product):
+        from django.http import HttpResponse
+        from django.template.loader import render_to_string
+
         # Apply posted values (best-effort)
         order_unit = request.POST.get("order_unit")
         if order_unit:
@@ -940,6 +951,12 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             "stock_limited": stock_limited,
             "unit_price_amount": unit_price_amount,
             "order_unit": product.order_unit,
+            "debug_values": "unit={} min_raw={} step_raw={} stock_raw={}".format(
+                request.POST.get("order_unit"),
+                request.POST.get("customer_minimum_order_quantity"),
+                request.POST.get("customer_increment_order_quantity"),
+                request.POST.get("stock"),
+            ) if not options else "",
         }
         html = render_to_string("admin/repanier/product/order_preview.html", context, request=request)
         return HttpResponse(html)
