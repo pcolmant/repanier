@@ -67,6 +67,14 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
                 else:
                     score = max(0, score - 5)
             if exact or score >= min_score:
+                left_date = getattr(left, "last_offer_date", None)
+                right_date = getattr(right, "last_offer_date", None)
+                # Most recent on the left; no date means most recent.
+                left_rank = (0, None) if left_date is None else (1, -left_date.toordinal())
+                right_rank = (0, None) if right_date is None else (1, -right_date.toordinal())
+                if right_rank < left_rank:
+                    left, right = right, left
+                    left_date, right_date = right_date, left_date
                 pairs.append(
                     {
                         "left": left,
