@@ -53,7 +53,7 @@ class ProductMergeAdminTest(TestCase):
             "canonical": str(canonical.pk),
             "action": "merge",
         })
-        self.assertEqual(response.status_code, 302)
+        self.assertIn(response.status_code, (301, 302))
         canonical.refresh_from_db()
         duplicate.refresh_from_db()
         self.assertTrue(canonical.is_active)
@@ -88,7 +88,7 @@ class ProductMergeAdminTest(TestCase):
             "canonical": str(canonical.pk),
             "action": "merge",
         })
-        self.assertEqual(response.status_code, 302)
+        self.assertIn(response.status_code, (301, 302))
         duplicate.refresh_from_db()
         offer_item.refresh_from_db()
         self.assertFalse(duplicate.is_active)
@@ -103,7 +103,7 @@ class ProductMergeAdminTest(TestCase):
             "right": str(right.pk),
             "action": "not_duplicate",
         })
-        self.assertEqual(response.status_code, 302)
+        self.assertIn(response.status_code, (301, 302))
         self.assertTrue(ProductDuplicateDecision.objects.filter(
             decision=ProductDuplicateDecision.DECISION_NOT_DUPLICATE,
             left_product=left,

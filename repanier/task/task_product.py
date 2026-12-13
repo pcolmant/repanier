@@ -26,7 +26,8 @@ def admin_duplicate(product, producer):
     )
     old_product_production_mode = product.production_mode.all()
     product.id = None
-    product.reference = None
+    # Keep reference user-managed (do not auto-generate a UUID here).
+    product.reference = EMPTY_STRING
     # technical_uuid is UNIQUE/NOT NULL on production databases
     # (migrate_product_reference): never reuse the original product's uuid.
     product.technical_uuid = uuid.uuid4()
