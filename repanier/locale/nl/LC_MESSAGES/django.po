@@ -7759,3 +7759,6 @@ msgstr "Alleen catalogus: het duplicaat wordt gedeactiveerd. De naam wordt bewaa
 
 msgid "The duplicate product will be deactivated and its name saved as an alternative name. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
 msgstr "Het dubbele product wordt gedeactiveerd en de naam wordt bewaard als alternatieve naam. Bestel-/factuurgeschiedenis wordt niet herschreven. Samenvoegen wordt geblokkeerd als het duplicaat al aanbod-/bestelgeschiedenis heeft."
+
+msgid "Product aliases"
+msgstr "Productaliassen"

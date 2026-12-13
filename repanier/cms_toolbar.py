@@ -212,6 +212,12 @@ class RepanierToolbar(BasicToolbar):
                 position=position,
             )
             position += 1
+            repanier_menu.add_sideframe_item(
+                _("Product aliases"),
+                url=reverse("admin:repanier_productalias_changelist"),
+                position=position,
+            )
+            position += 1
 
         repanier_menu.add_break("custom-break", position=position)
         position += 1

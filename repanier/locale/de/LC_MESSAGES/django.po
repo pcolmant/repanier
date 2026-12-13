@@ -7788,3 +7788,6 @@ msgstr "Nur Katalog: Das Duplikat wird deaktiviert. Sein Name wird als alternati
 
 msgid "The duplicate product will be deactivated and its name saved as an alternative name. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
 msgstr "Das doppelte Produkt wird deaktiviert und sein Name als alternativer Name gespeichert. Bestell-/Rechnungsverlauf wird nicht umgeschrieben. Die Zusammenführung wird blockiert, wenn das Duplikat bereits Angebots-/Bestellverlaufszeilen hat."
+
+msgid "Product aliases"
+msgstr "Produkt-Aliasse"

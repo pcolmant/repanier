@@ -7774,3 +7774,6 @@ msgstr "Catalogue uniquement : le doublon est désactivé. Son nom est conservé
 
 msgid "The duplicate product will be deactivated and its name saved as an alternative name. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
 msgstr "Le produit doublon sera désactivé et son nom sera conservé comme nom alternatif. L’historique commandes/factures n’est pas réécrit. La fusion est bloquée si le doublon a déjà des lignes d’historique d’offre/commande."
+
+msgid "Product aliases"
+msgstr "Alias de produits"
