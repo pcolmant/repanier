@@ -5,7 +5,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 
 from repanier.picture.views import ajax_picture
-from repanier.rest.version import version_rest
+
 from repanier.tools import get_repanier_template_name
 from repanier.views.btn_confirm_order_ajax import btn_confirm_order_ajax
 from repanier.views.customer_history_class import CustomerHistoryView
@@ -321,7 +321,6 @@ urlpatterns = [
     #     product_rest,
     #     name="product_rest",
     # ),
-    path("rest/version/", version_rest, name="version_rest"),
     path(
         "dowload-customer-invoice/<int:customer_invoice_id>/",
         download_customer_invoice,

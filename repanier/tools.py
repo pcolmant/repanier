@@ -640,21 +640,6 @@ def reorder_offer_items(permanence_id):
             i += 1
 
 
-def web_services_activated(reference_site=None):
-    activated = False
-    version = None
-    if reference_site:
-        try:
-            url = urljoin(reference_site, reverse("repanier:version_rest"))
-            web_services = urlopen(url, timeout=0.5)
-            rest_as_json = json.load(reader(web_services))
-            if rest_as_json["version"] == "1":
-                activated = True
-                version = 1
-        except:
-            pass
-    return activated, "Repanier", version
-
 
 def get_html_basket_message(customer, permanence, status, customer_invoice):
     from repanier.accounting_policy import AccountingPolicy

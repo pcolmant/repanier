@@ -23,7 +23,6 @@ from repanier.const import (
 )
 from repanier.middleware import get_query_filters
 from repanier.models.producer import Producer
-from repanier.tools import web_services_activated
 from repanier.accounting_policy import AccountingPolicy
 from repanier.xlsx.widget import (
     IdWidget,
@@ -66,7 +65,6 @@ class ProducerResource(resources.ModelResource):
         widget=DecimalBooleanWidget(),
         readonly=False,
     )
-    reference_site = fields.Field(attribute="reference_site", readonly=True)
 
     def before_save_instance(self, instance, row, **kwargs):
         """
@@ -100,7 +98,6 @@ class ProducerResource(resources.ModelResource):
             "sort_products_by_reference",
             "producer_price_are_wo_vat",
             "price_list_multiplier",
-            "reference_site",
             "bank_account",
         )
         export_order = fields
@@ -141,11 +138,6 @@ def create__producer_action(year):
 
 
 class ProducerDataForm(forms.ModelForm):
-    reference_site = forms.URLField(
-        label=_("Reference site"),
-        widget=forms.URLInput(attrs={"style": "width: 70%;"}),
-        required=False,
-    )
 
     def clean_price_list_multiplier(self):
         price_list_multiplier = self.cleaned_data["price_list_multiplier"]
@@ -162,13 +154,6 @@ class ProducerDataForm(forms.ModelForm):
         if any(self.errors):
             # Don't bother validating the formset unless each form is valid on its own
             return
-        reference_site = self.cleaned_data.get("reference_site", EMPTY_STRING)
-        for allowed_host in settings.ALLOWED_HOSTS:
-            if reference_site.endswith(allowed_host):
-                self.add_error(
-                    "reference_site", _("The reference site may not be your site.")
-                )
-                break
 
         short_profile_name = self.cleaned_data["short_profile_name"]
         qs = Producer.objects.filter(short_profile_name=short_profile_name)
@@ -346,88 +331,78 @@ class ProducerAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         return super().changelist_view(request, extra_context=extra_context)
 
     def get_fieldsets(self, request, producer=None):
-        fields_basic = [
+        if producer is not None and producer.represent_this_buyinggroup:
+            return (
+                (
+                    None,
+                    {
+                        "fields": [
+                            "short_profile_name",
+                            "long_profile_name",
+                            "email",
+                            "phone1",
+                            "language",
+                            "address",
+                            "city",
+                            "memo",
+                            "get_admin_balance",
+                            "get_admin_date_balance",
+                        ]
+                    },
+                ),
+            )
+
+        fields_identity = [
             "short_profile_name",
             "long_profile_name",
-            "email",
-            "email2",
-            "email3",
-            "phone1",
-            "phone2",
+            ("phone1", "phone2"),
+            ("email", "email2", "email3"),
+            "language",
+            "address",
+            "city",
             "fax",
         ]
         if producer is not None:
-            fields_basic += [
-                "language",
-                "address",
-                "city",
-                "picture",
-                "memo",
-                "producer_price_are_wo_vat",
-                "sort_products_by_reference",
-                "checking_stock",
-                "minimum_order_value",
-                "price_list_multiplier",
-                "get_admin_balance",
-                "get_admin_date_balance",
-            ]
-        else:
-            # Do not accept the picture because there is no producer.id for the "upload_to"
-            fields_basic += [
-                "language",
-                "address",
-                "city",
-                "memo",
-                "producer_price_are_wo_vat",
-                "sort_products_by_reference",
-                "checking_stock",
-                "minimum_order_value",
-                "price_list_multiplier",
-            ]
+            fields_identity.append("picture")
+
+        fields_options = [
+            "producer_price_are_wo_vat",
+            "price_list_multiplier",
+            "sort_products_by_reference",
+            "checking_stock",
+            "minimum_order_value",
+        ]
         if AccountingPolicy.use_invoice_by_basket():
-            if producer is not None:
-                fields_basic.insert(fields_basic.index("sort_products_by_reference"), "invoice_by_basket")
-            else:
-                fields_basic.insert(fields_basic.index("sort_products_by_reference"), "invoice_by_basket")
-        if producer is not None and producer.represent_this_buyinggroup:
-            fields_advanced = ["represent_this_buyinggroup"]
-        else:
-            if producer is not None:
-                fields_basic += [
-                    "is_active",
-                ]
-            fields_advanced = [
-                "bank_account",
-                "vat_id",
-                "reference_site",
-                "web_services_activated",
-            ]
-        fieldsets = (
-            (None, {"fields": fields_basic}),
+            fields_options.insert(2, "invoice_by_basket")
+        if producer is not None:
+            fields_options.append("is_active")
+
+        fields_advanced = ["bank_account", "vat_id", "memo"]
+        if producer is not None:
+            fields_advanced += ["get_admin_balance", "get_admin_date_balance"]
+
+        return (
+            (None, {"fields": fields_identity}),
+            (_("Options"), {"fields": fields_options}),
             (
                 _("Advanced options"),
                 {"classes": ("collapse",), "fields": fields_advanced},
             ),
         )
-        return fieldsets
 
     def get_readonly_fields(self, request, producer=None):
         if producer is not None:
             if producer.represent_this_buyinggroup:
                 return [
-                    "web_services_activated",
                     "represent_this_buyinggroup",
                     "get_admin_date_balance",
                     "get_admin_balance",
                 ]
-            else:
-                return [
-                    "web_services_activated",
-                    "get_admin_date_balance",
-                    "get_admin_balance",
-                ]
-        else:
-            return ["web_services_activated"]
+            return [
+                "get_admin_date_balance",
+                "get_admin_balance",
+            ]
+        return []
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -441,12 +416,6 @@ class ProducerAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
 
     def get_actions(self, request):
         return OrderedDict()
-
-    def save_model(self, request, producer, form, change):
-        producer.web_services_activated, _, _ = web_services_activated(
-            producer.reference_site
-        )
-        super().save_model(request, producer, form, change)
 
     def get_import_formats(self):
         """

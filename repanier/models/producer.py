@@ -76,12 +76,6 @@ class Producer(models.Model):
     address = models.TextField(_("Address"), blank=True, default=EMPTY_STRING)
     city = models.CharField(_("City"), max_length=50, blank=True, default=EMPTY_STRING)
     memo = models.TextField(_("Memo"), blank=True, default=EMPTY_STRING)
-    reference_site = models.URLField(
-        _("Reference site"), null=True, blank=True, default=EMPTY_STRING
-    )
-    web_services_activated = models.BooleanField(
-        _("Web services activated"), default=False
-    )
     invoice_by_basket = models.BooleanField(
         _("Preparation is done on a consumer-by-consumer basis"), default=False
     )
