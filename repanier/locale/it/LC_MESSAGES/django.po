@@ -7551,3 +7551,9 @@ msgstr "Prodotti attivi senza vendite in permanenze inviate, fatturate o archivi
 
 msgid "Active products whose catalog price differs from the latest invoiced/sent/archived offer price."
 msgstr "Prodotti attivi il cui prezzo di catalogo differisce dall'ultimo prezzo offerto/fatturato/archiviato."
+
+msgid "Different from last invoiced price"
+msgstr "Diverso dall'ultimo prezzo fatturato"
+
+msgid "Invoiced price"
+msgstr "Prezzo fatturato"

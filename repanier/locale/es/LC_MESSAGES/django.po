@@ -7549,3 +7549,9 @@ msgstr "Productos activos sin ventas en permanencias enviadas, facturadas o arch
 
 msgid "Active products whose catalog price differs from the latest invoiced/sent/archived offer price."
 msgstr "Productos activos cuyo precio de catálogo difiere del último precio ofertado/facturado/archivado."
+
+msgid "Different from last invoiced price"
+msgstr "Diferente del último precio facturado"
+
+msgid "Invoiced price"
+msgstr "Precio facturado"

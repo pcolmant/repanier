@@ -613,14 +613,14 @@ def dashboard_view(request):
             "label": _("Products with invoiced price difference"),
             "value": price_diff_count,
             "description": _("Active products whose catalog price differs from the latest invoiced/sent/archived offer price."),
-            "url": reverse("admin:repanier_product_changelist") + "?is_active__exact=1",
+            "url": reverse("admin:repanier_product_changelist") + "?is_active__exact=1&invoiced_price=diff",
             "level": "warning" if price_diff_count > 0 else "ok",
         },
         {
             "label": _("Products never sold"),
             "value": never_sold_count,
             "description": _("Active products with no sale in sent, invoiced or archived permanences."),
-            "url": reverse("admin:repanier_product_changelist") + "?is_active__exact=1",
+            "url": reverse("admin:repanier_product_changelist") + "?is_active__exact=1&invoiced_price=never",
             "level": "info" if never_sold_count > 0 else "ok",
         },
     ]

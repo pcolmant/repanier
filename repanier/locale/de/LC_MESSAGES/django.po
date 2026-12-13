@@ -7617,3 +7617,9 @@ msgstr "Aktive Produkte ohne Verkauf in gesendeten, abgerechneten oder archivier
 
 msgid "Active products whose catalog price differs from the latest invoiced/sent/archived offer price."
 msgstr "Aktive Produkte, deren Katalogpreis vom zuletzt abgerechneten/gesendeten/archivierten Angebotspreis abweicht."
+
+msgid "Different from last invoiced price"
+msgstr "Abweichend vom zuletzt abgerechneten Preis"
+
+msgid "Invoiced price"
+msgstr "Abgerechneter Preis"

@@ -7603,3 +7603,9 @@ msgstr "Produits actifs sans vente dans les permanences envoyées, facturées ou
 
 msgid "Active products whose catalog price differs from the latest invoiced/sent/archived offer price."
 msgstr "Produits actifs dont le prix catalogue diffère du dernier prix facturé/envoyé/archivé."
+
+msgid "Different from last invoiced price"
+msgstr "Différent du dernier prix facturé"
+
+msgid "Invoiced price"
+msgstr "Prix facturé"

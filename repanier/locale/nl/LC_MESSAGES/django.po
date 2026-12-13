@@ -7588,3 +7588,9 @@ msgstr "Actieve producten zonder verkoop in verzonden, gefactureerde of gearchiv
 
 msgid "Active products whose catalog price differs from the latest invoiced/sent/archived offer price."
 msgstr "Actieve producten waarvan de catalogusprijs verschilt van de laatst gefactureerde/verzonden/gearchiveerde offerteprijs."
+
+msgid "Different from last invoiced price"
+msgstr "Verschillend van laatst gefactureerde prijs"
+
+msgid "Invoiced price"
+msgstr "Gefactureerde prijs"

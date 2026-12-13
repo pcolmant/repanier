@@ -436,6 +436,28 @@ class ProductDataForm(forms.ModelForm):
             "order_unit": SelectAdminOrderUnitWidget(attrs={"style": "width: 95%;"}),
         }
 
+class ProductInvoicedPriceFilter(admin.SimpleListFilter):
+    title = _("Invoiced price")
+    parameter_name = "invoiced_price"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("diff", _("Different from last invoiced price")),
+            ("never", _("Never sold")),
+        )
+
+    def queryset(self, request, queryset):
+        from django.db.models import F
+        value = self.value()
+        if value == "never":
+            return queryset.filter(last_offer_unit_price__isnull=True)
+        if value == "diff":
+            return queryset.exclude(last_offer_unit_price__isnull=True).exclude(
+                producer_unit_price=F("last_offer_unit_price")
+            )
+        return queryset
+
+
 @admin.register(Product)
 class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
     change_list_template = "admin/repanier/change_list_per_page_import_export.html"
@@ -465,6 +487,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             AdminFilterProducer,
             AdminFilterDepartment,
             "is_into_offer",
+            ProductInvoicedPriceFilter,
             "wrapped",
             AdminFilterOrderUnit,
             "is_active",
