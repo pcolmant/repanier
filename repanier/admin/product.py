@@ -887,6 +887,12 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         long_name = request.POST.get("long_name_v2")
         if long_name is not None:
             product.long_name_v2 = long_name
+        producer_id = request.POST.get("producer")
+        if producer_id:
+            try:
+                product.producer_id = int(producer_id)
+            except (TypeError, ValueError):
+                pass
         # checkboxes: absent means unchecked when the full form is posted
         product.wrapped = request.POST.get("wrapped") in ("on", "true", "1", "True")
         product.limit_order_quantity_to_stock = request.POST.get("limit_order_quantity_to_stock") in ("on", "true", "1", "True")
@@ -921,6 +927,17 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                 product.vat_level = vat_level
             except Exception:
                 pass
+
+        # Recalculate customer price from producer price using producer multiplier.
+        try:
+            if product.producer_id:
+                # ensure producer relation is available
+                _ = product.producer
+                product.recalculate_prices()
+                # keep preview unit amount consistent with recalculated values
+                unit_price_amount = (product.customer_unit_price.amount + (product.unit_deposit.amount if product.unit_deposit else DECIMAL_ZERO)).quantize(RoundUpTo.TWO_DECIMALS)
+        except Exception:
+            pass
 
         warnings = []
         q_min = product.customer_minimum_order_quantity or DECIMAL_ZERO
