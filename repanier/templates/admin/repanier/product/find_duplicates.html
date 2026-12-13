@@ -18,7 +18,19 @@
       <a href="{% url 'admin:repanier_product_change' focus_product.pk %}">{% if focus_product.reference %}{{ focus_product.reference }} - {% endif %}{% if focus_product.department_for_customer %}{{ focus_product.department_for_customer }} - {% endif %}{{ focus_product.get_long_name_with_producer_price }}</a>
     </p>
   {% endif %}
-  <form method="get" style="margin-bottom: 16px;">
+  <style>
+    #content-main .button,
+    #content-main a.button,
+    #content-main button.button {
+      display: inline-block;
+      padding: 8px 14px;
+      font-size: 13px;
+      line-height: 1.2;
+      vertical-align: middle;
+      box-sizing: border-box;
+    }
+  </style>
+  <form method="get" style="margin-bottom: 16px;" class="dup-actions">
     {% if focus_product %}<input type="hidden" name="product" value="{{ focus_product.pk }}">{% endif %}
     <label><strong>{% translate "Producer" %}:</strong>
       <select name="producer">
@@ -31,7 +43,7 @@
     <label style="margin-left: 12px;"><strong>{% translate "Minimum score" %}:</strong>
       <input type="number" name="min_score" value="{{ min_score }}" min="0" max="100" style="width: 70px;">
     </label>
-    <button type="submit" class="button" style="margin-left: 12px;">{% translate "Filter" %}</button>
+    <button type="submit" class="button default" style="margin-left: 12px;">{% translate "Filter" %}</button>
   </form>
 
   <p>{% blocktranslate count counter=pairs|length %}{{ counter }} potential duplicate pair found.{% plural %}{{ counter }} potential duplicate pairs found.{% endblocktranslate %}</p>
