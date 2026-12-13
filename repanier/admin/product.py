@@ -262,6 +262,8 @@ class ProductDataForm(forms.ModelForm):
                         abs_amount = abs(amount)
                         self.initial[field_name] = abs_amount
                         self.fields[field_name].initial = abs_amount
+            if "vat_level" in self.fields:
+                self.initial["vat_level"] = "100"
         quantity_decimal_rules = {
             OrderUnit.PC: {"customer_minimum_order_quantity": 0, "stock": 0},
             OrderUnit.PC_PRICE_KG: {"customer_minimum_order_quantity": 0, "stock": 0},
@@ -348,6 +350,8 @@ class ProductDataForm(forms.ModelForm):
                 order_unit = OrderUnit.PC
         if order_unit == OrderUnit.DEPOSIT:
             self.cleaned_data["stock"] = DECIMAL_ZERO
+            if "vat_level" in self.cleaned_data:
+                self.cleaned_data["vat_level"] = "100"
 
         producer_unit_price = self.cleaned_data.get("producer_unit_price")
         if producer_unit_price is not None and producer_unit_price < DECIMAL_ZERO:
