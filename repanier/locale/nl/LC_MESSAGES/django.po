@@ -7873,3 +7873,15 @@ msgstr "en B deactiveren"
 
 msgid "and deactivate A"
 msgstr "en A deactiveren"
+
+msgid "Keep product A"
+msgstr "Product A bewaren"
+
+msgid "Keep product B"
+msgstr "Product B bewaren"
+
+msgid "and deactivate product B"
+msgstr "en product B deactiveren"
+
+msgid "and deactivate product A"
+msgstr "en product A deactiveren"
