@@ -447,6 +447,7 @@ class ProductDataForm(forms.ModelForm):
                 producer_id=producer.id,
                 department_id=getattr(department, "id", None),
                 order_unit=order_unit,
+                order_average_weight=self.cleaned_data.get("order_average_weight"),
                 exclude_product_id=self.instance.pk,
             )
         else:
@@ -842,6 +843,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                 producer_id=focus_product.producer_id,
                 department_id=focus_product.department_for_customer_id,
                 order_unit=focus_product.order_unit,
+                order_average_weight=focus_product.order_average_weight,
                 exclude_product_id=focus_product.pk,
                 limit=50,
             )

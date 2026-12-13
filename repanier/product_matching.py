@@ -55,7 +55,11 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
             right_norm = _normalize_name(right.long_name_v2)
             if not right_norm:
                 continue
-            exact = left_norm == right_norm
+            same_conditioning = (
+                getattr(left, "order_unit", None) == getattr(right, "order_unit", None)
+                and getattr(left, "order_average_weight", None) == getattr(right, "order_average_weight", None)
+            )
+            exact = left_norm == right_norm and same_conditioning
             if exact:
                 score = 100
             else:
@@ -112,6 +116,7 @@ def find_similar_products(
     producer_id,
     department_id=None,
     order_unit=None,
+    order_average_weight=None,
     exclude_product_id=None,
     limit=5,
 ):
@@ -137,7 +142,12 @@ def find_similar_products(
         other_normalized = _normalize_name(other_name)
         if not other_normalized:
             continue
-        exact = normalized == other_normalized
+        same_conditioning = True
+        if order_unit is not None:
+            same_conditioning = same_conditioning and order_unit == getattr(product, "order_unit", None)
+        if order_average_weight is not None:
+            same_conditioning = same_conditioning and order_average_weight == getattr(product, "order_average_weight", None)
+        exact = normalized == other_normalized and same_conditioning
         if exact:
             score = 100
         else:
