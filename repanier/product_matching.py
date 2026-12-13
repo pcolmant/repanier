@@ -43,13 +43,16 @@ def _name_score(left_norm, right_norm):
     b = right_norm.split()
     if a and b:
         # Penalize variant substitutions: same structure but a different word
-        # (color/flavor/model) is usually not a duplicate.
+        # (color/flavor/model/size) is usually not a duplicate.
         if len(a) == len(b):
             diffs = [(x, y) for x, y in zip(a, b) if x != y]
             if diffs:
+                numeric_diff = any(any(ch.isdigit() for ch in x + y) for x, y in diffs)
                 sim = sum(fuzz.ratio(x, y) for x, y in diffs) / len(diffs)
-                # low similarity between differing tokens => likely variant, not typo
-                if sim < 70:
+                if numeric_diff:
+                    # Different size/weight/range => different product.
+                    score = min(score, 72)
+                elif sim < 70:
                     score = min(score, 78)
                 elif sim < 85:
                     score = min(score, 88)
@@ -57,7 +60,15 @@ def _name_score(left_norm, right_norm):
             # different token count: check overlap
             sa, sb = set(a), set(b)
             jaccard = len(sa & sb) / max(1, len(sa | sb))
-            if jaccard < 0.75:
+            diff_tokens = list((sa ^ sb))
+            numeric_diff = any(any(ch.isdigit() for ch in t) for t in diff_tokens)
+            # short origin markers (be, fr, it, es, gr, nl, bio...) are weak signals
+            only_origin_markers = bool(diff_tokens) and all(len(t) <= 3 for t in diff_tokens)
+            if numeric_diff:
+                score = min(score, 78)
+            elif only_origin_markers:
+                score = min(score, 96)
+            elif jaccard < 0.75:
                 score = min(score, int(55 + 35 * jaccard))
     return int(score), False
 
