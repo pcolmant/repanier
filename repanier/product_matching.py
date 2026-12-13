@@ -73,8 +73,11 @@ def _name_score(left_norm, right_norm):
                 score = min(score, 96)
             elif has_option_marker:
                 score = min(score, 82)
-            elif jaccard < 0.75:
+            elif jaccard < 0.8:
                 score = min(score, int(55 + 35 * jaccard))
+            elif diff_tokens:
+                # One name extends the other with extra meaningful tokens (flavor/variant).
+                score = min(score, 84)
     return int(score), False
 
 
@@ -132,6 +135,8 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
             if not same_unit_category:
                 score = max(0, score - 30)
 
+            if not exact:
+                score = min(score, 99)
             if exact or score >= min_score:
                 left_date = getattr(left, "last_offer_date", None)
                 right_date = getattr(right, "last_offer_date", None)
@@ -201,6 +206,8 @@ def find_similar_products(
             if _unit_category(order_unit) != _unit_category(product.order_unit):
                 score = max(0, score - 30)
 
+        if not exact:
+            score = min(score, 99)
         if exact or score >= 85:
             candidates.append(
                 {
