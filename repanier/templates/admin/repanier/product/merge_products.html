@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; <a href="{% url 'admin:product-find-duplicates' %}?producer={{ left.producer_id }}">{% translate "Potential duplicate products" %}</a>
+  &rsaquo; {% translate "Merge duplicate products" %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p style="max-width:900px; color:#a94442;">
+    <strong>{% translate "Safe catalog merge only:" %}</strong>
+    {% translate "The duplicate product will be deactivated and its name kept as alias. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines." %}
+  </p>
+
+  <div style="display:flex; gap:24px; flex-wrap:wrap; margin-bottom:16px;">
+    <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
+      <h2 style="margin-top:0;">{% translate "Product A" %}</h2>
+      <p><strong><a href="{% url 'admin:repanier_product_change' left.pk %}">{{ left }}</a></strong></p>
+      <p>{% translate "Reference" %}: {{ left.reference|default:"-" }}<br>
+         {% translate "Unit" %}: {{ left.get_order_unit_display }}<br>
+         {% translate "Avg weight" %}: {{ left.order_average_weight }}<br>
+         {% translate "Producer price" %}: {{ left.producer_unit_price }}<br>
+         {% translate "Active" %}: {% if left.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}<br>
+         {% translate "Offer/order history lines" %}: {{ left_usage.offer_items }}<br>
+         {% translate "Aliases" %}: {{ left_usage.aliases }}</p>
+    </div>
+    <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
+      <h2 style="margin-top:0;">{% translate "Product B" %}</h2>
+      <p><strong><a href="{% url 'admin:repanier_product_change' right.pk %}">{{ right }}</a></strong></p>
+      <p>{% translate "Reference" %}: {{ right.reference|default:"-" }}<br>
+         {% translate "Unit" %}: {{ right.get_order_unit_display }}<br>
+         {% translate "Avg weight" %}: {{ right.order_average_weight }}<br>
+         {% translate "Producer price" %}: {{ right.producer_unit_price }}<br>
+         {% translate "Active" %}: {% if right.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}<br>
+         {% translate "Offer/order history lines" %}: {{ right_usage.offer_items }}<br>
+         {% translate "Aliases" %}: {{ right_usage.aliases }}</p>
+    </div>
+  </div>
+
+  <form method="post" style="margin-bottom:16px; padding:12px; border:1px solid #ddd; background:#f8f8f8;">
+    {% csrf_token %}
+    <input type="hidden" name="left" value="{{ left.pk }}">
+    <input type="hidden" name="right" value="{{ right.pk }}">
+    <p><strong>{% translate "Canonical product to keep" %}:</strong></p>
+    <p>
+      <label><input type="radio" name="canonical" value="{{ left.pk }}" checked> {% translate "Keep A / deactivate B" %} — {{ left }}</label><br>
+      <label><input type="radio" name="canonical" value="{{ right.pk }}"> {% translate "Keep B / deactivate A" %} — {{ right }}</label>
+    </p>
+    <button type="submit" class="button default" name="action" value="merge" onclick="return confirm('{% translate "Merge these products? The duplicate will be deactivated." %}');">{% translate "Merge (catalog only)" %}</button>
+    <button type="submit" class="button" name="action" value="not_duplicate" style="margin-left:8px;">{% translate "Mark as not a duplicate" %}</button>
+    <a href="{% url 'admin:product-find-duplicates' %}?producer={{ left.producer_id }}" class="button" style="margin-left:8px;">{% translate "Cancel" %}</a>
+  </form>
+</div>
+{% endblock %}

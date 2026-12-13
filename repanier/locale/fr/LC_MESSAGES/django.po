@@ -7699,3 +7699,69 @@ msgstr "même conditionnement"
 
 msgid "different department"
 msgstr "rayon différent"
+
+msgid "Merge duplicate products"
+msgstr "Fusionner des doublons produits"
+
+msgid "Merge (catalog only)"
+msgstr "Fusionner (catalogue uniquement)"
+
+msgid "Safe catalog merge only:"
+msgstr "Fusion catalogue sécurisée uniquement :"
+
+msgid "The duplicate product will be deactivated and its name kept as alias. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
+msgstr "Le produit doublon sera désactivé et son nom conservé comme alias. L’historique commandes/factures n’est pas réécrit. La fusion est bloquée si le doublon a déjà des lignes d’historique d’offre/commande."
+
+msgid "Canonical product to keep"
+msgstr "Produit canonique à conserver"
+
+msgid "Keep A / deactivate B"
+msgstr "Conserver A / désactiver B"
+
+msgid "Keep B / deactivate A"
+msgstr "Conserver B / désactiver A"
+
+msgid "Merge these products? The duplicate will be deactivated."
+msgstr "Fusionner ces produits ? Le doublon sera désactivé."
+
+msgid "Mark as not a duplicate"
+msgstr "Marquer comme non doublon"
+
+msgid "Offer/order history lines"
+msgstr "Lignes d’historique offre/commande"
+
+msgid "Select two different products to merge."
+msgstr "Sélectionnez deux produits différents à fusionner."
+
+msgid "Products from different producers cannot be merged."
+msgstr "Des produits de producteurs différents ne peuvent pas être fusionnés."
+
+msgid "Please choose the canonical product to keep."
+msgstr "Veuillez choisir le produit canonique à conserver."
+
+msgid "Cannot merge: the duplicate product has {} offer/order history line(s). Deactivate it manually instead."
+msgstr "Fusion impossible : le produit doublon a {} ligne(s) d’historique offre/commande. Désactivez-le manuellement."
+
+msgid "Cannot merge: both products are used in the same permanence."
+msgstr "Fusion impossible : les deux produits sont utilisés dans la même permanence."
+
+msgid "Cannot merge: the duplicate product is still referenced by protected records."
+msgstr "Fusion impossible : le produit doublon est encore référencé par des enregistrements protégés."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}."
+msgstr "Produits fusionnés. Conservé : {}. Doublon désactivé : {}."
+
+msgid "Pair marked as not a duplicate."
+msgstr "Paire marquée comme non doublon."
+
+msgid "Product duplicate decision"
+msgstr "Décision de doublon produit"
+
+msgid "Product duplicate decisions"
+msgstr "Décisions de doublons produits"
+
+msgid "Merged"
+msgstr "Fusionné"
+
+msgid "Ignored"
+msgstr "Ignoré"

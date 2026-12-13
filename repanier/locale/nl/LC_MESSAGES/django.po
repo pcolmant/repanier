@@ -7684,3 +7684,69 @@ msgstr "zelfde conditionering"
 
 msgid "different department"
 msgstr "ander rayon"
+
+msgid "Merge duplicate products"
+msgstr "Dubbele producten samenvoegen"
+
+msgid "Merge (catalog only)"
+msgstr "Samenvoegen (alleen catalogus)"
+
+msgid "Safe catalog merge only:"
+msgstr "Alleen veilige catalogussamenvoeging:"
+
+msgid "The duplicate product will be deactivated and its name kept as alias. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
+msgstr "Het dubbele product wordt gedeactiveerd en de naam wordt als alias bewaard. Bestel-/factuurgeschiedenis wordt niet herschreven. Samenvoegen wordt geblokkeerd als het duplicaat al aanbod-/bestelgeschiedenis heeft."
+
+msgid "Canonical product to keep"
+msgstr "Canoniek product om te bewaren"
+
+msgid "Keep A / deactivate B"
+msgstr "A bewaren / B deactiveren"
+
+msgid "Keep B / deactivate A"
+msgstr "B bewaren / A deactiveren"
+
+msgid "Merge these products? The duplicate will be deactivated."
+msgstr "Deze producten samenvoegen? Het duplicaat wordt gedeactiveerd."
+
+msgid "Mark as not a duplicate"
+msgstr "Markeren als geen duplicaat"
+
+msgid "Offer/order history lines"
+msgstr "Aanbod-/bestelgeschiedenisregels"
+
+msgid "Select two different products to merge."
+msgstr "Selecteer twee verschillende producten om samen te voegen."
+
+msgid "Products from different producers cannot be merged."
+msgstr "Producten van verschillende producenten kunnen niet worden samengevoegd."
+
+msgid "Please choose the canonical product to keep."
+msgstr "Kies het canonieke product om te bewaren."
+
+msgid "Cannot merge: the duplicate product has {} offer/order history line(s). Deactivate it manually instead."
+msgstr "Kan niet samenvoegen: het dubbele product heeft {} aanbod-/bestelgeschiedenisregel(s). Deactiveer het handmatig."
+
+msgid "Cannot merge: both products are used in the same permanence."
+msgstr "Kan niet samenvoegen: beide producten worden gebruikt in dezelfde permanence."
+
+msgid "Cannot merge: the duplicate product is still referenced by protected records."
+msgstr "Kan niet samenvoegen: het dubbele product wordt nog verwezen door beveiligde records."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}."
+msgstr "Producten samengevoegd. Behouden: {}. Duplicaat gedeactiveerd: {}."
+
+msgid "Pair marked as not a duplicate."
+msgstr "Paar gemarkeerd als geen duplicaat."
+
+msgid "Product duplicate decision"
+msgstr "Beslissing productduplicaat"
+
+msgid "Product duplicate decisions"
+msgstr "Beslissingen productduplicaten"
+
+msgid "Merged"
+msgstr "Samengevoegd"
+
+msgid "Ignored"
+msgstr "Genegeerd"

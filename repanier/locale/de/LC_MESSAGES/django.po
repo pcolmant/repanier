@@ -7713,3 +7713,69 @@ msgstr "gleiche Gebindegröße"
 
 msgid "different department"
 msgstr "andere Abteilung"
+
+msgid "Merge duplicate products"
+msgstr "Produktduplikate zusammenführen"
+
+msgid "Merge (catalog only)"
+msgstr "Zusammenführen (nur Katalog)"
+
+msgid "Safe catalog merge only:"
+msgstr "Nur sichere Katalogzusammenführung:"
+
+msgid "The duplicate product will be deactivated and its name kept as alias. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
+msgstr "Das doppelte Produkt wird deaktiviert und sein Name als Alias behalten. Bestell-/Rechnungsverlauf wird nicht umgeschrieben. Die Zusammenführung wird blockiert, wenn das Duplikat bereits Angebots-/Bestellverlaufszeilen hat."
+
+msgid "Canonical product to keep"
+msgstr "Kanonisches Produkt behalten"
+
+msgid "Keep A / deactivate B"
+msgstr "A behalten / B deaktivieren"
+
+msgid "Keep B / deactivate A"
+msgstr "B behalten / A deaktivieren"
+
+msgid "Merge these products? The duplicate will be deactivated."
+msgstr "Diese Produkte zusammenführen? Das Duplikat wird deaktiviert."
+
+msgid "Mark as not a duplicate"
+msgstr "Als kein Duplikat markieren"
+
+msgid "Offer/order history lines"
+msgstr "Angebots-/Bestellverlaufszeilen"
+
+msgid "Select two different products to merge."
+msgstr "Wählen Sie zwei verschiedene Produkte zum Zusammenführen aus."
+
+msgid "Products from different producers cannot be merged."
+msgstr "Produkte verschiedener Produzenten können nicht zusammengeführt werden."
+
+msgid "Please choose the canonical product to keep."
+msgstr "Bitte wählen Sie das kanonische Produkt aus, das behalten werden soll."
+
+msgid "Cannot merge: the duplicate product has {} offer/order history line(s). Deactivate it manually instead."
+msgstr "Zusammenführung nicht möglich: Das doppelte Produkt hat {} Angebots-/Bestellverlaufszeile(n). Deaktivieren Sie es stattdessen manuell."
+
+msgid "Cannot merge: both products are used in the same permanence."
+msgstr "Zusammenführung nicht möglich: Beide Produkte werden in derselben Permanence verwendet."
+
+msgid "Cannot merge: the duplicate product is still referenced by protected records."
+msgstr "Zusammenführung nicht möglich: Das doppelte Produkt wird noch von geschützten Datensätzen referenziert."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}."
+msgstr "Produkte zusammengeführt. Behalten: {}. Duplikat deaktiviert: {}."
+
+msgid "Pair marked as not a duplicate."
+msgstr "Paar als kein Duplikat markiert."
+
+msgid "Product duplicate decision"
+msgstr "Produktduplikat-Entscheidung"
+
+msgid "Product duplicate decisions"
+msgstr "Produktduplikat-Entscheidungen"
+
+msgid "Merged"
+msgstr "Zusammengeführt"
+
+msgid "Ignored"
+msgstr "Ignoriert"

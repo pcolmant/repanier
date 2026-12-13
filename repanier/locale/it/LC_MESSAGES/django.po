@@ -7647,3 +7647,69 @@ msgstr "stesso condizionamento"
 
 msgid "different department"
 msgstr "reparto diverso"
+
+msgid "Merge duplicate products"
+msgstr "Unisci prodotti duplicati"
+
+msgid "Merge (catalog only)"
+msgstr "Unisci (solo catalogo)"
+
+msgid "Safe catalog merge only:"
+msgstr "Solo unione sicura del catalogo:"
+
+msgid "The duplicate product will be deactivated and its name kept as alias. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
+msgstr "Il prodotto duplicato verrà disattivato e il suo nome verrà mantenuto come alias. Lo storico ordini/fatture non viene riscritto. L’unione è bloccata se il duplicato ha già righe di storico offerte/ordini."
+
+msgid "Canonical product to keep"
+msgstr "Prodotto canonico da mantenere"
+
+msgid "Keep A / deactivate B"
+msgstr "Mantieni A / disattiva B"
+
+msgid "Keep B / deactivate A"
+msgstr "Mantieni B / disattiva A"
+
+msgid "Merge these products? The duplicate will be deactivated."
+msgstr "Unire questi prodotti? Il duplicato verrà disattivato."
+
+msgid "Mark as not a duplicate"
+msgstr "Segna come non duplicato"
+
+msgid "Offer/order history lines"
+msgstr "Righe storico offerte/ordini"
+
+msgid "Select two different products to merge."
+msgstr "Seleziona due prodotti diversi da unire."
+
+msgid "Products from different producers cannot be merged."
+msgstr "I prodotti di produttori diversi non possono essere uniti."
+
+msgid "Please choose the canonical product to keep."
+msgstr "Scegli il prodotto canonico da mantenere."
+
+msgid "Cannot merge: the duplicate product has {} offer/order history line(s). Deactivate it manually instead."
+msgstr "Impossibile unire: il prodotto duplicato ha {} riga/e di storico offerte/ordini. Disattivalo manualmente."
+
+msgid "Cannot merge: both products are used in the same permanence."
+msgstr "Impossibile unire: entrambi i prodotti sono usati nella stessa permanenza."
+
+msgid "Cannot merge: the duplicate product is still referenced by protected records."
+msgstr "Impossibile unire: il prodotto duplicato è ancora referenziato da record protetti."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}."
+msgstr "Prodotti uniti. Mantenuto: {}. Duplicato disattivato: {}."
+
+msgid "Pair marked as not a duplicate."
+msgstr "Coppia segnata come non duplicata."
+
+msgid "Product duplicate decision"
+msgstr "Decisione duplicato prodotto"
+
+msgid "Product duplicate decisions"
+msgstr "Decisioni duplicati prodotti"
+
+msgid "Merged"
+msgstr "Unito"
+
+msgid "Ignored"
+msgstr "Ignorato"

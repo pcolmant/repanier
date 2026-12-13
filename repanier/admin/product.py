@@ -889,6 +889,172 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         }
         return render(request, "admin/repanier/product/find_duplicates.html", context)
 
+    def _product_merge_snapshot(self, left, right, score=None):
+        from repanier.product_matching import _normalize_name, _same_conditioning
+        return {
+            "left_id": left.pk,
+            "right_id": right.pk,
+            "left_name": left.long_name_v2,
+            "right_name": right.long_name_v2,
+            "producer_id": left.producer_id,
+            "same_name": _normalize_name(left.long_name_v2) == _normalize_name(right.long_name_v2),
+            "same_conditioning": _same_conditioning(left, right),
+            "left_order_unit": str(left.order_unit),
+            "right_order_unit": str(right.order_unit),
+            "left_avg_weight": str(left.order_average_weight),
+            "right_avg_weight": str(right.order_average_weight),
+            "left_reference": left.reference,
+            "right_reference": right.reference,
+            "left_active": left.is_active,
+            "right_active": right.is_active,
+            "score": score,
+        }
+
+    def _record_duplicate_decision(self, *, producer, left, right, decision, source, score=None, canonical=None, duplicate=None, user=None):
+        from repanier.models.product_duplicate_decision import ProductDuplicateDecision
+        try:
+            ProductDuplicateDecision.objects.create(
+                producer=producer,
+                left_product=left,
+                right_product=right,
+                canonical_product=canonical,
+                duplicate_product=duplicate,
+                decision=decision,
+                source=source,
+                score=score,
+                features_snapshot=self._product_merge_snapshot(left, right, score=score),
+                decided_by=user if getattr(user, "is_authenticated", False) else None,
+            )
+        except Exception:
+            # Feedback capture must not block the admin action (e.g. migration not applied yet).
+            import logging
+            logging.getLogger(__name__).warning("Could not record product duplicate decision", exc_info=True)
+
+    def merge_products(self, request):
+        from django.db import transaction
+        from django.db.models import ProtectedError
+        from repanier.models.offeritem import OfferItemReadOnly
+        from repanier.models.product_alias import ProductAlias
+        from repanier.models.product_duplicate_decision import ProductDuplicateDecision
+
+        if not (request.user.is_superuser or getattr(request.user, "is_repanier_admin", False)):
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+
+        left_id = request.GET.get("left") or request.POST.get("left")
+        right_id = request.GET.get("right") or request.POST.get("right")
+        products = list(
+            Product.objects.filter(pk__in=[p for p in [left_id, right_id] if p])
+            .select_related("producer", "department_for_customer")
+        )
+        products_by_id = {str(p.pk): p for p in products}
+        left = products_by_id.get(str(left_id))
+        right = products_by_id.get(str(right_id))
+        if not left or not right or left.pk == right.pk:
+            self.message_user(request, _("Select two different products to merge."), level=contrib_messages.ERROR)
+            return HttpResponseRedirect(reverse("admin:product-find-duplicates"))
+        if left.producer_id != right.producer_id:
+            self.message_user(request, _("Products from different producers cannot be merged."), level=contrib_messages.ERROR)
+            return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
+
+        # Usage counts for confirmation
+        def usage(product):
+            return {
+                "offer_items": OfferItemReadOnly.objects.filter(product_id=product.pk).count(),
+                "aliases": ProductAlias.objects.filter(canonical_product_id=product.pk).count(),
+            }
+
+        left_usage = usage(left)
+        right_usage = usage(right)
+
+        if request.method == "POST":
+            canonical_id = request.POST.get("canonical")
+            action = request.POST.get("action")
+            if action == "not_duplicate":
+                self._record_duplicate_decision(
+                    producer=left.producer, left=left, right=right,
+                    decision=ProductDuplicateDecision.DECISION_NOT_DUPLICATE,
+                    source=ProductDuplicateDecision.SOURCE_FIND_DUPLICATES,
+                    user=request.user,
+                )
+                self.message_user(request, _("Pair marked as not a duplicate."))
+                return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
+
+            canonical = products_by_id.get(str(canonical_id))
+            duplicate = right if canonical == left else left if canonical == right else None
+            if canonical is None or duplicate is None:
+                self.message_user(request, _("Please choose the canonical product to keep."), level=contrib_messages.ERROR)
+            else:
+                # Safety checks
+                duplicate_offer_items = OfferItemReadOnly.objects.filter(product_id=duplicate.pk)
+                duplicate_offer_item_count = duplicate_offer_items.count()
+                conflict = (
+                    OfferItemReadOnly.objects.filter(product_id=duplicate.pk)
+                    .filter(permanence_id__in=OfferItemReadOnly.objects.filter(product_id=canonical.pk).values("permanence_id"))
+                    .exists()
+                )
+                if duplicate_offer_item_count > 0:
+                    self.message_user(
+                        request,
+                        format_html(
+                            _("Cannot merge: the duplicate product has {} offer/order history line(s). Deactivate it manually instead."),
+                            duplicate_offer_item_count,
+                        ),
+                        level=contrib_messages.ERROR,
+                    )
+                elif conflict:
+                    self.message_user(request, _("Cannot merge: both products are used in the same permanence."), level=contrib_messages.ERROR)
+                else:
+                    try:
+                        with transaction.atomic():
+                            # Reassign aliases from duplicate to canonical when safe.
+                            for alias in ProductAlias.objects.filter(canonical_product_id=duplicate.pk):
+                                if ProductAlias.objects.filter(canonical_product_id=canonical.pk, alias_label=alias.alias_label).exclude(pk=alias.pk).exists():
+                                    alias.delete()
+                                else:
+                                    alias.canonical_product_id = canonical.pk
+                                    alias.save(update_fields=["canonical_product"])
+                            # Keep a trace of merged name.
+                            dup_name = (duplicate.long_name_v2 or "").strip()
+                            if dup_name:
+                                ProductAlias.objects.get_or_create(
+                                    canonical_product_id=canonical.pk,
+                                    alias_label=dup_name,
+                                    defaults={"confidence": 100, "manually_validated": True},
+                                )
+                            duplicate.is_active = False
+                            duplicate.is_into_offer = False
+                            duplicate.save(update_fields=["is_active", "is_into_offer"])
+                            self._record_duplicate_decision(
+                                producer=left.producer, left=left, right=right,
+                                decision=ProductDuplicateDecision.DECISION_MERGED,
+                                source=ProductDuplicateDecision.SOURCE_MERGE,
+                                canonical=canonical, duplicate=duplicate,
+                                user=request.user,
+                            )
+                        self.message_user(
+                            request,
+                            format_html(
+                                _("Products merged. Kept: {}. Deactivated duplicate: {}."),
+                                canonical.get_long_name() or canonical.reference or canonical.pk,
+                                duplicate.get_long_name() or duplicate.reference or duplicate.pk,
+                            ),
+                        )
+                        return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
+                    except ProtectedError:
+                        self.message_user(request, _("Cannot merge: the duplicate product is still referenced by protected records."), level=contrib_messages.ERROR)
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Merge duplicate products"),
+            "opts": self.model._meta,
+            "left": left,
+            "right": right,
+            "left_usage": left_usage,
+            "right_usage": right_usage,
+        }
+        return render(request, "admin/repanier/product/merge_products.html", context)
+
     def duplicate_learning(self, request):
         from django.core.exceptions import PermissionDenied
         from repanier.product_matching import find_duplicate_pairs
@@ -925,6 +1091,11 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
     def get_urls(self):
         urls = super().get_urls()
         custom_urls = [
+            path(
+                "merge/",
+                self.admin_site.admin_view(self.merge_products),
+                name="product-merge",
+            ),
             path(
                 "duplicate-learning/",
                 self.admin_site.admin_view(self.duplicate_learning),

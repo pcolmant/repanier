@@ -7645,3 +7645,69 @@ msgstr "mismo acondicionamiento"
 
 msgid "different department"
 msgstr "departamento diferente"
+
+msgid "Merge duplicate products"
+msgstr "Fusionar productos duplicados"
+
+msgid "Merge (catalog only)"
+msgstr "Fusionar (solo catálogo)"
+
+msgid "Safe catalog merge only:"
+msgstr "Solo fusión segura de catálogo:"
+
+msgid "The duplicate product will be deactivated and its name kept as alias. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
+msgstr "El producto duplicado se desactivará y su nombre se conservará como alias. El historial de pedidos/facturas no se reescribe. La fusión se bloquea si el duplicado ya tiene líneas de historial de oferta/pedido."
+
+msgid "Canonical product to keep"
+msgstr "Producto canónico a conservar"
+
+msgid "Keep A / deactivate B"
+msgstr "Conservar A / desactivar B"
+
+msgid "Keep B / deactivate A"
+msgstr "Conservar B / desactivar A"
+
+msgid "Merge these products? The duplicate will be deactivated."
+msgstr "¿Fusionar estos productos? El duplicado se desactivará."
+
+msgid "Mark as not a duplicate"
+msgstr "Marcar como no duplicado"
+
+msgid "Offer/order history lines"
+msgstr "Líneas de historial de oferta/pedido"
+
+msgid "Select two different products to merge."
+msgstr "Seleccione dos productos diferentes para fusionar."
+
+msgid "Products from different producers cannot be merged."
+msgstr "No se pueden fusionar productos de productores diferentes."
+
+msgid "Please choose the canonical product to keep."
+msgstr "Elija el producto canónico que desea conservar."
+
+msgid "Cannot merge: the duplicate product has {} offer/order history line(s). Deactivate it manually instead."
+msgstr "No se puede fusionar: el producto duplicado tiene {} línea(s) de historial de oferta/pedido. Desactívelo manualmente."
+
+msgid "Cannot merge: both products are used in the same permanence."
+msgstr "No se puede fusionar: ambos productos se usan en la misma permanencia."
+
+msgid "Cannot merge: the duplicate product is still referenced by protected records."
+msgstr "No se puede fusionar: el producto duplicado todavía está referenciado por registros protegidos."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}."
+msgstr "Productos fusionados. Conservado: {}. Duplicado desactivado: {}."
+
+msgid "Pair marked as not a duplicate."
+msgstr "Par marcado como no duplicado."
+
+msgid "Product duplicate decision"
+msgstr "Decisión de duplicado de producto"
+
+msgid "Product duplicate decisions"
+msgstr "Decisiones de duplicados de productos"
+
+msgid "Merged"
+msgstr "Fusionado"
+
+msgid "Ignored"
+msgstr "Ignorado"
