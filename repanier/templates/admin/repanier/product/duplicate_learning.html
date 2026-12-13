@@ -53,7 +53,7 @@
           {% if pair.exact %}<div style="color:#b94a48;">{% translate "exact" %}</div>{% endif %}
           {% if pair.same_name and not pair.same_conditioning %}<div style="color:#b94a48; font-size:11px;">{% translate "same name, different conditioning" %}</div>{% endif %}
           {% if not pair.same_name and pair.same_conditioning %}<div style="color:#666; font-size:11px;">{% translate "same conditioning" %}</div>{% endif %}
-          {% if pair.same_department %}<div style="color:#666; font-size:11px;">{% translate "same department" %}</div>{% endif %}
+          {% if pair.same_department %}<div style="color:#666; font-size:11px;">{% translate "same department" %}</div>{% elif pair.both_departments %}<div style="color:#b94a48; font-size:11px;">{% translate "different department" %}</div>{% endif %}
         </td>
         <td style="vertical-align:top;">
           <a href="{% url 'admin:repanier_product_change' pair.left.pk %}" target="_blank">

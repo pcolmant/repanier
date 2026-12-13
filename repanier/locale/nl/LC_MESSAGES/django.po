@@ -7681,3 +7681,6 @@ msgstr "zelfde naam, andere verpakking/conditionering"
 
 msgid "same conditioning"
 msgstr "zelfde conditionering"
+
+msgid "different department"
+msgstr "ander rayon"

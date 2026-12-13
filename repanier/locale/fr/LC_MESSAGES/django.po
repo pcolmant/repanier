@@ -7696,3 +7696,6 @@ msgstr "même nom, conditionnement différent"
 
 msgid "same conditioning"
 msgstr "même conditionnement"
+
+msgid "different department"
+msgstr "rayon différent"

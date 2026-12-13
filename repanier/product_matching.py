@@ -168,6 +168,7 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
                         "score": int(score),
                         "exact": exact,
                         "same_department": same_department,
+                        "both_departments": bool(left.department_for_customer_id and right.department_for_customer_id),
                         "same_name": exact_name,
                         "same_conditioning": same_conditioning_display,
                     }

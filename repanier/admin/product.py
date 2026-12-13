@@ -871,6 +871,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                     "score": c["score"],
                     "exact": c["exact"],
                     "same_department": c.get("same_department", False),
+                    "both_departments": bool(pair_left.department_for_customer_id and pair_right.department_for_customer_id),
                     "same_name": same_name,
                     "same_conditioning": same_conditioning,
                 })

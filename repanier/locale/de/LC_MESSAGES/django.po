@@ -7710,3 +7710,6 @@ msgstr "gleicher Name, andere Gebindegröße"
 
 msgid "same conditioning"
 msgstr "gleiche Gebindegröße"
+
+msgid "different department"
+msgstr "andere Abteilung"

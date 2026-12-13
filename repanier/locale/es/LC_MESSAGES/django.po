@@ -7642,3 +7642,6 @@ msgstr "mismo nombre, acondicionamiento diferente"
 
 msgid "same conditioning"
 msgstr "mismo acondicionamiento"
+
+msgid "different department"
+msgstr "departamento diferente"
