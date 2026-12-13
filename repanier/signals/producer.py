@@ -2,7 +2,6 @@ from django.db.models.signals import pre_save, post_save
 from django.dispatch import receiver
 from repanier.const import DECIMAL_ZERO, DECIMAL_ONE
 from repanier.models import Producer, Product
-from repanier.tools import update_offer_item
 
 
 @receiver(pre_save, sender=Producer)
@@ -26,4 +25,3 @@ def producer_post_save(sender, **kwargs):
     producer = kwargs["instance"]
     for a_product in Product.objects.filter(producer_id=producer.id):
         a_product.save()
-    update_offer_item(producer_id=producer.id)
