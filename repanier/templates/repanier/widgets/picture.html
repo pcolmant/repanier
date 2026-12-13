@@ -13,9 +13,11 @@
             <a id="{{ id }}_file_select" style="display:{{ repanier_display_picture }}" target="_blank" href="{{ repanier_file_url }}">
                 <img id="{{ id }}_file_img" src="{{ repanier_file_url }}" style="min-height:32px; min-width:32px; max-height:225px; max-width:225px;">
             </a>
-            <button id="{{ id }}_file_remove" style="display:{{ repanier_display_picture }}">{% translate "Remove" %}&nbsp;<img id="id_picture_clear" src="{% static "admin/img/icon-deletelink.svg" %}" height="10" width="10"></button>
+            <p id="{{ id }}_file_remove_container" style="display:{{ repanier_display_picture }}; margin:6px 0 0 0;">
+                <a id="{{ id }}_file_remove" href="#" class="deletelink" style="padding-left:18px;">{% translate "Remove" %}</a>
+            </p>
             <input id="{{ id }}_file_elem" type="file" style="display:none" accept="image/*"/>
-            <button id="{{ id }}_file_elem_select" style="display:{{ repanier_display_upload }}">{% translate "Select a picture" %}</button>
+            <a id="{{ id }}_file_elem_select" href="#" class="button" style="display:{{ repanier_display_upload }}">{% translate "Select a picture" %}</a>
         {% endif %}
         <input id="{{ id }}" type="hidden" value="{{ repanier_file_path }}" name="{{ name }}" />
     </div>
