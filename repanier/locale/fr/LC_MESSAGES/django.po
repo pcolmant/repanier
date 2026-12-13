@@ -7855,3 +7855,24 @@ msgstr "Suppression impossible : des achats existent"
 
 msgid "Cannot be removed: permanence not closed"
 msgstr "Suppression impossible : permanence non clôturée"
+
+msgid "How does merging two products work?"
+msgstr "Comment fonctionne la fusion de deux produits ?"
+
+msgid "This action cleans up the catalog for the future without changing the content of past offers, orders, or invoices (snapshots)."
+msgstr "Cette action nettoie le catalogue pour l’avenir, sans modifier le contenu des anciennes offres, commandes ou factures (snapshots)."
+
+msgid "The duplicate is deactivated."
+msgstr "Le doublon est désactivé."
+
+msgid "Its name is kept as an alternative name on the kept product (visible in admin under Product aliases)."
+msgstr "Son nom est conservé comme nom alternatif sur le produit gardé (visible dans l’administration sous Alias de produits)."
+
+msgid "The duplicate's offer/order history lines are linked to the kept product."
+msgstr "Les lignes d’historique d’offre/commande du doublon sont rattachées au produit conservé."
+
+msgid "If both products appear in the same permanence, the merge is possible only when the duplicate's conflicting line can be removed automatically (closed permanence, no purchases). Otherwise the merge is refused."
+msgstr "Si les deux produits apparaissent dans la même permanence, la fusion n’est possible que si la ligne en conflit du doublon peut être supprimée automatiquement (permanence clôturée, aucun achat). Sinon, la fusion est refusée."
+
+msgid "The merge cannot be completed because both products were purchased in the same permanence: {}."
+msgstr "La fusion ne peut pas avoir lieu car ces deux produits ont chacun fait l’objet d’un achat dans la même permanence : {}."

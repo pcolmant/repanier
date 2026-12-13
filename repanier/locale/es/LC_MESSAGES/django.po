@@ -7801,3 +7801,24 @@ msgstr "No se puede eliminar: hay compras"
 
 msgid "Cannot be removed: permanence not closed"
 msgstr "No se puede eliminar: permanencia no cerrada"
+
+msgid "How does merging two products work?"
+msgstr "¿Cómo funciona la fusión de dos productos?"
+
+msgid "This action cleans up the catalog for the future without changing the content of past offers, orders, or invoices (snapshots)."
+msgstr "Esta acción limpia el catálogo para el futuro, sin cambiar el contenido de ofertas, pedidos o facturas anteriores (instantáneas)."
+
+msgid "The duplicate is deactivated."
+msgstr "El duplicado se desactiva."
+
+msgid "Its name is kept as an alternative name on the kept product (visible in admin under Product aliases)."
+msgstr "Su nombre se conserva como nombre alternativo en el producto conservado (visible en la administración en Alias de productos)."
+
+msgid "The duplicate's offer/order history lines are linked to the kept product."
+msgstr "Las líneas de historial de oferta/pedido del duplicado se vinculan al producto conservado."
+
+msgid "If both products appear in the same permanence, the merge is possible only when the duplicate's conflicting line can be removed automatically (closed permanence, no purchases). Otherwise the merge is refused."
+msgstr "Si ambos productos aparecen en la misma permanencia, la fusión solo es posible cuando la línea en conflicto del duplicado puede eliminarse automáticamente (permanencia cerrada, sin compras). De lo contrario, se rechaza la fusión."
+
+msgid "The merge cannot be completed because both products were purchased in the same permanence: {}."
+msgstr "La fusión no puede realizarse porque ambos productos se compraron en la misma permanencia: {}."

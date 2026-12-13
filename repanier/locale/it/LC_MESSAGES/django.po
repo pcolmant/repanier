@@ -7803,3 +7803,24 @@ msgstr "Impossibile rimuovere: ci sono acquisti"
 
 msgid "Cannot be removed: permanence not closed"
 msgstr "Impossibile rimuovere: permanenza non chiusa"
+
+msgid "How does merging two products work?"
+msgstr "Come funziona l'unione di due prodotti?"
+
+msgid "This action cleans up the catalog for the future without changing the content of past offers, orders, or invoices (snapshots)."
+msgstr "Questa azione pulisce il catalogo per il futuro, senza modificare il contenuto di offerte, ordini o fatture passate (snapshot)."
+
+msgid "The duplicate is deactivated."
+msgstr "Il duplicato viene disattivato."
+
+msgid "Its name is kept as an alternative name on the kept product (visible in admin under Product aliases)."
+msgstr "Il suo nome viene mantenuto come nome alternativo sul prodotto conservato (visibile nell'amministrazione in Alias di prodotti)."
+
+msgid "The duplicate's offer/order history lines are linked to the kept product."
+msgstr "Le righe di storico offerte/ordini del duplicato sono collegate al prodotto conservato."
+
+msgid "If both products appear in the same permanence, the merge is possible only when the duplicate's conflicting line can be removed automatically (closed permanence, no purchases). Otherwise the merge is refused."
+msgstr "Se entrambi i prodotti compaiono nella stessa permanenza, l'unione è possibile solo quando la riga in conflitto del duplicato può essere rimossa automaticamente (permanenza chiusa, nessun acquisto). Altrimenti l'unione viene rifiutata."
+
+msgid "The merge cannot be completed because both products were purchased in the same permanence: {}."
+msgstr "L'unione non può essere completata perché entrambi i prodotti sono stati acquistati nella stessa permanenza: {}."

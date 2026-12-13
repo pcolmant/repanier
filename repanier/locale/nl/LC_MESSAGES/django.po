@@ -7840,3 +7840,24 @@ msgstr "Kan niet worden verwijderd: er zijn aankopen"
 
 msgid "Cannot be removed: permanence not closed"
 msgstr "Kan niet worden verwijderd: permanence niet afgesloten"
+
+msgid "How does merging two products work?"
+msgstr "Hoe werkt het samenvoegen van twee producten?"
+
+msgid "This action cleans up the catalog for the future without changing the content of past offers, orders, or invoices (snapshots)."
+msgstr "Deze actie ruimt de catalogus op voor de toekomst, zonder de inhoud van eerdere aanbiedingen, bestellingen of facturen (snapshots) te wijzigen."
+
+msgid "The duplicate is deactivated."
+msgstr "Het duplicaat wordt gedeactiveerd."
+
+msgid "Its name is kept as an alternative name on the kept product (visible in admin under Product aliases)."
+msgstr "De naam wordt bewaard als alternatieve naam bij het behouden product (zichtbaar in de admin onder Productaliassen)."
+
+msgid "The duplicate's offer/order history lines are linked to the kept product."
+msgstr "De aanbod-/bestelgeschiedenisregels van het duplicaat worden gekoppeld aan het behouden product."
+
+msgid "If both products appear in the same permanence, the merge is possible only when the duplicate's conflicting line can be removed automatically (closed permanence, no purchases). Otherwise the merge is refused."
+msgstr "Als beide producten in dezelfde permanence voorkomen, is samenvoegen alleen mogelijk wanneer de conflicterende regel van het duplicaat automatisch kan worden verwijderd (afgesloten permanence, geen aankopen). Anders wordt de samenvoeging geweigerd."
+
+msgid "The merge cannot be completed because both products were purchased in the same permanence: {}."
+msgstr "Samenvoegen is niet mogelijk omdat beide producten zijn aangekocht in dezelfde permanence: {}."

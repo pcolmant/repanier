@@ -1090,12 +1090,15 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                             deletable.append(row)
                     if undeletable:
                         labels = []
-                        for row in undeletable[:5]:
-                            perm_label = getattr(row.permanence, "get_permanence_display", lambda: str(row.permanence))()
-                            labels.append(f"{perm_label} (ID {row.permanence_id})")
+                        seen = set()
+                        for row in undeletable:
+                            if row.permanence_id in seen:
+                                continue
+                            seen.add(row.permanence_id)
+                            labels.append(getattr(row.permanence, "get_permanence_display", lambda: str(row.permanence))())
                         self.message_user(
                             request,
-                            format_html(_("Cannot merge: conflicting offer item lines for the duplicate cannot be deleted automatically in: {}."), ", ".join(labels)),
+                            format_html(_("The merge cannot be completed because both products were purchased in the same permanence: {}."), ", ".join(labels)),
                             level=contrib_messages.ERROR,
                         )
                     else:

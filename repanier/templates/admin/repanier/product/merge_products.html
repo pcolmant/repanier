@@ -13,10 +13,16 @@
 
 {% block content %}
 <div id="content-main">
-  <p style="max-width:900px; color:#a94442;">
-    <strong>{% translate "Safe catalog merge only:" %}</strong>
-    {% translate "The duplicate product will be deactivated and its name saved as an alternative name. Offer/order history lines will be linked to the kept product (snapshot data unchanged). Merge is blocked only when both products are used in the same permanence." %}
-  </p>
+  <div style="max-width:980px; margin-bottom:16px; padding:12px; border:1px solid #ddd; background:#f8f8f8; color:#333;">
+    <p style="margin-top:0;"><strong>{% translate "How does merging two products work?" %}</strong></p>
+    <p style="margin-bottom:8px;">{% translate "This action cleans up the catalog for the future without changing the content of past offers, orders, or invoices (snapshots)." %}</p>
+    <ul style="margin:0 0 0 18px;">
+      <li>{% translate "The duplicate is deactivated." %}</li>
+      <li>{% translate "Its name is kept as an alternative name on the kept product (visible in admin under Product aliases)." %}</li>
+      <li>{% translate "The duplicate's offer/order history lines are linked to the kept product." %}</li>
+      <li>{% translate "If both products appear in the same permanence, the merge is possible only when the duplicate's conflicting line can be removed automatically (closed permanence, no purchases). Otherwise the merge is refused." %}</li>
+    </ul>
+  </div>
 
   <div style="display:flex; gap:24px; flex-wrap:wrap; margin-bottom:16px;">
     <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
@@ -41,52 +47,16 @@
     </div>
   </div>
 
-  {% if conflict_rows %}
-  <div style="margin-bottom:16px; padding:12px; border:1px solid #d9534f; background:#fff5f5;">
-    <h2 style="margin-top:0; color:#a94442;">{% translate "Merge blocked: both products are used in the same permanence" %}</h2>
-    <p style="color:#666;">{% translate "If the conflicting lines can be removed safely (closed permanence, no purchases), the merge will remove the duplicate line automatically. Otherwise the merge is refused." %}</p>
-    <table style="width:100%; border-collapse:collapse;">
-      <thead>
-        <tr>
-          <th>{% translate "Permanence" %}</th>
-          <th>{% translate "Product" %}</th>
-          <th>{% translate "Qty invoiced" %}</th>
-          <th>{% translate "Status" %}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for oi in conflict_rows %}
-        <tr class="{% cycle 'row1' 'row2' %}">
-          <td>{{ oi.permanence }}</td>
-          <td>{{ oi.product }}</td>
-          <td>{{ oi.quantity_invoiced }}</td>
-          <td>
-            {% if oi.can_delete_conflict %}
-              {% translate "Can be removed automatically" %}
-            {% elif oi.has_purchases %}
-              {% translate "Cannot be removed: purchases exist" %}
-            {% elif not oi.permanence_is_closed %}
-              {% translate "Cannot be removed: permanence not closed" %}
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% endif %}
-
   <form method="post" style="margin-bottom:16px; padding:12px; border:1px solid #ddd; background:#f8f8f8;">
     {% csrf_token %}
     <input type="hidden" name="left" value="{{ left.pk|unlocalize }}">
     <input type="hidden" name="right" value="{{ right.pk|unlocalize }}">
     <p><strong>{% translate "Canonical product to keep" %}:</strong></p>
     <p>
-      <label><input type="radio" name="canonical" value="{{ left.pk|unlocalize }}" checked> {% translate "Keep A / deactivate B" %} — {{ left }}</label><br>
-      <label><input type="radio" name="canonical" value="{{ right.pk|unlocalize }}"> {% translate "Keep B / deactivate A" %} — {{ right }}</label>
+      <label><input type="radio" name="canonical" value="{{ left.pk|unlocalize }}" checked> {% translate "Keep A / deactivate B" %} — <strong>{{ left }}</strong></label><br>
+      <label><input type="radio" name="canonical" value="{{ right.pk|unlocalize }}"> {% translate "Keep B / deactivate A" %} — <strong>{{ right }}</strong></label>
     </p>
     <button type="submit" class="button default" name="action" value="merge" onclick="return confirm('{% translate "Merge these products? The duplicate will be deactivated." %}');">{% translate "Merge" %}</button>
-    <div style="color:#666; font-size:12px; margin-top:8px; max-width:900px;">{% translate "The duplicate is deactivated. Its name is saved as an alternative name (alias) so it can still be recognized later. Offer/order history lines are linked to the kept product; snapshot data is unchanged." %}</div>
     <button type="submit" class="button" name="action" value="not_duplicate" style="margin-left:8px;">{% translate "Mark as not a duplicate" %}</button>
     <a href="{% url 'admin:product-find-duplicates' %}?producer={{ left.producer_id }}" class="button" style="margin-left:8px;">{% translate "Cancel" %}</a>
   </form>
