@@ -17,11 +17,11 @@ def _normalize_name(value):
 
 
 def _unit_category(order_unit):
-    if order_unit in {OrderUnit.KG, OrderUnit.PC_KG}:
+    if order_unit in {OrderUnit.KG, OrderUnit.PC_KG, OrderUnit.PC_PRICE_KG}:
         return "weight"
     if order_unit in {OrderUnit.LT, OrderUnit.PC_PRICE_LT}:
         return "volume"
-    if order_unit in {OrderUnit.PC, OrderUnit.PC_PRICE_PC, OrderUnit.PC_PRICE_KG}:
+    if order_unit in {OrderUnit.PC, OrderUnit.PC_PRICE_PC}:
         return "piece"
     return str(order_unit or "")
 
