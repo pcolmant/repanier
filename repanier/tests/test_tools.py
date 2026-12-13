@@ -2,7 +2,6 @@
 from decimal import Decimal
 
 from django.test import TestCase
-
 from repanier.tools import cap, round_gov_be, round_tva, sboolean, sint
 
 

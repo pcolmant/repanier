@@ -2,11 +2,10 @@
 Export Excel détaillé des factures et achats préparés.
 """
 
+import repanier.apps
 from django.utils.translation import gettext_lazy as _
 from openpyxl.styles.numbers import FORMAT_TEXT
 from openpyxl.utils import get_column_letter
-
-import repanier.apps
 from repanier.const import (
     DECIMAL_ZERO,
     EMPTY_STRING,
@@ -15,6 +14,7 @@ from repanier.const import (
 from repanier.models import CustomerInvoice
 from repanier.models.purchase import Purchase
 from repanier.tools import get_invoice_unit_display
+from repanier.xlsx.const import ROW_VALUE, ROW_FORMAT, ROW_BOX
 from repanier.xlsx.export_tools import new_landscape_a4_sheet, worksheet_set_header
 from repanier.xlsx.xlsx_styles import (
     FONT_BOLD,
@@ -22,7 +22,6 @@ from repanier.xlsx.xlsx_styles import (
     BORDER_HAIR,
     BORDER_TOP_THIN_BOTTOM_THIN,
 )
-from repanier.xlsx.const import ROW_VALUE, ROW_FORMAT, ROW_BOX
 
 
 def export_invoice(

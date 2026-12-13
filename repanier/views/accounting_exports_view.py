@@ -1,18 +1,16 @@
 import datetime
+from urllib.parse import quote
 
 from dal import autocomplete, forward
 from django import forms
-from urllib.parse import quote
-
-from django.contrib.admin.views.decorators import staff_member_required
 from django.conf import settings
+from django.contrib.admin.views.decorators import staff_member_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse, reverse_lazy
 from django.utils.datastructures import MultiValueDict
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
-
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import AccountingMode, SaleStatus
 from repanier.models.customer import Customer
@@ -24,7 +22,6 @@ from repanier.models.product import Product
 from repanier.models.purchase import Purchase
 from repanier.xlsx.xlsx_accounting_exports import (
     AccountingExportFilters,
-    export_closing_producer_response,
     export_member_accounts_response,
     export_producer_accounts_response,
     export_preparation_trace,
@@ -36,7 +33,6 @@ from repanier.xlsx.xlsx_order import generate_customer_xlsx, generate_producer_x
 from repanier.xlsx.xlsx_product import export_product_prices
 from repanier.xlsx.xlsx_purchase import export_purchase
 from repanier.xlsx.xlsx_stock import export_permanence_stock
-
 
 PERMANENCE_EXPORT_STATUSES = [
     SaleStatus.PLANNED,

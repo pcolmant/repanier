@@ -1,11 +1,10 @@
 import datetime
 from decimal import Decimal
 
+from django.contrib import admin
 from django.contrib.auth.models import User
 from django.test import TestCase
-from django.urls import reverse
-from django.utils import timezone
-
+from repanier.admin.permanence_done import NOT_DELIVERED_COMMENT_MARKERS, PermanenceDoneAdmin
 from repanier.const import OrderUnit, SaleStatus, Vat
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice, ProducerInvoice
@@ -14,8 +13,6 @@ from repanier.models.permanence import Permanence
 from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.models.purchase import Purchase
-from django.contrib import admin
-from repanier.admin.permanence_done import NOT_DELIVERED_COMMENT_MARKERS, PermanenceDoneAdmin
 
 D = Decimal
 

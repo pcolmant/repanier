@@ -14,7 +14,6 @@ from django.contrib import admin
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
 from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.permanence_done import PermanenceDoneAdmin
 from repanier.admin.permanence_in_preparation import PermanenceInPreparationAdmin

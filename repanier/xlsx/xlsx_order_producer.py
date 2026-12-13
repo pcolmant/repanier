@@ -4,14 +4,13 @@ Uses the centralized style repository (xlsx_styles.py) while strictly maintainin
 the original business logic and structure.
 """
 
+import repanier.apps
+from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles.numbers import FORMAT_TEXT
 from openpyxl.utils import get_column_letter
-
-import repanier.apps
-from django.conf import settings
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING, OrderUnit, RoundUpTo
 from repanier.models.invoice import ProducerInvoice
 from repanier.models.offeritem import OfferItemReadOnly

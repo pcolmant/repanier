@@ -1,11 +1,8 @@
-from django.contrib.auth.decorators import login_required
-from django.http import Http404
 from django.shortcuts import render
 from django.utils.translation import get_language
 from django.views.decorators.cache import never_cache
-
-from repanier.apps import REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
 from repanier.accounting_policy import AccountingPolicy
+from repanier.apps import REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
 from repanier.tools import get_repanier_template_name
 
 MEMBER_GUIDE_LANGS = ("fr", "nl", "de", "en", "es", "it")

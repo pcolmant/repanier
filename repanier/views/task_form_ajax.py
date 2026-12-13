@@ -13,7 +13,6 @@ from repanier.models import Customer
 from repanier.models.permanenceboard import PermanenceBoard
 from repanier.tools import sint
 
-
 REGISTRATION_WINDOW = datetime.timedelta(days=1)
 
 

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models.query import QuerySet
 from django.utils.functional import cached_property
@@ -7,7 +8,6 @@ from djangocms_text_ckeditor.fields import HTMLField
 from mptt.fields import TreeForeignKey
 from mptt.managers import TreeManager
 from mptt.models import MPTTModel
-from django.conf import settings
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING
 
 

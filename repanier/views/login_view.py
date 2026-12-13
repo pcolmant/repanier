@@ -11,7 +11,6 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
-
 from repanier.auth_backend import RepanierAuthBackend
 from repanier.const import EMPTY_STRING
 from repanier.models.staff import Staff

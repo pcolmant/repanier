@@ -32,7 +32,6 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
-
 from repanier.const import EMPTY_STRING
 from repanier.middleware import (
     _attach_passport_group,

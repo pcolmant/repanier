@@ -13,15 +13,13 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
+from repanier import apps
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.lut import LUT_DeliveryPoint
 from repanier.models.permanence import Permanence
-from repanier import apps
-from repanier.const import AccountingMode
 
 
 @override_settings(

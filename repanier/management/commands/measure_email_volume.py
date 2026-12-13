@@ -4,7 +4,6 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
-
 from repanier.const import EmailDeliveryStatus, EmailNature, SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.emaillog import EmailLog

@@ -4,20 +4,18 @@ from typing import Any
 
 from django.db import transaction
 from django.utils import timezone
-
 from repanier import apps
-from repanier.models import Permanence
 from repanier.const import SaleStatus
 from repanier.email import email_offer
 from repanier.email import email_order
+from repanier.models import Permanence
 from repanier.models.deliveryboard import DeliveryBoard
-from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.invoice import ProducerInvoice
+from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.tools import reorder_offer_items, debug_parameters
 from repanier.tools import reorder_purchases
-
 
 logger = logging.getLogger(__name__)
 

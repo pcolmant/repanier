@@ -1,16 +1,14 @@
 import uuid
 
+from django.conf import settings
 from django.core.validators import MinValueValidator
-
+from django.db import models
 from django.db import transaction
+from django.db.models import Q
 from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from djangocms_text_ckeditor.fields import HTMLField
-
-from django.conf import settings
-from django.db import models
-from django.db.models import Q
 from repanier.const import (
     DECIMAL_ONE, DECIMAL_ZERO, EMPTY_STRING, LIMIT_ORDER_QTY_ITEM, OrderUnit, RoundUpTo
 )

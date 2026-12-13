@@ -1,4 +1,3 @@
-import datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import User
@@ -8,7 +7,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 from django.utils.translation import gettext as _
-
 from repanier.const import OrderUnit, SaleStatus, Vat
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
@@ -19,7 +17,6 @@ from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.task import task_order
 from repanier.tools import create_or_update_one_cart_item
-
 
 D = Decimal
 

@@ -6,7 +6,6 @@ from django.contrib.auth.models import Permission, User
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
 from repanier.const import EmailNature, SaleStatus
 from repanier.email.email_order import email_order
 from repanier.models.customer import Customer

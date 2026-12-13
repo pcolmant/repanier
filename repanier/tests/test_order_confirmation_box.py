@@ -11,8 +11,7 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.utils import translation
-
-from repanier.const import DECIMAL_ZERO, SaleStatus, Vat
+from repanier.const import SaleStatus, Vat
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice

@@ -14,7 +14,6 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
-
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.lut import LUT_PermanenceRole

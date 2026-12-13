@@ -12,9 +12,8 @@ from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase, override_settings
-
 from repanier.admin.rule_of_3_per_customer import get_invoiced_unit_price
-from repanier.const import DECIMAL_ZERO, RoundUpTo, SaleStatus, Vat
+from repanier.const import RoundUpTo, SaleStatus, Vat
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice

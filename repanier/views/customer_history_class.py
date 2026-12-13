@@ -5,14 +5,13 @@ from django.conf import settings
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
+from repanier.accounting_policy import AccountingPolicy
 from repanier.const import SaleStatus
 from repanier.models import Customer
-
 from repanier.models.bankaccount import BankAccount
 from repanier.models.invoice import CustomerInvoice
 from repanier.tools import get_repanier_template_name
 from repanier.views.dashboard_view import get_group_status_context
-from repanier.accounting_policy import AccountingPolicy
 
 
 class CustomerHistoryView(DetailView):

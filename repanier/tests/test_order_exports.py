@@ -10,7 +10,6 @@ from django.core.management import call_command
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
-
 from repanier.admin.configuration import ConfigurationAdmin
 from repanier.const import SaleStatus
 from repanier.models.configuration import Configuration

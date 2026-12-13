@@ -6,12 +6,11 @@ Handles export of product offers for permanences in PLANNED or OPENED status.
 import logging
 from typing import Optional, TYPE_CHECKING
 
+import repanier.apps
 from django.utils.translation import gettext_lazy as _
 from openpyxl.styles.numbers import FORMAT_TEXT
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
-
-import repanier.apps
 from repanier.const import DECIMAL_ZERO, LIMIT_ORDER_QTY_ITEM, SaleStatus, EMPTY_STRING
 from repanier.models.offeritem import OfferItem
 from repanier.models.producer import Producer

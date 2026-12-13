@@ -11,7 +11,6 @@ from repanier.admin.permanence_done import PermanenceDoneAdmin
 from repanier.admin.producer import ProducerAdmin
 from repanier.const import AccountingMode
 from repanier.models.bankaccount import BankAccount
-from repanier.models.customer import Customer
 from repanier.models.group import Group
 from repanier.models.permanence import Permanence
 from repanier.models.producer import Producer

@@ -2,14 +2,13 @@
 Génération des exports Excel liés aux clients, résumés, étiquettes et listes de préparation.
 """
 
+import repanier.apps
 from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles.numbers import FORMAT_DATE_DMYSLASH, FORMAT_TEXT
 from openpyxl.utils import get_column_letter
-
-import repanier.apps
 from repanier.const import (
     DECIMAL_ZERO,
     EMPTY_STRING,

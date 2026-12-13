@@ -11,7 +11,6 @@ from io import StringIO
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
-
 from repanier.models.customer import Customer
 
 

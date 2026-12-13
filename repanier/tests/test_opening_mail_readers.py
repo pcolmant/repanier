@@ -6,7 +6,6 @@ from types import SimpleNamespace
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
-
 from repanier.const import EmailDeliveryStatus, EmailNature, SaleStatus
 from repanier.email.email_offer import _filter_reader_customers
 from repanier.models.configuration import Configuration

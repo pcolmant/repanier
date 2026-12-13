@@ -8,18 +8,15 @@ from io import BytesIO
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
 from openpyxl import load_workbook
-
-from repanier.const import OrderConfirmedBy, SaleStatus
+from repanier.const import OrderConfirmedBy
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.order_confirmation import OrderConfirmation
-from repanier.models.permanence import Permanence
 from repanier.models.purchase import PurchaseWoReceiver
-from repanier.tools import create_or_update_one_cart_item
 from repanier.tests.test_ajax_views import AjaxFixtureMixin
+from repanier.tools import create_or_update_one_cart_item
 
 
 @override_settings(

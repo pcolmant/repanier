@@ -1,5 +1,7 @@
 import datetime
+from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.utils.html import strip_tags
 from import_export.widgets import (
     CharWidget,
@@ -9,8 +11,6 @@ from import_export.widgets import (
     Widget,
     IntegerWidget,
 )
-from django.conf import settings
-from decimal import Decimal, InvalidOperation
 from repanier.const import DECIMAL_ONE, DECIMAL_ZERO, EMPTY_STRING, RoundUpTo
 
 

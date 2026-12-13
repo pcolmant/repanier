@@ -1,24 +1,18 @@
 import codecs
 import datetime
-import json
 import logging
 import os
 from decimal import ROUND_HALF_UP
 from functools import wraps
-from urllib.parse import urljoin
-from urllib.request import urlopen
 
 from django.conf import settings
-from django.core.cache import cache
 from django.db import transaction
 from django.db.models import F, Sum, ExpressionWrapper, DecimalField
 from django.http import Http404
-from django.urls import reverse
-from django.utils import timezone
 from django.template.loader import render_to_string
+from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
-
 from repanier import apps
 from repanier import const
 
@@ -309,7 +303,6 @@ def get_expired_reservations(
     if not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
         return {} if offer_item_id is None else const.DECIMAL_ZERO
 
-    from repanier.models.invoice import CustomerInvoice
     from repanier.models.purchase import PurchaseWoReceiver
 
     qs = PurchaseWoReceiver.objects.filter(

@@ -2,7 +2,6 @@ import datetime
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.lut import LUT_PermanenceRole

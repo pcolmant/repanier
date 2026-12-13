@@ -2,14 +2,12 @@ import datetime
 import logging
 from io import BytesIO
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
-
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import BankMovement, SaleStatus
 from repanier.models.bankaccount import BankAccount
@@ -19,7 +17,6 @@ from repanier.models.producer import Producer
 from repanier.models.purchase import Purchase
 from repanier.xlsx.export_tools import (
     new_landscape_a4_sheet,
-    worksheet_set_header,
 )
 
 logger = logging.getLogger(__name__)

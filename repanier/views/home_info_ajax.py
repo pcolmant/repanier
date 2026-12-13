@@ -1,10 +1,9 @@
 from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.template.loader import render_to_string
+from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
-from django.utils.safestring import mark_safe
-
 from repanier.const import SaleStatus
 from repanier.models.permanence import Permanence
 

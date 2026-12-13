@@ -7,7 +7,6 @@ from django.http import HttpResponse
 from django.template.loader import get_template
 from django.test import RequestFactory, TestCase
 from django.utils import timezone
-
 from repanier.models.customer import Customer
 from repanier.models.poll import Poll, PollChoice, PollResponse
 from repanier.views.poll import poll_vote

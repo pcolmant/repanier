@@ -1,9 +1,5 @@
-import json
-
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-
-from repanier.const import EMPTY_STRING
 
 
 class OrderConfirmation(models.Model):

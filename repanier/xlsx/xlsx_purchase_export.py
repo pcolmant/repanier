@@ -7,11 +7,10 @@ from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment
 from openpyxl.styles.numbers import FORMAT_TEXT, FORMAT_DATE_DMYSLASH
 from openpyxl.utils import get_column_letter
-
 from repanier.apps import REPANIER_SETTINGS_CURRENCY_XLSX
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING, OrderUnit, RoundUpTo, SaleStatus
-from repanier.models.purchase import Purchase
 from repanier.models.producer import Producer
+from repanier.models.purchase import Purchase
 from repanier.tools import next_row, cap
 from repanier.xlsx.export_tools import new_landscape_a4_sheet
 from repanier.xlsx.xlsx_styles import (

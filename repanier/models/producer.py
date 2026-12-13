@@ -6,7 +6,7 @@ from django.db import models
 from django.db.models import Sum, DecimalField, F
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.formats import date_format, number_format
+from django.utils.formats import date_format
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from repanier.accounting_policy import AccountingPolicy

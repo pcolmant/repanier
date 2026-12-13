@@ -11,7 +11,6 @@ import shutil
 import tempfile
 
 from django.test import TestCase, override_settings
-
 from repanier.cache import SafeFileBasedCache
 from repanier.logging_handlers import ThrottledAdminEmailHandler
 

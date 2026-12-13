@@ -8,25 +8,23 @@ scheduled - and cancelling the delivery from the payment screen, where
 everything stays reversible.
 """
 import datetime
+import re
+from decimal import Decimal
 from unittest.mock import patch
 from urllib.parse import quote, urlsplit
-from decimal import Decimal
-import re
 
+from django.contrib.admin import site as default_admin_site
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
-
-from django.contrib.admin import site as default_admin_site
-
-from repanier.admin.permanence_in_preparation import (
-    PermanenceInPreparationAdmin,
-)
 from repanier import apps
 from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.permanence_done import PermanenceDoneAdmin
+from repanier.admin.permanence_in_preparation import (
+    PermanenceInPreparationAdmin,
+)
 from repanier.const import AccountingMode, BankMovement, OrderUnit, SaleStatus, Vat
 from repanier.models.bankaccount import BankAccount
 from repanier.models.configuration import Configuration

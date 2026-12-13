@@ -5,7 +5,6 @@ from django.db import transaction
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-
 from repanier import apps
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer

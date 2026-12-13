@@ -1,8 +1,7 @@
 from django.conf import settings
+from repanier.accounting_policy import AccountingPolicy
 from repanier.const import PREPARATION_SW_VERSION
 from repanier.middleware import get_query_preserved_filters, get_query_filters
-from repanier import apps
-from repanier.accounting_policy import AccountingPolicy
 
 
 def repanier_settings(request):

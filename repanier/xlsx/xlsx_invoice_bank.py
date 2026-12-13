@@ -2,19 +2,18 @@
 Export Excel du tableau de bord des mouvements bancaires pour une permanence.
 """
 
+import repanier.apps
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from openpyxl.styles.numbers import FORMAT_TEXT
-
-import repanier.apps
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING
 from repanier.models import CustomerInvoice
 from repanier.models.bankaccount import BankAccount
 from repanier.models.customer import Customer
 from repanier.models.invoice import ProducerInvoice
 from repanier.models.producer import Producer
-from repanier.xlsx.export_tools import new_landscape_a4_sheet, worksheet_set_header
 from repanier.xlsx.const import ROW_VALUE, ROW_FORMAT
+from repanier.xlsx.export_tools import new_landscape_a4_sheet, worksheet_set_header
 
 
 def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):

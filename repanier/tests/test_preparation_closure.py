@@ -5,11 +5,8 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.utils import timezone
-
-from repanier import apps
 from repanier.accounting_closing import ClosingBalance
 from repanier.const import (
-    AccountingMode,
     OrderUnit,
     PreparationOrigin,
     PreparationStatus,

@@ -3,8 +3,8 @@ Generic handlers for processing uploaded Excel files.
 Centralizes common logic for loading, validating, and importing Excel data.
 """
 
-from openpyxl import load_workbook
 from django.utils.translation import gettext_lazy as _
+from openpyxl import load_workbook
 
 
 def process_uploaded_excel(

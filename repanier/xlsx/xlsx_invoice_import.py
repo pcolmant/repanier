@@ -3,10 +3,10 @@ Import invoices from Excel files.
 """
 
 from decimal import Decimal
+
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-
 from repanier.const import EMPTY_STRING, SaleStatus, DICT_ALL_VAT_REVERSE
 from repanier.models.permanence import Permanence
 from repanier.models.product import Product

@@ -8,15 +8,14 @@ This module generates an Excel sheet detailing:
 - Totals per producer and grand total
 """
 
+import repanier.apps
 from django.utils.translation import gettext_lazy as _
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment
 from openpyxl.styles.numbers import FORMAT_TEXT
 from openpyxl.utils import get_column_letter
-
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING, OrderUnit
 from repanier.models.offeritem import OfferItemReadOnly
-import repanier.apps
 from repanier.tools import next_row
 from repanier.xlsx.export_tools import (
     new_landscape_a4_sheet,

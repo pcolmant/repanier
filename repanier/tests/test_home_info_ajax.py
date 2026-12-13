@@ -6,7 +6,6 @@ the markup in the Python view.
 import datetime
 
 from django.test import TestCase, override_settings
-
 from repanier.const import SaleStatus
 from repanier.models.permanence import Permanence
 

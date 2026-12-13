@@ -4,7 +4,6 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.test import TestCase
-
 from repanier.admin.bankaccount import BankAccountDataForm, BankAccountResource
 from repanier.const import BankAccountBusinessReason, BankMovement, SaleStatus
 from repanier.models.bankaccount import BankAccount

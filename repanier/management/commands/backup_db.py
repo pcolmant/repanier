@@ -9,7 +9,6 @@ from pathlib import Path
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.core.management.base import BaseCommand, CommandError
-
 from repanier.const import DECIMAL_ZERO
 from repanier.models.customer import Customer
 

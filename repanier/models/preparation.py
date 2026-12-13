@@ -3,8 +3,6 @@ import uuid
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from repanier.fields.RepanierMoneyField import ModelRepanierMoneyField
-from repanier.const import DECIMAL_ZERO
 
 
 class PermanencePreparationAccess(models.Model):

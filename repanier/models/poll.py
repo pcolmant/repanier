@@ -1,10 +1,10 @@
 import uuid
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from djangocms_text_ckeditor.fields import HTMLField
-
 from repanier.const import EMPTY_STRING
 
 

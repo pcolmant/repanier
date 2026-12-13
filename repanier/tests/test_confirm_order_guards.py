@@ -2,18 +2,16 @@
 button outside the open orders and without a basket / chosen delivery,
 the server must apply exactly the same rule.
 """
-import datetime
 from decimal import Decimal as D
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
-from repanier.const import SaleStatus, Vat
+from repanier.const import SaleStatus
 from repanier.models.configuration import Configuration
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.purchase import Purchase
-from repanier.tools import create_or_update_one_cart_item
 from repanier.tests.test_ajax_views import AjaxFixtureMixin
+from repanier.tools import create_or_update_one_cart_item
 
 
 @override_settings(

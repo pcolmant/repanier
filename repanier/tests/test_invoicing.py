@@ -17,7 +17,6 @@ from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
-
 from repanier.const import BankAccountBusinessReason, BankMovement, SaleStatus, Vat
 from repanier.models.bankaccount import BankAccount
 from repanier.models.configuration import Configuration

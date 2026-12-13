@@ -10,7 +10,6 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.distribution import DistributionEvent, Offer, PickupSlot
@@ -19,8 +18,8 @@ from repanier.models.offeritem import OfferItem
 from repanier.models.permanence import Permanence
 from repanier.models.producer import Producer
 from repanier.models.product import Product
-from repanier.models.purchase import Purchase
 from repanier.models.product_alias import ProductAlias, suggest_product_alias, suggest_product_aliases
+from repanier.models.purchase import Purchase
 
 
 class DistributionPickupTest(TestCase):

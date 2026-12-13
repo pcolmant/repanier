@@ -9,8 +9,6 @@ from django.utils.translation import get_language_from_request
 from djangocms_alias.cms_toolbars import ALIAS_MENU_IDENTIFIER
 from djangocms_alias.constants import LIST_ALIAS_URL_NAME
 from djangocms_alias.models import Alias
-from repanier import apps
-from repanier.const import AccountingMode
 
 try:
     from cms.cms_toolbars import HELP_MENU_IDENTIFIER, HELP_MENU_BREAK

@@ -9,8 +9,6 @@ from django.http import HttpResponseRedirect
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _
 from easy_select2 import Select2
-
-from repanier.models import OfferItemSend
 from repanier.admin.admin_filter import (
     AdminFilterQuantityInvoiced,
 )
@@ -19,6 +17,7 @@ from repanier.const import (
 )
 from repanier.fields.RepanierMoneyField import FormRepanierMoneyField
 from repanier.middleware import get_request_params
+from repanier.models import OfferItemSend
 from repanier.models import Producer
 from repanier.models.customer import Customer
 from repanier.models.offeritem import OfferItem

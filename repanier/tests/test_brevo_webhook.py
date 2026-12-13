@@ -6,7 +6,6 @@ from django.contrib import admin
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
-
 from repanier.const import EmailDeliveryStatus, EmailNature
 from repanier.email.email import RepanierEmail
 from repanier.models.customer import Customer

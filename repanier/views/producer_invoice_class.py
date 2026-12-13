@@ -1,12 +1,11 @@
 from django.http import Http404
 from django.views.generic import DetailView
-
+from repanier.accounting_policy import AccountingPolicy
 from repanier.const import DECIMAL_ZERO, SaleStatus
 from repanier.models.bankaccount import BankAccount
 from repanier.models.invoice import ProducerInvoice
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.tools import get_repanier_template_name
-from repanier.accounting_policy import AccountingPolicy
 
 
 class ProducerInvoiceView(DetailView):

@@ -14,7 +14,6 @@ from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase, override_settings
-
 from repanier.const import DECIMAL_ZERO, OrderUnit, SaleStatus, Vat
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
