@@ -7672,3 +7672,6 @@ msgstr "Gem. gewicht"
 
 msgid "Confirmed duplicate"
 msgstr "Duplicaat (zeker)"
+
+msgid "Producer price"
+msgstr "Producentenprijs"

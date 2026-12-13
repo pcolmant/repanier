@@ -7687,3 +7687,6 @@ msgstr "Poids moyen"
 
 msgid "Confirmed duplicate"
 msgstr "Doublon"
+
+msgid "Producer price"
+msgstr "Prix producteur"

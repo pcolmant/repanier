@@ -7635,3 +7635,6 @@ msgstr "Peso medio"
 
 msgid "Confirmed duplicate"
 msgstr "Duplicato (certo)"
+
+msgid "Producer price"
+msgstr "Prezzo produttore"

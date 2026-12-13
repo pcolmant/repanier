@@ -57,7 +57,8 @@
           <a href="{% url 'admin:repanier_product_change' pair.left.pk %}" target="_blank">
             {% if pair.left.reference %}{{ pair.left.reference }} - {% endif %}{% if pair.left.department_for_customer %}{{ pair.left.department_for_customer }} - {% endif %}{{ pair.left.get_long_name_with_producer_price }}
           </a>
-          <div style="color:#666; font-size:11px;">{% translate "Unit" %}: {{ pair.left.get_order_unit_display }} | {% translate "Avg weight" %}: {{ pair.left.order_average_weight }} | {% if pair.left.last_offer_date %}{% translate "Last offer" %}: {{ pair.left.last_offer_date|date:"d/m/Y" }}{% else %}{% translate "Last offer" %}: -{% endif %}</div>
+          <div style="color:#666; font-size:11px;">{% translate "Reference" %}: {{ pair.left.reference|default:"-" }} | {% translate "Unit" %}: {{ pair.left.get_order_unit_display }} | {% translate "Avg weight" %}: {{ pair.left.order_average_weight }}</div>
+          <div style="color:#666; font-size:11px;">{% translate "Producer price" %}: {{ pair.left.producer_unit_price }} | {% translate "Active" %}: {% if pair.left.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %} | {% if pair.left.last_offer_date %}{% translate "Last offer" %}: {{ pair.left.last_offer_date|date:"d/m/Y" }}{% else %}{% translate "Last offer" %}: -{% endif %}</div>
           <input type="hidden" data-left value="{{ pair.left.pk }}">
           <input type="hidden" data-left-name value="{{ pair.left.long_name_v2|escape }}">
         </td>
@@ -65,7 +66,8 @@
           <a href="{% url 'admin:repanier_product_change' pair.right.pk %}" target="_blank">
             {% if pair.right.reference %}{{ pair.right.reference }} - {% endif %}{% if pair.right.department_for_customer %}{{ pair.right.department_for_customer }} - {% endif %}{{ pair.right.get_long_name_with_producer_price }}
           </a>
-          <div style="color:#666; font-size:11px;">{% translate "Unit" %}: {{ pair.right.get_order_unit_display }} | {% translate "Avg weight" %}: {{ pair.right.order_average_weight }} | {% if pair.right.last_offer_date %}{% translate "Last offer" %}: {{ pair.right.last_offer_date|date:"d/m/Y" }}{% else %}{% translate "Last offer" %}: -{% endif %}</div>
+          <div style="color:#666; font-size:11px;">{% translate "Reference" %}: {{ pair.right.reference|default:"-" }} | {% translate "Unit" %}: {{ pair.right.get_order_unit_display }} | {% translate "Avg weight" %}: {{ pair.right.order_average_weight }}</div>
+          <div style="color:#666; font-size:11px;">{% translate "Producer price" %}: {{ pair.right.producer_unit_price }} | {% translate "Active" %}: {% if pair.right.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %} | {% if pair.right.last_offer_date %}{% translate "Last offer" %}: {{ pair.right.last_offer_date|date:"d/m/Y" }}{% else %}{% translate "Last offer" %}: -{% endif %}</div>
           <input type="hidden" data-right value="{{ pair.right.pk }}">
           <input type="hidden" data-right-name value="{{ pair.right.long_name_v2|escape }}">
         </td>

@@ -7701,3 +7701,6 @@ msgstr "Durchschn. Gewicht"
 
 msgid "Confirmed duplicate"
 msgstr "Duplikat (sicher)"
+
+msgid "Producer price"
+msgstr "Erzeugerpreis"
