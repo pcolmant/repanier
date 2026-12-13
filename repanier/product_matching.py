@@ -15,6 +15,56 @@ def _normalize_name(value):
     return re.sub(r"\s+", " ", value).strip()
 
 
+def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
+    qs = Product.objects.filter(is_active=True)
+    if producer_id:
+        qs = qs.filter(producer_id=producer_id)
+    products = list(
+        qs.select_related("producer", "department_for_customer").order_by(
+            "producer__short_profile_name", "long_name_v2", "id"
+        )
+    )
+
+    pairs = []
+    for i, left in enumerate(products):
+        left_norm = _normalize_name(left.long_name_v2)
+        if not left_norm:
+            continue
+        for right in products[i + 1:]:
+            if left.producer_id != right.producer_id:
+                continue
+            right_norm = _normalize_name(right.long_name_v2)
+            if not right_norm:
+                continue
+            score = max(
+                fuzz.WRatio(left_norm, right_norm),
+                fuzz.token_set_ratio(left_norm, right_norm),
+            )
+            exact = left_norm == right_norm
+            same_department = bool(
+                left.department_for_customer_id
+                and right.department_for_customer_id
+                and left.department_for_customer_id == right.department_for_customer_id
+            )
+            if left.department_for_customer_id and right.department_for_customer_id:
+                if same_department:
+                    score = min(100, score + 5)
+                else:
+                    score = max(0, score - 5)
+            if exact or score >= min_score:
+                pairs.append(
+                    {
+                        "left": left,
+                        "right": right,
+                        "score": int(score),
+                        "exact": exact,
+                        "same_department": same_department,
+                    }
+                )
+    pairs.sort(key=lambda p: (-int(p["exact"]), -int(p["same_department"]), -p["score"], p["left"].producer_id, p["left"].id))
+    return pairs[:limit]
+
+
 def find_similar_products(
     *,
     name,

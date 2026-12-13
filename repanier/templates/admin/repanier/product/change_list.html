@@ -1,0 +1,9 @@
+{% extends "admin/repanier/change_list_per_page_import_export.html" %}
+{% load i18n admin_urls %}
+
+{% block object-tools-items %}
+  <li>
+    <a href="{% url 'admin:product-find-duplicates' %}{% if request.GET.producer %}?producer={{ request.GET.producer|urlencode }}{% endif %}" class="historylink">{% translate "Find duplicates" %}</a>
+  </li>
+  {{ block.super }}
+{% endblock %}

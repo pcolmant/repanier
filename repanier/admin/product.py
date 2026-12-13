@@ -482,8 +482,8 @@ class ProductInvoicedPriceFilter(admin.SimpleListFilter):
 
 @admin.register(Product)
 class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
-    change_list_template = "admin/repanier/change_list_per_page_import_export.html"
-    per_page_change_list_template = "admin/repanier/change_list_per_page_import_export.html"
+    change_list_template = "admin/repanier/product/change_list.html"
+    per_page_change_list_template = "admin/repanier/product/change_list.html"
     change_form_template = "admin/repanier/product/change_form.html"
     form = ProductDataForm
     change_list_url = reverse_lazy("admin:repanier_product_changelist")
@@ -817,9 +817,37 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             )
         return super().changelist_view(request, extra_context=extra_context)
 
+    def find_duplicates(self, request):
+        from repanier.product_matching import find_duplicate_pairs
+
+        producer_id = request.GET.get("producer")
+        try:
+            min_score = int(request.GET.get("min_score", "85") or 85)
+        except ValueError:
+            min_score = 85
+        min_score = max(0, min(100, min_score))
+        pairs = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score)
+        producers = Producer.objects.filter(is_active=True).order_by("short_profile_name")
+        selected_producer = producers.filter(pk=producer_id).first() if producer_id else None
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Potential duplicate products"),
+            "opts": self.model._meta,
+            "pairs": pairs,
+            "producers": producers,
+            "selected_producer": selected_producer,
+            "min_score": min_score,
+        }
+        return render(request, "admin/repanier/product/find_duplicates.html", context)
+
     def get_urls(self):
         urls = super().get_urls()
         custom_urls = [
+            path(
+                "find-duplicates/",
+                self.admin_site.admin_view(self.find_duplicates),
+                name="product-find-duplicates",
+            ),
             path(
                 "<int:product_id>/duplicate-product/",
                 self.admin_site.admin_view(self.duplicate_product),

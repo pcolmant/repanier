@@ -1,0 +1,71 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {% translate "Potential duplicate products" %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <form method="get" style="margin-bottom: 16px;">
+    <label><strong>{% translate "Producer" %}:</strong>
+      <select name="producer">
+        <option value="">{% translate "All producers" %}</option>
+        {% for p in producers %}
+          <option value="{{ p.pk }}"{% if selected_producer and p.pk == selected_producer.pk %} selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label style="margin-left: 12px;"><strong>{% translate "Minimum score" %}:</strong>
+      <input type="number" name="min_score" value="{{ min_score }}" min="0" max="100" style="width: 70px;">
+    </label>
+    <button type="submit" class="button" style="margin-left: 12px;">{% translate "Filter" %}</button>
+  </form>
+
+  <p>{% blocktranslate count counter=pairs|length %}{{ counter }} potential duplicate pair found.{% plural %}{{ counter }} potential duplicate pairs found.{% endblocktranslate %}</p>
+
+  <table id="result_list" class="admin-table" style="width:100%; border-collapse: collapse;">
+    <thead>
+      <tr>
+        <th>{% translate "Score" %}</th>
+        <th>{% translate "Producer" %}</th>
+        <th>{% translate "Product" %}</th>
+        <th>{% translate "Reference" %}</th>
+        <th>{% translate "Department" %}</th>
+        <th>{% translate "Similar product" %}</th>
+        <th>{% translate "Reference" %}</th>
+        <th>{% translate "Department" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pair in pairs %}
+      <tr class="{% cycle 'row1' 'row2' %}">
+        <td>
+          <strong>{{ pair.score }}%</strong>
+          {% if pair.exact %}<span style="color:#b94a48;">({% translate "exact" %})</span>{% endif %}
+          {% if pair.same_department %}<span style="color:#666;">{% translate "same department" %}</span>{% endif %}
+        </td>
+        <td>{{ pair.left.producer }}</td>
+        <td><a href="{% url 'admin:repanier_product_change' pair.left.pk %}">{{ pair.left.long_name_v2 }}</a></td>
+        <td>{{ pair.left.reference }}</td>
+        <td>{{ pair.left.department_for_customer|default:"" }}</td>
+        <td><a href="{% url 'admin:repanier_product_change' pair.right.pk %}">{{ pair.right.long_name_v2 }}</a></td>
+        <td>{{ pair.right.reference }}</td>
+        <td>{{ pair.right.department_for_customer|default:"" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8">{% translate "No potential duplicates found." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p style="margin-top:16px; color:#666;">
+    {% translate "This report compares active products of the same producer using fuzzy name matching. Review before merging or deactivating duplicates." %}
+  </p>
+</div>
+{% endblock %}
