@@ -62,8 +62,9 @@ def _name_score(left_norm, right_norm):
             jaccard = len(sa & sb) / max(1, len(sa | sb))
             diff_tokens = list((sa ^ sb))
             numeric_diff = any(any(ch.isdigit() for ch in t) for t in diff_tokens)
-            # short origin markers (be, fr, it, es, gr, nl, bio...) are weak signals
-            only_origin_markers = bool(diff_tokens) and all(len(t) <= 3 for t in diff_tokens)
+            # short origin markers are weak signals (origin/country codes)
+            origin_markers = {"be", "fr", "it", "es", "gr", "nl", "de", "uk", "us", "pt", "ch", "lu", "bio"}
+            only_origin_markers = bool(diff_tokens) and all(t in origin_markers for t in diff_tokens)
             if numeric_diff:
                 score = min(score, 78)
             elif only_origin_markers:
