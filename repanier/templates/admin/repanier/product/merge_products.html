@@ -54,7 +54,8 @@
       <label><input type="radio" name="canonical" value="{{ left.pk|unlocalize }}" checked> {% translate "Keep A / deactivate B" %} — {{ left }}</label><br>
       <label><input type="radio" name="canonical" value="{{ right.pk|unlocalize }}"> {% translate "Keep B / deactivate A" %} — {{ right }}</label>
     </p>
-    <button type="submit" class="button default" name="action" value="merge" onclick="return confirm('{% translate "Merge these products? The duplicate will be deactivated." %}');">{% translate "Merge (catalog only)" %}</button>
+    <button type="submit" class="button default" name="action" value="merge" onclick="return confirm('{% translate "Merge these products? The duplicate will be deactivated." %}');">{% translate "Merge" %}</button>
+    <div style="color:#666; font-size:12px; margin-top:8px; max-width:900px;">{% translate "Catalog only: the duplicate is deactivated and its name is kept as alias. Offer/order history is not moved or rewritten." %}</div>
     <button type="submit" class="button" name="action" value="not_duplicate" style="margin-left:8px;">{% translate "Mark as not a duplicate" %}</button>
     <a href="{% url 'admin:product-find-duplicates' %}?producer={{ left.producer_id }}" class="button" style="margin-left:8px;">{% translate "Cancel" %}</a>
   </form>

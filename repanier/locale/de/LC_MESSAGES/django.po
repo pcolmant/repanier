@@ -7779,3 +7779,6 @@ msgstr "Zusammengeführt"
 
 msgid "Ignored"
 msgstr "Ignoriert"
+
+msgid "Catalog only: the duplicate is deactivated and its name is kept as alias. Offer/order history is not moved or rewritten."
+msgstr "Nur Katalog: Das Duplikat wird deaktiviert und sein Name als Alias behalten. Angebots-/Bestellverlauf wird weder verschoben noch umgeschrieben."

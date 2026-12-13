@@ -7713,3 +7713,6 @@ msgstr "Unito"
 
 msgid "Ignored"
 msgstr "Ignorato"
+
+msgid "Catalog only: the duplicate is deactivated and its name is kept as alias. Offer/order history is not moved or rewritten."
+msgstr "Solo catalogo: il duplicato viene disattivato e il suo nome viene mantenuto come alias. Lo storico offerte/ordini non viene spostato né riscritto."

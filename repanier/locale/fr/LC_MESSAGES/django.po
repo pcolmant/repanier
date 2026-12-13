@@ -7765,3 +7765,6 @@ msgstr "Fusionné"
 
 msgid "Ignored"
 msgstr "Ignoré"
+
+msgid "Catalog only: the duplicate is deactivated and its name is kept as alias. Offer/order history is not moved or rewritten."
+msgstr "Catalogue uniquement : le doublon est désactivé et son nom est conservé comme alias. L’historique des offres/commandes n’est ni déplacé ni réécrit."

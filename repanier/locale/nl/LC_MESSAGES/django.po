@@ -7750,3 +7750,6 @@ msgstr "Samengevoegd"
 
 msgid "Ignored"
 msgstr "Genegeerd"
+
+msgid "Catalog only: the duplicate is deactivated and its name is kept as alias. Offer/order history is not moved or rewritten."
+msgstr "Alleen catalogus: het duplicaat wordt gedeactiveerd en de naam wordt als alias bewaard. Aanbod-/bestelgeschiedenis wordt niet verplaatst of herschreven."
