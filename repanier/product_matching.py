@@ -33,6 +33,21 @@ def _unit_category(order_unit):
     return str(order_unit or "")
 
 
+def _same_conditioning(left, right, *, left_order_unit=None, right_order_unit=None,
+                       left_avg_weight=None, right_avg_weight=None):
+    lu = left_order_unit if left is None else getattr(left, "order_unit", None)
+    ru = right_order_unit if right is None else getattr(right, "order_unit", None)
+    if lu != ru:
+        return False
+    # PC_KG: sold by piece, billed by weight; average piece weight can differ
+    # (handled by min weight / increment) => same product.
+    if lu == OrderUnit.PC_KG:
+        return True
+    law = left_avg_weight if left is None else getattr(left, "order_average_weight", None)
+    raw = right_avg_weight if right is None else getattr(right, "order_average_weight", None)
+    return law == raw
+
+
 def _name_score(left_norm, right_norm):
     exact = left_norm == right_norm
     if exact:
@@ -122,10 +137,7 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
             if not right_norm:
                 continue
             score, exact_name = _name_score(left_norm, right_norm)
-            same_conditioning = (
-                getattr(left, "order_unit", None) == getattr(right, "order_unit", None)
-                and getattr(left, "order_average_weight", None) == getattr(right, "order_average_weight", None)
-            )
+            same_conditioning = _same_conditioning(left, right)
             exact = exact_name and same_conditioning
             if exact_name and not same_conditioning:
                 score = min(score, 88)
@@ -157,10 +169,7 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
                 if right_rank < left_rank:
                     left, right = right, left
                     left_date, right_date = right_date, left_date
-                same_conditioning_display = (
-                    getattr(left, "order_unit", None) == getattr(right, "order_unit", None)
-                    and getattr(left, "order_average_weight", None) == getattr(right, "order_average_weight", None)
-                )
+                same_conditioning_display = _same_conditioning(left, right)
                 pairs.append(
                     {
                         "left": left,
@@ -206,7 +215,12 @@ def find_similar_products(
         same_conditioning = True
         if order_unit is not None:
             same_conditioning = same_conditioning and order_unit == getattr(product, "order_unit", None)
-        if order_average_weight is not None:
+            # PC_KG: sold by piece, billed by weight; average piece weight can differ.
+            if same_conditioning and order_unit == OrderUnit.PC_KG:
+                pass
+            elif order_average_weight is not None:
+                same_conditioning = same_conditioning and order_average_weight == getattr(product, "order_average_weight", None)
+        elif order_average_weight is not None:
             same_conditioning = same_conditioning and order_average_weight == getattr(product, "order_average_weight", None)
         exact = exact_name and same_conditioning
         if exact_name and not same_conditioning:
