@@ -62,7 +62,7 @@
           </a>
           <div style="color:#666; font-size:11px;">{% translate "Reference" %}: {{ pair.left.reference|default:"-" }} | {% translate "Unit" %}: {{ pair.left.get_order_unit_display }} | {% translate "Avg weight" %}: {{ pair.left.order_average_weight }}</div>
           <div style="color:#666; font-size:11px;">{% translate "Producer price" %}: {{ pair.left.producer_unit_price }} | {% translate "Active" %}: {% if pair.left.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %} | {% if pair.left.last_offer_date %}{% translate "Last offer" %}: {{ pair.left.last_offer_date|date:"d/m/Y" }}{% else %}{% translate "Last offer" %}: -{% endif %}</div>
-          <input type="hidden" data-left value="{{ pair.left.pk }}">
+          <input type="hidden" data-left value="{{ pair.left.pk|stringformat:'d' }}">
           <input type="hidden" data-left-name value="{{ pair.left.long_name_v2|escape }}">
         </td>
         <td style="vertical-align:top;">
@@ -71,7 +71,7 @@
           </a>
           <div style="color:#666; font-size:11px;">{% translate "Reference" %}: {{ pair.right.reference|default:"-" }} | {% translate "Unit" %}: {{ pair.right.get_order_unit_display }} | {% translate "Avg weight" %}: {{ pair.right.order_average_weight }}</div>
           <div style="color:#666; font-size:11px;">{% translate "Producer price" %}: {{ pair.right.producer_unit_price }} | {% translate "Active" %}: {% if pair.right.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %} | {% if pair.right.last_offer_date %}{% translate "Last offer" %}: {{ pair.right.last_offer_date|date:"d/m/Y" }}{% else %}{% translate "Last offer" %}: -{% endif %}</div>
-          <input type="hidden" data-right value="{{ pair.right.pk }}">
+          <input type="hidden" data-right value="{{ pair.right.pk|stringformat:'d' }}">
           <input type="hidden" data-right-name value="{{ pair.right.long_name_v2|escape }}">
         </td>
         <td style="vertical-align:top; min-width:220px;">

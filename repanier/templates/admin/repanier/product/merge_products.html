@@ -45,12 +45,12 @@
 
   <form method="post" style="margin-bottom:16px; padding:12px; border:1px solid #ddd; background:#f8f8f8;">
     {% csrf_token %}
-    <input type="hidden" name="left" value="{{ left.pk }}">
-    <input type="hidden" name="right" value="{{ right.pk }}">
+    <input type="hidden" name="left" value="{{ left.pk|stringformat:'d' }}">
+    <input type="hidden" name="right" value="{{ right.pk|stringformat:'d' }}">
     <p><strong>{% translate "Canonical product to keep" %}:</strong></p>
     <p>
-      <label><input type="radio" name="canonical" value="{{ left.pk }}" checked> {% translate "Keep A / deactivate B" %} — {{ left }}</label><br>
-      <label><input type="radio" name="canonical" value="{{ right.pk }}"> {% translate "Keep B / deactivate A" %} — {{ right }}</label>
+      <label><input type="radio" name="canonical" value="{{ left.pk|stringformat:'d' }}" checked> {% translate "Keep A / deactivate B" %} — {{ left }}</label><br>
+      <label><input type="radio" name="canonical" value="{{ right.pk|stringformat:'d' }}"> {% translate "Keep B / deactivate A" %} — {{ right }}</label>
     </p>
     <button type="submit" class="button default" name="action" value="merge" onclick="return confirm('{% translate "Merge these products? The duplicate will be deactivated." %}');">{% translate "Merge (catalog only)" %}</button>
     <button type="submit" class="button" name="action" value="not_duplicate" style="margin-left:8px;">{% translate "Mark as not a duplicate" %}</button>
