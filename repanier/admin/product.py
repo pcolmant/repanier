@@ -899,6 +899,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
 
         producer_price = self._preview_decimal(request, "producer_unit_price", getattr(product.producer_unit_price, "amount", DECIMAL_ZERO) or DECIMAL_ZERO)
         unit_deposit = self._preview_decimal(request, "unit_deposit", getattr(product.unit_deposit, "amount", DECIMAL_ZERO) or DECIMAL_ZERO)
+        customer_price = self._preview_decimal(request, "customer_unit_price", getattr(product.customer_unit_price, "amount", DECIMAL_ZERO) or DECIMAL_ZERO)
         # Use producer price + deposit as indicative unit amount for preview.
         unit_price_amount = (producer_price + unit_deposit).quantize(RoundUpTo.TWO_DECIMALS)
         # Best-effort update prices for name preview
@@ -910,6 +911,16 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             product.unit_deposit = unit_deposit
         except Exception:
             pass
+        try:
+            product.customer_unit_price = customer_price
+        except Exception:
+            pass
+        vat_level = request.POST.get("vat_level")
+        if vat_level:
+            try:
+                product.vat_level = vat_level
+            except Exception:
+                pass
 
         warnings = []
         q_min = product.customer_minimum_order_quantity or DECIMAL_ZERO
