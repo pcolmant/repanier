@@ -53,8 +53,8 @@
     <input type="hidden" name="right" value="{{ right.pk|unlocalize }}">
     <p><strong>{% translate "Canonical product to keep" %}:</strong></p>
     <p>
-      <label><input type="radio" name="canonical" value="{{ left.pk|unlocalize }}" checked> {% translate "Keep A / deactivate B" %} — <strong>{{ left }}</strong></label><br>
-      <label><input type="radio" name="canonical" value="{{ right.pk|unlocalize }}"> {% translate "Keep B / deactivate A" %} — <strong>{{ right }}</strong></label>
+      <label><input type="radio" name="canonical" value="{{ left.pk|unlocalize }}" checked> {% translate "Keep A" %} : <strong>{{ left }}</strong> — {% translate "and deactivate B" %}</label><br>
+      <label><input type="radio" name="canonical" value="{{ right.pk|unlocalize }}"> {% translate "Keep B" %} : <strong>{{ right }}</strong> — {% translate "and deactivate A" %}</label>
     </p>
     <button type="submit" class="button default" name="action" value="merge" onclick="return confirm('{% translate "Merge these products? The duplicate will be deactivated." %}');">{% translate "Merge" %}</button>
     <button type="submit" class="button" name="action" value="not_duplicate" style="margin-left:8px;">{% translate "Mark as not a duplicate" %}</button>

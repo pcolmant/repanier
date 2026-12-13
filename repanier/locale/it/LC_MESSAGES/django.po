@@ -7824,3 +7824,15 @@ msgstr "Se entrambi i prodotti compaiono nella stessa permanenza, l'unione è po
 
 msgid "The merge cannot be completed because both products were purchased in the same permanence: {}."
 msgstr "L'unione non può essere completata perché entrambi i prodotti sono stati acquistati nella stessa permanenza: {}."
+
+msgid "Keep A"
+msgstr "Mantieni A"
+
+msgid "Keep B"
+msgstr "Mantieni B"
+
+msgid "and deactivate B"
+msgstr "e disattiva B"
+
+msgid "and deactivate A"
+msgstr "e disattiva A"

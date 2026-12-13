@@ -7822,3 +7822,15 @@ msgstr "Si ambos productos aparecen en la misma permanencia, la fusión solo es 
 
 msgid "The merge cannot be completed because both products were purchased in the same permanence: {}."
 msgstr "La fusión no puede realizarse porque ambos productos se compraron en la misma permanencia: {}."
+
+msgid "Keep A"
+msgstr "Conservar A"
+
+msgid "Keep B"
+msgstr "Conservar B"
+
+msgid "and deactivate B"
+msgstr "y desactivar B"
+
+msgid "and deactivate A"
+msgstr "y desactivar A"

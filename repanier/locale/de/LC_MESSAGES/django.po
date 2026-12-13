@@ -7890,3 +7890,15 @@ msgstr "Wenn beide Produkte in derselben Permanence vorkommen, ist die Zusammenf
 
 msgid "The merge cannot be completed because both products were purchased in the same permanence: {}."
 msgstr "Die Zusammenführung ist nicht möglich, da beide Produkte in derselben Permanence gekauft wurden: {}."
+
+msgid "Keep A"
+msgstr "A behalten"
+
+msgid "Keep B"
+msgstr "B behalten"
+
+msgid "and deactivate B"
+msgstr "und B deaktivieren"
+
+msgid "and deactivate A"
+msgstr "und A deaktivieren"

@@ -7861,3 +7861,15 @@ msgstr "Als beide producten in dezelfde permanence voorkomen, is samenvoegen all
 
 msgid "The merge cannot be completed because both products were purchased in the same permanence: {}."
 msgstr "Samenvoegen is niet mogelijk omdat beide producten zijn aangekocht in dezelfde permanence: {}."
+
+msgid "Keep A"
+msgstr "A bewaren"
+
+msgid "Keep B"
+msgstr "B bewaren"
+
+msgid "and deactivate B"
+msgstr "en B deactiveren"
+
+msgid "and deactivate A"
+msgstr "en A deactiveren"
