@@ -228,6 +228,14 @@ Menüs: **Verwalten > Angebote in Vorbereitung** und **Angebotshistorie**. Eine 
 - **Unvorhergesehenes hinzufügen:** vergessenes Produkt oder Last-Minute-Verkauf an der Kasse erfassen.
 - **Als nicht geliefert markieren:** zeigt an, dass ein bestelltes Produkt nicht geliefert wurde, behält aber die Bestellspur.
 
+### Bestellbestätigung
+
+Wenn das Mitglied auf « Meinen Warenkorb bestätigen » klickt, speichert Repanier eine Bestätigung des Warenkorbs mit Zeitstempel, so wie er in diesem Moment war (technisch ein « Siegel »: dieser Begriff ist der Dokumentation vorbehalten, das Mitglied spricht vom bestätigten Warenkorb). Das ist der in Repanier einsehbare Nachweis — nicht die E-Mail. Die bestätigten Mengen bilden eine Untergrenze: Solange die Bestellungen offen sind, kann das Mitglied seine Mengen noch erhöhen, aber nicht mehr senken.
+
+Eine Änderung des Warenkorbs durch das Mitglied (Mengen, Lieferort, Zeitfenster) hebt die Bestätigung der neuen Mengen auf — die zuvor bestätigten Mengen bleiben reserviert — und das Mitglied muss erneut bestätigen. Bei der Wiedereröffnung der Bestellungen bleiben die bestehenden Bestätigungen erhalten und werden im Namen des Verantwortlichen neu signiert, wenn sich der Inhalt geändert hat. Im Einkaufsbildschirm bestätigt jede Änderung eines Verantwortlichen die Bestätigung erneut (nach oben wie nach unten); das Kontrollkästchen « Diesen Warenkorb nach dem Speichern bestätigen » erlaubt auch, einen noch nicht bestätigten Warenkorb zu erzwingen.
+
+Der Nachweis kann überall dort heruntergeladen werden, wo das Abzeichen « Warenkorb bestätigt am … » erscheint: Schaltfläche « Meine Bestätigung herunterladen (Excel) » im Bestätigungsfeld des Mitglieds und in seinem Bestellverlauf (auf einer Website ohne Bestätigungspflicht heisst die Schaltfläche « Meinen Warenkorb herunterladen (Excel) »). In der Administration sind der Bestätigungsstatus und der Fingerabdruck des Siegels im Navigationspfad des Einkaufsbildschirms sichtbar; jede Bestätigung wird protokolliert (Zeitstempel, Autor, Siegel, bestätigter Inhalt).
+
 ### Bestelllisten (xlsx)
 
 Beim Abschluss der Bestellungen erzeugt Repanier einmalig die Excel-Bestelllisten (xlsx) der Dauerstellung. Sie bleiben verfügbar:

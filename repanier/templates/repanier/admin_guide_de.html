@@ -34,6 +34,7 @@
           <li class="ms-3"><a href="#points-livraison">Lieferpunkte</a></li>
           <li><a href="#parametres">Parameter</a></li>
           <li><a href="#permanences">Permanenzen / Angebote</a></li>
+          <li class="ms-3"><a href="#confirmation-commande">Bestellbestätigung</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Bestelllisten (xlsx)</a></li>
           <li class="ms-3"><a href="#renvoi-mails-producteurs">Besteller-Mails manuell erneut senden</a>
           <li class="ms-3"><a href="#suivi-telechargements-producteurs">Verfolgung der Downloads</a></li></li>
@@ -314,6 +315,11 @@
           <li><strong>Unvorhergesehenes hinzufügen:</strong> vergessenes Produkt oder Last-Minute-Verkauf an der Kasse erfassen.</li>
           <li><strong>Als nicht geliefert markieren:</strong> zeigt an, dass ein bestelltes Produkt nicht geliefert wurde, behält aber die Bestellspur.</li>
         </ul>
+
+        <h3 id="confirmation-commande">Bestellbestätigung</h3>
+        <p>Wenn das Mitglied auf « Meinen Warenkorb bestätigen » klickt, speichert Repanier eine Bestätigung des Warenkorbs mit Zeitstempel, so wie er in diesem Moment war (technisch ein « Siegel »: dieser Begriff ist der Dokumentation vorbehalten, das Mitglied spricht vom bestätigten Warenkorb). Das ist der in Repanier einsehbare Nachweis — nicht die E-Mail. Die bestätigten Mengen bilden eine Untergrenze: Solange die Bestellungen offen sind, kann das Mitglied seine Mengen noch erhöhen, aber nicht mehr senken.</p>
+        <p>Eine Änderung des Warenkorbs durch das Mitglied (Mengen, Lieferort, Zeitfenster) hebt die Bestätigung der neuen Mengen auf — die zuvor bestätigten Mengen bleiben reserviert — und das Mitglied muss erneut bestätigen. Bei der Wiedereröffnung der Bestellungen bleiben die bestehenden Bestätigungen erhalten und werden im Namen des Verantwortlichen neu signiert, wenn sich der Inhalt geändert hat. Im Einkaufsbildschirm bestätigt jede Änderung eines Verantwortlichen die Bestätigung erneut (nach oben wie nach unten); das Kontrollkästchen « Diesen Warenkorb nach dem Speichern bestätigen » erlaubt auch, einen noch nicht bestätigten Warenkorb zu erzwingen.</p>
+        <p>Der Nachweis kann überall dort heruntergeladen werden, wo das Abzeichen « Warenkorb bestätigt am … » erscheint: Schaltfläche « Meine Bestätigung herunterladen (Excel) » im Bestätigungsfeld des Mitglieds und in seinem Bestellverlauf (auf einer Website ohne Bestätigungspflicht heisst die Schaltfläche « Meinen Warenkorb herunterladen (Excel) »). In der Administration sind der Bestätigungsstatus und der Fingerabdruck des Siegels im Navigationspfad des Einkaufsbildschirms sichtbar; jede Bestätigung wird protokolliert (Zeitstempel, Autor, Siegel, bestätigter Inhalt).</p>
 
         <h3 id="listes-xlsx">Bestelllisten (xlsx)</h3>
         <p>Beim Abschluss der Bestellungen erzeugt Repanier einmalig die Excel-Bestelllisten (xlsx) der Dauerstellung. Sie bleiben verfügbar:</p>

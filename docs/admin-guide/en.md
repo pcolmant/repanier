@@ -230,6 +230,14 @@ Menus: **Manage > Offers in preparation** and **Offers history**. A permanence i
 - **Add an unforeseen product:** record a forgotten product or last-minute sale in the cash desk.
 - **Mark as not delivered:** indicates an ordered product was not delivered, while keeping the order trace.
 
+### Order confirmation
+
+When the member clicks "Confirm my basket", Repanier records a timestamped confirmation of the basket as it was at that moment (technically a "seal": that term is reserved for documentation, members talk about a confirmed basket). This is the proof that can be consulted in Repanier — not the email. Confirmed quantities form a floor: while orders are open, the member can still increase quantities, but no longer decrease them.
+
+Any change made by the member to the basket (quantities, delivery point, time slot) cancels the confirmation of the new quantities — previously confirmed quantities remain reserved — and the member must confirm again. When orders are reopened, existing confirmations are kept and re-signed on behalf of the manager if the content changed. In the purchases screen, every change made by a manager revalidates the confirmation (up and down); the "Confirm this basket after saving" checkbox also makes it possible to force the validation of a basket that is not confirmed yet.
+
+The proof can be downloaded wherever the "Basket confirmed on ..." badge appears: the "Download my confirmation (Excel)" button in the member's confirmation box and in their basket history (on a site without mandatory confirmation, the button is called "Download my basket (Excel)"). In the admin, the confirmation status and the seal fingerprint are visible in the breadcrumb of the purchases screen; every confirmation is logged (timestamp, author, seal, confirmed content).
+
 ### Order lists (xlsx)
 
 When the orders close, Repanier generates the permanence Excel order lists (xlsx) once. They stay available:

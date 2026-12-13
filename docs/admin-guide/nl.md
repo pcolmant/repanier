@@ -230,6 +230,14 @@ Menu's: **Beheren > Aanbiedingen in voorbereiding** en **Historiek van aanbiedin
 - **Onvoorzien product toevoegen:** een vergeten product of last-minute verkoop in de kassa encoderen.
 - **Niet geleverd markeren:** geeft aan dat een besteld product niet geleverd werd, terwijl de bestelspoor behouden blijft.
 
+### Bevestiging van de bestelling
+
+Wanneer het lid op « Mijn mandje bevestigen » klikt, registreert Repanier een bevestiging met tijdstempel van de mand zoals die op dat moment was (technisch een « zegel »: die term is voorbehouden aan de documentatie, het lid spreekt over een bevestigde mand). Dat is het bewijs dat in Repanier raadpleegbaar is — niet de e-mail. De bevestigde hoeveelheden vormen een ondergrens: zolang de bestellingen open zijn, kan het lid zijn hoeveelheden nog verhogen, maar niet meer verlagen.
+
+Een wijziging van de mand door het lid (hoeveelheden, afhaallocatie, tijdslot) maakt de bevestiging van de nieuwe hoeveelheden ongedaan — de eerder bevestigde hoeveelheden blijven gereserveerd — en het lid moet opnieuw bevestigen. Bij de heropening van de bestellingen blijven de bestaande bevestigingen behouden en worden ze opnieuw ondertekend in naam van de verantwoordelijke als de inhoud gewijzigd is. In het aankoopscherm bevestigt elke wijziging van een verantwoordelijke de bevestiging opnieuw (zowel omhoog als omlaag); het vinkje « Dit mandje bevestigen na het opslaan » maakt het ook mogelijk om een nog niet bevestigde mand af te dwingen.
+
+Het bewijs kan overal gedownload worden waar het merkteken « Mand bevestigd op … » verschijnt: knop « Mijn bevestiging downloaden (Excel) » in de bevestigingsbox van het lid en in zijn bestellingshistoriek (op een site zonder verplichte bevestiging heet de knop « Mijn mandje downloaden (Excel) »). In de admin zijn de bevestigingsstatus en de vingerafdruk van het zegel zichtbaar in het kruimelpad van het aankoopscherm; elke bevestiging wordt gelogd (tijdstip, auteur, zegel, bevestigde inhoud).
+
 ### Bestellijsten (xlsx)
 
 Bij het afsluiten van de bestellingen genereert Repanier één keer de Excel-bestellijsten (xlsx) van de permanentie. Ze blijven beschikbaar:

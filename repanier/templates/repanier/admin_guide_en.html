@@ -35,6 +35,7 @@
           <li><a href="#fusion">Merging permanences</a></li>
           <li><a href="#parametres">Parameters</a></li>
           <li><a href="#permanences">Permanences / offers</a></li>
+          <li class="ms-3"><a href="#confirmation-commande">Order confirmation</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Order lists (xlsx)</a></li>
           <li class="ms-3"><a href="#renvoi-mails-producteurs">Manual resend of the producer mails</a>
           <li class="ms-3"><a href="#suivi-telechargements-producteurs">Producer download tracking</a></li></li>
@@ -349,6 +350,11 @@
           <li><strong>Add an unforeseen product:</strong> record a forgotten product or last-minute sale in the cash desk.</li>
           <li><strong>Mark as not delivered:</strong> indicates an ordered product was not delivered, while keeping the order trace.</li>
         </ul>
+
+        <h3 id="confirmation-commande">Order confirmation</h3>
+        <p>When the member clicks "Confirm my basket", Repanier records a timestamped confirmation of the basket as it was at that moment (technically a "seal": that term is reserved for documentation, members talk about a confirmed basket). This is the proof that can be consulted in Repanier — not the email. Confirmed quantities form a floor: while orders are open, the member can still increase quantities, but no longer decrease them.</p>
+        <p>Any change made by the member to the basket (quantities, delivery point, time slot) cancels the confirmation of the new quantities — previously confirmed quantities remain reserved — and the member must confirm again. When orders are reopened, existing confirmations are kept and re-signed on behalf of the manager if the content changed. In the purchases screen, every change made by a manager revalidates the confirmation (up and down); the "Confirm this basket after saving" checkbox also makes it possible to force the validation of a basket that is not confirmed yet.</p>
+        <p>The proof can be downloaded wherever the "Basket confirmed on ..." badge appears: the "Download my confirmation (Excel)" button in the member's confirmation box and in their basket history (on a site without mandatory confirmation, the button is called "Download my basket (Excel)"). In the admin, the confirmation status and the seal fingerprint are visible in the breadcrumb of the purchases screen; every confirmation is logged (timestamp, author, seal, confirmed content).</p>
 
         <h3 id="listes-xlsx">Order lists (xlsx)</h3>
         <p>When the orders close, Repanier generates the permanence Excel order lists (xlsx) once. They stay available:</p>

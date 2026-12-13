@@ -230,6 +230,14 @@ Menus : **Gérer > Offres en préparation** et **Historique des offres**. Une pe
 - **Ajouter un imprévu :** encoder un produit oublié ou une vente de dernière minute en caisse.
 - **Marquer non livré :** indique qu'un produit commandé n'a pas été livré, tout en conservant la trace de la commande.
 
+### Confirmation de commande
+
+Quand le membre clique « Confirmer mon panier », Repanier enregistre une confirmation horodatée du panier tel qu'il était à ce moment (techniquement un « sceau » : le terme est réservé à la documentation, côté membre on parle de panier confirmé). C'est la preuve consultable dans Repanier — pas le mail. Les quantités confirmées forment un plancher : tant que les commandes sont ouvertes, le membre peut encore augmenter ses quantités, mais plus les diminuer.
+
+Une modification du panier par le membre (quantités, point de livraison, créneau) annule la confirmation des nouvelles quantités — celles confirmées précédemment restent réservées — et le membre doit confirmer à nouveau. À la réouverture des commandes, les confirmations existantes sont conservées et re-signées au nom du responsable si le contenu a changé. Dans l'écran des achats, chaque modification d'un responsable revalide la confirmation (à la hausse comme à la baisse) ; la case « Confirmer ce panier après l'enregistrement » permet aussi de forcer la validation d'un panier pas encore confirmé.
+
+La preuve se télécharge partout où le badge « Panier confirmé le … » apparaît : bouton « Télécharger ma confirmation (Excel) » dans la boîte de confirmation du membre et dans son historique des paniers (sur un site sans confirmation obligatoire, le bouton s'appelle « Télécharger mon panier (Excel) »). Dans l'admin, l'état de confirmation et l'empreinte du sceau sont visibles dans le fil d'Ariane de l'écran des achats ; chaque confirmation est journalisée (horodatage, auteur, sceau, contenu confirmé).
+
 ### Listes de commande (xlsx)
 
 À la clôture des commandes, Repanier génère une fois les listes de commande Excel (xlsx) de la permanence. Elles restent disponibles :

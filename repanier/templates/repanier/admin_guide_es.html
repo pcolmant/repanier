@@ -39,6 +39,7 @@
           <li><a href="#parametres">Parámetros</a></li>
           <li><a href="#passeport">Pasaporte Repanier</a></li>
           <li><a href="#permanences">Permanencias / ofertas</a></li>
+          <li class="ms-3"><a href="#confirmation-commande">Confirmación del pedido</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Listas de pedidos (xlsx)</a></li>
           <li class="ms-3"><a href="#renvoi-mails-producteurs">Reenvío manual de los correos a los productores</a>
           <li class="ms-3"><a href="#suivi-telechargements-producteurs">Seguimiento de descargas</a></li></li>
@@ -349,6 +350,11 @@
           <li><strong>Añadir un imprevisto:</strong> registrar un producto olvidado o una venta de última hora en la caja.</li>
           <li><strong>Marcar como no entregado:</strong> indica que un producto pedido no fue entregado, manteniendo la traza del pedido.</li>
         </ul>
+
+        <h3 id="confirmation-commande">Confirmación del pedido</h3>
+        <p>Cuando el miembro pulsa « Confirmar mi cesta », Repanier registra una confirmación con fecha y hora de la cesta tal como estaba en ese momento (técnicamente un « sello »: el término queda reservado a la documentación, el miembro habla de cesta confirmada). Es la prueba consultable en Repanier — no el correo. Las cantidades confirmadas forman un suelo: mientras los pedidos estén abiertos, el miembro todavía puede aumentar sus cantidades, pero ya no reducirlas.</p>
+        <p>Cualquier modificación de la cesta por parte del miembro (cantidades, punto de entrega, franja horaria) anula la confirmación de las nuevas cantidades — las cantidades confirmadas anteriormente siguen reservadas — y el miembro debe confirmar de nuevo. Al reabrir los pedidos, las confirmaciones existentes se conservan y se vuelven a firmar en nombre del responsable si el contenido cambió. En la pantalla de compras, cada modificación de un responsable revalida la confirmación (al alza y a la baja); la casilla « Confirmar esta cesta después de guardar » también permite forzar la validación de una cesta aún sin confirmar.</p>
+        <p>La prueba se descarga dondequiera que aparezca la insignia « Cesta confirmada el … »: botón « Descargar mi confirmación (Excel) » en el cuadro de confirmación del miembro y en su historial de cestas (en un sitio sin confirmación obligatoria, el botón se llama « Descargar mi cesta (Excel) »). En la administración, el estado de confirmación y la huella del sello son visibles en la ruta de navegación de la pantalla de compras; cada confirmación queda registrada (fecha y hora, autor, sello, contenido confirmado).</p>
 
         <h3 id="listes-xlsx">Listas de pedidos (xlsx)</h3>
         <p>Al cerrar los pedidos, Repanier genera una vez las listas de pedidos Excel (xlsx) de la permanencia. Siguen disponibles:</p>

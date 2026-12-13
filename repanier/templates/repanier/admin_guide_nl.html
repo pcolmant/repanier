@@ -34,6 +34,7 @@
           <li><a href="#parametres">Parameters</a></li>
           <li><a href="#sondages">Peilingen / beslissingen</a></li>
           <li><a href="#permanences">Permanences / aanbiedingen</a></li>
+          <li class="ms-3"><a href="#confirmation-commande">Bevestiging van de bestelling</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Bestellijsten (xlsx)</a></li>
           <li class="ms-3"><a href="#renvoi-mails-producteurs">Mails aan de producenten handmatig opnieuw versturen</a>
           <li class="ms-3"><a href="#suivi-telechargements-producteurs">Opvolging downloads producenten</a></li></li>
@@ -324,6 +325,11 @@
           <li><strong>Onvoorzien product toevoegen:</strong> een vergeten product of last-minute verkoop in de kassa encoderen.</li>
           <li><strong>Niet geleverd markeren:</strong> geeft aan dat een besteld product niet geleverd werd, terwijl de bestelspoor behouden blijft.</li>
         </ul>
+
+        <h3 id="confirmation-commande">Bevestiging van de bestelling</h3>
+        <p>Wanneer het lid op « Mijn mandje bevestigen » klikt, registreert Repanier een bevestiging met tijdstempel van de mand zoals die op dat moment was (technisch een « zegel »: die term is voorbehouden aan de documentatie, het lid spreekt over een bevestigde mand). Dat is het bewijs dat in Repanier raadpleegbaar is — niet de e-mail. De bevestigde hoeveelheden vormen een ondergrens: zolang de bestellingen open zijn, kan het lid zijn hoeveelheden nog verhogen, maar niet meer verlagen.</p>
+        <p>Een wijziging van de mand door het lid (hoeveelheden, afhaallocatie, tijdslot) maakt de bevestiging van de nieuwe hoeveelheden ongedaan — de eerder bevestigde hoeveelheden blijven gereserveerd — en het lid moet opnieuw bevestigen. Bij de heropening van de bestellingen blijven de bestaande bevestigingen behouden en worden ze opnieuw ondertekend in naam van de verantwoordelijke als de inhoud gewijzigd is. In het aankoopscherm bevestigt elke wijziging van een verantwoordelijke de bevestiging opnieuw (zowel omhoog als omlaag); het vinkje « Dit mandje bevestigen na het opslaan » maakt het ook mogelijk om een nog niet bevestigde mand af te dwingen.</p>
+        <p>Het bewijs kan overal gedownload worden waar het merkteken « Mand bevestigd op … » verschijnt: knop « Mijn bevestiging downloaden (Excel) » in de bevestigingsbox van het lid en in zijn bestellingshistoriek (op een site zonder verplichte bevestiging heet de knop « Mijn mandje downloaden (Excel) »). In de admin zijn de bevestigingsstatus en de vingerafdruk van het zegel zichtbaar in het kruimelpad van het aankoopscherm; elke bevestiging wordt gelogd (tijdstip, auteur, zegel, bevestigde inhoud).</p>
 
         <h3 id="listes-xlsx">Bestellijsten (xlsx)</h3>
         <p>Bij het afsluiten van de bestellingen genereert Repanier één keer de Excel-bestellijsten (xlsx) van de permanentie. Ze blijven beschikbaar:</p>

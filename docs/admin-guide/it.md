@@ -228,6 +228,14 @@ Menu: **Gestione > Offerte in preparazione** e **Storico offerte**. Una permanen
 - **Aggiungere un imprevisto:** registrare in cassa un prodotto dimenticato o una vendita dell'ultimo minuto.
 - **Segnare come non consegnato:** indica che un prodotto ordinato non è stato consegnato, mantenendo la traccia dell'ordine.
 
+### Conferma dell'ordine
+
+Quando il membro clicca « Conferma il mio paniere », Repanier registra una conferma con data e ora del paniere così com'era in quel momento (tecnicamente un « sigillo »: il termine è riservato alla documentazione, il membro parla di paniere confermato). È la prova consultabile in Repanier — non la mail. Le quantità confermate formano un minimo: finché gli ordini sono aperti, il membro può ancora aumentare le sue quantità, ma non più diminuirle.
+
+Qualsiasi modifica del paniere da parte del membro (quantità, punto di ritiro, fascia oraria) annulla la conferma delle nuove quantità — le quantità confermate in precedenza restano riservate — e il membro deve confermare di nuovo. Alla riapertura degli ordini, le conferme esistenti vengono conservate e firmate nuovamente a nome del responsabile se il contenuto è cambiato. Nella schermata degli acquisti, ogni modifica di un responsabile riconvalida la conferma (sia in aumento che in diminuzione); la casella « Conferma questo paniere dopo il salvataggio » consente anche di forzare la convalida di un paniere non ancora confermato.
+
+La prova si scarica ovunque appaia il badge « Paniere confermato il … »: pulsante « Scarica la mia conferma (Excel) » nella casella di conferma del membro e nel suo storico dei panieri (su un sito senza conferma obbligatoria, il pulsante si chiama « Scarica il mio paniere (Excel) »). Nell'amministrazione, lo stato di conferma e l'impronta del sigillo sono visibili nel percorso di navigazione della schermata degli acquisti; ogni conferma viene registrata (data e ora, autore, sigillo, contenuto confermato).
+
 ### Liste degli ordini (xlsx)
 
 Alla chiusura degli ordini, Repanier genera una volta sola le liste degli ordini Excel (xlsx) della permanenza. Restano disponibili:
