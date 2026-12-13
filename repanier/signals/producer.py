@@ -19,10 +19,24 @@ def producer_pre_save(sender, **kwargs):
     if producer.price_list_multiplier <= DECIMAL_ZERO:
         producer.price_list_multiplier = DECIMAL_ONE
 
+    producer._price_fields_changed = True
+    if producer.pk:
+        # DB still holds old values at pre_save time.
+        producer._price_fields_changed = (
+            Producer.objects.filter(pk=producer.pk)
+            .exclude(
+                price_list_multiplier=producer.price_list_multiplier,
+                producer_price_are_wo_vat=producer.producer_price_are_wo_vat,
+            )
+            .exists()
+        )
+
 
 @receiver(post_save, sender=Producer)
 def producer_post_save(sender, **kwargs):
     producer = kwargs["instance"]
+    if not getattr(producer, "_price_fields_changed", True):
+        return
     for a_product in (
         Product.objects.filter(producer_id=producer.id)
         .select_related("producer")
