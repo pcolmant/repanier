@@ -438,12 +438,14 @@ class ProductDataForm(forms.ModelForm):
 
         # Non-blocking duplicate warning.
         long_name = self.cleaned_data.get("long_name_v2")
+        department = self.cleaned_data.get("department_for_customer")
         if producer and long_name:
             from repanier.product_matching import find_similar_products
 
             self.duplicate_candidates = find_similar_products(
                 name=long_name,
                 producer_id=producer.id,
+                department_id=getattr(department, "id", None),
                 exclude_product_id=self.instance.pk,
             )
         else:
