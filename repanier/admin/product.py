@@ -1022,9 +1022,9 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                     self.message_user(request, _("Please choose the canonical product to keep."), level=contrib_messages.ERROR)
                 else:
                     from repanier.models.purchase import Purchase
-                    from repanier.models.offeritem import OfferItemWoReceiver
+                    from repanier.models.offeritem import OfferItem
                     closed_statuses = {SaleStatus.INVOICED, SaleStatus.ARCHIVED, SaleStatus.CANCELLED}
-                    oi = OfferItemWoReceiver.objects.filter(
+                    oi = OfferItem.objects.filter(
                         pk=offer_item_id,
                         product_id=duplicate.pk,
                         permanence_id__in=OfferItemReadOnly.objects.filter(product_id=left.pk).values("permanence_id"),
