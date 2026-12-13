@@ -58,7 +58,7 @@ def product_pre_save(sender, **kwargs):
     if product.order_average_weight <= DECIMAL_ZERO:
         product.order_average_weight = DECIMAL_ONE
 
-    if not product.reference:
-        product.reference = uuid.uuid1()
+    if not getattr(product, "technical_uuid", None):
+        product.technical_uuid = uuid.uuid4()
 
     product.long_name_v2 = capfirst(product.long_name_v2)
