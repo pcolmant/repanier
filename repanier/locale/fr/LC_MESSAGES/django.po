@@ -7591,3 +7591,15 @@ msgstr "Produits par page"
 
 msgid "Items per page"
 msgstr "Éléments par page"
+
+msgid "Products with invoiced price difference"
+msgstr "Produits avec écart de prix facturé"
+
+msgid "Products never sold"
+msgstr "Produits jamais vendus"
+
+msgid "Active products with no sale in sent, invoiced or archived permanences."
+msgstr "Produits actifs sans vente dans les permanences envoyées, facturées ou archivées."
+
+msgid "Active products whose catalog price differs from the latest invoiced/sent/archived offer price."
+msgstr "Produits actifs dont le prix catalogue diffère du dernier prix facturé/envoyé/archivé."

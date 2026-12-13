@@ -573,8 +573,60 @@ def dashboard_view(request):
         },
     ]
 
+    # Orders / catalog indicators
+    from django.db.models import OuterRef, Subquery
+    from repanier.models.product import Product
+    from repanier.models.offeritem import OfferItemReadOnly
+
+    last_offer_item_subquery = (
+        OfferItemReadOnly.objects.filter(
+            product_id=OuterRef("pk"),
+            permanence__status__in=[
+                SaleStatus.SEND,
+                SaleStatus.INVOICED,
+                SaleStatus.ARCHIVED,
+            ],
+        )
+        .order_by("-permanence__permanence_date", "-id")
+    )
+    products_qs = Product.objects.filter(is_active=True).annotate(
+        last_offer_unit_price=Subquery(last_offer_item_subquery.values("producer_unit_price")[:1]),
+    )
+    price_diff_count = 0
+    never_sold_count = 0
+    for p in products_qs.only("id", "producer_unit_price"):
+        last = p.last_offer_unit_price
+        if last is None:
+            never_sold_count += 1
+            continue
+        last_amount = last.amount if hasattr(last, "amount") else Decimal(str(last))
+        current_amount = (
+            p.producer_unit_price.amount
+            if hasattr(p.producer_unit_price, "amount")
+            else Decimal(str(p.producer_unit_price))
+        )
+        if last_amount != current_amount:
+            price_diff_count += 1
+
+    order_cards = [
+        {
+            "label": _("Products with invoiced price difference"),
+            "value": price_diff_count,
+            "description": _("Active products whose catalog price differs from the latest invoiced/sent/archived offer price."),
+            "url": reverse("admin:repanier_product_changelist") + "?is_active__exact=1",
+            "level": "warning" if price_diff_count > 0 else "ok",
+        },
+        {
+            "label": _("Products never sold"),
+            "value": never_sold_count,
+            "description": _("Active products with no sale in sent, invoiced or archived permanences."),
+            "url": reverse("admin:repanier_product_changelist") + "?is_active__exact=1",
+            "level": "info" if never_sold_count > 0 else "ok",
+        },
+    ]
+
     alerts = []
-    for card in finance_cards + member_cards + dynamic_cards:
+    for card in finance_cards + order_cards + member_cards + dynamic_cards:
         if card.get("level") in ("danger", "warning") and card.get("value") not in (0, "0", "0/0", _("None")):
             alerts.append(card)
     # dedupe by label
@@ -588,6 +640,7 @@ def dashboard_view(request):
 
     context = {
         "title": _("Coordinator dashboard"),
+        "order_cards": order_cards,
         "finance_cards": finance_cards,
         "finance_explanation": finance_explanation,
         "bank_anchor_date": bank_anchor_date,

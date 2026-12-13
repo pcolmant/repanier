@@ -109,6 +109,19 @@
   {% endif %}
 
   <div class="dashboard-section">
+    <h2>{% translate "Orders" %}</h2>
+    <div class="dashboard-grid">
+      {% for card in order_cards %}
+        {% if card.url %}<a class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" href="{{ card.url }}" title="{{ card.description }}">{% else %}<div class="dashboard-card level-{{ card.level }}{% if card.highlight %} dashboard-card-highlight{% endif %}" title="{{ card.description }}">{% endif %}
+          <div class="label">{{ card.label }}</div>
+          <div class="value">{{ card.value }}{% if card.value_date %}<span class="value-date">({{ card.value_date }})</span>{% endif %}</div>
+          <div class="desc">{{ card.description }}</div>
+        {% if card.url %}</a>{% else %}</div>{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="dashboard-section">
     <h2>{% translate "Members" %}</h2>
     <div class="dashboard-grid">
       {% for card in member_cards %}
