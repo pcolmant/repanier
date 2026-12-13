@@ -17,7 +17,7 @@
   <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;">
     <div style="min-width:260px;">
       <div style="font-size:12px; color:#666; margin-bottom:4px;">{% translate "Dropdown seen by member" %}</div>
-      <select class="form-control" style="max-width:320px;" disabled>
+      <select class="form-control" style="max-width:360px; min-height: 180px;" size="8">
         <option selected>---</option>
         {% for opt in options %}
           <option>{{ opt.label }}</option>
