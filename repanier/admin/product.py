@@ -446,6 +446,7 @@ class ProductDataForm(forms.ModelForm):
                 name=long_name,
                 producer_id=producer.id,
                 department_id=getattr(department, "id", None),
+                order_unit=order_unit,
                 exclude_product_id=self.instance.pk,
             )
         else:

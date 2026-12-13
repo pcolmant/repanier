@@ -3,6 +3,7 @@ import unicodedata
 
 from rapidfuzz import fuzz
 
+from repanier.const import OrderUnit
 from repanier.models.product import Product
 
 
@@ -13,6 +14,16 @@ def _normalize_name(value):
     value = value.replace("œ", "oe").replace("æ", "ae")
     value = re.sub(r"[^a-z0-9]+", " ", value)
     return re.sub(r"\s+", " ", value).strip()
+
+
+def _unit_category(order_unit):
+    if order_unit in {OrderUnit.KG, OrderUnit.PC_KG}:
+        return "weight"
+    if order_unit in {OrderUnit.LT, OrderUnit.PC_PRICE_LT}:
+        return "volume"
+    if order_unit in {OrderUnit.PC, OrderUnit.PC_PRICE_PC, OrderUnit.PC_PRICE_KG}:
+        return "piece"
+    return str(order_unit or "")
 
 
 def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
@@ -66,6 +77,13 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
                     score = min(100, score + 5)
                 else:
                     score = max(0, score - 5)
+
+            left_unit = _unit_category(getattr(left, "order_unit", None))
+            right_unit = _unit_category(getattr(right, "order_unit", None))
+            same_unit_category = left_unit == right_unit
+            if not same_unit_category:
+                score = max(0, score - 30)
+
             if exact or score >= min_score:
                 left_date = getattr(left, "last_offer_date", None)
                 right_date = getattr(right, "last_offer_date", None)
@@ -93,6 +111,7 @@ def find_similar_products(
     name,
     producer_id,
     department_id=None,
+    order_unit=None,
     exclude_product_id=None,
     limit=5,
 ):
@@ -137,6 +156,11 @@ def find_similar_products(
                 score = min(100, score + 5)
             else:
                 score = max(0, score - 5)
+
+        # Order mode weight: weight vs piece/volume is a strong difference.
+        if order_unit and getattr(product, "order_unit", None):
+            if _unit_category(order_unit) != _unit_category(product.order_unit):
+                score = max(0, score - 30)
 
         if exact or score >= 85:
             candidates.append(
