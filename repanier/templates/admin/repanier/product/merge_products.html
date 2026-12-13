@@ -15,7 +15,7 @@
 <div id="content-main">
   <p style="max-width:900px; color:#a94442;">
     <strong>{% translate "Safe catalog merge only:" %}</strong>
-    {% translate "The duplicate product will be deactivated and its name kept as alias. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines." %}
+    {% translate "The duplicate product will be deactivated and its name saved as an alternative name. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines." %}
   </p>
 
   <div style="display:flex; gap:24px; flex-wrap:wrap; margin-bottom:16px;">
@@ -55,7 +55,7 @@
       <label><input type="radio" name="canonical" value="{{ right.pk|unlocalize }}"> {% translate "Keep B / deactivate A" %} — {{ right }}</label>
     </p>
     <button type="submit" class="button default" name="action" value="merge" onclick="return confirm('{% translate "Merge these products? The duplicate will be deactivated." %}');">{% translate "Merge" %}</button>
-    <div style="color:#666; font-size:12px; margin-top:8px; max-width:900px;">{% translate "Catalog only: the duplicate is deactivated and its name is kept as alias. Offer/order history is not moved or rewritten." %}</div>
+    <div style="color:#666; font-size:12px; margin-top:8px; max-width:900px;">{% translate "Catalog only: the duplicate is deactivated. Its name is saved as an alternative name (alias) so it can still be recognized later. Offer/order history is not moved or rewritten." %}</div>
     <button type="submit" class="button" name="action" value="not_duplicate" style="margin-left:8px;">{% translate "Mark as not a duplicate" %}</button>
     <a href="{% url 'admin:product-find-duplicates' %}?producer={{ left.producer_id }}" class="button" style="margin-left:8px;">{% translate "Cancel" %}</a>
   </form>

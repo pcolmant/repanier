@@ -7716,3 +7716,9 @@ msgstr "Ignorato"
 
 msgid "Catalog only: the duplicate is deactivated and its name is kept as alias. Offer/order history is not moved or rewritten."
 msgstr "Solo catalogo: il duplicato viene disattivato e il suo nome viene mantenuto come alias. Lo storico offerte/ordini non viene spostato né riscritto."
+
+msgid "Catalog only: the duplicate is deactivated. Its name is saved as an alternative name (alias) so it can still be recognized later. Offer/order history is not moved or rewritten."
+msgstr "Solo catalogo: il duplicato viene disattivato. Il suo nome viene salvato come nome alternativo (alias) per poterlo riconoscere in seguito. Lo storico offerte/ordini non viene spostato né riscritto."
+
+msgid "The duplicate product will be deactivated and its name saved as an alternative name. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
+msgstr "Il prodotto duplicato verrà disattivato e il suo nome verrà salvato come nome alternativo. Lo storico ordini/fatture non viene riscritto. L’unione è bloccata se il duplicato ha già righe di storico offerte/ordini."

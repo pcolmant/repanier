@@ -7753,3 +7753,9 @@ msgstr "Genegeerd"
 
 msgid "Catalog only: the duplicate is deactivated and its name is kept as alias. Offer/order history is not moved or rewritten."
 msgstr "Alleen catalogus: het duplicaat wordt gedeactiveerd en de naam wordt als alias bewaard. Aanbod-/bestelgeschiedenis wordt niet verplaatst of herschreven."
+
+msgid "Catalog only: the duplicate is deactivated. Its name is saved as an alternative name (alias) so it can still be recognized later. Offer/order history is not moved or rewritten."
+msgstr "Alleen catalogus: het duplicaat wordt gedeactiveerd. De naam wordt bewaard als alternatieve naam (alias) zodat die later nog herkend kan worden. Aanbod-/bestelgeschiedenis wordt niet verplaatst of herschreven."
+
+msgid "The duplicate product will be deactivated and its name saved as an alternative name. Order/invoice history is not rewritten. Merge is blocked when the duplicate already has offer/order history lines."
+msgstr "Het dubbele product wordt gedeactiveerd en de naam wordt bewaard als alternatieve naam. Bestel-/factuurgeschiedenis wordt niet herschreven. Samenvoegen wordt geblokkeerd als het duplicaat al aanbod-/bestelgeschiedenis heeft."
