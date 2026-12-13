@@ -872,10 +872,8 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         try:
             return self._order_preview_response(request, product)
         except Exception as e:
-            import traceback
-            tb = traceback.format_exc()
             return HttpResponse(
-                '<div class="help" style="color:#b94a48; white-space:pre-wrap;">Preview error: {}\n{}</div>'.format(e, tb)
+                '<div class="help" style="color:#b94a48;">Preview error: {}</div>'.format(e)
             )
 
     def _order_preview_response(self, request, product):
@@ -934,7 +932,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         try:
             if product.producer_id:
                 # ensure producer relation is available
-                _ = product.producer
+                _producer = product.producer
                 product.recalculate_prices()
                 # keep preview unit amount consistent with recalculated values
                 unit_price_amount = (product.customer_unit_price.amount + (product.unit_deposit.amount if product.unit_deposit else DECIMAL_ZERO)).quantize(RoundUpTo.TWO_DECIMALS)
