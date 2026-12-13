@@ -7732,3 +7732,6 @@ msgstr "El duplicado se desactiva. Su nombre se guarda como nombre alternativo (
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."
 msgstr "Productos fusionados. Conservado: {}. Duplicado desactivado: {}. Las líneas de historial de oferta se vincularon al producto conservado."
+
+msgid "Cannot merge: both products are used in the same permanence: {}."
+msgstr "No se puede fusionar: ambos productos se usan en la misma permanencia: {}."

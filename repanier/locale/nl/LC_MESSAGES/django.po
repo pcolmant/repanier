@@ -7771,3 +7771,6 @@ msgstr "Het duplicaat wordt gedeactiveerd. De naam wordt bewaard als alternatiev
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."
 msgstr "Producten samengevoegd. Behouden: {}. Duplicaat gedeactiveerd: {}. Aanbodgeschiedenisregels zijn gekoppeld aan het behouden product."
+
+msgid "Cannot merge: both products are used in the same permanence: {}."
+msgstr "Kan niet samenvoegen: beide producten worden gebruikt in dezelfde permanence: {}."

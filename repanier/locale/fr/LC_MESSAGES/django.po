@@ -7786,3 +7786,6 @@ msgstr "Le doublon est désactivé. Son nom est conservé comme nom alternatif (
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."
 msgstr "Produits fusionnés. Conservé : {}. Doublon désactivé : {}. Les lignes d’historique d’offre ont été rattachées au produit conservé."
+
+msgid "Cannot merge: both products are used in the same permanence: {}."
+msgstr "Fusion impossible : les deux produits sont utilisés dans la même permanence : {}."

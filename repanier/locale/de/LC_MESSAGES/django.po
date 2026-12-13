@@ -7800,3 +7800,6 @@ msgstr "Das Duplikat wird deaktiviert. Sein Name wird als alternativer Name (Ali
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."
 msgstr "Produkte zusammengeführt. Behalten: {}. Duplikat deaktiviert: {}. Angebotsverlaufszeilen wurden dem behaltenen Produkt zugeordnet."
+
+msgid "Cannot merge: both products are used in the same permanence: {}."
+msgstr "Zusammenführung nicht möglich: Beide Produkte werden in derselben Permanence verwendet: {}."

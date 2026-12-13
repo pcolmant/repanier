@@ -7734,3 +7734,6 @@ msgstr "Il duplicato viene disattivato. Il suo nome viene salvato come nome alte
 
 msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."
 msgstr "Prodotti uniti. Mantenuto: {}. Duplicato disattivato: {}. Le righe di storico offerte sono state collegate al prodotto mantenuto."
+
+msgid "Cannot merge: both products are used in the same permanence: {}."
+msgstr "Impossibile unire: entrambi i prodotti sono usati nella stessa permanenza: {}."

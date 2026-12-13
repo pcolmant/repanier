@@ -1001,13 +1001,21 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                 # Safety checks
                 duplicate_offer_items = OfferItemReadOnly.objects.filter(product_id=duplicate.pk)
                 duplicate_offer_item_count = duplicate_offer_items.count()
-                conflict = (
+                conflict_qs = (
                     OfferItemReadOnly.objects.filter(product_id=duplicate.pk)
                     .filter(permanence_id__in=OfferItemReadOnly.objects.filter(product_id=canonical.pk).values("permanence_id"))
-                    .exists()
+                    .select_related("permanence")
+                    .order_by("-permanence__permanence_date", "-id")
                 )
+                conflict = conflict_qs.first()
                 if conflict:
-                    self.message_user(request, _("Cannot merge: both products are used in the same permanence."), level=contrib_messages.ERROR)
+                    permanence = conflict.permanence
+                    label = getattr(permanence, "get_permanence_display", lambda: str(permanence))()
+                    self.message_user(
+                        request,
+                        format_html(_("Cannot merge: both products are used in the same permanence: {}."), label),
+                        level=contrib_messages.ERROR,
+                    )
                 else:
                     try:
                         with transaction.atomic():
