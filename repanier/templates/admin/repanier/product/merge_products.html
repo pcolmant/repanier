@@ -12,53 +12,102 @@
 {% endblock %}
 
 {% block content %}
-<div id="content-main">
-  <div style="max-width:980px; margin-bottom:16px; padding:12px; border:1px solid #ddd; background:#f8f8f8; color:#333;">
-    <p style="margin-top:0;"><strong>{% translate "How does merging two products work?" %}</strong></p>
-    <p style="margin-bottom:8px;">{% translate "This action cleans up the catalog for the future without changing the content of past offers, orders, or invoices (snapshots)." %}</p>
-    <ul style="margin:0 0 0 18px;">
-      <li>{% translate "The duplicate is deactivated." %}</li>
-      <li>{% translate "Its name is kept as an alternative name on the kept product (visible in admin under Product aliases)." %}</li>
-      <li>{% translate "The duplicate's offer/order history lines are linked to the kept product." %}</li>
-      <li>{% translate "If both products appear in the same permanence, the merge is possible only when the duplicate's conflicting line can be removed automatically (closed permanence, no purchases). Otherwise the merge is refused." %}</li>
-    </ul>
-  </div>
+<div id="content-main" style="max-width:1100px;">
+  <style>
+    .merge-wrap{font-size:13px;}
+    .merge-card{background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+    .merge-help{padding:16px 18px;margin-bottom:18px;background:#f7f8fa;}
+    .merge-help h2{margin:0 0 8px 0;font-size:16px;color:#333;}
+    .merge-help p{margin:0 0 10px 0;color:#555;}
+    .merge-help ul{margin:0 0 0 18px;color:#555;}
+    .merge-help li{margin:4px 0;}
+    .merge-grid{display:grid;grid-template-columns:repeat(2,minmax(280px,1fr));gap:18px;margin-bottom:18px;}
+    .merge-product{padding:18px;}
+    .merge-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2f7;color:#555;font-size:11px;font-weight:600;margin-bottom:10px;}
+    .merge-name{font-size:18px;line-height:1.3;margin:0 0 6px 0;}
+    .merge-name a{text-decoration:none;}
+    .merge-last{color:#666;margin:0 0 14px 0;}
+    .merge-meta{margin:0;color:#444;line-height:1.7;}
+    .merge-meta strong{color:#333;}
+    .merge-choice{padding:18px;}
+    .merge-choice h2{margin:0 0 14px 0;font-size:16px;}
+    .merge-option{display:block;padding:12px 14px;border:1px solid #d7dbe2;border-radius:8px;margin-bottom:10px;background:#fff;cursor:pointer;}
+    .merge-option:hover{border-color:#79aec8;background:#f8fcff;}
+    .merge-option input{margin-right:8px;}
+    .merge-option .merge-option-title{font-weight:600;color:#333;}
+    .merge-option .merge-option-product{font-weight:700;color:#205067;}
+    .merge-actions{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+    .merge-muted{color:#666;}
+    @media (max-width: 800px){.merge-grid{grid-template-columns:1fr;}}
+  </style>
 
-  <div style="display:flex; gap:24px; flex-wrap:wrap; margin-bottom:16px;">
-    <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
-      <h2 style="margin-top:0;">{% translate "Product A" %}</h2>
-      <p><strong><a href="{% url 'admin:repanier_product_change' left.pk %}">{{ left }}</a></strong><br>
-      <span style="color:#666;">{% translate "Last offer" %}: {% if left_usage.last_offer_date %}{{ left_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}</span></p>
-      <p>{% translate "Reference" %}: {{ left.reference|default:"-" }}<br>
-         {% translate "Unit" %}: {{ left.get_order_unit_display }}<br>
-         {% translate "Avg weight" %}: {{ left.order_average_weight }}<br>
-         {% translate "Producer price" %}: {{ left.producer_unit_price }}<br>
-         {% translate "Active" %}: {% if left.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</p>
+  <div class="merge-wrap">
+    <div class="merge-card merge-help">
+      <h2>{% translate "How does merging two products work?" %}</h2>
+      <p>{% translate "This action cleans up the catalog for the future without changing the content of past offers, orders, or invoices (snapshots)." %}</p>
+      <ul>
+        <li>{% translate "The duplicate is deactivated." %}</li>
+        <li>{% translate "Its name is kept as an alternative name on the kept product (visible in admin under Product aliases)." %}</li>
+        <li>{% translate "The duplicate's offer/order history lines are linked to the kept product." %}</li>
+        <li>{% translate "If both products appear in the same permanence, the merge is possible only when the duplicate's conflicting line can be removed automatically (closed permanence, no purchases). Otherwise the merge is refused." %}</li>
+      </ul>
     </div>
-    <div style="flex:1; min-width:320px; border:1px solid #ddd; padding:12px; background:#fff;">
-      <h2 style="margin-top:0;">{% translate "Product B" %}</h2>
-      <p><strong><a href="{% url 'admin:repanier_product_change' right.pk %}">{{ right }}</a></strong><br>
-      <span style="color:#666;">{% translate "Last offer" %}: {% if right_usage.last_offer_date %}{{ right_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}</span></p>
-      <p>{% translate "Reference" %}: {{ right.reference|default:"-" }}<br>
-         {% translate "Unit" %}: {{ right.get_order_unit_display }}<br>
-         {% translate "Avg weight" %}: {{ right.order_average_weight }}<br>
-         {% translate "Producer price" %}: {{ right.producer_unit_price }}<br>
-         {% translate "Active" %}: {% if right.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</p>
-    </div>
-  </div>
 
-  <form method="post" style="margin-bottom:16px; padding:12px; border:1px solid #ddd; background:#f8f8f8;">
-    {% csrf_token %}
-    <input type="hidden" name="left" value="{{ left.pk|unlocalize }}">
-    <input type="hidden" name="right" value="{{ right.pk|unlocalize }}">
-    <p><strong>{% translate "Canonical product to keep" %}:</strong></p>
-    <p>
-      <label><input type="radio" name="canonical" value="{{ left.pk|unlocalize }}" checked> {% translate "Keep product A" %} : <strong>{{ left }}</strong> — {% translate "and deactivate product B" %}</label><br>
-      <label><input type="radio" name="canonical" value="{{ right.pk|unlocalize }}"> {% translate "Keep product B" %} : <strong>{{ right }}</strong> — {% translate "and deactivate product A" %}</label>
-    </p>
-    <button type="submit" class="button default" name="action" value="merge" onclick="return confirm('{% translate "Merge these products? The duplicate will be deactivated." %}');">{% translate "Merge" %}</button>
-    <button type="submit" class="button" name="action" value="not_duplicate" style="margin-left:8px;">{% translate "Mark as not a duplicate" %}</button>
-    <a href="{% url 'admin:product-find-duplicates' %}?producer={{ left.producer_id }}" class="button" style="margin-left:8px;">{% translate "Cancel" %}</a>
-  </form>
+    <div class="merge-grid">
+      <div class="merge-card merge-product">
+        <div class="merge-badge">{% translate "Product A" %}</div>
+        <p class="merge-name"><a href="{% url 'admin:repanier_product_change' left.pk %}">{{ left }}</a></p>
+        <p class="merge-last">{% translate "Last offer" %}: {% if left_usage.last_offer_date %}{{ left_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}</p>
+        <p class="merge-meta">
+          <strong>{% translate "Reference" %}:</strong> {{ left.reference|default:"-" }}<br>
+          <strong>{% translate "Unit" %}:</strong> {{ left.get_order_unit_display }}<br>
+          <strong>{% translate "Avg weight" %}:</strong> {{ left.order_average_weight }}<br>
+          <strong>{% translate "Producer price" %}:</strong> {{ left.producer_unit_price }}<br>
+          <strong>{% translate "Active" %}:</strong> {% if left.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}
+        </p>
+      </div>
+
+      <div class="merge-card merge-product">
+        <div class="merge-badge">{% translate "Product B" %}</div>
+        <p class="merge-name"><a href="{% url 'admin:repanier_product_change' right.pk %}">{{ right }}</a></p>
+        <p class="merge-last">{% translate "Last offer" %}: {% if right_usage.last_offer_date %}{{ right_usage.last_offer_date|date:"d/m/Y" }}{% else %}-{% endif %}</p>
+        <p class="merge-meta">
+          <strong>{% translate "Reference" %}:</strong> {{ right.reference|default:"-" }}<br>
+          <strong>{% translate "Unit" %}:</strong> {{ right.get_order_unit_display }}<br>
+          <strong>{% translate "Avg weight" %}:</strong> {{ right.order_average_weight }}<br>
+          <strong>{% translate "Producer price" %}:</strong> {{ right.producer_unit_price }}<br>
+          <strong>{% translate "Active" %}:</strong> {% if right.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <form method="post" class="merge-card merge-choice">
+      {% csrf_token %}
+      <input type="hidden" name="left" value="{{ left.pk|unlocalize }}">
+      <input type="hidden" name="right" value="{{ right.pk|unlocalize }}">
+      <h2>{% translate "Which product should be kept?" %}</h2>
+
+      <label class="merge-option">
+        <input type="radio" name="canonical" value="{{ left.pk|unlocalize }}" checked>
+        <span class="merge-option-title">{% translate "Keep product A" %}</span>
+        <span class="merge-muted"> — </span>
+        <span class="merge-option-product">{{ left }}</span>
+        <span class="merge-muted"> ({% translate "product B will be deactivated" %})</span>
+      </label>
+
+      <label class="merge-option">
+        <input type="radio" name="canonical" value="{{ right.pk|unlocalize }}">
+        <span class="merge-option-title">{% translate "Keep product B" %}</span>
+        <span class="merge-muted"> — </span>
+        <span class="merge-option-product">{{ right }}</span>
+        <span class="merge-muted"> ({% translate "product A will be deactivated" %})</span>
+      </label>
+
+      <div class="merge-actions">
+        <button type="submit" class="button default" name="action" value="merge">{% translate "Merge" %}</button>
+        <a href="{% url 'admin:product-find-duplicates' %}?producer={{ left.producer_id }}" class="button">{% translate "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}

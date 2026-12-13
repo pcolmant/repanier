@@ -7885,3 +7885,12 @@ msgstr "en product B deactiveren"
 
 msgid "and deactivate product A"
 msgstr "en product A deactiveren"
+
+msgid "Which product should be kept?"
+msgstr "Welk product moet behouden blijven?"
+
+msgid "product B will be deactivated"
+msgstr "product B wordt gedeactiveerd"
+
+msgid "product A will be deactivated"
+msgstr "product A wordt gedeactiveerd"

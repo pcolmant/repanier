@@ -7914,3 +7914,12 @@ msgstr "und Produkt B deaktivieren"
 
 msgid "and deactivate product A"
 msgstr "und Produkt A deaktivieren"
+
+msgid "Which product should be kept?"
+msgstr "Welches Produkt soll behalten werden?"
+
+msgid "product B will be deactivated"
+msgstr "Produkt B wird deaktiviert"
+
+msgid "product A will be deactivated"
+msgstr "Produkt A wird deaktiviert"
