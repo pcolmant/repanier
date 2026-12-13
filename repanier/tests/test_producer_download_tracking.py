@@ -124,13 +124,14 @@ class ProducerDownloadTrackingTest(TestCase):
         )
         heatmap = _producer_download_heatmap()
         self.assertEqual(heatmap["total"], 1)
-        row = first_local.isoweekday() - 1
-        col = next(
+        day = first_local.isoweekday() - 1
+        slot = next(
             i
             for i, (start, end) in enumerate(HEATMAP_SLOTS)
             if start <= first_local.hour < end
         )
-        cell = heatmap["rows"][row]["cells"][col]
+        # rows = hour slots, cells = days (columns)
+        cell = heatmap["rows"][slot]["cells"][day]
         self.assertEqual(cell["count"], 1)
         # The bubble carries who, where and when.
         self.assertEqual(cell["items"][0]["producer"], "Ferme Zero")
@@ -153,9 +154,10 @@ class ProducerDownloadTrackingTest(TestCase):
                 short_profile_name="Producteur {}".format(i)
             )
             self._event_with_time(self.permanence, producer, first_local)
-        cell = _producer_download_heatmap()["rows"][
-            first_local.isoweekday() - 1
-        ]["cells"][2]
+        day = first_local.isoweekday() - 1
+        slot = 2  # 10:00-12:00
+        # rows = hour slots, cells = days (columns)
+        cell = _producer_download_heatmap()["rows"][slot]["cells"][day]
         self.assertEqual(cell["count"], 7)
         self.assertEqual(len(cell["items"]), 6)
         self.assertEqual(cell["more"], 1)
