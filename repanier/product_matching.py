@@ -65,12 +65,16 @@ def _name_score(left_norm, right_norm):
             # short origin markers are weak signals (origin/country codes)
             origin_markers = {"be", "fr", "it", "es", "gr", "nl", "de", "uk", "us", "pt", "ch", "lu", "bio"}
             only_origin_markers = bool(diff_tokens) and all(t in origin_markers for t in diff_tokens)
+            article_markers = {"le", "la", "les", "de", "du", "des", "au", "aux", "a", "l", "d"}
+            only_article_markers = bool(diff_tokens) and all(t in article_markers for t in diff_tokens)
             option_markers = {"non", "sans", "avec"}
             has_option_marker = any(t in option_markers for t in diff_tokens)
             if numeric_diff:
                 score = min(score, 78)
             elif only_origin_markers:
                 score = min(score, 96)
+            elif only_article_markers:
+                score = min(score, 97)
             elif has_option_marker:
                 score = min(score, 82)
             elif jaccard < 0.8:
