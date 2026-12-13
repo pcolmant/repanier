@@ -651,7 +651,7 @@ def dashboard_view(request):
         "group_projection_level": group_projection_level if show_finance else None,
         "member_cards": member_cards,
         "dynamic_cards": dynamic_cards,
-        "download_heatmap": _producer_download_heatmap(),
+        "download_heatmap": _producer_download_heatmap(days=35),
         "alerts": deduped_alerts[:8],
         "show_finance": show_finance,
         "show_member_finance": show_member_finance,
