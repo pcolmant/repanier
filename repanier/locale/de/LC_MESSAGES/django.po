@@ -7698,3 +7698,6 @@ msgstr "Entscheidungen (kopieren/einfügen)"
 
 msgid "Avg weight"
 msgstr "Durchschn. Gewicht"
+
+msgid "Confirmed duplicate"
+msgstr "Duplikat (sicher)"

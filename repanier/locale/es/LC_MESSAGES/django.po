@@ -7630,3 +7630,6 @@ msgstr "Decisiones (copiar/pegar)"
 
 msgid "Avg weight"
 msgstr "Peso medio"
+
+msgid "Confirmed duplicate"
+msgstr "Duplicado (seguro)"

@@ -70,7 +70,7 @@
           <input type="hidden" data-right-name value="{{ pair.right.long_name_v2|escape }}">
         </td>
         <td style="vertical-align:top; min-width:220px;">
-          <label><input type="radio" name="decision-{{ forloop.counter }}" value="duplicate"> {% translate "Duplicate" %}</label><br>
+          <label><input type="radio" name="decision-{{ forloop.counter }}" value="duplicate"> {% translate "Confirmed duplicate" %}</label><br>
           <label><input type="radio" name="decision-{{ forloop.counter }}" value="review"> {% translate "To review" %}</label><br>
           <label><input type="radio" name="decision-{{ forloop.counter }}" value="not_duplicate"> {% translate "Not a duplicate" %}</label>
           <input type="hidden" data-score value="{{ pair.score }}">

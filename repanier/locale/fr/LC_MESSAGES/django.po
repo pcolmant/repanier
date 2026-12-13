@@ -7684,3 +7684,6 @@ msgstr "Décisions (copier/coller)"
 
 msgid "Avg weight"
 msgstr "Poids moyen"
+
+msgid "Confirmed duplicate"
+msgstr "Doublon"
