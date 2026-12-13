@@ -127,14 +127,7 @@ def find_similar_products(
     qs = Product.objects.filter(producer_id=producer_id, is_active=True)
     if exclude_product_id:
         qs = qs.exclude(pk=exclude_product_id)
-    qs = qs.only(
-        "id",
-        "long_name_v2",
-        "reference",
-        "order_unit",
-        "is_into_offer",
-        "department_for_customer_id",
-    )
+    qs = qs.select_related("department_for_customer")
 
     candidates = []
     for product in qs:
