@@ -84,7 +84,7 @@
                 {% else %}
                   <input type="hidden" name="canonical" value="{{ left.pk|unlocalize }}">
                 {% endif %}
-                <button type="submit" class="button" name="action" value="delete_conflict_offer_item" onclick="return confirm('{% translate "Delete this conflicting offer item line?" %}');">{% translate "Delete this line (keep the other product)" %}</button>
+                <button type="submit" class="button" name="action" value="delete_conflict_offer_item">{% translate "Delete this line (this product will be the duplicate)" %}</button>
               </form>
             {% elif oi.has_purchases %}
               <span style="color:#a94442;">{% translate "Has purchases" %}</span>

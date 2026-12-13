@@ -7819,3 +7819,6 @@ msgstr "Deze regel verwijderen (het andere product behouden)"
 
 msgid "Conflicting offer item not found (only the duplicate/source line can be deleted)."
 msgstr "Conflicterende aanbodregel niet gevonden (alleen de regel van het duplicaat/de bron kan worden verwijderd)."
+
+msgid "Delete this line (this product will be the duplicate)"
+msgstr "Deze regel verwijderen (dit product wordt het duplicaat)"

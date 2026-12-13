@@ -7782,3 +7782,6 @@ msgstr "Elimina questa riga (mantieni l'altro prodotto)"
 
 msgid "Conflicting offer item not found (only the duplicate/source line can be deleted)."
 msgstr "Riga offerta in conflitto non trovata (solo la riga del duplicato/origine può essere eliminata)."
+
+msgid "Delete this line (this product will be the duplicate)"
+msgstr "Elimina questa riga (questo prodotto sarà il duplicato)"
