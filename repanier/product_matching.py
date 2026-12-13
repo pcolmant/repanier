@@ -36,11 +36,18 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
             right_norm = _normalize_name(right.long_name_v2)
             if not right_norm:
                 continue
-            score = max(
-                fuzz.WRatio(left_norm, right_norm),
-                fuzz.token_set_ratio(left_norm, right_norm),
-            )
             exact = left_norm == right_norm
+            if exact:
+                score = 100
+            else:
+                wratio = fuzz.WRatio(left_norm, right_norm)
+                token_sort = fuzz.token_sort_ratio(left_norm, right_norm)
+                partial = fuzz.partial_ratio(left_norm, right_norm)
+                # partial_ratio is very permissive on short/contained names; cap it.
+                if abs(len(left_norm) - len(right_norm)) > 3:
+                    partial = min(partial, 90)
+                score = max(wratio, token_sort, partial)
+                score = min(score, 99)
             same_department = bool(
                 left.department_for_customer_id
                 and right.department_for_customer_id
@@ -95,11 +102,18 @@ def find_similar_products(
         other_normalized = _normalize_name(other_name)
         if not other_normalized:
             continue
-        score = max(
-            fuzz.WRatio(normalized, other_normalized),
-            fuzz.token_set_ratio(normalized, other_normalized),
-        )
         exact = normalized == other_normalized
+        if exact:
+            score = 100
+        else:
+            wratio = fuzz.WRatio(normalized, other_normalized)
+            token_sort = fuzz.token_sort_ratio(normalized, other_normalized)
+            partial = fuzz.partial_ratio(normalized, other_normalized)
+            # partial_ratio is very permissive on short/contained names; cap it.
+            if abs(len(normalized) - len(other_normalized)) > 3:
+                partial = min(partial, 90)
+            score = max(wratio, token_sort, partial)
+            score = min(score, 99)
 
         # Department/rayon weight: same department strengthens, different weakens slightly.
         if department_id and product.department_for_customer_id:
