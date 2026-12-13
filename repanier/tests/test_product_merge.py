@@ -66,11 +66,11 @@ class ProductMergeAdminTest(TestCase):
             duplicate_product=duplicate,
         ).exists())
 
-    def test_merge_blocked_when_duplicate_has_offer_item_history(self):
+    def test_merge_repoints_offer_item_history_to_canonical(self):
         canonical = self._make_product("Poire")
         duplicate = self._make_product("Poire ")
         permanence = Permanence.objects.create(permanence_date=date.today())
-        OfferItemReadOnly.objects.create(
+        offer_item = OfferItemReadOnly.objects.create(
             permanence=permanence,
             product=duplicate,
             producer=self.producer,
@@ -88,9 +88,11 @@ class ProductMergeAdminTest(TestCase):
             "canonical": str(canonical.pk),
             "action": "merge",
         })
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 302)
         duplicate.refresh_from_db()
-        self.assertTrue(duplicate.is_active)
+        offer_item.refresh_from_db()
+        self.assertFalse(duplicate.is_active)
+        self.assertEqual(offer_item.product_id, canonical.pk)
 
     def test_mark_not_duplicate_records_decision(self):
         left = self._make_product("Ail")

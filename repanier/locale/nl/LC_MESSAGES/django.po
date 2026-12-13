@@ -7762,3 +7762,12 @@ msgstr "Het dubbele product wordt gedeactiveerd en de naam wordt bewaard als alt
 
 msgid "Product aliases"
 msgstr "Productaliassen"
+
+msgid "The duplicate product will be deactivated and its name saved as an alternative name. Offer/order history lines will be linked to the kept product (snapshot data unchanged). Merge is blocked only when both products are used in the same permanence."
+msgstr "Het dubbele product wordt gedeactiveerd en de naam wordt bewaard als alternatieve naam. Aanbod-/bestelgeschiedenisregels worden gekoppeld aan het behouden product (snapshotgegevens ongewijzigd). Samenvoegen wordt alleen geblokkeerd als beide producten in dezelfde permanence worden gebruikt."
+
+msgid "The duplicate is deactivated. Its name is saved as an alternative name (alias) so it can still be recognized later. Offer/order history lines are linked to the kept product; snapshot data is unchanged."
+msgstr "Het duplicaat wordt gedeactiveerd. De naam wordt bewaard als alternatieve naam (alias) zodat die later nog herkend kan worden. Aanbod-/bestelgeschiedenisregels worden gekoppeld aan het behouden product; snapshotgegevens blijven ongewijzigd."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."
+msgstr "Producten samengevoegd. Behouden: {}. Duplicaat gedeactiveerd: {}. Aanbodgeschiedenisregels zijn gekoppeld aan het behouden product."

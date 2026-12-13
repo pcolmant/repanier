@@ -1006,20 +1006,13 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                     .filter(permanence_id__in=OfferItemReadOnly.objects.filter(product_id=canonical.pk).values("permanence_id"))
                     .exists()
                 )
-                if duplicate_offer_item_count > 0:
-                    self.message_user(
-                        request,
-                        format_html(
-                            _("Cannot merge: the duplicate product has {} offer/order history line(s). Deactivate it manually instead."),
-                            duplicate_offer_item_count,
-                        ),
-                        level=contrib_messages.ERROR,
-                    )
-                elif conflict:
+                if conflict:
                     self.message_user(request, _("Cannot merge: both products are used in the same permanence."), level=contrib_messages.ERROR)
                 else:
                     try:
                         with transaction.atomic():
+                            # Repoint offer items to canonical (OfferItem is a snapshot; history stays intact).
+                            OfferItemReadOnly.objects.filter(product_id=duplicate.pk).update(product_id=canonical.pk)
                             # Reassign aliases from duplicate to canonical when safe.
                             for alias in ProductAlias.objects.filter(canonical_product_id=duplicate.pk):
                                 if ProductAlias.objects.filter(canonical_product_id=canonical.pk, alias_label=alias.alias_label).exclude(pk=alias.pk).exists():
@@ -1048,7 +1041,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                         self.message_user(
                             request,
                             format_html(
-                                _("Products merged. Kept: {}. Deactivated duplicate: {}."),
+                                _("Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."),
                                 canonical.get_long_name() or canonical.reference or canonical.pk,
                                 duplicate.get_long_name() or duplicate.reference or duplicate.pk,
                             ),

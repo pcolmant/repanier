@@ -7725,3 +7725,12 @@ msgstr "Il prodotto duplicato verrà disattivato e il suo nome verrà salvato co
 
 msgid "Product aliases"
 msgstr "Alias di prodotti"
+
+msgid "The duplicate product will be deactivated and its name saved as an alternative name. Offer/order history lines will be linked to the kept product (snapshot data unchanged). Merge is blocked only when both products are used in the same permanence."
+msgstr "Il prodotto duplicato verrà disattivato e il suo nome verrà salvato come nome alternativo. Le righe di storico offerte/ordini verranno collegate al prodotto mantenuto (dati snapshot invariati). L’unione è bloccata solo se entrambi i prodotti sono usati nella stessa permanenza."
+
+msgid "The duplicate is deactivated. Its name is saved as an alternative name (alias) so it can still be recognized later. Offer/order history lines are linked to the kept product; snapshot data is unchanged."
+msgstr "Il duplicato viene disattivato. Il suo nome viene salvato come nome alternativo (alias) per poterlo riconoscere in seguito. Le righe di storico offerte/ordini sono collegate al prodotto mantenuto; i dati snapshot restano invariati."
+
+msgid "Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."
+msgstr "Prodotti uniti. Mantenuto: {}. Duplicato disattivato: {}. Le righe di storico offerte sono state collegate al prodotto mantenuto."
