@@ -142,12 +142,14 @@ class ProductAdminTest(TestCase):
         self.assertEqual(instance.producer_unit_price, D("-1.00"))
         self.assertEqual(instance.stock, D("0"))
         self.assertEqual(instance.unit_deposit, D("0"))
-    def test_admin_duplicate_regenerates_technical_uuid_and_reference(self):
+    def test_admin_duplicate_regenerates_technical_uuid_and_clears_reference(self):
         # Production databases carry UNIQUE + NOT NULL on technical_uuid
         # (added by migrate_product_reference): a duplicate must never
-        # reuse the original product's uuid.
+        # reuse the original product's uuid. Reference is user-managed and
+        # must not be auto-copied/generated as a UUID.
         import uuid
 
+        from repanier.const import EMPTY_STRING
         from repanier.task import task_product
 
         original_uuid = uuid.uuid4()
@@ -155,6 +157,7 @@ class ProductAdminTest(TestCase):
             producer=self.producer,
             department_for_customer=self.department,
             long_name_v2="Produit",
+            reference="REF-001",
             order_unit=OrderUnit.PC,
             producer_unit_price=D("2.00"),
             customer_unit_price=D("2.50"),
@@ -162,7 +165,6 @@ class ProductAdminTest(TestCase):
             technical_uuid=original_uuid,
         )
         original_pk = product.pk
-        original_reference = product.reference
         other_producer = Producer.objects.create(short_profile_name="Autre")
         # admin_duplicate mutates the passed instance: after save(), it is
         # the new (duplicated) row.
@@ -172,6 +174,7 @@ class ProductAdminTest(TestCase):
         self.assertNotEqual(duplicate.pk, original_pk)
         self.assertIsNotNone(duplicate.technical_uuid)
         self.assertNotEqual(duplicate.technical_uuid, original_uuid)
-        self.assertNotEqual(duplicate.reference, original_reference)
+        self.assertEqual(duplicate.reference, EMPTY_STRING)
         self.assertEqual(duplicate.producer, other_producer)
+        self.assertEqual(original.reference, "REF-001")
         self.assertEqual(original.technical_uuid, original_uuid)

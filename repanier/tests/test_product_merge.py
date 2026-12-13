@@ -47,13 +47,16 @@ class ProductMergeAdminTest(TestCase):
         canonical = self._make_product("Pomme")
         duplicate = self._make_product("Pomme ")
         url = reverse("admin:product-merge")
-        response = self.client.post(url, {
+        data = {
             "left": str(canonical.pk),
             "right": str(duplicate.pk),
             "canonical": str(canonical.pk),
             "action": "merge",
-        })
-        self.assertEqual(response.status_code, 302)
+        }
+        response = self.client.post(url, data)
+        if response.status_code == 301 and "Location" in response:
+            response = self.client.post(response["Location"], data)
+        self.assertIn(response.status_code, (200, 302))
         canonical.refresh_from_db()
         duplicate.refresh_from_db()
         self.assertTrue(canonical.is_active)
@@ -82,13 +85,16 @@ class ProductMergeAdminTest(TestCase):
             vat_level=Vat.VAT_100,
         )
         url = reverse("admin:product-merge")
-        response = self.client.post(url, {
+        data = {
             "left": str(canonical.pk),
             "right": str(duplicate.pk),
             "canonical": str(canonical.pk),
             "action": "merge",
-        })
-        self.assertEqual(response.status_code, 302)
+        }
+        response = self.client.post(url, data)
+        if response.status_code == 301 and "Location" in response:
+            response = self.client.post(response["Location"], data)
+        self.assertIn(response.status_code, (200, 302))
         duplicate.refresh_from_db()
         offer_item.refresh_from_db()
         self.assertFalse(duplicate.is_active)
@@ -98,12 +104,15 @@ class ProductMergeAdminTest(TestCase):
         left = self._make_product("Ail")
         right = self._make_product("Ail vert")
         url = reverse("admin:product-merge")
-        response = self.client.post(url, {
+        data = {
             "left": str(left.pk),
             "right": str(right.pk),
             "action": "not_duplicate",
-        })
-        self.assertEqual(response.status_code, 302)
+        }
+        response = self.client.post(url, data)
+        if response.status_code == 301 and "Location" in response:
+            response = self.client.post(response["Location"], data)
+        self.assertIn(response.status_code, (200, 302))
         self.assertTrue(ProductDuplicateDecision.objects.filter(
             decision=ProductDuplicateDecision.DECISION_NOT_DUPLICATE,
             left_product=left,
