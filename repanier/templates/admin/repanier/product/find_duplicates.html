@@ -36,10 +36,8 @@
         <th>{% translate "Producer" %}</th>
         <th>{% translate "Product" %}</th>
         <th>{% translate "Reference" %}</th>
-        <th>{% translate "Department" %}</th>
         <th>{% translate "Similar product" %}</th>
         <th>{% translate "Reference" %}</th>
-        <th>{% translate "Department" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -51,15 +49,13 @@
           {% if pair.same_department %}<span style="color:#666;">{% translate "same department" %}</span>{% endif %}
         </td>
         <td>{{ pair.left.producer }}</td>
-        <td><a href="{% url 'admin:repanier_product_change' pair.left.pk %}">{{ pair.left.long_name_v2 }}</a></td>
+        <td><a href="{% url 'admin:repanier_product_change' pair.left.pk %}">{% if pair.left.department_for_customer %}{{ pair.left.department_for_customer }} - {% endif %}{{ pair.left.get_long_name_with_producer_price }}</a></td>
         <td>{{ pair.left.reference }}</td>
-        <td>{{ pair.left.department_for_customer|default:"" }}</td>
-        <td><a href="{% url 'admin:repanier_product_change' pair.right.pk %}">{{ pair.right.long_name_v2 }}</a></td>
+        <td><a href="{% url 'admin:repanier_product_change' pair.right.pk %}">{% if pair.right.department_for_customer %}{{ pair.right.department_for_customer }} - {% endif %}{{ pair.right.get_long_name_with_producer_price }}</a></td>
         <td>{{ pair.right.reference }}</td>
-        <td>{{ pair.right.department_for_customer|default:"" }}</td>
       </tr>
       {% empty %}
-      <tr><td colspan="8">{% translate "No potential duplicates found." %}</td></tr>
+      <tr><td colspan="6">{% translate "No potential duplicates found." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
