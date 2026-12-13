@@ -197,10 +197,14 @@ def _producer_download_heatmap(days=90, max_items=6):
     # 2024-01-01 is a Monday: it only serves to get the localized day
     # names from the active format module.
     monday = datetime.date(2024, 1, 1)
+    day_headers = [
+        formats.date_format(monday + datetime.timedelta(days=i), "D") for i in range(7)
+    ]
     rows = []
-    for i, row in enumerate(items_grid):
+    for col, (start, _end) in enumerate(slots):
         cells = []
-        for items in row:
+        for day in range(7):
+            items = items_grid[day][col]
             count = len(items)
             if count == 0 or max_cell == 0:
                 level = 0
@@ -214,19 +218,13 @@ def _producer_download_heatmap(days=90, max_items=6):
                     "more": max(0, count - max_items),
                 }
             )
-        rows.append(
-            {
-                "label": formats.date_format(monday + datetime.timedelta(days=i), "l"),
-                "cells": cells,
-            }
-        )
+        rows.append({"label": "{}h".format(start), "cells": cells})
     return {
         "rows": rows,
-        "hours": ["{}h".format(start) for start, _ in slots],
+        "day_headers": day_headers,
         "total": sum(len(items) for row in items_grid for items in row),
         "days": days,
     }
-
 
 def dashboard_view(request):
     user = request.user
