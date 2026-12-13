@@ -49,9 +49,15 @@
           {% if pair.same_department %}<span style="color:#666;">{% translate "same department" %}</span>{% endif %}
         </td>
         <td>{{ pair.left.producer }}</td>
-        <td><a href="{% url 'admin:repanier_product_change' pair.left.pk %}">{% if pair.left.department_for_customer %}{{ pair.left.department_for_customer }} - {% endif %}{{ pair.left.get_long_name_with_producer_price }}</a></td>
+        <td>
+          <a href="{% url 'admin:repanier_product_change' pair.left.pk %}">{% if pair.left.department_for_customer %}{{ pair.left.department_for_customer }} - {% endif %}{{ pair.left.get_long_name_with_producer_price }}</a>
+          {% if pair.left.last_offer_date %}<div style="color:#666; font-size:11px;">{% translate "Last offer" %}: {{ pair.left.last_offer_date|date:"d/m/Y" }}</div>{% endif %}
+        </td>
         <td>{{ pair.left.reference }}</td>
-        <td><a href="{% url 'admin:repanier_product_change' pair.right.pk %}">{% if pair.right.department_for_customer %}{{ pair.right.department_for_customer }} - {% endif %}{{ pair.right.get_long_name_with_producer_price }}</a></td>
+        <td>
+          <a href="{% url 'admin:repanier_product_change' pair.right.pk %}">{% if pair.right.department_for_customer %}{{ pair.right.department_for_customer }} - {% endif %}{{ pair.right.get_long_name_with_producer_price }}</a>
+          {% if pair.right.last_offer_date %}<div style="color:#666; font-size:11px;">{% translate "Last offer" %}: {{ pair.right.last_offer_date|date:"d/m/Y" }}</div>{% endif %}
+        </td>
         <td>{{ pair.right.reference }}</td>
       </tr>
       {% empty %}

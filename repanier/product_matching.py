@@ -16,13 +16,21 @@ def _normalize_name(value):
 
 
 def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
+    from django.db.models import OuterRef, Subquery
+    from repanier.models.offeritem import OfferItemReadOnly
+
     qs = Product.objects.filter(is_active=True)
     if producer_id:
         qs = qs.filter(producer_id=producer_id)
+    last_offer_date = (
+        OfferItemReadOnly.objects.filter(product_id=OuterRef("pk"), may_order=True)
+        .order_by("-permanence__permanence_date", "-id")
+        .values("permanence__permanence_date")[:1]
+    )
     products = list(
-        qs.select_related("producer", "department_for_customer").order_by(
-            "producer__short_profile_name", "long_name_v2", "id"
-        )
+        qs.select_related("producer", "department_for_customer")
+        .annotate(last_offer_date=Subquery(last_offer_date))
+        .order_by("producer__short_profile_name", "long_name_v2", "id")
     )
 
     pairs = []
