@@ -6,6 +6,8 @@ from django.views.decorators.csrf import csrf_protect
 
 from repanier.picture.views import ajax_picture
 
+from repanier import extensions
+
 from repanier.tools import get_repanier_template_name
 from repanier.views.btn_confirm_order_ajax import btn_confirm_order_ajax
 from repanier.views.customer_history_class import CustomerHistoryView
@@ -309,3 +311,7 @@ urlpatterns = [
     path("member-guide/", member_guide_view, name="member_guide"),
     path("member-guide/<str:lang>/", member_guide_view, name="member_guide_lang"),
 ]
+
+# The extension boundary: the url patterns of the installed extensions,
+# appended after the core routes so an extension can never shadow them.
+urlpatterns += extensions.collect_urlpatterns()

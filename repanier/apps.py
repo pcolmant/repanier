@@ -102,3 +102,10 @@ class RepanierConfig(AppConfig):
             from django.contrib.sites.models import Site
 
             Site.objects.clear_cache()
+
+        # The extension boundary: initialize the installed extensions
+        # (see repanier.extensions). A broken extension is logged, it
+        # never blocks the boot of the core.
+        from repanier import extensions
+
+        extensions.ready()
