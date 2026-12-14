@@ -9,7 +9,7 @@ import importlib
 from types import SimpleNamespace
 from unittest import mock
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import path, reverse
 
 
@@ -248,6 +248,11 @@ class PanelHookTest(TestCase):
         self.assertIn("WORKING", out)
 
 
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
 class ScreenWiringTest(TestCase):
     """End-to-end: the core screens render the panel hook without a
     regression and an installed extension panel (a map, a widget...)

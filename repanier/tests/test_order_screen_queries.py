@@ -33,7 +33,12 @@ from repanier.tools import create_or_update_one_cart_item
 D = Decimal
 
 
-@override_settings(REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False)
+@override_settings(
+    REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER=False,
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
 class OrderScreenQueriesTest(TestCase):
     @classmethod
     def setUpTestData(cls):
