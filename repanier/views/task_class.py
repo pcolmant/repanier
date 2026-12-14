@@ -12,6 +12,13 @@ class TaskView(ListView):
     paginate_by = 50
     paginate_orphans = 5
 
+    def get_template_names(self):
+        # Infinite scrolling: the HTMX calls of the next pages only
+        # need the task lines, like the order screen.
+        if self.request.headers.get("HX-Request"):
+            return [get_repanier_template_name("task_items_partial.html")]
+        return [self.template_name]
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         # page_obj = context.get("page_obj")

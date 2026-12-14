@@ -20,51 +20,8 @@
                 {% block permanenceboard %}{% spaceless %}
                     {% if permanenceboard_list %}
                         <div class="infinite-container">
-                            {% for permanenceboard in permanenceboard_list %}
-                                <div class="infinite-item">
-                                    <form>
-                                        {% ifchanged permanenceboard.permanence %}
-                                            {% if not forloop.first %}
-                                                <div class="row">
-                                                    <div class="col-12">
-                                                        <hr class="my-4"/>
-                                                    </div>
-                                                </div>
-                                            {% endif %}
-                                            <div class="row mb-3">
-                                                <div class="col-12">
-                                                    <span class="fw-bold fs-5">{{ permanenceboard.permanence }}</span>
-                                                    {% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}&nbsp;:&nbsp;
-                                                        {% for producer in permanenceboard.permanence.producers.all %}
-                                                            {{ producer }}{% if not forloop.last %}, {% endif %}
-                                                        {% endfor %}
-                                                    {% endif %}
-                                                </div>
-                                            </div>
-                                        {% endifchanged %}
-                                        <div class="row mb-3 align-items-center">
-                                            <div class="col-md-2 d-none d-md-block">
-                                            </div>
-                                            <div class="col-12 col-md-5">
-                                                {% repanier_display_task task_id=permanenceboard.id %}
-                                            </div>
-                                            <div class="col-12 col-md-5 mt-2 mt-md-0" id="task-select-{{ permanenceboard.id|unlocalize }}">
-                                                {% if user.is_authenticated %}
-                                                    {% repanier_select_task task_id=permanenceboard.id %}
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            {% endfor %}
+                            {% include 'repanier/task_items_partial.html' %}
                         </div>
-                        {% if page_obj.has_next %}
-                            <div class="loading my-3 text-center">
-                                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-success">
-                                    {% translate "Loading..." %}
-                                </a>
-                            </div>
-                        {% endif %}
 
                         <a class="btn btn-success back-to-top-sticky-button" id="backToTop" href="#top" aria-label="{% translate 'Back to top' %}">
                             <span class="bi bi-chevron-up" aria-hidden="true"></span>

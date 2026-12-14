@@ -1,0 +1,49 @@
+{% load i18n l10n repanier_tags %}
+{% for permanenceboard in permanenceboard_list %}
+    <div class="infinite-item">
+        <form>
+            {% ifchanged permanenceboard.permanence %}
+                {% if not forloop.first %}
+                    <div class="row">
+                        <div class="col-12">
+                            <hr class="my-4"/>
+                        </div>
+                    </div>
+                {% endif %}
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <span class="fw-bold fs-5">{{ permanenceboard.permanence }}</span>
+                        {% if REPANIER_DISPLAY_PRODUCERS_ON_ORDER_FORM == True %}&nbsp;:&nbsp;
+                            {% for producer in permanenceboard.permanence.producers.all %}
+                                {{ producer }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% endifchanged %}
+            <div class="row mb-3 align-items-center">
+                <div class="col-md-2 d-none d-md-block">
+                </div>
+                <div class="col-12 col-md-5">
+                    {% repanier_display_task task_id=permanenceboard.id %}
+                </div>
+                <div class="col-12 col-md-5 mt-2 mt-md-0" id="task-select-{{ permanenceboard.id|unlocalize }}">
+                    {% if user.is_authenticated %}
+                        {% repanier_select_task task_id=permanenceboard.id %}
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+{% endfor %}
+
+{% if page_obj.has_next %}
+<div class="loading my-3 text-center"
+     hx-get="?page={{ page_obj.next_page_number }}"
+     hx-trigger="load delay:300ms"
+     hx-target="this"
+     hx-swap="outerHTML">
+    <span class="spinner-border spinner-border-sm me-1 text-success" role="status" aria-hidden="true" style="display:none;"></span>
+    <span class="text-muted" style="display:none;">{% translate "Loading..." %}</span>
+</div>
+{% endif %}
