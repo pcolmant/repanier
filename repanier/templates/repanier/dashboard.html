@@ -179,4 +179,11 @@
     {% endif %}
   </div>
 </div>
+
+{# The extension boundary: panels contributed by the installed #}
+{# extensions (a map, a custom widget...) render after the core. #}
+{% load extension_tags %}
+<div class="dashboard-section">
+  {% extension_panels "dashboard" %}
+</div>
 {% endblock %}

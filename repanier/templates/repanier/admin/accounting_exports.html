@@ -246,6 +246,13 @@
     </section>
     {% endfor %}
 </div>
+
+{# The extension boundary: panels contributed by the installed #}
+{# extensions (a map, a custom widget...) render after the core. #}
+{% load extension_tags %}
+<div class="accounting-exports-section">
+  {% extension_panels "accounting_exports" %}
+</div>
 <script>
 (function () {
     document.querySelectorAll('.ae-preview-toggle').forEach(function (btn) {
