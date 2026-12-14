@@ -342,6 +342,20 @@ SECURE_REFERRER_POLICY = "same-origin"
 ##################### Application definition : Django & Django CMS
 LOCALE_PATHS = (PROJECT_DIR / "locale", REPANIER_DIR / "locale")
 
+# The extensions activated on this instance: a comma-separated list of
+# app config paths read from the .ini of the site. They are loaded
+# after every core app - a core template always wins - and before
+# django.forms, which must stay last for the FORM_RENDERER setting.
+from repanier.extensions import parse_extension_apps  # noqa: E402
+
+DJANGO_SETTINGS_INSTALLED_EXTENSIONS = parse_extension_apps(
+    config.get(
+        "DJANGO_SETTINGS",
+        "DJANGO_SETTINGS_INSTALLED_EXTENSIONS",
+        fallback=EMPTY_STRING,
+    )
+)
+
 INSTALLED_APPS = (
     "dal",  # django-autocomplete-light for template precedence
     "dal_select2",  # django-autocomplete-light for template precedence
@@ -381,6 +395,7 @@ INSTALLED_APPS = (
     "crispy_forms",
     "crispy_bootstrap3",  # activated or not below, see : TEMPLATE_PACK
     "crispy_bootstrap5",  # activated or not below, see : TEMPLATE_PACK
+    *DJANGO_SETTINGS_INSTALLED_EXTENSIONS,  # the extensions of this site
     "django.forms",  # must be last! because of the FORM_RENDERER setting below.
 )
 

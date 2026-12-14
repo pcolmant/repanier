@@ -248,6 +248,47 @@ class PanelHookTest(TestCase):
         self.assertIn("WORKING", out)
 
 
+class IniActivationTest(TestCase):
+    """The per-site activation plumbing: the comma-separated
+    DJANGO_SETTINGS_INSTALLED_EXTENSIONS key of the site .ini feeds
+    INSTALLED_APPS after the core apps, before django.forms."""
+
+    def test_the_parser_accepts_single_and_multiple_entries(self):
+        from repanier.extensions import parse_extension_apps
+
+        self.assertEqual(parse_extension_apps(""), ())
+        self.assertEqual(parse_extension_apps(None), ())
+        self.assertEqual(
+            parse_extension_apps("demo_panel.apps.DemoPanelConfig"),
+            ("demo_panel.apps.DemoPanelConfig",),
+        )
+        self.assertEqual(
+            parse_extension_apps(" a.apps.A , b.apps.B ,c.apps.C "),
+            ("a.apps.A", "b.apps.B", "c.apps.C"),
+        )
+
+    def test_the_parser_tolerates_empty_and_trailing_entries(self):
+        from repanier.extensions import parse_extension_apps
+
+        self.assertEqual(parse_extension_apps(",,"), ())
+        self.assertEqual(parse_extension_apps(" a.apps.A ,,"), ("a.apps.A",))
+
+    def test_the_activated_extensions_land_in_installed_apps(self):
+        from django.conf import settings
+
+        activated = settings.DJANGO_SETTINGS_INSTALLED_EXTENSIONS
+        # The shipped inis activate nothing by default: the tuple is
+        # empty and the core list is untouched.
+        self.assertIsInstance(activated, tuple)
+        installed = settings.INSTALLED_APPS
+        self.assertIn("django.forms", installed)
+        for app in activated:
+            self.assertIn(app, installed)
+            # An extension may never displace django.forms, which must
+            # stay last for the FORM_RENDERER setting.
+            self.assertLess(installed.index(app), installed.index("django.forms"))
+
+
 @override_settings(
     SECURE_SSL_REDIRECT=False,
     SESSION_COOKIE_SECURE=False,

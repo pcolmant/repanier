@@ -46,6 +46,15 @@ EXTENSION_PANELS_ATTR = "repanier_panels"
 CORE_APP_NAME = "repanier"
 
 
+def parse_extension_apps(raw):
+    """Parse the comma-separated DJANGO_SETTINGS_INSTALLED_EXTENSIONS
+    value of the site ``.ini`` into a tuple of app config paths.
+    Empty entries and surrounding whitespace are tolerated."""
+    if not raw:
+        return ()
+    return tuple(app.strip() for app in raw.split(",") if app.strip())
+
+
 def iter_extensions():
     """Yield the AppConfig of every installed Repanier extension.
 

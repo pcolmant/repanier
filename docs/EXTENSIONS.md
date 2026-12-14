@@ -169,8 +169,12 @@ pip install git+https://github.com/<org>/<extension>.git@v1.0.0
   package (one chain, see the section above).
 - For local development of an extension, `pip install -e` keeps the
   sources editable.
-- Activation is per site, from the site `.ini` (the `INSTALLED_APPS`
-  plumbing), never by editing `common_settings.py`.
+- Activation is per site, from the site `.ini`: the
+  `DJANGO_SETTINGS_INSTALLED_EXTENSIONS` key takes a comma-separated
+  list of app config paths. The apps land after every core app — a core
+  template always wins — and before `django.forms`, which stays last
+  for the `FORM_RENDERER` setting. Never activate an extension by
+  editing `common_settings.py`.
 
 What the boundary does NOT provide yet: injecting new actions into an
 existing core `ModelAdmin` screen. When a feature needs that, add an
