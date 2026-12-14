@@ -88,13 +88,89 @@ logged and skipped, it never breaks the core screen.
 
 What Django already gives the extension, with no further plumbing:
 
-- its own models and migrations (the tables live in the same
-  database);
-- its own admin (`admin.site.register` on its own models), templates,
+- its own models and migrations, its own admin
+  (`admin.site.register` on its own models), templates,
   static files, management commands, scheduled jobs;
 - every Django signal of the core models, to react to the business
   events (a purchase created, a permanence closed...) without touching
   the core code.
+
+## Models, migrations and the database
+
+One instance, one database. An extension never gets its own database:
+its tables are created by its migrations in the same PostgreSQL database
+as `cms_*`, `filer_*` and `repanier_*`, prefixed by its app label
+(`poll_*`, `my_extension_*`...). A database has no license — private
+tables living in the database of an open-source instance is the normal
+operation of a level-1 extension.
+
+The migration rules of an extension:
+
+- **Its migrations live in its own package** (`my_extension/migrations/`),
+  shipped with the extension and shared by every instance. They are NOT
+  remapped by `MIGRATION_MODULES`: that setting only remaps the
+  per-site migrations of the `repanier` core
+  (`repanier/migrations/<site>/`). An extension therefore has one
+  migration chain, not one per site.
+- **Foreign keys point core-ward only**, referenced as strings
+  (`models.ForeignKey("repanier.Customer", ...)`): no circular import,
+  and the core stays unaware of the extension. A core model may never
+  reference an extension model.
+- **Migration dependencies anchor on the whole core chain**: because
+  the core migration chains differ per site, depend on
+  `("repanier", "__latest__")` rather than on a specific core migration
+  name. On a fresh instance this guarantees the core tables exist
+  before the extension tables; on an existing instance the dependency
+  only keeps the migration graph coherent.
+- **A new model is a normal `CreateModel`.** The `SeparateDatabaseAndState`
+  wrapper is reserved for *adopting* tables that already exist — e.g.
+  when a feature is extracted from the core into an extension: the core
+  drops the model from its migration *state* only (the tables and data
+  are untouched), and the extension's initial migration re-declares the
+  models in state with `Meta.db_table` preserved, so zero bytes move in
+  the database and every existing instance keeps its data. This is an
+  advanced, carefully planned manoeuvre: back up first, then verify on
+  each instance (`showmigrations`, `makemigrations --check --dry-run`)
+  before moving to the next one.
+- **Deactivating an extension leaves its tables in place** (remove the
+  app from `INSTALLED_APPS`): the data survives, the extension can be
+  reactivated at any time. Dropping the tables is an explicit decision,
+  never a side effect.
+
+## Packaging and installation
+
+Two distribution models live side by side:
+
+- **The core is a project, not a package.** It does not follow the
+  PyPI standard for a Django app: its migrations are remapped per site
+  (`MIGRATION_MODULES` → `repanier/migrations/<site>/`, one chain per
+  instance), so it cannot be pip-installed as a reusable app. It is
+  deployed by cloning the GitHub repository, one `.ini` per site.
+- **An extension is a standard package.** One migration chain in its
+  own package, conventional structure — and PyPI is not even needed:
+  pip installs straight from GitHub.
+
+```
+pip install git+https://github.com/<org>/<extension>.git@v1.0.0
+```
+
+- The extension repository carries a `pyproject.toml` (PEP 621) with
+  its Django version requirement: that is the only difference between
+  a code repository and an installable package. The Django app travels
+  as is (models, migrations, templates, static files).
+- Version tags pin what an instance runs (`@v1.0.0`): the admin of a
+  site must be able to know and reproduce what is installed.
+- A private extension installs the same way over SSH (a deploy key on
+  the instance server) or HTTPS (a token in `~/.netrc`); the packaging
+  is identical to a public one.
+- Installed in `site-packages`, the extension is a normal Django app:
+  its templates are found by the `app_directories` loader, its static
+  files are collected by `collectstatic`, its migrations live in its
+  package (one chain, see the section above).
+- For local development of an extension, `pip install -e` keeps the
+  sources editable.
+- Activation is per site, from the site `.ini` (the `INSTALLED_APPS`
+  plumbing), never by editing `common_settings.py`.
 
 What the boundary does NOT provide yet: injecting new actions into an
 existing core `ModelAdmin` screen. When a feature needs that, add an
