@@ -44,7 +44,6 @@ djangocms-picture==4.1.1			# ** https://github.com/django-cms/djangocms-picture/
 djangocms-text-ckeditor==5.1.7 		# ** https://github.com/django-cms/djangocms-text-ckeditor/blob/master/setup.py - REQUIREMENTS
 # djangocms-text==1.0.2           	# ** https://github.com/django-cms/djangocms-text/blob/main/pyproject.toml, dependencies
 djangocms-video==3.2.0				# ** https://github.com/django-cms/djangocms-video/blob/master/setup.py, REQUIREMENTS
-djangorestframework==3.18.3			# ** https://github.com/encode/django-rest-framework/blob/master/setup.py, install_requires
 easy-thumbnails==2.10.1				# from djangocms-frontend, djangocms-picture
 html5lib==1.1 						# from djangocms-text-ckeditor ** https://github.com/html5lib/html5lib-python/blob/master/setup.py - install_requires & extra_require
 lxml==6.1.3							# from openpyxl, djangocms-text

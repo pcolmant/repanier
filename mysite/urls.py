@@ -80,7 +80,6 @@ urlpatterns += i18n_patterns(
     path("passport/arrive/", passport_arrive_view, name="passport_arrive"),
     path("repanier/", include("repanier.urls", namespace="repanier")),
     path("coordi/", admin.site.urls),
-    path("api-auth/", include("rest_framework.urls")),
     path(
         "jsi18n/",
         JavaScriptCatalog.as_view(packages=["recurrence"]),

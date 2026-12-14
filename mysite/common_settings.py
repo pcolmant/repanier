@@ -425,7 +425,6 @@ INSTALLED_APPS = (
     "reversion",
     "parler",
     "import_export",
-    "rest_framework",
     "easy_select2",
     "recurrence",
     "crispy_forms",
@@ -739,13 +738,6 @@ STATICFILES_FINDERS = (
     "django.contrib.staticfiles.finders.FileSystemFinder",
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",
 )
-
-##################### DJANGO REST_FRAMEWORK
-REST_FRAMEWORK = {
-    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
-    "PAGE_SIZE": 10,
-}
 
 ##################### DJANGO IMPORT EXPORT
 IMPORT_EXPORT_USE_TRANSACTIONS = True

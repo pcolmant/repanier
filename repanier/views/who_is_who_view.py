@@ -1,17 +1,14 @@
-# from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import render
-# from django.views.decorators.cache import never_cache
-# from django.views.decorators.csrf import csrf_protect
 
 from repanier.models.customer import Customer
 from repanier.tools import get_repanier_template_name
 
+# The login_required / csrf_protect / never_cache decorators are applied
+# at the URL level (repanier/urls.py), not here.
 
-# @login_required()
-# @csrf_protect
-# @never_cache
+
 def who_is_who_view(request):
     from repanier.apps import REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
 

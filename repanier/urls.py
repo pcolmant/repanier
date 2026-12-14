@@ -199,22 +199,11 @@ urlpatterns = [
         never_cache(OrderView.as_view()),
         name="order_view",
     ),
-    # path(
-    #     "like/<int:permanence_id>/",
-    #     never_cache(OrderView.as_view()),
-    #     {"like": True},
-    #     name="like_view",
-    # ),
     path(
         "order-filter/<int:permanence_id>/",
         order_filter_view,
         name="order_filter_view"
     ),
-    # path(
-    #     "order-description/<int:permanence_id>/",
-    #     order_description_view,
-    #     name="order_description_view",
-    # ),
     path("ajax/order/", order_ajax, name="order_ajax"),
     path("ajax/delivery/", delivery_ajax, name="delivery_ajax"),
     path(
@@ -286,41 +275,6 @@ urlpatterns = [
     ),
     path("who/", login_required(never_cache(csrf_protect(who_is_who_view))), name="who_is_who_view"),
     path("me/", login_required(never_cache(csrf_protect(my_profile_view))), name="my_profile_view"),
-    # path("rest/permanences/", permanences_rest, name="permanences_rest"),
-    # path(
-    #     "rest/permanence/<int:permanence_id>/<str:producer_name>/<str:reference>/",
-    #     permanence_producer_product_rest,
-    #     name="permanence_producer_product_rest",
-    # ),
-    # path(
-    #     "rest/permanence/<int:permanence_id>/<str:producer_name>/",
-    #     permanence_producer_rest,
-    #     name="permanence_producer_rest",
-    # ),
-    # path(
-    #     "rest/departments-for-customers/",
-    #     departments_for_customers_rest,
-    #     name="departments_for_customers_rest",
-    # ),
-    # path(
-    #     "rest/department-for-customer/<str:short_name>/",
-    #     department_for_customer_rest,
-    #     name="department_for_customer_rest",
-    # ),
-    # path("rest/producers/", producers_list, name="producers_rest"),
-    # path(
-    #     "rest/producer/<str:short_profile_name>/", producer_detail, name="producer_rest"
-    # ),
-    # path(
-    #     "rest/products/<str:producer_short_profile_name>/",
-    #     products_rest,
-    #     name="products_rest",
-    # ),
-    # path(
-    #     "rest/product/<str:producer_short_profile_name>/<str:reference>/",
-    #     product_rest,
-    #     name="product_rest",
-    # ),
     path(
         "dowload-customer-invoice/<int:customer_invoice_id>/",
         download_customer_invoice,
