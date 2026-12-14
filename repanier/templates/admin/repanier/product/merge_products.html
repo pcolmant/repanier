@@ -122,6 +122,27 @@
         <a href="{% url 'admin:product-find-duplicates' %}?producer={{ left.producer_id }}" class="button">{% translate "Cancel" %}</a>
       </div>
     </form>
+    <script>
+      (function () {
+        "use strict";
+        // The merge is not instant: swallow the second click of an impatient
+        // double click. The buttons are disabled after the form data has been
+        // collected (setTimeout), so the action=merge pair of the submit
+        // button still reaches the server.
+        document.querySelectorAll("form.merge-choice").forEach(function (form) {
+          var submitted = false;
+          form.addEventListener("submit", function () {
+            if (submitted) { return; }
+            submitted = true;
+            window.setTimeout(function () {
+              form.querySelectorAll("button, input[type=submit]").forEach(function (button) {
+                button.disabled = true;
+              });
+            }, 0);
+          });
+        });
+      })();
+    </script>
   </div>
 </div>
 {% endblock %}

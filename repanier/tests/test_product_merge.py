@@ -94,6 +94,37 @@ class ProductMergeAdminTest(TestCase):
         self.assertFalse(duplicate.is_active)
         self.assertEqual(offer_item.product_id, canonical.pk)
 
+    def test_second_merge_submit_is_a_polite_noop(self):
+        canonical = self._make_product("Pomme")
+        duplicate = self._make_product("Pomme ")
+        url = reverse("admin:product-merge")
+        data = {
+            "left": str(canonical.pk),
+            "right": str(duplicate.pk),
+            "canonical": str(canonical.pk),
+            "action": "merge",
+        }
+        first = self.client.post(url, data, secure=True)
+        self.assertIn(first.status_code, (301, 302))
+        duplicate.refresh_from_db()
+        self.assertFalse(duplicate.is_active)
+        decisions = ProductDuplicateDecision.objects.filter(
+            decision=ProductDuplicateDecision.DECISION_MERGED,
+            canonical_product=canonical,
+            duplicate_product=duplicate,
+        )
+        self.assertEqual(decisions.count(), 1)
+        # A double click resubmits the same POST while the first merge is
+        # still running or just finished: the server turns it into a
+        # polite no-op instead of merging twice.
+        second = self.client.post(url, data, secure=True)
+        self.assertEqual(second.status_code, 302)
+        self.assertIn("find-duplicates", second["Location"])
+        self.assertEqual(decisions.count(), 1)
+        canonical.refresh_from_db()
+        self.assertTrue(canonical.is_active)
+        self.assertFalse(duplicate.is_active)
+
     def test_mark_not_duplicate_records_decision(self):
         left = self._make_product("Ail")
         right = self._make_product("Ail vert")

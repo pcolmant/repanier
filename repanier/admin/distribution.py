@@ -34,3 +34,24 @@ class ProductAliasAdmin(admin.ModelAdmin):
     list_display = ("alias_label", "canonical_product", "confidence", "manually_validated")
     list_filter = ("manually_validated",)
     search_fields = ("alias_label", "canonical_product__long_name_v2")
+
+    # The aliases are an internal tool of the duplicate detection
+    # workflow: only Repanier administrators may browse them, whatever
+    # the model permissions the coordination group grants.
+    def _may_access(self, user):
+        return user.is_superuser or getattr(user, "is_repanier_admin", False)
+
+    def has_module_permission(self, request):
+        return self._may_access(request.user) and super().has_module_permission(request)
+
+    def has_view_permission(self, request, obj=None):
+        return self._may_access(request.user) and super().has_view_permission(request, obj)
+
+    def has_add_permission(self, request):
+        return self._may_access(request.user) and super().has_add_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return self._may_access(request.user) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return self._may_access(request.user) and super().has_delete_permission(request, obj)
