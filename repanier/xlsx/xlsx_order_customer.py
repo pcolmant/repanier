@@ -26,9 +26,10 @@ from repanier.models.purchase import Purchase
 from repanier.models.staff import Staff
 from repanier.tools import get_base_unit, next_row
 from repanier.xlsx.export_tools import (
-    new_portrait_a4_sheet,
-    new_landscape_a4_sheet,
     format_worksheet_title,
+    new_landscape_a4_sheet,
+    new_portrait_a4_sheet,
+    set_cell_value,
 )
 from repanier.xlsx.xlsx_styles import (
     FILL_YELLOW,
@@ -118,7 +119,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                         current_col = 1
                         for col_num in range(len(row)):
                             c = ws.cell(row=current_row, column=current_col)
-                            c.value = row[col_num]
+                            set_cell_value(c, row[col_num])
                             if col_num == 4:
                                 c.number_format = (
                                     repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
@@ -182,7 +183,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                     current_col = 1
                     for col_num in range(len(row)):
                         c = ws.cell(row=current_row, column=current_col)
-                        c.value = row[col_num]
+                        set_cell_value(c, row[col_num])
                         if col_num == 4:
                             c.number_format = (
                                 repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
@@ -219,13 +220,13 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                             current_col += 1
 
                         c = ws.cell(row=current_row, column=1)
-                        c.value = "-------"
+                        set_cell_value(c, "-------")
                         c = ws.cell(row=current_row, column=2)
-                        c.value = "{}".format(_("Permanence Board Member List"))
+                        set_cell_value(c, "{}".format(_("Permanence Board Member List")))
                         c.alignment = ALIGN_LEFT_NOWRAP
                         c.font = FONT_BOLD
                         c = ws.cell(row=current_row, column=3)
-                        c.value = "-------"
+                        set_cell_value(c, "-------")
                         row_num += 1
 
                     at_least_one = True
@@ -247,7 +248,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                     current_col = 1
                     for col_num in range(len(row)):
                         c = ws.cell(row=current_row, column=current_col)
-                        c.value = row[col_num][0]
+                        set_cell_value(c, row[col_num][0])
                         c.number_format = row[col_num][1]
                         c.alignment = ALIGN_LEFT_NOWRAP
                         if permanence_date_save != next_permanence.permanence_date:
@@ -274,13 +275,13 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                         current_col += 1
 
                     c = ws.cell(row=current_row, column=1)
-                    c.value = "-------"
+                    set_cell_value(c, "-------")
                     c = ws.cell(row=current_row, column=2)
-                    c.value = "{}".format(_("Staff Member List"))
+                    set_cell_value(c, "{}".format(_("Staff Member List")))
                     c.alignment = ALIGN_LEFT_NOWRAP
                     c.font = FONT_BOLD
                     c = ws.cell(row=current_row, column=3)
-                    c.value = "-------"
+                    set_cell_value(c, "-------")
                     row_num += 1
 
                     at_least_one = True
@@ -296,7 +297,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                 current_col = 1
                 for col_num in range(len(row)):
                     c = ws.cell(row=current_row, column=current_col)
-                    c.value = row[col_num]
+                    set_cell_value(c, row[col_num])
                     c.number_format = FORMAT_TEXT
                     c.alignment = ALIGN_LEFT_WRAP
                     current_col += 1
@@ -311,13 +312,13 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                 current_col += 1
 
             c = ws.cell(row=current_row, column=1)
-            c.value = "-------"
+            set_cell_value(c, "-------")
             c = ws.cell(row=current_row, column=2)
-            c.value = "{}".format(_("Producers"))
+            set_cell_value(c, "{}".format(_("Producers")))
             c.alignment = ALIGN_LEFT_NOWRAP
             c.font = FONT_BOLD
             c = ws.cell(row=current_row, column=3)
-            c.value = "-------"
+            set_cell_value(c, "-------")
             row_num += 1
 
             for producer in Producer.objects.filter(permanence=permanence).order_by(
@@ -348,7 +349,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                 current_col = 1
                 for col_num in range(len(row)):
                     c = ws.cell(row=current_row, column=current_col)
-                    c.value = row[col_num]
+                    set_cell_value(c, row[col_num])
                     if col_num == 4:
                         c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                     else:
@@ -531,10 +532,11 @@ def export_preparation_for_a_delivery(
             current_row = row_num + 1
             c = ws.cell(row=current_row, column=6)
             c.font = FONT_BOLD
-            c.value = (
+            set_cell_value(
+                c,
                 DeliveryBoard.objects.filter(id=delivery_id)
                 .first()
-                .get_delivery_display()
+                .get_delivery_display(),
             )
             row_num += 1
         producer_counter = 0
@@ -600,16 +602,16 @@ def export_preparation_for_a_delivery(
                                 current_row = row_num + 1
                                 current_col = 1
                                 c = ws.cell(row=current_row, column=current_col)
-                                c.value = purchase.id
+                                set_cell_value(c, purchase.id)
                                 current_col += 1
                                 c = ws.cell(row=current_row, column=current_col)
-                                c.value = purchase.offer_item_id
+                                set_cell_value(c, purchase.offer_item_id)
                                 c.number_format = FORMAT_DATE_DMYSLASH
                                 current_col += 1
                                 c = ws.cell(row=current_row, column=current_col)
-                                c.value = "{}".format(
+                                set_cell_value(c, "{}".format(
                                     purchase.offer_item.get_placement_display()
-                                )
+                                ))
                                 if placement_save is None:
                                     placement_save = c.value
                                 elif hide_column_placement:
@@ -617,33 +619,33 @@ def export_preparation_for_a_delivery(
                                         hide_column_placement = False
                                 current_col += 1
                                 c = ws.cell(row=current_row, column=current_col)
-                                c.value = "{}".format(producer_save.short_profile_name)
+                                set_cell_value(c, "{}".format(producer_save.short_profile_name))
                                 current_col = 6
                                 c = ws.cell(row=current_row, column=current_col)
                                 if (
                                     department_for_customer_save__short_name
                                     is not None
                                 ):
-                                    c.value = "{} - {}".format(
+                                    set_cell_value(c, "{} - {}".format(
                                         purchase.get_long_name_with_customer_price(),
                                         department_for_customer_save__short_name,
-                                    )
+                                    ))
                                 else:
-                                    c.value = "{}".format(
+                                    set_cell_value(c, "{}".format(
                                         purchase.get_long_name_with_customer_price()
-                                    )
+                                    ))
                                 c.number_format = FORMAT_TEXT
                                 c.alignment = ALIGN_LEFT_WRAP
                                 current_col += 1
                                 c = ws.cell(row=current_row, column=current_col)
-                                c.value = "{} - {}".format(
+                                set_cell_value(c, "{} - {}".format(
                                     customer_save.preparation_order,
                                     customer_save.short_basket_name,
-                                )
+                                ))
                                 c.number_format = FORMAT_TEXT
                                 current_col += 1
                                 c = ws.cell(row=current_row, column=current_col)
-                                c.value = qty
+                                set_cell_value(c, qty)
                                 c.number_format = "#,##0.????"
                                 c.font = FONT_RED
                                 ws.conditional_formatting.add(
@@ -656,7 +658,7 @@ def export_preparation_for_a_delivery(
                                 )
                                 current_col += 1
                                 c = ws.cell(row=current_row, column=current_col)
-                                c.value = "{}".format(base_unit)
+                                set_cell_value(c, "{}".format(base_unit))
                                 c.number_format = FORMAT_TEXT
                                 customer_unit_price = (
                                     purchase.get_customer_unit_price()
@@ -686,19 +688,19 @@ def export_preparation_for_a_delivery(
                                     current_col += 1
                                     c = ws.cell(row=current_row, column=current_col)
                                     if purchase.offer_item.wrapped:
-                                        c.value = "{} :".format(
+                                        set_cell_value(c, "{} :".format(
                                             repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
-                                        )
+                                        ))
                                     else:
-                                        c.value = "{}".format(_("kg :"))
+                                        set_cell_value(c, "{}".format(_("kg :")))
                                     c.number_format = FORMAT_TEXT
                                 else:
                                     if purchase.offer_item.wrapped:
                                         current_col += 1
                                         c = ws.cell(row=current_row, column=current_col)
-                                        c.value = "{} :".format(
+                                        set_cell_value(c, "{} :".format(
                                             repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
-                                        )
+                                        ))
                                         c.number_format = FORMAT_TEXT
                                 purchases_price += (
                                     price_qty
@@ -722,7 +724,7 @@ def export_preparation_for_a_delivery(
                     if len(purchases_price_formula) > 0:
                         c.value = "={}".format("+".join(purchases_price_formula))
                     else:
-                        c.value = DECIMAL_ZERO
+                        set_cell_value(c, DECIMAL_ZERO)
                     c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.font = FONT_RED
                     ws.conditional_formatting.add(
@@ -792,16 +794,16 @@ def export_preparation_for_a_delivery(
                                     current_row = row_num + 1
                                     current_col = 1
                                     c = ws.cell(row=current_row, column=current_col)
-                                    c.value = purchase.id
+                                    set_cell_value(c, purchase.id)
                                     current_col += 1
                                     c = ws.cell(row=current_row, column=current_col)
-                                    c.value = purchase.offer_item_id
+                                    set_cell_value(c, purchase.offer_item_id)
                                     if count_offer_item == 0:
                                         current_col += 1
                                         c = ws.cell(row=current_row, column=current_col)
-                                        c.value = "{}".format(
+                                        set_cell_value(c, "{}".format(
                                             purchase.offer_item.get_placement_display()
-                                        )
+                                        ))
                                         if placement_save is None:
                                             placement_save = c.value
                                         elif hide_column_placement:
@@ -809,37 +811,37 @@ def export_preparation_for_a_delivery(
                                                 hide_column_placement = False
                                         current_col += 1
                                         c = ws.cell(row=current_row, column=current_col)
-                                        c.value = "{}".format(
+                                        set_cell_value(c, "{}".format(
                                             producer_save.short_profile_name
-                                        )
+                                        ))
                                     current_col = 6
                                     c = ws.cell(row=current_row, column=current_col)
                                     if (
                                         department_for_customer_save__short_name
                                         is not None
                                     ):
-                                        c.value = "{} - {}".format(
+                                        set_cell_value(c, "{} - {}".format(
                                             purchase.get_long_name_with_customer_price(),
                                             department_for_customer_save__short_name,
-                                        )
+                                        ))
                                     else:
-                                        c.value = "{}".format(
+                                        set_cell_value(c, "{}".format(
                                             purchase.get_long_name_with_customer_price()
-                                        )
+                                        ))
                                     c.alignment = ALIGN_LEFT_WRAP
                                     if count_offer_item != 0:
                                         c.font = FONT_GRAY
                                     c.number_format = FORMAT_TEXT
                                     current_col += 1
                                     c = ws.cell(row=current_row, column=current_col)
-                                    c.value = "{} - {}".format(
+                                    set_cell_value(c, "{} - {}".format(
                                         purchase.customer.preparation_order,
                                         purchase.customer.short_basket_name,
-                                    )
+                                    ))
                                     c.number_format = FORMAT_TEXT
                                     current_col += 1
                                     c = ws.cell(row=current_row, column=current_col)
-                                    c.value = qty
+                                    set_cell_value(c, qty)
                                     c.number_format = "#,##0.????"
                                     c.font = FONT_RED
                                     ws.conditional_formatting.add(
@@ -852,25 +854,25 @@ def export_preparation_for_a_delivery(
                                     )
                                     current_col += 1
                                     c = ws.cell(row=current_row, column=current_col)
-                                    c.value = "{}".format(base_unit)
+                                    set_cell_value(c, "{}".format(base_unit))
                                     c.number_format = FORMAT_TEXT
                                     if offer_item_save.order_unit == OrderUnit.PC_KG:
                                         current_col += 1
                                         c = ws.cell(row=current_row, column=current_col)
                                         if offer_item_save.wrapped:
-                                            c.value = "{} :".format(
+                                            set_cell_value(c, "{} :".format(
                                                 repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
-                                            )
+                                            ))
                                         else:
-                                            c.value = "{}".format(_("kg :"))
+                                            set_cell_value(c, "{}".format(_("kg :")))
                                         c.number_format = FORMAT_TEXT
                                     else:
                                         if offer_item_save.wrapped:
                                             current_col += 1
                                             c = ws.cell(row=current_row, column=current_col)
-                                            c.value = "{} :".format(
+                                            set_cell_value(c, "{} :".format(
                                                 repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
-                                            )
+                                            ))
                                             c.number_format = FORMAT_TEXT
                                     purchases_quantity += qty
                                     count_offer_item += 1
@@ -1098,11 +1100,11 @@ def export_customer_for_a_delivery(
         if delivery_id is not None:
             c = ws.cell(row=row_num + 1, column=4 + 1)
             c.font = FONT_BOLD
-            c.value = "{}".format(
+            set_cell_value(c, "{}".format(
                 DeliveryBoard.objects.filter(id=delivery_id)
                 .first()
                 .get_delivery_display()
-            )
+            ))
             row_num += 1
         if ws_preparation_title is not None and xlsx_formula:
             if delivery_id is None:
@@ -1143,33 +1145,33 @@ def export_customer_for_a_delivery(
                         something_ordered = True
                         base_unit = get_base_unit(offer_item_save.order_unit, qty)
                         c = ws.cell(row=row_num + 1, column=0 + 1)
-                        c.value = purchase.id
+                        set_cell_value(c, purchase.id)
                         c = ws.cell(row=row_num + 1, column=1 + 1)
-                        c.value = offer_item_save.id
+                        set_cell_value(c, offer_item_save.id)
                         c = ws.cell(row=row_num + 1, column=2 + 1)
-                        c.value = "{}".format(offer_item_save.get_placement_display())
+                        set_cell_value(c, "{}".format(offer_item_save.get_placement_display()))
                         c.number_format = FORMAT_TEXT
                         c.border = BORDER_BOTTOM_THIN
                         c = ws.cell(row=row_num + 1, column=3 + 1)
-                        c.value = "{}".format(purchase.producer.short_profile_name)
+                        set_cell_value(c, "{}".format(purchase.producer.short_profile_name))
                         c.number_format = FORMAT_TEXT
                         c.border = BORDER_BOTTOM_THIN
                         c = ws.cell(row=row_num + 1, column=4 + 1)
                         if department_for_customer_save__short_name is not None:
-                            c.value = "{} - {}".format(
+                            set_cell_value(c, "{} - {}".format(
                                 purchase.get_long_name_with_customer_price(),
                                 department_for_customer_save__short_name,
-                            )
+                            ))
                         else:
-                            c.value = "{}".format(
+                            set_cell_value(c, "{}".format(
                                 purchase.get_long_name_with_customer_price()
-                            )
+                            ))
                         c.number_format = FORMAT_TEXT
                         c.alignment = ALIGN_LEFT_WRAP
                         c.border = BORDER_BOTTOM_THIN
                         c = ws.cell(row=row_num + 1, column=5 + 1)
                         if ref_preparation_sheet is None:
-                            c.value = qty
+                            set_cell_value(c, qty)
                         else:
                             c.value = "=SUMIF('{}'!A:A,A{},'{}'!H:H)".format(
                                 ref_preparation_sheet,
@@ -1191,17 +1193,17 @@ def export_customer_for_a_delivery(
                                 ),
                             )
                         c = ws.cell(row=row_num + 1, column=6 + 1)
-                        c.value = "{}".format(base_unit)
+                        set_cell_value(c, "{}".format(base_unit))
                         c.number_format = FORMAT_TEXT
                         c.border = BORDER_BOTTOM_THIN
                         c = ws.cell(row=row_num + 1, column=7 + 1)
                         customer_unit_price = purchase.get_customer_unit_price()
-                        c.value = customer_unit_price
+                        set_cell_value(c, customer_unit_price)
                         c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         c = ws.cell(row=row_num + 1, column=8 + 1)
                         unit_deposit = offer_item_save.unit_deposit.amount
-                        c.value = unit_deposit
+                        set_cell_value(c, unit_deposit)
                         c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         c = ws.cell(row=row_num + 1, column=9 + 1)
@@ -1222,7 +1224,7 @@ def export_customer_for_a_delivery(
                             price_qty * (customer_unit_price + unit_deposit)
                         ).quantize(RoundUpTo.TWO_DECIMALS)
                         if not xlsx_formula:
-                            c.value = purchases_price
+                            set_cell_value(c, purchases_price)
                             total_price += purchases_price
                         c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
@@ -1238,12 +1240,12 @@ def export_customer_for_a_delivery(
 
                         c = ws.cell(row=row_num + 1, column=10 + 1)
                         if xlsx_formula:
-                            c.value = "{} - {}".format(
+                            set_cell_value(c, "{} - {}".format(
                                 purchase.customer.preparation_order,
                                 purchase.customer.short_basket_name,
-                            )
+                            ))
                         else:
-                            c.value = "{}".format(purchase.customer.long_basket_name)
+                            set_cell_value(c, "{}".format(purchase.customer.long_basket_name))
                         c.number_format = FORMAT_TEXT
                         c.border = BORDER_BOTTOM_THIN
                         if first_purchase:
@@ -1263,25 +1265,25 @@ def export_customer_for_a_delivery(
                 delta_transport = ci.delta_transport.amount
                 if delta_transport:
                     c = ws.cell(row=row_num + 1, column=4 + 1)
-                    c.value = "{}".format(_("Shipping cost"))
+                    set_cell_value(c, "{}".format(_("Shipping cost")))
                     c.number_format = FORMAT_TEXT
                     c = ws.cell(row=row_num + 1, column=9 + 1)
-                    c.value = delta_transport
+                    set_cell_value(c, delta_transport)
                     c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                 c = ws.cell(row=row_num + 1, column=8 + 1)
-                c.value = "{}".format(permanence)
+                set_cell_value(c, "{}".format(permanence))
                 c.number_format = FORMAT_TEXT
                 c.font = FONT_ITALIC
                 c.alignment = ALIGN_RIGHT
                 row_num += 1
                 c = ws.cell(row=row_num + 1, column=4 + 1)
-                c.value = "{}".format(group_label)
+                set_cell_value(c, "{}".format(group_label))
                 c.number_format = FORMAT_TEXT
                 c.font = FONT_BOLD
                 c = ws.cell(row=row_num + 1, column=8 + 1)
-                c.value = "{} {}".format(
+                set_cell_value(c, "{} {}".format(
                     _("Total Price"), customer_save.long_basket_name
-                )
+                ))
                 c.number_format = FORMAT_TEXT
                 c.font = FONT_BOLD
                 c.alignment = ALIGN_RIGHT
@@ -1289,7 +1291,7 @@ def export_customer_for_a_delivery(
                 if xlsx_formula:
                     c.value = "=SUM(J{}:J{})".format(row_start_customer, row_num)
                 else:
-                    c.value = total_price
+                    set_cell_value(c, total_price)
                 c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                 c.font = FONT_BOLD
                 row_num += 1

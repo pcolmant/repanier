@@ -12,7 +12,7 @@ from repanier.const import DECIMAL_ZERO, EMPTY_STRING, OrderUnit, RoundUpTo, Sal
 from repanier.models.producer import Producer
 from repanier.models.purchase import Purchase
 from repanier.tools import next_row, cap
-from repanier.xlsx.export_tools import new_landscape_a4_sheet
+from repanier.xlsx.export_tools import new_landscape_a4_sheet, set_cell_value
 from repanier.xlsx.xlsx_styles import (
     FILL_YELLOW,
     FONT_BLUE,
@@ -345,7 +345,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
                         cell = ws.cell(row=current_row, column=8)
 
                         if count_offer_item == 0:
-                            cell.value = unit_price
+                            set_cell_value(cell, unit_price)
                             if year is None:
                                 cell.font = FONT_BLUE
                                 ws.conditional_formatting.add(
@@ -437,7 +437,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
                 tax_all_purchase.append(tax_formula)
 
                 cell = ws.cell(row=current_row, column=9)
-                cell.value = f"{_('Total')} : {current_producer.short_profile_name} {current_permanence}"
+                set_cell_value(cell, f"{_('Total')} : {current_producer.short_profile_name} {current_permanence}")
                 cell.number_format = FORMAT_TEXT
                 cell.font = FONT_BOLD
                 cell.alignment = Alignment(horizontal="right")
@@ -470,7 +470,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
 
     if count_all_purchase > 0:
         cell = ws.cell(row=current_row, column=9)
-        cell.value = f"{_('Total')} : {title1}"
+        set_cell_value(cell, f"{_('Total')} : {title1}")
         cell.number_format = FORMAT_TEXT
         cell.font = FONT_BOLD
         cell.alignment = Alignment(horizontal="right")

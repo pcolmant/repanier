@@ -16,7 +16,7 @@ from repanier.models.invoice import ProducerInvoice
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.purchase import Purchase
 from repanier.tools import get_base_unit, next_row
-from repanier.xlsx.export_tools import new_landscape_a4_sheet
+from repanier.xlsx.export_tools import new_landscape_a4_sheet, set_cell_value
 from repanier.xlsx.xlsx_styles import (
     FILL_YELLOW,
     BORDER_BOTTOM_THIN,
@@ -74,10 +74,11 @@ def export_producer_by_product(permanence, producer, wb=None):
             department_for_customer_save = offer_item.department_for_customer
             current_row = row_num + 1
             c = ws.cell(row=current_row, column=2)
-            c.value = (
+            set_cell_value(
+                c,
                 "{}".format(department_for_customer_save.short_name_v2)
                 if department_for_customer_save is not None
-                else "---"
+                else "---",
             )
             c.font = FONT_BOLD
             row_num += 1
@@ -115,12 +116,12 @@ def export_producer_by_product(permanence, producer, wb=None):
                             current_row = row_num + 1
                             current_col = 1
                             c = ws.cell(row=current_row, column=current_col)
-                            c.value = "{}".format(purchase.customer.short_basket_name)
+                            set_cell_value(c, "{}".format(purchase.customer.short_basket_name))
                             c.number_format = FORMAT_TEXT
                             c.border = BORDER_BOTTOM_THIN
                             current_col += 1
                             c = ws.cell(row=current_row, column=current_col)
-                            c.value = qty
+                            set_cell_value(c, qty)
                             c.number_format = "#,##0.???"
                             c.border = BORDER_BOTTOM_THIN
                             c.font = FONT_RED
@@ -134,7 +135,7 @@ def export_producer_by_product(permanence, producer, wb=None):
                             )
                             current_col += 1
                             c = ws.cell(row=current_row, column=current_col)
-                            c.value = "{}".format(base_unit)
+                            set_cell_value(c, "{}".format(base_unit))
                             c.number_format = FORMAT_TEXT
                             c.border = BORDER_BOTTOM_THIN
                             current_col += 1
@@ -145,13 +146,13 @@ def export_producer_by_product(permanence, producer, wb=None):
                                 else EMPTY_STRING
                             )
                             if not reference.isdigit():
-                                c.value = "[{}]".format(reference)
+                                set_cell_value(c, "[{}]".format(reference))
                             else:
-                                c.value = "{}".format(reference)
+                                set_cell_value(c, "{}".format(reference))
                             c.number_format = FORMAT_TEXT
                             c.border = BORDER_BOTTOM_THIN
                             c = ws.cell(row=current_row, column=5)
-                            c.value = offer_item.get_long_name_with_producer_price()
+                            set_cell_value(c, offer_item.get_long_name_with_producer_price())
                             c.number_format = FORMAT_TEXT
                             c.alignment = ALIGN_LEFT_WRAP
                             c.border = BORDER_BOTTOM_THIN
@@ -167,13 +168,13 @@ def export_producer_by_product(permanence, producer, wb=None):
                                 unit_price = producer_unit_price
                             else:
                                 unit_price = customer_unit_price
-                            c.value = unit_price
+                            set_cell_value(c, unit_price)
                             c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                             c.border = BORDER_BOTTOM_THIN
                             current_col += 1
                             c = ws.cell(row=current_row, column=current_col)
                             unit_deposit = offer_item.unit_deposit.amount
-                            c.value = unit_deposit
+                            set_cell_value(c, unit_deposit)
                             c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                             c.border = BORDER_BOTTOM_THIN
                             current_col += 1
@@ -213,12 +214,12 @@ def export_producer_by_product(permanence, producer, wb=None):
                         current_row = row_num + 1
                         current_col = 1
                         c = ws.cell(row=current_row, column=current_col)
-                        c.value = "{}".format(settings.REPANIER_SETTINGS_GROUP_NAME)
+                        set_cell_value(c, "{}".format(settings.REPANIER_SETTINGS_GROUP_NAME))
                         c.number_format = FORMAT_TEXT
                         c.border = BORDER_BOTTOM_THIN
                         current_col += 1
                         c = ws.cell(row=current_row, column=current_col)
-                        c.value = qty
+                        set_cell_value(c, qty)
                         c.number_format = "#,##0.???"
                         c.border = BORDER_BOTTOM_THIN
                         c.font = FONT_RED
@@ -232,7 +233,7 @@ def export_producer_by_product(permanence, producer, wb=None):
                         )
                         current_col += 1
                         c = ws.cell(row=current_row, column=current_col)
-                        c.value = "{}".format(base_unit)
+                        set_cell_value(c, "{}".format(base_unit))
                         c.number_format = FORMAT_TEXT
                         c.border = BORDER_BOTTOM_THIN
                         current_col += 1
@@ -243,14 +244,14 @@ def export_producer_by_product(permanence, producer, wb=None):
                             else EMPTY_STRING
                         )
                         if not reference.isdigit():
-                            c.value = "[{}]".format(reference)
+                            set_cell_value(c, "[{}]".format(reference))
                         else:
-                            c.value = "{}".format(reference)
+                            set_cell_value(c, "{}".format(reference))
                         c.number_format = FORMAT_TEXT
                         c.border = BORDER_BOTTOM_THIN
                         current_col += 1
                         c = ws.cell(row=current_row, column=current_col)
-                        c.value = offer_item.get_long_name_with_producer_price()
+                        set_cell_value(c, offer_item.get_long_name_with_producer_price())
                         c.number_format = FORMAT_TEXT
                         c.alignment = ALIGN_LEFT_WRAP
                         c.border = BORDER_BOTTOM_THIN
@@ -262,13 +263,13 @@ def export_producer_by_product(permanence, producer, wb=None):
                             unit_price = producer_unit_price
                         else:
                             unit_price = customer_unit_price
-                        c.value = unit_price
+                        set_cell_value(c, unit_price)
                         c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         current_col += 1
                         c = ws.cell(row=current_row, column=current_col)
                         unit_deposit = offer_item.unit_deposit.amount
-                        c.value = unit_deposit
+                        set_cell_value(c, unit_deposit)
                         c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         current_col += 1
@@ -310,21 +311,21 @@ def export_producer_by_product(permanence, producer, wb=None):
                 c.border = BORDER_BOTTOM_THIN
                 if col_num == 4:
                     if producer.producer_price_are_wo_vat:
-                        c.value = "{} {} {}".format(
+                        set_cell_value(c, "{} {} {}".format(
                             _("Total Price"),
                             _("excl. VAT"),
                             department_for_customer_save.short_name_v2
                             if department_for_customer_save is not None
                             else "---",
-                        )
+                        ))
                     else:
-                        c.value = "{} {} {}".format(
+                        set_cell_value(c, "{} {} {}".format(
                             _("Total Price"),
                             _("incl. VAT"),
                             department_for_customer_save.short_name_v2
                             if department_for_customer_save is not None
                             else "---",
-                        )
+                        ))
                     c.number_format = FORMAT_TEXT
                 if col_num == 7:
                     formula = "SUM(H{}:H{})".format(row_start_department, row_num)
@@ -350,17 +351,17 @@ def export_producer_by_product(permanence, producer, wb=None):
             c.border = BORDER_BOTTOM_THIN
             if col_num == 1:
                 if producer.producer_price_are_wo_vat:
-                    c.value = "{} {} {}".format(
+                    set_cell_value(c, "{} {} {}".format(
                         _("Total Price"),
                         _("excl. VAT"),
                         settings.REPANIER_SETTINGS_GROUP_NAME,
-                    )
+                    ))
                 else:
-                    c.value = "{} {} {}".format(
+                    set_cell_value(c, "{} {} {}".format(
                         _("Total Price"),
                         _("incl. VAT"),
                         settings.REPANIER_SETTINGS_GROUP_NAME,
-                    )
+                    ))
                 c.number_format = FORMAT_TEXT
             if col_num == 7:
                 c.value = "=" + "+".join(formula_main_total)
@@ -427,12 +428,12 @@ def export_producer_by_customer(permanence, producer, wb=None):
             current_row = row_num + 1
             c = ws.cell(row=current_row, column=1)
             if customer_save.zero_waste:
-                c.value = "{} --------------- {}".format(
+                set_cell_value(c, "{} --------------- {}".format(
                     customer_save.short_basket_name, _("Zero waste")
-                )
+                ))
                 c.fill = FILL_YELLOW
             else:
-                c.value = "{}".format(customer_save.short_basket_name)
+                set_cell_value(c, "{}".format(customer_save.short_basket_name))
             c.font = FONT_BOLD
             row_num += 1
             row_start_customer = row_num
@@ -445,13 +446,13 @@ def export_producer_by_customer(permanence, producer, wb=None):
                     current_row = row_num + 1
                     current_col = 1
                     c = ws.cell(row=current_row, column=current_col)
-                    c.value = qty
+                    set_cell_value(c, qty)
                     c.number_format = "#,##0.???"
                     c.border = BORDER_BOTTOM_THIN
                     c.font = FONT_BOLD
                     current_col += 1
                     c = ws.cell(row=current_row, column=current_col)
-                    c.value = "{}".format(base_unit)
+                    set_cell_value(c, "{}".format(base_unit))
                     c.number_format = FORMAT_TEXT
                     c.border = BORDER_BOTTOM_THIN
                     current_col += 1
@@ -462,14 +463,14 @@ def export_producer_by_customer(permanence, producer, wb=None):
                         else EMPTY_STRING
                     )
                     if not reference.isdigit():
-                        c.value = "[{}]".format(reference)
+                        set_cell_value(c, "[{}]".format(reference))
                     else:
-                        c.value = "{}".format(reference)
+                        set_cell_value(c, "{}".format(reference))
                     c.number_format = FORMAT_TEXT
                     c.border = BORDER_BOTTOM_THIN
                     current_col += 1
                     c = ws.cell(row=current_row, column=current_col)
-                    c.value = offer_item_save.get_long_name_with_producer_price()
+                    set_cell_value(c, offer_item_save.get_long_name_with_producer_price())
                     c.number_format = FORMAT_TEXT
                     c.alignment = ALIGN_LEFT_WRAP
                     c.border = BORDER_BOTTOM_THIN
@@ -483,12 +484,12 @@ def export_producer_by_customer(permanence, producer, wb=None):
                         unit_price = producer_unit_price
                     else:
                         unit_price = customer_unit_price
-                    c.value = unit_price
+                    set_cell_value(c, unit_price)
                     c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.border = BORDER_BOTTOM_THIN
                     current_col += 1
                     c = ws.cell(row=current_row, column=current_col)
-                    c.value = offer_item_save.unit_deposit.amount
+                    set_cell_value(c, offer_item_save.unit_deposit.amount)
                     c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.border = BORDER_BOTTOM_THIN
                     current_col += 1
@@ -515,17 +516,17 @@ def export_producer_by_customer(permanence, producer, wb=None):
                 c.border = BORDER_BOTTOM_THIN
                 if col_num == 3:
                     if producer.producer_price_are_wo_vat:
-                        c.value = "{} {} {}".format(
+                        set_cell_value(c, "{} {} {}".format(
                             _("Total Price"),
                             _("excl. VAT"),
                             customer_save.short_basket_name,
-                        )
+                        ))
                     else:
-                        c.value = "{} {} {}".format(
+                        set_cell_value(c, "{} {} {}".format(
                             _("Total Price"),
                             _("incl. VAT"),
                             customer_save.short_basket_name,
-                        )
+                        ))
                     c.number_format = FORMAT_TEXT
                 if col_num == 6:
                     formula = "SUM(G{}:G{})".format(row_start_customer, row_num)
@@ -542,17 +543,17 @@ def export_producer_by_customer(permanence, producer, wb=None):
             c.border = BORDER_BOTTOM_THIN
             if col_num == 0:
                 if producer.producer_price_are_wo_vat:
-                    c.value = "{} {} {}".format(
+                    set_cell_value(c, "{} {} {}".format(
                         _("Total Price"),
                         _("excl. VAT"),
                         settings.REPANIER_SETTINGS_GROUP_NAME,
-                    )
+                    ))
                 else:
-                    c.value = "{} {} {}".format(
+                    set_cell_value(c, "{} {} {}".format(
                         _("Total Price"),
                         _("incl. VAT"),
                         settings.REPANIER_SETTINGS_GROUP_NAME,
-                    )
+                    ))
                 c.number_format = FORMAT_TEXT
             if col_num == 6:
                 c.value = "=" + "+".join(formula_main_total)

@@ -15,7 +15,7 @@ from repanier.models import CustomerInvoice
 from repanier.models.purchase import Purchase
 from repanier.tools import get_invoice_unit_display
 from repanier.xlsx.const import ROW_VALUE, ROW_FORMAT, ROW_BOX
-from repanier.xlsx.export_tools import new_landscape_a4_sheet, worksheet_set_header
+from repanier.xlsx.export_tools import new_landscape_a4_sheet, worksheet_set_header, set_cell_value
 from repanier.xlsx.xlsx_styles import (
     FONT_BOLD,
     BORDER_THIN,
@@ -268,7 +268,7 @@ def export_invoice(
             current_col = 1
             for col_data in row:  # Direct iteration over row elements
                 c = ws.cell(row=current_row, column=current_col)
-                c.value = col_data[ROW_VALUE]
+                set_cell_value(c, col_data[ROW_VALUE])
                 c.number_format = col_data[ROW_FORMAT]
                 c.border = BORDER_THIN if col_data[ROW_BOX] else BORDER_HAIR
                 current_col += 1
@@ -306,7 +306,7 @@ def export_invoice(
                 c = ws.cell(row=current_row, column=current_col)
                 c.border = BORDER_TOP_THIN_BOTTOM_THIN
                 if col_num == 2:
-                    c.value = "{} {}".format(_("Total Price"), sheet_name)
+                    set_cell_value(c, "{} {}".format(_("Total Price"), sheet_name))
                     c.font = FONT_BOLD
                 if col_num == 9:
                     formula = "SUM(J{}:J{})".format(2, row_num)
@@ -342,7 +342,7 @@ def export_invoice(
                         c = ws.cell(row=current_row, column=current_col)
                         c.border = BORDER_TOP_THIN_BOTTOM_THIN
                         if col_num == 2:
-                            c.value = group_label
+                            set_cell_value(c, group_label)
                             c.font = FONT_BOLD
                         current_col += 1
     return wb
@@ -367,10 +367,10 @@ def shipping_cost_row(customer, permanence_id_save, row, row_num, ws):
                 c = ws.cell(row=current_row, column=current_col)
                 c.border = BORDER_TOP_THIN_BOTTOM_THIN
                 if col_num == 2:
-                    c.value = "{} {}".format(_("Shipping cost"), delivery)
+                    set_cell_value(c, "{} {}".format(_("Shipping cost"), delivery))
                     c.font = FONT_BOLD
                 if col_num == 12:
-                    c.value = delta_transport
+                    set_cell_value(c, delta_transport)
                     c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
                 current_col += 1
             row_num += 1

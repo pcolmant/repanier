@@ -11,6 +11,23 @@ from repanier.xlsx.const import ROW_TITLE, ROW_WIDTH
 INVALID_WORKSHEET_TITLE_CHARS = re.compile(r"[\\/*?:\[\]]")
 
 
+def set_cell_value(cell, value):
+    """Assign a value to a cell while keeping user-entered text inert.
+
+    openpyxl infers a formula for any string starting with "=" and an
+    error code for strings like "#REF!". Left as is, a user-entered
+    value (product name, reference, comment, ...) could be evaluated or
+    rendered as an error when the workbook is opened. Demote such cells
+    back to plain text. Strings starting with "+", "-" or "@" are already
+    stored as text by openpyxl and stay untouched. Code-generated
+    formulas are assigned directly (``c.value = "=..."``), never through
+    this helper, so intentional totals stay working formulas.
+    """
+    cell.value = value
+    if cell.data_type in ("f", "e") and isinstance(cell.value, str):
+        cell.data_type = "s"
+
+
 def format_worksheet_title(title):
     """Return a valid Excel worksheet title while preserving Unicode text."""
     title = INVALID_WORKSHEET_TITLE_CHARS.sub("-", str(title)).strip()
@@ -110,7 +127,7 @@ def worksheet_set_header(worksheet, header):
         c = worksheet.cell(row=1, column=column)
 
         # Set the column title and format the header cell.
-        c.value = "{}".format(item[ROW_TITLE])
+        set_cell_value(c, "{}".format(item[ROW_TITLE]))
         c.font = Font(bold=True)
         c.alignment = Alignment(wrap_text=False)
         c.border = Border(bottom=Side(style='thin'))

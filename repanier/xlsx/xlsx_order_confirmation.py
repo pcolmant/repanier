@@ -5,7 +5,7 @@ of the current state of the purchases (modified, cancelled or closed).
 
 from django.utils.translation import gettext_lazy as _
 
-from repanier.xlsx.export_tools import format_worksheet_title, new_portrait_a4_sheet
+from repanier.xlsx.export_tools import format_worksheet_title, new_portrait_a4_sheet, set_cell_value
 from repanier.xlsx.xlsx_styles import FONT_BOLD
 
 
@@ -30,11 +30,11 @@ def export_confirmation_from_snapshot(snapshot, wb=None, confirmed_at_display=""
     if permanence or customer:
         c = ws.cell(row=row_num + 1, column=1)
         c.font = FONT_BOLD
-        c.value = " - ".join(part for part in (permanence, customer) if part)
+        set_cell_value(c, " - ".join(part for part in (permanence, customer) if part))
         row_num += 1
     if confirmed_at_display:
         c = ws.cell(row=row_num + 1, column=1)
-        c.value = confirmed_at_display
+        set_cell_value(c, confirmed_at_display)
         row_num += 1
     for line in snapshot.get("lines", []):
         row_num += 1
@@ -47,5 +47,6 @@ def export_confirmation_from_snapshot(snapshot, wb=None, confirmed_at_display=""
             line.get("order_unit_label", line.get("order_unit", "")),
         ]
         for column, value in enumerate(values, start=1):
-            ws.cell(row=row_num, column=column).value = value
+            c = ws.cell(row=row_num, column=column)
+            set_cell_value(c, value)
     return wb

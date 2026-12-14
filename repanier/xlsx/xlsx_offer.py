@@ -18,6 +18,7 @@ from repanier.models.product import Product
 from repanier.xlsx.const import ROW_FORMAT, ROW_VALUE
 from repanier.xlsx.export_tools import (
     new_landscape_a4_sheet,
+    set_cell_value,
     worksheet_set_header,
     get_column_letter,
 )
@@ -172,12 +173,13 @@ def export_offer_row(item: Product | OfferItem, current_row: int, ws: Worksheet)
         # Write base row data using direct iteration
         for col_data in row:
             c = ws.cell(row=current_row, column=current_col)
-            c.value, c.number_format = col_data[ROW_VALUE], col_data[ROW_FORMAT]
+            set_cell_value(c, col_data[ROW_VALUE])
+            c.number_format = col_data[ROW_FORMAT]
             current_col += 1
 
         # Separator column
         c = ws.cell(row=current_row, column=current_col)
-        c.value = OFFER_SEPARATOR_VALUE
+        set_cell_value(c, OFFER_SEPARATOR_VALUE)
         ws.column_dimensions[get_column_letter(current_col)].width = OFFER_SEPARATOR_COLUMN_WIDTH
         c.number_format = FORMAT_TEXT
         current_col += 1
@@ -192,11 +194,11 @@ def export_offer_row(item: Product | OfferItem, current_row: int, ws: Worksheet)
         while q_valid <= q_alert and q_counter <= LIMIT_ORDER_QTY_ITEM:
             q_counter += 1
             c = ws.cell(row=current_row, column=current_col)
-            c.value = item.get_display(
+            set_cell_value(c, item.get_display(
                 qty=q_valid,
                 order_unit=item.order_unit,
                 unit_price_amount=item.customer_unit_price.amount,
-            )
+            ))
             ws.column_dimensions[get_column_letter(current_col)].width = OFFER_QUANTITY_COLUMN_WIDTH
             c.number_format = FORMAT_TEXT
             current_col += 1

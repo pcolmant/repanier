@@ -13,7 +13,7 @@ from repanier.models.customer import Customer
 from repanier.models.invoice import ProducerInvoice
 from repanier.models.producer import Producer
 from repanier.xlsx.const import ROW_VALUE, ROW_FORMAT
-from repanier.xlsx.export_tools import new_landscape_a4_sheet, worksheet_set_header
+from repanier.xlsx.export_tools import new_landscape_a4_sheet, worksheet_set_header, set_cell_value
 
 
 def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):
@@ -84,7 +84,7 @@ def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):
         current_col = 1
         for col_data in row:
             c = ws.cell(row=current_row, column=current_col)
-            c.value = col_data[ROW_VALUE]
+            set_cell_value(c, col_data[ROW_VALUE])
             c.number_format = col_data[ROW_FORMAT]
             current_col += 1
 
@@ -139,7 +139,7 @@ def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):
         current_col = 1
         for col_data in row:
             c = ws.cell(row=current_row, column=current_col)
-            c.value = col_data[ROW_VALUE]
+            set_cell_value(c, col_data[ROW_VALUE])
             c.number_format = col_data[ROW_FORMAT]
             current_col += 1
 
@@ -156,7 +156,7 @@ def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):
 
     current_row = row_num + 1
     c = ws.cell(row=current_row, column=2)
-    c.value = initial_bank_amount
+    set_cell_value(c, initial_bank_amount)
     c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
 
     row_num += 1
@@ -176,7 +176,7 @@ def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):
     row_num += 1
     current_row = row_num + 1
     c = ws.cell(row=current_row, column=5)
-    c.value = final_bank_amount
+    set_cell_value(c, final_bank_amount)
     c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
 
     return wb

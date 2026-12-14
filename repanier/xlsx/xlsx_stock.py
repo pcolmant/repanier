@@ -18,8 +18,9 @@ from repanier.const import DECIMAL_ZERO, EMPTY_STRING, OrderUnit
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.tools import next_row
 from repanier.xlsx.export_tools import (
-    new_landscape_a4_sheet,
     format_worksheet_title,
+    new_landscape_a4_sheet,
+    set_cell_value,
 )
 from repanier.xlsx.xlsx_styles import (
     FILL_YELLOW,
@@ -108,7 +109,7 @@ def export_permanence_stock(
         producer_start_row = current_row
 
         cell = ws.cell(row=current_row, column=3)
-        cell.value = current_producer.short_profile_name
+        set_cell_value(cell, current_producer.short_profile_name)
         cell.font = FONT_BOLD_ITALIC
 
         while offer_item is not None and current_producer.id == offer_item.producer_id:
@@ -168,7 +169,7 @@ def export_permanence_stock(
 
                     cell = ws.cell(row=current_row, column=7)
                     if ws_customer_title is None:
-                        cell.value = asked_qty
+                        set_cell_value(cell, asked_qty)
                     else:
                         if deliveries_ws:
                             sum_formula = "+".join(
@@ -177,7 +178,7 @@ def export_permanence_stock(
                             )
                             cell.value = f"={sum_formula}"
                         else:
-                            cell.value = DECIMAL_ZERO
+                            set_cell_value(cell, DECIMAL_ZERO)
                     cell.number_format = "#,##0.???"
                     cell.border = BORDER_BOTTOM_THIN
 
@@ -247,7 +248,7 @@ def export_permanence_stock(
                 offer_item = next_row(offer_items)
 
         cell = ws.cell(row=current_row, column=4)
-        cell.value = f"{_('Total price')} {current_producer.short_profile_name}"
+        set_cell_value(cell, f"{_('Total price')} {current_producer.short_profile_name}")
         cell.number_format = FORMAT_TEXT
         cell.font = FONT_BOLD
         cell.alignment = Alignment(horizontal="right")
@@ -271,7 +272,7 @@ def export_permanence_stock(
             current_row += 2
 
     cell = ws.cell(row=current_row, column=4)
-    cell.value = str(_("Total price"))
+    set_cell_value(cell, str(_("Total price")))
     cell.number_format = FORMAT_TEXT
     cell.font = FONT_BOLD
     cell.alignment = Alignment(horizontal="right")
