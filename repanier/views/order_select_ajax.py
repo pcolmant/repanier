@@ -31,7 +31,13 @@ def order_select_ajax(request):
     translation.activate(customer.language)
 
     offer_item_id = sint(request.GET.get("offer_item", 0))
-    offer_item = OfferItemReadOnly.objects.filter(id=offer_item_id).first()
+    offer_item = (
+        OfferItemReadOnly.objects.filter(id=offer_item_id)
+        # The dropdown reads the product stock and order steps: load it
+        # with the offer item instead of one more query.
+        .select_related("product")
+        .first()
+    )
     if offer_item is None:
         raise Http404
 

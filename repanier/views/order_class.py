@@ -182,8 +182,19 @@ class OrderView(ListView):
         ):
             return OfferItemReadOnly.objects.none()
 
-        qs = OfferItemReadOnly.objects.filter(
-            permanence_id=self.permanence.id,
+        qs = (
+            OfferItemReadOnly.objects.filter(
+                permanence_id=self.permanence.id,
+            )
+            # The order card template renders product, producer,
+            # department and production modes for every line: load them
+            # with the page instead of one query per card.
+            .select_related(
+                "product",
+                "producer",
+                "department_for_customer",
+            )
+            .prefetch_related("product__production_mode")
         )
 
         if self.is_basket:

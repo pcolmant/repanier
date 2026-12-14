@@ -365,6 +365,81 @@ def get_request_expired_reservations(request, permanence_id, customer_id):
     return entry
 
 
+def get_request_purchase_map(request, permanence_id, customer_id):
+    """Memoized on the request for the order screen: one grouped query
+    however many offer items it displays. Returns {offer_item_id: purchase}
+    for the member, with the customer invoice joined to price the items
+    without one more query per line."""
+    cache_map = getattr(request, "_repanier_purchase_map", None)
+    if cache_map is not None and permanence_id in cache_map:
+        return cache_map[permanence_id]
+    from repanier.models.purchase import PurchaseWoReceiver
+
+    purchase_map = {
+        purchase.offer_item_id: purchase
+        for purchase in PurchaseWoReceiver.objects.filter(
+            customer_id=customer_id, offer_item__permanence_id=permanence_id
+        ).select_related("customer_invoice")
+    }
+    if cache_map is None:
+        cache_map = {}
+    cache_map[permanence_id] = purchase_map
+    try:
+        request._repanier_purchase_map = cache_map
+    except AttributeError:
+        # A stub request without attribute setting (tests)
+        pass
+    return purchase_map
+
+
+def get_request_open_producer_ids(request, permanence_id):
+    """Memoized on the request for the order screen: one grouped query
+    however many offer items it displays. Returns the set of producers
+    whose invoice of this permanence is still open."""
+    cache_map = getattr(request, "_repanier_open_producer_ids", None)
+    if cache_map is not None and permanence_id in cache_map:
+        return cache_map[permanence_id]
+    from repanier.models.invoice import ProducerInvoice
+
+    open_producer_ids = set(
+        ProducerInvoice.objects.filter(
+            permanence_id=permanence_id, status=const.SaleStatus.OPENED
+        ).values_list("producer_id", flat=True)
+    )
+    if cache_map is None:
+        cache_map = {}
+    cache_map[permanence_id] = open_producer_ids
+    try:
+        request._repanier_open_producer_ids = cache_map
+    except AttributeError:
+        # A stub request without attribute setting (tests)
+        pass
+    return open_producer_ids
+
+
+def get_request_liked_product_ids(request, user_id):
+    """Memoized on the request for the order screen: one grouped query
+    however many offer items it displays. Returns the set of product ids
+    liked by this user."""
+    cache_map = getattr(request, "_repanier_liked_product_ids", None)
+    if cache_map is not None and user_id in cache_map:
+        return cache_map[user_id]
+    from repanier.models.product import Product
+
+    liked_product_ids = set(
+        Product.objects.filter(likes__id=user_id).values_list("id", flat=True)
+    )
+    if cache_map is None:
+        cache_map = {}
+    cache_map[user_id] = liked_product_ids
+    try:
+        request._repanier_liked_product_ids = cache_map
+    except AttributeError:
+        # A stub request without attribute setting (tests)
+        pass
+    return liked_product_ids
+
+
 def start_reservation_deadline(customer_invoice_id):
     """Arm the reservation countdown once: at the first purchase. Later
     modifications never push the deadline — the member owns a single

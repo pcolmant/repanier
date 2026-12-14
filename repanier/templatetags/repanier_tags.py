@@ -15,13 +15,15 @@ from repanier.models import Permanence
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice, ProducerInvoice
 from repanier.models.permanenceboard import PermanenceBoard
-from repanier.models.purchase import PurchaseWoReceiver
 from repanier.tools import (
     my_basket,
     sboolean,
     sint,
     get_str_selected_value,
     get_request_expired_reservations,
+    get_request_liked_product_ids,
+    get_request_open_producer_ids,
+    get_request_purchase_map,
 )
 from repanier.fields.RepanierMoneyField import RepanierMoney
 
@@ -236,20 +238,21 @@ def repanier_btn_like(context, *args, **kwargs):
         "repanier/btn_like.html",
         {
             "offer_item_id": offer_item.id,
-            "is_liked": offer_item.product.likes.filter(id=user_id).exists(),
+            # One grouped query per screen, memoized on the request.
+            "is_liked": offer_item.product_id
+            in get_request_liked_product_ids(request, user_id),
         },
     )
 
 
 def bootstrap_offer_item(offer_item, user, request=None):
-    purchase = (
-        PurchaseWoReceiver.objects.filter(
-            customer_id=user.customer_id,
-            offer_item_id=offer_item.id,
-        )
-        .only("quantity_ordered")
-        .first()
-    )
+    # One grouped query per screen, memoized on the request: the member's
+    # purchases of this permanence, keyed by offer item.
+    purchase = None
+    if request is not None and user.customer_id is not None:
+        purchase = get_request_purchase_map(
+            request, offer_item.permanence_id, user.customer_id
+        ).get(offer_item.id)
     expired_delta = DECIMAL_ZERO
     if request is not None and purchase is not None:
         # One grouped query per screen, memoized on the request: the
@@ -261,7 +264,6 @@ def bootstrap_offer_item(offer_item, user, request=None):
         expired_delta = expired_reservations.get(offer_item.id, DECIMAL_ZERO)
     if purchase is not None:
         is_open = purchase.status == SaleStatus.OPENED
-        offer_item = purchase.offer_item
         price_list_multiplier = offer_item.get_price_list_multiplier(
             purchase.customer_invoice
         )
@@ -278,11 +280,19 @@ def bootstrap_offer_item(offer_item, user, request=None):
             expired_delta=expired_delta,
         )
     else:
-        is_open = ProducerInvoice.objects.filter(
-            permanence__offeritem=offer_item.id,
-            producer__offeritem=offer_item.id,
-            status=SaleStatus.OPENED,
-        ).exists()
+        # One grouped query per screen, memoized on the request: the
+        # producers whose invoice of this permanence is still open.
+        if request is not None:
+            is_open = (
+                offer_item.producer_id
+                in get_request_open_producer_ids(request, offer_item.permanence_id)
+            )
+        else:
+            is_open = ProducerInvoice.objects.filter(
+                permanence__offeritem=offer_item.id,
+                producer__offeritem=offer_item.id,
+                status=SaleStatus.OPENED,
+            ).exists()
         str = get_str_selected_value(
             offer_item, DECIMAL_ZERO, DECIMAL_ZERO, is_open=is_open
         )
