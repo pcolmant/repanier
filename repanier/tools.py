@@ -76,32 +76,6 @@ def next_row(query_iterator):
         return
 
 
-def send_sms(sms_nr=None, sms_msg=None):
-    try:
-        if sms_nr is not None and sms_msg is not None:
-            valid_nr = "0"
-            i = 0
-            while i < len(sms_nr) and not sms_nr[i] == "4":
-                i += 1
-            while i < len(sms_nr):
-                if "0" <= sms_nr[i] <= "9":
-                    valid_nr += sms_nr[i]
-                i += 1
-            if len(valid_nr) == 10:
-                if settings.REPANIER_SETTINGS_SMS_GATEWAY_MAIL:
-                    from repanier.email.email import RepanierEmail
-
-                    # Send SMS with free gateway : Sms Gateway - Android.
-                    email = RepanierEmail(
-                        valid_nr,
-                        html_body=sms_msg,
-                        to=[settings.REPANIER_SETTINGS_SMS_GATEWAY_MAIL],
-                    )
-                    email.send_email()
-    except:
-        pass
-
-
 def cap(s, l):
     if s is not None:
         if not isinstance(s, str):

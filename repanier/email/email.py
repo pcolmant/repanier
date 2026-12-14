@@ -346,7 +346,6 @@ class RepanierEmail(EmailMultiAlternatives):
                 ("REPANIER_SETTINGS_ACCOUNTING_MODE", AccountingPolicy.accounting_mode()),
                 ("REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO", settings.REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO),
                 ("REPANIER_SETTINGS_ROUND_INVOICES", settings.REPANIER_SETTINGS_ROUND_INVOICES),
-                ("REPANIER_SETTINGS_SMS_GATEWAY_MAIL", settings.REPANIER_SETTINGS_SMS_GATEWAY_MAIL),
             ]
             body = format_html(
                 '<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; '
