@@ -126,9 +126,16 @@ class OrderView(ListView):
         context["first_page"] = self.first_page
         context["permanence"] = self.permanence
         context["permanence_id"] = self.permanence.id
+        # The notification global stays None when the process boots
+        # against a not-yet-migrated database (CI): the order screen
+        # must render anyway, like with a blank notification.
         context[
             "notification"
-        ] = REPANIER_SETTINGS_NOTIFICATION.get_notification_display()
+        ] = (
+            REPANIER_SETTINGS_NOTIFICATION.get_notification_display()
+            if REPANIER_SETTINGS_NOTIFICATION
+            else EMPTY_STRING
+        )
         if self.first_page:
             context["producer_set"] = self.producer_set
             context["staff_order"] = Staff.get_or_create_order_responsible()

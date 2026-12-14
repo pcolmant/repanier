@@ -12,6 +12,7 @@ These tests pin the two properties that matter:
 """
 import datetime
 from decimal import Decimal
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.db import connection
@@ -105,6 +106,20 @@ class OrderScreenQueriesTest(TestCase):
             response = self.client.get(url, HTTP_HX_REQUEST="true")
         self.assertEqual(response.status_code, 200)
         return len(context.captured_queries), response
+
+    def test_the_order_screen_renders_without_a_boot_seeded_notification(self):
+        # CI boots the process against a not-yet-migrated database:
+        # ready() cannot seed the Notification and the global stays
+        # None until a Notification is saved. The order screen must
+        # render anyway, like with a blank notification.
+        small, _ = self._open_permanence_with_products(["Navets"])
+        self.client.force_login(self.user)
+        url = reverse("repanier:order_view", args=[small.id])
+        with mock.patch(
+            "repanier.apps.REPANIER_SETTINGS_NOTIFICATION", None
+        ):
+            response = self.client.get(url, HTTP_HX_REQUEST="true")
+        self.assertEqual(response.status_code, 200)
 
     def test_query_count_does_not_grow_with_the_number_of_offer_items(self):
         small, small_products = self._open_permanence_with_products(["Navets"])
