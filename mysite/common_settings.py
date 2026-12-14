@@ -25,18 +25,6 @@ def gettext(s):
     return gettext_lazy(s)
 
 
-# def get_allowed_mail_extension(site_name):
-#     try:
-#         component = site_name.split(".")
-#         if component[-1] == "local":
-#             allowed_mail_extension = "@repanier.be"
-#         else:
-#             allowed_mail_extension = "@{}.{}".format(component[-2], component[-1])
-#     except:
-#         allowed_mail_extension = "@repanier.be"
-#     return allowed_mail_extension
-
-
 def get_group_name(site_name):
     try:
         return (site_name.split(".")[0]).capitalize()
@@ -49,10 +37,7 @@ PROJECT_DIR = Path(__file__).parent
 REPANIER_DIR = PROJECT_DIR.parent / REPANIER_SETTINGS_VERSION
 PROJECT_PATH = Path(".")
 DJANGO_SETTINGS_SITE_NAME = PROJECT_DIR.name
-# PROJECT_DIR = os.path.abspath(os.path.dirname(__file__))
-# PROJECT_PATH, DJANGO_SETTINGS_SITE_NAME = os.path.split(PROJECT_DIR)
 os.sys.path.insert(0, PROJECT_PATH)
-# print("---- common_settings.py - Python path is : ", os.sys.path)
 
 conf_file_name = PROJECT_DIR / (DJANGO_SETTINGS_SITE_NAME + ".ini")
 if not conf_file_name.exists():
@@ -185,8 +170,6 @@ for name in config.options("ALLOWED_HOSTS"):
     allowed_host = config.get("ALLOWED_HOSTS", name)
     ALLOWED_HOSTS.append(allowed_host)
 
-# print("---- common_settings.py - Allowed hosts: {}".format(ALLOWED_HOSTS))
-# REPANIER_SETTINGS_ALLOWED_MAIL_EXTENSION = get_allowed_mail_extension(DJANGO_SETTINGS_ALLOWED_HOSTS[0])
 REPANIER_SETTINGS_GROUP_NAME = config.get(
     "REPANIER_SETTINGS",
     "REPANIER_SETTINGS_GROUP_NAME",
@@ -197,8 +180,6 @@ REPANIER_SETTINGS_IS_REPANIER_SITE = config.getboolean(
     "REPANIER_SETTINGS_IS_REPANIER_SITE",
     fallback=True,
 )
-# DEFAULT_FROM_EMAIL = "{} <{}>".format(REPANIER_SETTINGS_GROUP_NAME, EMAIL_HOST_USER)
-# DEFAULT_FROM_EMAIL = "{} <nrply@repanier.be>".format(REPANIER_SETTINGS_GROUP_NAME)
 DEFAULT_FROM_EMAIL = "{} <{}>".format(
     REPANIER_SETTINGS_GROUP_NAME, REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO
 )
@@ -227,14 +208,11 @@ STORAGES = {
 
 # Directory where working files, such as media and databases are kept
 MEDIA_DIR = PROJECT_DIR / "media"
-# print("---- common_settings.py - media dir : {}".format(MEDIA_DIR))
 MEDIA_PUBLIC_DIR = MEDIA_DIR / "public"
-# print("---- common_settings.py - media public dir : {}".format(MEDIA_PUBLIC_DIR))
 MEDIA_ROOT = MEDIA_PUBLIC_DIR
 MEDIA_URL = "/media/"
 
 STATIC_DIR = PROJECT_DIR / "collect-static"
-# print("---- common_settings.py - static dir : {}".format(STATIC_DIR))
 STATIC_ROOT = STATIC_DIR
 STATIC_URL = "/static/"
 
@@ -329,7 +307,6 @@ DATABASES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
-# DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 ###################### I18N
 
@@ -383,42 +360,19 @@ INSTALLED_APPS = (
     "django.contrib.staticfiles",
     "django.contrib.messages",
     "django.contrib.postgres",
-    # "djangocms_text",
-    # "djangocms_text.contrib.text_ckeditor4",
     "djangocms_text_ckeditor",  # note this needs to be above the 'cms' entry, required to run django CMS
     "admin_auto_filters",  # django-admin-autocomplete-filter
     "djangocms_link",
     "djangocms_file",
     "djangocms_picture",
     "djangocms_video",
-    # "djangocms_googlemap",
-    # "djangocms_snippet",
-    # "djangocms_style",
-    # DO NOT USE IT "djangocms_versioning", # required to run django CMS
     "djangocms_alias",  # required to run django CMS
-    # "django_extensions", # Need only to be present on dev environment
     "cms",  # required to run django CMS
     "menus",  # required to run django CMS
     "treebeard",  # required to run django CMS
     "filer",  # required to run django CMS
     "easy_thumbnails",  # required to run django CMS
     "easy_thumbnails.optimize",
-    # "djangocms_frontend",
-    # "djangocms_frontend.contrib.accordion",
-    # "djangocms_frontend.contrib.alert",
-    # "djangocms_frontend.contrib.badge",
-    # "djangocms_frontend.contrib.card",
-    # "djangocms_frontend.contrib.carousel",
-    # "djangocms_frontend.contrib.collapse",
-    # "djangocms_frontend.contrib.content",
-    # "djangocms_frontend.contrib.grid",
-    # "djangocms_frontend.contrib.image",
-    # "djangocms_frontend.contrib.jumbotron",
-    # "djangocms_frontend.contrib.link",
-    # "djangocms_frontend.contrib.listgroup",
-    # "djangocms_frontend.contrib.media",
-    # "djangocms_frontend.contrib.tabs",
-    # "djangocms_frontend.contrib.utilities",
     "sekizai",  # required to run django CMS
     "mptt",
     "django_mptt_admin",
@@ -431,8 +385,6 @@ INSTALLED_APPS = (
     "crispy_bootstrap3",  # activated or not below, see : TEMPLATE_PACK
     "crispy_bootstrap5",  # activated or not below, see : TEMPLATE_PACK
     "django.forms",  # must be last! because of the FORM_RENDERER setting below.
-    # For the templates we don’t override, we still want the renderer to look in Django’s form app
-    # "djangocms_4_migration"
 )
 
 # set djangocms and filer plugins as cmsplugin for ckeditor
@@ -517,7 +469,6 @@ if DEBUG:
                     "templates",  # required to run django CMS
                 )
             ],
-            # "APP_DIRS": True,
             "OPTIONS": {
                 "context_processors": CONTEXT_PROCESSORS,
                 "loaders": [
@@ -539,7 +490,6 @@ else:
                     "templates",
                 )
             ],
-            # 'APP_DIRS': True,
             "OPTIONS": {
                 "context_processors": CONTEXT_PROCESSORS,
                 "loaders": [
@@ -581,8 +531,6 @@ CMS_EXTRA_HELP_MENU_ITEMS = (
 CMS_CONFIRM_VERSION4 = True
 
 DJANGOCMS_PICTURE_RESPONSIVE_IMAGES = True
-
-# DJANGOCMS_TEXT_EDITOR = "djangocms_text.contrib.text_ckeditor4.ckeditor4"
 
 CKEDITOR_SETTINGS = {
     "language": "{{ language }}",
@@ -723,12 +671,9 @@ THUMBNAIL_OPTIMIZE_COMMAND = {
 THUMBNAIL_DEBUG = FILER_DEBUG
 
 ##################### Repanier
-# AUTH_USER_MODEL = 'auth.User'
 AUTHENTICATION_BACKENDS = (
     "{}.auth_backend.RepanierAuthBackend".format(REPANIER_SETTINGS_VERSION),
 )
-# ADMIN_LOGIN = 'pi'
-# ADMIN_PASSWORD = 'raspberry'
 LOGIN_URL = "/repanier/go_repanier/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_URL = "/repanier/leave_repanier/"
@@ -803,9 +748,7 @@ if DJANGO_SETTINGS_LOGGING:
     LOGGING["loggers"]["repanier.cache"]["level"] = "DEBUG"
     LOGGING["loggers"].update(
         {
-            # "django.db.backends": {"level": "DEBUG", "handlers": ["console"]},
             REPANIER_SETTINGS_VERSION: {"level": "DEBUG", "handlers": ["console"]},
-            # "django.template": {"level": "DEBUG", "handlers": ["console"]},
             "import_export": {
                 "handlers": ["console"],
                 "level": "DEBUG",
@@ -1032,7 +975,6 @@ else:
         "permissions": 3600,  # default: 3600
     }
 
-# CMS_CACHE_PREFIX = "cms"
 CMS_TEMPLATE_HOME = "cms_home.html"
 CMS_TEMPLATE_PAGE = "cms_page.html"
 CMS_TEMPLATE_SUB_PAGE = "cms_subpage.html"
