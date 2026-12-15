@@ -856,12 +856,14 @@ class Permanence(models.Model):
             return
         from repanier.models.purchase import PurchaseWoReceiver
 
-        bank_account_latest_total = (
+        latest_totals = list(
             BankAccount.objects.select_for_update()
             .filter(operation_status=BankMovement.LATEST_TOTAL)
             .order_by("-id")
-            .first()
         )
+        if len(latest_totals) > 1:
+            raise ValueError("Multiple LATEST_TOTAL bank accounts detected")
+        bank_account_latest_total = latest_totals[0] if latest_totals else None
         producer_buyinggroup = Producer.get_or_create_group()
         customer_buyinggroup = Customer.get_or_create_group()
         if (
@@ -1194,16 +1196,17 @@ class Permanence(models.Model):
             if producer_invoice.get_total_price_with_tax().amount == DECIMAL_ZERO:
                 producer_invoice.delete()
 
-        # Lock and rotate the latest-total marker to avoid concurrent double totals.
+        # Rotate the latest-total marker. Multiple LATEST_TOTAL rows are unsafe.
         previous_latest_totals = list(
             BankAccount.objects.select_for_update()
             .filter(operation_status=BankMovement.LATEST_TOTAL)
             .order_by("-id")
         )
-        if previous_latest_totals:
-            BankAccount.objects.filter(
-                id__in=[ba.id for ba in previous_latest_totals]
-            ).update(operation_status=BankMovement.NOT_LATEST_TOTAL)
+        if len(previous_latest_totals) != 1:
+            raise ValueError("Expected exactly one LATEST_TOTAL bank account")
+        BankAccount.objects.filter(id=previous_latest_totals[0].id).update(
+            operation_status=BankMovement.NOT_LATEST_TOTAL
+        )
         # Important : Create a new bank total for this permanence even if there is no bank movement
         bank_account = BankAccount.objects.create(
             permanence_id=self.id,
@@ -1281,13 +1284,15 @@ class Permanence(models.Model):
             raise ValueError("Missing permanence")
         if locked_permanence.status != SaleStatus.INVOICED:
             raise ValueError("Per permanence can only be invoiced once")
-        latest_total = (
+        latest_totals = list(
             BankAccount.objects.select_for_update()
             .filter(operation_status=BankMovement.LATEST_TOTAL)
             .order_by("-id")
-            .first()
         )
-        if latest_total is None or latest_total.permanence_id != self.id:
+        if len(latest_totals) != 1:
+            raise ValueError("Expected exactly one LATEST_TOTAL bank account")
+        latest_total = latest_totals[0]
+        if latest_total.permanence_id != self.id:
             raise ValueError("Latest bank total does not match this permanence")
         # Keep backward compat for callers passing the object.
         last_bank_account_total = latest_total
