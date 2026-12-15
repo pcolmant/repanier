@@ -41,20 +41,32 @@ def open_order(permanence_id, send_mail=True, mail_slot=None):
     if permanence is None:
         logger.warning("Cannot open missing permanence %s", permanence_id)
         return
-    try:
-        permanence.set_status(
-            old_status=SaleStatus.PLANNED, new_status=SaleStatus.WAIT_FOR_OPEN
+    if permanence.status == SaleStatus.OPENED:
+        logger.info("open_order: permanence %s already OPENED, skipping", permanence_id)
+        return
+    if permanence.status == SaleStatus.WAIT_FOR_OPEN:
+        # Crash/restart recovery: offer/producers build below is idempotent.
+        logger.warning(
+            "open_order: resuming permanence %s already in WAIT_FOR_OPEN", permanence_id
         )
-    except ValueError:
-        # The admin view may already have set WAIT_FOR_OPEN synchronously
-        # before starting this thread.
-        permanence.refresh_from_db(fields=["status"])
-        if permanence.status != SaleStatus.WAIT_FOR_OPEN:
-            logger.info(
-                "Skipping duplicate or stale open-order task for permanence %s",
-                permanence_id,
+    else:
+        try:
+            permanence.set_status(
+                old_status=SaleStatus.PLANNED, new_status=SaleStatus.WAIT_FOR_OPEN
             )
-            return
+        except ValueError:
+            # The admin view may already have set WAIT_FOR_OPEN synchronously
+            # before starting this thread.
+            permanence.refresh_from_db(fields=["status"])
+            if permanence.status == SaleStatus.OPENED:
+                return
+            if permanence.status != SaleStatus.WAIT_FOR_OPEN:
+                logger.info(
+                    "Skipping duplicate or stale open-order task for permanence %s (status=%s)",
+                    permanence_id,
+                    permanence.status,
+                )
+                return
 
     # Create offer items which can be purchased depending on selection in the admin
     producers_in_this_permanence = Producer.objects.filter(
@@ -113,6 +125,13 @@ def open_order(permanence_id, send_mail=True, mail_slot=None):
 def back_to_scheduled(permanence):
     from repanier.models.invoice import CustomerInvoice
 
+    if permanence.status != SaleStatus.OPENED:
+        logger.info(
+            "back_to_scheduled: permanence %s not OPENED (status=%s), skipping",
+            permanence.id,
+            permanence.status,
+        )
+        return
     permanence.back_to_scheduled()
     permanence.set_status(old_status=SaleStatus.OPENED, new_status=SaleStatus.PLANNED)
     # The confirmed orders keep their confirmation, re-signed on the
@@ -224,14 +243,45 @@ def close_order(permanence_id, everything=True, deliveries_id=(), send_mail=True
     permanence = Permanence.objects.filter(id=permanence_id).first()
     if permanence is None:
         return
+    if permanence.status == SaleStatus.SEND:
+        logger.info("close_order: permanence %s already SEND, skipping", permanence_id)
+        return
     if permanence.with_delivery_point:
         if len(deliveries_id) == 0:
-            return
+            # For recovery of an already-closed/waiting-send permanence we can
+            # still resume sending without delivery ids.
+            if permanence.status not in [
+                SaleStatus.CLOSED,
+                SaleStatus.WAIT_FOR_SEND,
+                SaleStatus.SEND,
+            ]:
+                return
     # Garde-fou : a deferred opening mail still pending is cancelled when the
     # permanence is closed before the slot (the batch command skips it too).
     Permanence.objects.filter(
         id=permanence_id, opening_mail_slot__isnull=False
     ).update(opening_mail_slot=None)
+
+    if permanence.status == SaleStatus.WAIT_FOR_SEND:
+        logger.warning(
+            "close_order: resuming permanence %s from WAIT_FOR_SEND (send only)",
+            permanence_id,
+        )
+        send_order(permanence, everything, deliveries_id, send_mail)
+        return
+    if permanence.status == SaleStatus.CLOSED:
+        logger.warning(
+            "close_order: resuming permanence %s from CLOSED (mark WAIT_FOR_SEND then send)",
+            permanence_id,
+        )
+        permanence.set_status(
+            old_status=SaleStatus.CLOSED,
+            new_status=SaleStatus.WAIT_FOR_SEND,
+            everything=everything,
+            deliveries_id=deliveries_id,
+        )
+        send_order(permanence, everything, deliveries_id, send_mail)
+        return
 
     try:
         permanence.set_status(
@@ -244,12 +294,28 @@ def close_order(permanence_id, everything=True, deliveries_id=(), send_mail=True
         # The admin view may already have set WAIT_FOR_CLOSED synchronously
         # before starting this thread.
         permanence.refresh_from_db(fields=["status"])
+        if permanence.status in [SaleStatus.CLOSED, SaleStatus.WAIT_FOR_SEND, SaleStatus.SEND]:
+            logger.warning(
+                "close_order: permanence %s already progressed to %s, resuming",
+                permanence_id,
+                permanence.status,
+            )
+            close_order(permanence_id, everything, deliveries_id, send_mail)
+            return
         if permanence.status != SaleStatus.WAIT_FOR_CLOSED:
             logger.info(
-                "Skipping duplicate or stale close-order task for permanence %s",
+                "Skipping duplicate or stale close-order task for permanence %s (status=%s)",
                 permanence_id,
+                permanence.status,
             )
             return
+        # WAIT_FOR_CLOSED can be either a normal admin-pre-set state (proceed)
+        # or a crash/stuck state (ambiguous). Preserve previous behavior: proceed,
+        # but warn so operators can reconcile if needed.
+        logger.warning(
+            "close_order: permanence %s is in WAIT_FOR_CLOSED; proceeding (may be admin pre-set or crash recovery)",
+            permanence_id,
+        )
     permanence.close_order(
         everything=everything, deliveries_id=deliveries_id, send_mail=send_mail
     )
@@ -269,6 +335,16 @@ def close_order(permanence_id, everything=True, deliveries_id=(), send_mail=True
 
 
 def send_order(permanence: Permanence, everything: bool, deliveries_id: Any, send_mail: bool):
+    permanence.refresh_from_db(fields=["status"])
+    if permanence.status == SaleStatus.SEND:
+        logger.info("send_order: permanence %s already SEND, skipping", permanence.id)
+        return
+    if permanence.status != SaleStatus.WAIT_FOR_SEND:
+        logger.warning(
+            "send_order: permanence %s has unexpected status %s (expected WAIT_FOR_SEND)",
+            permanence.id,
+            permanence.status,
+        )
     permanence.send_to_producer()
     permanence.calculate_order_amount()
     reorder_purchases(permanence.id)
@@ -277,9 +353,16 @@ def send_order(permanence: Permanence, everything: bool, deliveries_id: Any, sen
         email_order.email_order(
             permanence.id, everything=everything, deliveries_id=deliveries_id
         )
-    permanence.set_status(
-        old_status=SaleStatus.WAIT_FOR_SEND,
-        new_status=SaleStatus.SEND,
-        everything=everything,
-        deliveries_id=deliveries_id,
-    )
+    try:
+        permanence.set_status(
+            old_status=SaleStatus.WAIT_FOR_SEND,
+            new_status=SaleStatus.SEND,
+            everything=everything,
+            deliveries_id=deliveries_id,
+        )
+    except ValueError:
+        permanence.refresh_from_db(fields=["status"])
+        if permanence.status == SaleStatus.SEND:
+            logger.info("send_order: permanence %s already moved to SEND", permanence.id)
+            return
+        raise
