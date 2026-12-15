@@ -24,6 +24,12 @@ two optional attributes:
     ``repanier/templatetags/extension_tags.py``). A panel is a template
     name or a ``callable(request, context)`` returning safe html.
 
+``repanier_menu(request)``
+    An optional callable returning a list of ``(label, url)`` entries
+    appended to the "Manage" menu of the django CMS toolbar, before the
+    user settings. The extension owns the visibility logic: return an
+    empty list when the current user must not see the entries.
+
 Extensions never edit the core modules (models/, admin/, task/, xlsx/,
 tools.py). They may read the core models, listen to the Django model
 signals, and ask for a new hook when a flow needs one. New core
@@ -42,6 +48,7 @@ logger = logging.getLogger(__name__)
 EXTENSION_READY_ATTR = "repanier_ready"
 EXTENSION_URLS_ATTR = "repanier_urlpatterns"
 EXTENSION_PANELS_ATTR = "repanier_panels"
+EXTENSION_MENU_ATTR = "repanier_menu"
 
 CORE_APP_NAME = "repanier"
 
@@ -105,6 +112,25 @@ def ready():
                 "The repanier extension %s failed to initialize", config.name
             )
     return initialized
+
+
+def collect_menu_items(request):
+    """The (label, url) entries contributed by the extensions to the
+    "Manage" menu of the toolbar, in the order of INSTALLED_APPS. A
+    broken extension is logged and skipped: one broken extension never
+    breaking the toolbar."""
+    items = []
+    for config in iter_extensions():
+        menu = getattr(config, EXTENSION_MENU_ATTR, None)
+        if menu is None:
+            continue
+        try:
+            items.extend(menu(request) or ())
+        except Exception:
+            logger.exception(
+                "The repanier menu of the extension %s failed", config.name
+            )
+    return items
 
 
 def collect_urlpatterns():
