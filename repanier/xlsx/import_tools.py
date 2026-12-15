@@ -9,10 +9,39 @@ def get_header(worksheet):
         col_num = 1
         c = worksheet.cell(row=row_num, column=col_num)
         while (c.value is not None) and (col_num < 50):
-            header.append(c.value)
+            value = c.value
+            if isinstance(value, str):
+                value = value.strip()
+            header.append(value)
             col_num += 1
             c = worksheet.cell(row=row_num, column=col_num)
     return header
+
+
+def validate_header(header, required_columns=(), optional_columns=()):
+    """Return (errors, warnings) for a parsed header.
+
+    Backward-compatible helper: existing callers can keep using get_header().
+    """
+    errors = []
+    warnings = []
+    seen = set()
+    duplicates = set()
+    for col in header:
+        if col in seen:
+            duplicates.add(col)
+        seen.add(col)
+    if duplicates:
+        errors.append("Duplicate column(s): {}".format(", ".join(str(c) for c in sorted(duplicates))))
+    missing = [col for col in required_columns if col not in header]
+    if missing:
+        errors.append("Missing required column(s): {}".format(", ".join(str(c) for c in missing)))
+    if required_columns or optional_columns:
+        allowed = set(required_columns) | set(optional_columns)
+        unknown = [col for col in header if col not in allowed]
+        if unknown:
+            warnings.append("Unknown column(s): {}".format(", ".join(str(c) for c in unknown)))
+    return errors, warnings
 
 
 def get_row(worksheet, header, row_num):
