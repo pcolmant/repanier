@@ -74,13 +74,34 @@ def order_select_ajax(request):
         if status == SaleStatus.OPENED and product.stock > DECIMAL_ZERO:
             # The member's own expired reservation has been reverted on
             # arrival (order_init); the other members' expired ones no
-            # longer block the stock.
+            # longer block the stock. Use a live aggregate (denormalized
+            # quantity_invoiced can be stale during ordering).
             expired_delta = get_expired_reservations(
                 offer_item.permanence_id,
                 offer_item_id=offer_item.id,
                 exclude_customer_invoice_id=customer_invoice.id,
             )
-            q_alert = offer_item.get_q_alert(expired_delta=expired_delta) + q_previous_order
+            from django.db.models import DecimalField as _DecimalField, Sum as _Sum
+
+            live_total_ordered = (
+                PurchaseWoReceiver.objects.filter(
+                    offer_item_id=offer_item.id,
+                    permanence_id=offer_item.permanence_id,
+                    status__lt=SaleStatus.SEND,
+                )
+                .aggregate(
+                    total=_Sum(
+                        "quantity_ordered",
+                        output_field=_DecimalField(
+                            max_digits=9, decimal_places=4, default=DECIMAL_ZERO
+                        ),
+                    )
+                )["total"]
+                or DECIMAL_ZERO
+            )
+            q_alert = product.get_q_alert(
+                quantity_invoiced=live_total_ordered - expired_delta
+            )
         else:
             q_alert = offer_item.get_q_alert()
 

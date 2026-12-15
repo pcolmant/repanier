@@ -406,6 +406,14 @@ def create_or_update_one_purchase(
                 .values_list("id", flat=True)
                 .first()
             )
+            # Lock the current purchase row to avoid lost updates on concurrent
+            # cart mutations for the same customer/offer item.
+            if purchase is not None:
+                locked_purchase = Purchase.objects.select_for_update().filter(
+                    id=purchase.id
+                ).first()
+                if locked_purchase is not None:
+                    purchase = locked_purchase
             expired_delta = get_expired_reservations(
                 offer_item.permanence_id,
                 offer_item_id=offer_item.id,
@@ -416,8 +424,30 @@ def create_or_update_one_purchase(
                     q_previous_order = purchase.quantity_ordered
                 else:
                     q_previous_order = const.DECIMAL_ZERO
-                q_alert = offer_item.get_q_alert(
-                    q_previous_order=q_previous_order, expired_delta=expired_delta
+                # Use a live aggregate as stock source of truth (the denormalized
+                # offer_item.quantity_invoiced can be stale during ordering).
+                from django.db.models import DecimalField as _DecimalField, Sum as _Sum
+
+                live_total_ordered = (
+                    PurchaseWoReceiver.objects.filter(
+                        offer_item_id=offer_item.id,
+                        permanence_id=offer_item.permanence_id,
+                        status__lt=const.SaleStatus.SEND,
+                    )
+                    .aggregate(
+                        total=_Sum(
+                            "quantity_ordered",
+                            output_field=_DecimalField(
+                                max_digits=9, decimal_places=4, default=const.DECIMAL_ZERO
+                            ),
+                        )
+                    )["total"]
+                    or const.DECIMAL_ZERO
+                )
+                q_alert = offer_item.product.get_q_alert(
+                    quantity_invoiced=live_total_ordered
+                    - q_previous_order
+                    - expired_delta
                 )
                 if q_previous_order > q_order:
                     # if the customer decreases the reserved quantity
@@ -455,6 +485,20 @@ def create_or_update_one_purchase(
             # Arm the countdown once, at the first purchase of the
             # basket; later modifications never push the deadline.
             start_reservation_deadline(customer_invoice_id)
+            # Keep denormalized offer item totals in sync for the impacted item.
+            if offer_item.stock > const.DECIMAL_ZERO:
+                from repanier.models.offeritem import OfferItemReadOnly
+
+                offer_item_rw = OfferItemReadOnly.objects.filter(id=offer_item.id).first()
+                if offer_item_rw is not None:
+                    offer_item_rw.calculate_order_amount(status)
+                    offer_item_rw.save(
+                        update_fields=[
+                            "quantity_invoiced",
+                            "total_purchase_with_tax",
+                            "total_selling_with_tax",
+                        ]
+                    )
             return purchase, True
         else:
             return purchase, False
