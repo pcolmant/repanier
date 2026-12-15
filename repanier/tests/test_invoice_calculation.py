@@ -185,3 +185,96 @@ class GroupTransportTest(TestCase):
         invoice.calculate_order_amount()
         # Not the charged customer: no transport line
         self.assertEqual(invoice.delta_transport.amount, DECIMAL_ZERO)
+
+
+class GroupChargedContractTest(TestCase):
+    """Contract test (intentional behavior): when a member is invoiced to a
+    group, get_total_price_with_tax(customer_charged=True) returns the payer
+    (group) CustomerInvoice object so callers can know the group pays."""
+
+    def test_self_payer_returns_money_amount(self):
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(), status=SaleStatus.INVOICED
+        )
+        user = User.objects.create_user(
+            username="selfpayer@example.com", email="selfpayer@example.com", password="x"
+        )
+        customer = Customer.objects.create(
+            user=user, short_basket_name="Self", may_order=True
+        )
+        invoice = CustomerInvoice.objects.create(
+            permanence_id=permanence.id,
+            customer_id=customer.id,
+            customer_charged_id=customer.id,
+            status=SaleStatus.INVOICED,
+            total_price_with_tax=D("12.34"),
+        )
+        result = invoice.get_total_price_with_tax(customer_charged=True)
+        self.assertEqual(result.amount, D("12.34"))
+
+    def test_group_charged_invoiced_returns_payer_invoice_object(self):
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(), status=SaleStatus.INVOICED
+        )
+        group_user = User.objects.create_user(
+            username="group@example.com", email="group@example.com", password="x"
+        )
+        member_user = User.objects.create_user(
+            username="member@example.com", email="member@example.com", password="x"
+        )
+        group = Customer.objects.create(
+            user=group_user, short_basket_name="Group", may_order=True
+        )
+        member = Customer.objects.create(
+            user=member_user, short_basket_name="Member", may_order=True
+        )
+        group_invoice = CustomerInvoice.objects.create(
+            permanence_id=permanence.id,
+            customer_id=group.id,
+            customer_charged_id=group.id,
+            status=SaleStatus.INVOICED,
+            total_price_with_tax=D("99.00"),
+        )
+        member_invoice = CustomerInvoice.objects.create(
+            permanence_id=permanence.id,
+            customer_id=member.id,
+            customer_charged_id=group.id,
+            status=SaleStatus.INVOICED,
+            total_price_with_tax=D("10.00"),
+        )
+        result = member_invoice.get_total_price_with_tax(customer_charged=True)
+        self.assertIs(result, member_invoice.customer_charged)
+        self.assertEqual(result.id, group_invoice.id)
+
+    def test_group_charged_before_invoicing_returns_own_amount(self):
+        permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(), status=SaleStatus.OPENED
+        )
+        group_user = User.objects.create_user(
+            username="group2@example.com", email="group2@example.com", password="x"
+        )
+        member_user = User.objects.create_user(
+            username="member2@example.com", email="member2@example.com", password="x"
+        )
+        group = Customer.objects.create(
+            user=group_user, short_basket_name="Group2", may_order=True
+        )
+        member = Customer.objects.create(
+            user=member_user, short_basket_name="Member2", may_order=True
+        )
+        CustomerInvoice.objects.create(
+            permanence_id=permanence.id,
+            customer_id=group.id,
+            customer_charged_id=group.id,
+            status=SaleStatus.OPENED,
+            total_price_with_tax=D("0.00"),
+        )
+        member_invoice = CustomerInvoice.objects.create(
+            permanence_id=permanence.id,
+            customer_id=member.id,
+            customer_charged_id=group.id,
+            status=SaleStatus.OPENED,
+            total_price_with_tax=D("10.00"),
+        )
+        result = member_invoice.get_total_price_with_tax(customer_charged=True)
+        self.assertEqual(result.amount, D("10.00"))

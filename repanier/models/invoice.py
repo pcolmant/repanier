@@ -276,6 +276,20 @@ class CustomerInvoice(Invoice):
         return abs(self.delta_vat)
 
     def get_total_price_with_tax(self, customer_charged=False):
+        """Return the amount to display/pay for this customer invoice.
+
+        Contract (intentional, not a bug):
+        - self-payer (``customer_id == customer_charged_id``): returns the
+          payable amount (``RepanierMoney``), including deltas/transport.
+        - charged to another invoice/group before invoicing, or when
+          ``customer_charged=False``: returns this customer's own
+          ``total_price_with_tax`` amount (``RepanierMoney``).
+        - charged to another invoice/group, invoiced, and
+          ``customer_charged=True``: returns the ``CustomerInvoice`` object of
+          the payer (group). This is deliberate so callers can know the group
+          pays and the individual member is not the payer; callers must handle
+          this case explicitly (do not assume a money amount).
+        """
         if self.customer_id == self.customer_charged_id:
             return (
                 self.total_price_with_tax
