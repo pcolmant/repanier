@@ -8047,3 +8047,12 @@ msgstr "Dubbele producten beoordelen"
 
 msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
 msgstr "Bekijk deze paren en exporteer beslissingen als JSON om de regels voor duplicatendetectie te verfijnen. Er worden geen gegevens automatisch opgeslagen."
+
+msgid "Daily limit reached: you can send to at most 5 recipients per day (remaining today: %(remaining)s)."
+msgstr "Daglimiet bereikt: u kunt maximaal 5 ontvangers per dag mailen (vandaag resterend: %(remaining)s)."
+
+msgid "Scan limited to %(n)s products to keep the report responsive. Select a producer to scan that producer fully."
+msgstr "Scan beperkt tot %(n)s producten om het rapport responsief te houden. Selecteer een producent om die producent volledig te scannen."
+
+msgid "Invalid or unreadable Excel file."
+msgstr "Ongeldig of onleesbaar Excel-bestand."

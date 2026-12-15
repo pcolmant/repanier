@@ -8081,3 +8081,12 @@ msgstr "Produktduplikate prüfen"
 
 msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
 msgstr "Prüfen Sie diese Paare und exportieren Sie Entscheidungen als JSON, um die Regeln zur Duplikaterkennung zu verfeinern. Es werden keine Daten automatisch gespeichert."
+
+msgid "Daily limit reached: you can send to at most 5 recipients per day (remaining today: %(remaining)s)."
+msgstr "Tageslimit erreicht: Sie können pro Tag maximal 5 Empfänger anschreiben (heute verbleibend: %(remaining)s)."
+
+msgid "Scan limited to %(n)s products to keep the report responsive. Select a producer to scan that producer fully."
+msgstr "Scan auf %(n)s Produkte begrenzt, damit der Bericht reaktionsschnell bleibt. Wählen Sie einen Erzeuger aus, um diesen vollständig zu scannen."
+
+msgid "Invalid or unreadable Excel file."
+msgstr "Ungültige oder nicht lesbare Excel-Datei."

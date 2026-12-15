@@ -7999,3 +7999,12 @@ msgstr "Revisión de duplicados de productos"
 
 msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
 msgstr "Revise estos pares y exporte las decisiones en JSON para ayudar a ajustar las reglas de detección de duplicados. No se guarda ningún dato automáticamente."
+
+msgid "Daily limit reached: you can send to at most 5 recipients per day (remaining today: %(remaining)s)."
+msgstr "Límite diario alcanzado: puede enviar a un máximo de 5 destinatarios por día (restante hoy: %(remaining)s)."
+
+msgid "Scan limited to %(n)s products to keep the report responsive. Select a producer to scan that producer fully."
+msgstr "Análisis limitado a %(n)s productos para mantener el informe ágil. Seleccione un productor para analizar ese productor por completo."
+
+msgid "Invalid or unreadable Excel file."
+msgstr "Archivo Excel no válido o ilegible."
