@@ -39,6 +39,9 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
             email="admin-caisse@example.com",
             password="password",
         )
+        # Required by PermanenceDoneAdmin.has_change_permission attribute access.
+        self.superuser.is_invoice_manager = True
+        self.superuser.is_order_manager = True
         self.factory = RequestFactory()
         self.model_admin = PermanenceDoneAdmin(PermanenceDone, admin.site)
         self.producer = Producer.objects.create(short_profile_name="Ferme")
@@ -150,3 +153,4 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
         p2.refresh_from_db()
         self.assertEqual(p1.quantity_invoiced + p2.quantity_invoiced, D("3.0000"))
         self.assertEqual(p1.purchase_price.amount + p2.purchase_price.amount, D("6.00"))
+
