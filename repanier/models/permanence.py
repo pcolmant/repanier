@@ -856,7 +856,12 @@ class Permanence(models.Model):
             return
         from repanier.models.purchase import PurchaseWoReceiver
 
-        bank_account_latest_total = BankAccount.get_latest_total()
+        bank_account_latest_total = (
+            BankAccount.objects.select_for_update()
+            .filter(operation_status=BankMovement.LATEST_TOTAL)
+            .order_by("-id")
+            .first()
+        )
         producer_buyinggroup = Producer.get_or_create_group()
         customer_buyinggroup = Customer.get_or_create_group()
         if (
@@ -1189,9 +1194,16 @@ class Permanence(models.Model):
             if producer_invoice.get_total_price_with_tax().amount == DECIMAL_ZERO:
                 producer_invoice.delete()
 
-        BankAccount.objects.filter(operation_status=BankMovement.LATEST_TOTAL).update(
-            operation_status=BankMovement.NOT_LATEST_TOTAL
+        # Lock and rotate the latest-total marker to avoid concurrent double totals.
+        previous_latest_totals = list(
+            BankAccount.objects.select_for_update()
+            .filter(operation_status=BankMovement.LATEST_TOTAL)
+            .order_by("-id")
         )
+        if previous_latest_totals:
+            BankAccount.objects.filter(
+                id__in=[ba.id for ba in previous_latest_totals]
+            ).update(operation_status=BankMovement.NOT_LATEST_TOTAL)
         # Important : Create a new bank total for this permanence even if there is no bank movement
         bank_account = BankAccount.objects.create(
             permanence_id=self.id,
