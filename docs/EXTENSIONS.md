@@ -71,44 +71,107 @@ class MyExtensionConfig(AppConfig):
     )
 
     repanier_cards = (
-        # Cards contributed to the closed category taxonomy of the core,
-        # rendered by {% extension_card_section "..." %}. The core owns
-        # the placement (category section, feature full width then memo
-        # grid); a card declares no placement itself. The renderer is a
-        # template name (rendered with the screen context, the template
-        # ships in the extension) or a callable (request, context)
-        # returning safe html. "reports" accepts memo cards only.
+        # Cards contributed to the closed taxonomy of the core, rendered
+        # by {% extension_cards "..." %} / {% extension_card_section "..." %}.
+        # The core owns the placement: a card declares its target screen
+        # (screen="dashboard" by default, or "reports" for the reports /
+        # lists screen) and its business category, never a placement.
+        # The renderer is a template name (rendered with the screen
+        # context, the template ships in the extension) or a callable
+        # (request, context) returning safe html. On screen="reports"
+        # only kind="memo" cards are accepted, and they may carry full
+        # interactive html (forms, selectors, export buttons).
         Card(
             id="tour-map",
             kind="feature",
-            category="analysis",
+            category="preparation",
             renderer="my_extension/map.html",
             order=100,
+            screen="dashboard",  # default
+        ),
+        Card(
+            id="quick-export",
+            kind="memo",
+            category="finance",
+            renderer="my_extension/quick_export.html",
+            screen="reports",
         ),
     )
 ```
 
-The closed taxonomy (`repanier.extensions.CARD_CATEGORIES`):
+## The card taxonomy, in plain terms
 
-- Dashboard (`/repanier/dashboard/`): `alerts` (« Priority alerts »),
-  `catalog` (« Catalog & offer »), `preparation` (« Orders & preparation »),
-  `finance` (« Finance & invoicing »), `analysis` (« Analysis & audit »),
-  `members` (« Group members »), `group` (« Group dynamics ») — each
-  rendered **inside the matching core section**
-  of the dashboard (alerts box, orders, finances, members, group
-  dynamics, downloads heatmap...) with `{% extension_cards %}`: the
-  `feature` cards full width, then the `memo` cards in a grid. A category
-  with no card renders nothing at all (no empty container); when the
-  core has no card of its own for a category (e.g. no finance card), the
-  extension cards get a standalone `{% extension_card_section %}`.
-- Reports (`/repanier/admin/accounting-exports/`): `reports` only,
-  rendered as a standalone section of `kind="memo"` cards with free
-  html content.
+Think of it as a **grid: two screens (rows) × seven business categories
+(columns)**. A card picks one cell of that grid — that is all. It never
+picks a position inside the cell; the core owns the layout.
 
-An invalid card (unknown kind or category, a `feature` card in
-`reports`, a duplicate id, a renderer that is neither a template
-name nor a callable) is logged and skipped; a card that raises while
-rendering is logged and skipped. Neither ever breaks the core screen.
+```python
+# The closed taxonomy (repanier.extensions):
+CARD_SCREENS    = ("dashboard", "reports")
+CARD_CATEGORIES = ("alerts", "catalog", "preparation", "finance",
+                   "analysis", "members", "group")
+# Rule: screen="reports" accepts kind="memo" only.
+```
+
+### The final mapping (which cells exist today)
+
+Not every cell of the grid has a place in the core screens yet. The rule
+is simple: **a card is rendered only in a cell that exists today** — the
+core never creates an empty section just to host extension cards.
+
+| Category (id — title)        | Dashboard section                     | Reports section          |
+|------------------------------|---------------------------------------|--------------------------|
+| `alerts` — Priority alerts   | the priority-alerts box               | — (not rendered)         |
+| `catalog` — Catalog & offer  | — (not rendered)                      | `_catalogue_section`     |
+| `preparation` — Orders & preparation | Orders (`order_cards`)        | `_orders_section`        |
+| `finance` — Finance & invoicing | Finances (`finance_cards`)       | `_invoicing_section`     |
+| `analysis` — Analysis & audit | — (not rendered)                     | `_analysis_section`      |
+| `members` — Group members    | Members (`member_cards`)              | — (not rendered)         |
+| `group` — Group dynamics     | Group dynamics (`dynamic_cards`)      | — (not rendered)         |
+
+### How each screen renders its cells
+
+- **Dashboard** (`/repanier/dashboard/`): inside the matching core
+  section, `{% extension_cards "category" %}` renders the `feature` cards
+  full width, then the `memo` cards in a grid, right after the core's own
+  cards. An empty category renders nothing at all (no empty container).
+  Exception: when the core has no card of its own for a category (e.g. no
+  finance card on a site without accounting), the extension cards get a
+  standalone `{% extension_card_section "finance" %}` so they are not
+  lost.
+- **Reports** (`/repanier/admin/accounting-exports/`): each export
+  section carries the taxonomy id of its category and renders
+  `{% extension_cards section.id screen="reports" %}` after its own
+  export cards, so extension cards sit alongside the core export cards
+  of the same category.
+
+### Intent
+
+One vocabulary for the whole back-office: the same seven business
+categories, with the same ids and titles, on both screens. An extension
+thinks in business terms (« this is a finance thing ») instead of layout
+terms (« put this widget at the bottom of the page »). The core keeps
+full control of the placement, so screens stay consistent as the core
+evolves.
+
+### Consequences and limits
+
+- **A card in a cell that does not exist is valid but invisible.** E.g.
+  `category="catalog", screen="dashboard"` passes validation yet renders
+  nowhere today. Choose the cell that exists: `catalog` belongs to the
+  reports screen, `members`/`group`/`alerts` to the dashboard.
+- **`reports` accepts `memo` cards only** (compact cards, possibly
+  interactive: forms, selectors, export buttons). A `feature` card
+  targeting `screen="reports"` is rejected with an explicit error log —
+  the reports screen is a list of exports, not a place for full-width
+  widgets.
+- **Validation is fail-soft**: an invalid card (unknown screen, kind or
+  category, duplicate id, bad renderer) is logged and skipped, and a card
+  that raises while rendering is logged and skipped. One broken extension
+  never breaks a core screen.
+- **Adding a new cell is a core change**: create the section in the core
+  template/view with the taxonomy id, and cards of that category/screen
+  start rendering — no extension change needed.
 
 What Django already gives the extension, with no further plumbing:
 
@@ -205,10 +268,10 @@ existing core `ModelAdmin` screen. When a feature needs that, add an
 explicit hook to the core (a small signal or a registry call in the
 concerned admin), do not monkey-patch the admin class. The UI card
 hook of the dashboard and the reports screen follows exactly that
-rule: the `{% extension_card_section %}` tags in the core templates,
-fed by the `repanier_cards` registry; the per-task-card hook uses the
-separate `{% extension_panels "task_item" %}` tag in
-`repanier/display_task.html`.
+rule: the `{% extension_cards %}` tags in the core templates (inside the
+matching dashboard sections and export sections), fed by the
+`repanier_cards` registry; the per-task-card hook uses the separate
+`{% extension_panels "task_item" %}` tag in `repanier/display_task.html`.
 
 ## The rules
 

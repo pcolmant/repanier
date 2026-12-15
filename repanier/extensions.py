@@ -21,12 +21,16 @@ two optional attributes:
 ``repanier_cards``
     A sequence of ``repanier.extensions.Card`` entries contributed to
     the core screens. The core owns the placement: cards are grouped by
-    their ``category`` (a closed taxonomy, see ``CARD_CATEGORIES``)
-    and rendered by the ``{% extension_card_section "..." %}`` template
-    tag (see ``repanier/templatetags/extension_tags.py``). A card declares
-    no placement itself, only a ``kind`` (``"feature"`` full width or
-    ``"memo"`` compact), a renderer (a template name or a
-    ``callable(request, context)`` returning safe html) and an ``order``.
+    their ``screen`` (``"dashboard"`` or ``"reports"``) and their
+    ``category`` (a closed taxonomy, see ``CARD_CATEGORIES``), and
+    rendered by the ``{% extension_cards "..." %}`` /
+    ``{% extension_card_section "..." %}`` template tags (see
+    ``repanier/templatetags/extension_tags.py``). A card declares no
+    placement itself, only a ``kind`` (``"feature"`` full width or
+    ``"memo"`` compact - on the reports screen only ``"memo"`` cards,
+    possibly interactive, are accepted), a renderer (a template name or
+    a ``callable(request, context)`` returning safe html) and an
+    ``order``.
 
 ``repanier_menu(request)``
     An optional callable returning a list of ``(label, url)`` entries
@@ -58,13 +62,17 @@ EXTENSION_MENU_ATTR = "repanier_menu"
 
 CORE_APP_NAME = "repanier"
 
-# The closed card taxonomy, owned by the core. Extensions pick a
-# category, never a placement.
+# The closed card taxonomy, owned by the core. Extensions pick a screen
+# and a business category, never a placement.
 CARD_KIND_FEATURE = "feature"  # full-width card
-CARD_KIND_MEMO = "memo"  # compact card, grid
+CARD_KIND_MEMO = "memo"  # compact card, grid (the only kind on reports)
 CARD_KINDS = (CARD_KIND_FEATURE, CARD_KIND_MEMO)
 
-DASHBOARD_CATEGORIES = (
+SCREEN_DASHBOARD = "dashboard"
+SCREEN_REPORTS = "reports"
+CARD_SCREENS = (SCREEN_DASHBOARD, SCREEN_REPORTS)
+
+CARD_CATEGORIES = (
     "alerts",
     "catalog",
     "preparation",
@@ -73,18 +81,21 @@ DASHBOARD_CATEGORIES = (
     "members",
     "group",
 )
-REPORTS_CATEGORIES = ("reports",)  # memo cards only, free html
-CARD_CATEGORIES = DASHBOARD_CATEGORIES + REPORTS_CATEGORIES
 
 
 @dataclass(frozen=True)
 class Card:
     """An immutable card contributed by an extension.
 
-    ``renderer`` is a template name (rendered with the screen context,
-    the template ships in the extension) or a ``callable(request,
-    context)`` returning already-safe html. ``order`` sorts the cards
-    of a category (default 100, ties broken by ``id``).
+    ``screen`` targets a core screen (``"dashboard"`` by default,
+    ``"reports"`` for the reports / lists screen). ``category`` is one
+    of the closed ``CARD_CATEGORIES``. ``renderer`` is a template name
+    (rendered with the screen context, the template ships in the
+    extension) or a ``callable(request, context)`` returning
+    already-safe html - on the reports screen the memo card may carry
+    full interactive html (forms, selectors, export buttons).
+    ``order`` sorts the cards of a category (default 100, ties broken
+    by ``id``).
     """
 
     id: str
@@ -92,6 +103,7 @@ class Card:
     category: str
     renderer: object
     order: int = 100
+    screen: str = SCREEN_DASHBOARD
 
 
 def _validate_card(entry, extension_name):
@@ -122,9 +134,18 @@ def _validate_card(entry, extension_name):
             ", ".join(CARD_CATEGORIES),
         )
         return None
-    if entry.category in REPORTS_CATEGORIES and entry.kind != CARD_KIND_MEMO:
+    if entry.screen not in CARD_SCREENS:
         logger.error(
-            "The card %r of the extension %s is a %r in the reports category: only %r cards are allowed there, skipped",
+            "The card %r of the extension %s has an unknown screen %r (expected one of %s), skipped",
+            entry.id,
+            extension_name,
+            entry.screen,
+            ", ".join(CARD_SCREENS),
+        )
+        return None
+    if entry.screen == SCREEN_REPORTS and entry.kind != CARD_KIND_MEMO:
+        logger.error(
+            "The card %r of the extension %s targets the reports screen with kind %r: only %r cards are allowed there, skipped",
             entry.id,
             extension_name,
             entry.kind,
@@ -141,11 +162,19 @@ def _validate_card(entry, extension_name):
     return entry
 
 
-def cards(category):
+def cards(screen, category):
     """The validated cards contributed by the extensions for a category
-    of the closed taxonomy, sorted by (order, id), in INSTALLED_APPS
-    order for equal keys. An unknown category is logged and yields no
-    card; invalid or duplicate cards are logged and skipped."""
+    of a screen (``screen`` in ``CARD_SCREENS``, ``category`` in
+    ``CARD_CATEGORIES``), sorted by (order, id), in INSTALLED_APPS
+    order for equal keys. An unknown screen or category is logged and
+    yields no card; invalid or duplicate cards are logged and skipped."""
+    if screen not in CARD_SCREENS:
+        logger.error(
+            "Unknown repanier card screen %r (expected one of %s)",
+            screen,
+            ", ".join(CARD_SCREENS),
+        )
+        return []
     if category not in CARD_CATEGORIES:
         logger.error(
             "Unknown repanier card category %r (expected one of %s)",
@@ -159,12 +188,13 @@ def cards(category):
         contributed = getattr(config, EXTENSION_CARDS_ATTR, None) or ()
         for entry in contributed:
             card = _validate_card(entry, config.name)
-            if card is None or card.category != category:
+            if card is None or card.screen != screen or card.category != category:
                 continue
             if card.id in seen_ids:
                 logger.error(
-                    "The card id %r is contributed twice for the category %s (extension %s), the duplicate is skipped",
+                    "The card id %r is contributed twice for the screen %s / category %s (extension %s), the duplicate is skipped",
                     card.id,
+                    screen,
                     category,
                     config.name,
                 )

@@ -39,7 +39,6 @@ CATEGORY_TITLES = {
     "analysis": lambda: gettext("Analysis & audit"),
     "members": lambda: gettext("Group members"),
     "group": lambda: gettext("Group dynamics"),
-    "reports": lambda: gettext("Reports"),
 }
 
 
@@ -51,14 +50,16 @@ def _render_card(card, request, context):
     return render_to_string(card.renderer, context.flatten())
 
 
-def _render_cards(cards, request, context, category, grid_class):
-    """The html of the cards of one category: the ``feature`` cards full
-    width, then the ``memo`` cards in a grid, wrapped in a marker div so
-    the category stays identifiable in the served page."""
+def _render_cards(cards, request, context, screen, category, grid_class):
+    """The html of the cards of one category on one screen: the
+    ``feature`` cards full width, then the ``memo`` cards in a grid,
+    wrapped in a marker div so the screen/category stay identifiable in
+    the served page."""
     features = [card for card in cards if card.kind == extensions.CARD_KIND_FEATURE]
     memos = [card for card in cards if card.kind == extensions.CARD_KIND_MEMO]
     parts = [
-        '<div class="extension-cards" data-card-category="%s">' % escape(category)
+        '<div class="extension-cards" data-card-screen="%s" data-card-category="%s">'
+        % (escape(screen), escape(category))
     ]
     for card in features:
         try:
@@ -86,36 +87,40 @@ def _render_cards(cards, request, context, category, grid_class):
 
 
 @register.simple_tag(takes_context=True)
-def extension_cards(context, category, grid_class="dashboard-grid"):
-    """The cards of a category, without any section wrapper: meant to be
-    placed inside the matching core section of a screen. Returns an
+def extension_cards(context, category, screen=extensions.SCREEN_DASHBOARD, grid_class="dashboard-grid"):
+    """The cards of a category on a screen, without any section wrapper:
+    meant to be placed inside the matching core section. Returns an
     empty string when no valid card is contributed, so no empty
     container is ever rendered."""
-    cards = extensions.cards(category)
+    cards = extensions.cards(screen, category)
     if not cards:
         return ""
     return mark_safe(
-        _render_cards(cards, context.get("request"), context, category, grid_class)
+        _render_cards(cards, context.get("request"), context, screen, category, grid_class)
     )
 
 
 @register.simple_tag(takes_context=True)
 def extension_card_section(
-    context, category, wrapper_class="dashboard-section", grid_class="dashboard-grid"
+    context,
+    category,
+    screen=extensions.SCREEN_DASHBOARD,
+    wrapper_class="dashboard-section",
+    grid_class="dashboard-grid",
 ):
     """One standalone section of extension cards: heading + the cards.
     Used where the core screen has no matching section of its own (the
-    reports screen); the dashboard places {% extension_cards %} inside
-    its own sections instead. Returns an empty string when no valid
-    card is contributed."""
-    cards = extensions.cards(category)
+    reports screen groups its extension cards by category with this
+    tag). Returns an empty string when no valid card is contributed."""
+    cards = extensions.cards(screen, category)
     if not cards:
         return ""
     title = CATEGORY_TITLES.get(category, lambda: category)()
     parts = [
-        '<div class="%s" data-card-category="%s">' % (escape(wrapper_class), escape(category)),
+        '<div class="%s" data-card-category="%s" data-card-screen="%s">'
+        % (escape(wrapper_class), escape(category), escape(screen)),
         "<h2>%s</h2>" % escape(title),
-        _render_cards(cards, context.get("request"), context, category, grid_class),
+        _render_cards(cards, context.get("request"), context, screen, category, grid_class),
         "</div>",
     ]
     return mark_safe("".join(parts))

@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static %}
+{% load i18n static extension_tags %}
 
 {% block extrahead %}
     {{ block.super }}
@@ -243,15 +243,13 @@
                 </div>
             {% endfor %}
         </div>
+        {# The extension memo cards join the cards already present in this #}
+        {# section (same category id as the dashboard taxonomy). #}
+        {% extension_cards section.id screen="reports" grid_class="ae-cards" %}
     </section>
     {% endfor %}
 </div>
 
-{# The extension boundary: the memo cards contributed by the installed #}
-{# extensions to the reports category (feature cards are rejected #}
-{# there). The section renders only when at least one card exists. #}
-{% load extension_tags %}
-{% extension_card_section "reports" wrapper_class="ae-section" grid_class="ae-cards" %}
 <script>
 (function () {
     document.querySelectorAll('.ae-preview-toggle').forEach(function (btn) {

@@ -543,7 +543,8 @@ def _permanence_stats(selected_permanence, valid):
 
 def _catalogue_section(customer_tariffs_qs, stats):
     return {
-        "title": _("Catalogue / Offer"),
+        "id": "catalog",
+        "title": _("Catalog & offer"),
         "cards": [
             {
                 "key": "customer_tariffs",
@@ -629,7 +630,7 @@ def _orders_section(request, selected_permanence, stats):
                 "import_label": _("Re-import modified file"),
             }
         )
-    return {"title": _("Preparation / Orders"), "cards": cards}
+    return {"id": "preparation", "title": _("Orders & preparation"), "cards": cards}
 
 
 def _invoicing_section(form, filters, valid, member_qs, show_member_accounts, show_producer_closures, stats):
@@ -677,7 +678,7 @@ def _invoicing_section(form, filters, valid, member_qs, show_member_accounts, sh
             "preview_type": "none",
         }
     )
-    return {"title": _("Invoicing / Accounting"), "cards": cards}
+    return {"id": "finance", "title": _("Finance & invoicing"), "cards": cards}
 
 
 def _analysis_section(valid, cp_qs, pp_qs, customer_purchases_count, producer_purchases_count, trace_qs):
@@ -723,7 +724,7 @@ def _analysis_section(valid, cp_qs, pp_qs, customer_purchases_count, producer_pu
                 "trace_count": _count(trace_qs),
             }
         )
-    return {"title": _("Analysis / Control"), "cards": cards}
+    return {"id": "analysis", "title": _("Analysis & audit"), "cards": cards}
 
 
 def _xlsx_response(wb, filename):

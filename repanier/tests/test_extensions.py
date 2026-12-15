@@ -173,7 +173,7 @@ class CardHookTest(TestCase):
     def _extension(self, name, **kwargs):
         return StubAppConfig(name=name, repanier_ready=lambda: None, **kwargs)
 
-    def _card(self, id="card", kind="memo", category="alerts", renderer=None, order=100):
+    def _card(self, id="card", kind="memo", category="alerts", renderer=None, order=100, screen="dashboard"):
         from repanier.extensions import Card
 
         return Card(
@@ -182,6 +182,7 @@ class CardHookTest(TestCase):
             category=category,
             renderer=renderer if renderer is not None else "my_extension/card.html",
             order=order,
+            screen=screen,
         )
 
     def test_cards_are_collected_per_category_in_order(self):
@@ -201,20 +202,20 @@ class CardHookTest(TestCase):
         )
         without_cards = self._extension("third")
         with self._patch_registry(first, second, without_cards):
-            collected = extensions.cards("alerts")
+            collected = extensions.cards("dashboard", "alerts")
             self.assertEqual([card.id for card in collected], ["early", "mid", "late"])
             self.assertEqual(
-                [card.id for card in extensions.cards("group")],
+                [card.id for card in extensions.cards("dashboard", "group")],
                 ["elsewhere"],
             )
-            self.assertEqual(extensions.cards("nowhere"), [])
+            self.assertEqual(extensions.cards("dashboard", "nowhere"), [])
 
     def test_a_none_cards_attribute_is_tolerated(self):
         config = self._extension("my_extension", repanier_cards=None)
         with self._patch_registry(config):
             from repanier import extensions
 
-            self.assertEqual(extensions.cards("alerts"), [])
+            self.assertEqual(extensions.cards("dashboard", "alerts"), [])
 
     def test_invalid_cards_are_logged_and_skipped(self):
         from repanier import extensions
@@ -225,19 +226,45 @@ class CardHookTest(TestCase):
                 "not-a-card",
                 self._card(id="bad-kind", kind="banner"),
                 self._card(id="bad-category", category="sidebar"),
-                self._card(id="feature-in-reports", kind="feature", category="reports"),
+                self._card(id="bad-screen", screen="shop"),
+                self._card(id="feature-on-reports", kind="feature", category="finance", screen="reports"),
                 self._card(id="bad-renderer", renderer=42),
                 self._card(id="good", category="alerts"),
             ],
         )
         with self._patch_registry(extension):
             with self.assertLogs("repanier.extensions", level="ERROR") as captured:
-                collected = extensions.cards("alerts")
+                collected = extensions.cards("dashboard", "alerts")
             self.assertEqual([card.id for card in collected], ["good"])
-            self.assertEqual(len(captured.output), 5)
-            # The reports rule is enforced per category as well.
+            self.assertEqual(len(captured.output), 6)
+            # The reports rule: a feature card targeting screen="reports"
+            # is rejected with an explicit log, memo cards are accepted.
             with self.assertLogs("repanier.extensions", level="ERROR"):
-                self.assertEqual(extensions.cards("reports"), [])
+                self.assertEqual(extensions.cards("reports", "finance"), [])
+
+    def test_a_memo_card_targeting_the_reports_screen_is_accepted(self):
+        from repanier import extensions
+
+        extension = self._extension(
+            "report_extension",
+            repanier_cards=[
+                self._card(id="r", category="finance", screen="reports"),
+                self._card(id="d", category="finance", screen="dashboard"),
+            ],
+        )
+        with self._patch_registry(extension):
+            self.assertEqual(
+                [card.id for card in extensions.cards("reports", "finance")], ["r"]
+            )
+            self.assertEqual(
+                [card.id for card in extensions.cards("dashboard", "finance")], ["d"]
+            )
+
+    def test_an_unknown_screen_is_logged_and_yields_nothing(self):
+        from repanier import extensions
+
+        with self.assertLogs("repanier.extensions", level="ERROR"):
+            self.assertEqual(extensions.cards("shop", "finance"), [])
 
     def test_an_unknown_category_is_logged_and_yields_nothing(self):
         from repanier import extensions
@@ -247,7 +274,7 @@ class CardHookTest(TestCase):
         )
         with self._patch_registry(extension):
             with self.assertLogs("repanier.extensions", level="ERROR"):
-                self.assertEqual(extensions.cards("nowhere"), [])
+                self.assertEqual(extensions.cards("dashboard", "nowhere"), [])
 
     def test_a_duplicate_card_id_is_logged_and_skipped(self):
         from repanier import extensions
@@ -256,7 +283,7 @@ class CardHookTest(TestCase):
         second = self._extension("second", repanier_cards=[self._card(id="dup")])
         with self._patch_registry(first, second):
             with self.assertLogs("repanier.extensions", level="ERROR"):
-                collected = extensions.cards("alerts")
+                collected = extensions.cards("dashboard", "alerts")
         self.assertEqual([card.id for card in collected], ["dup"])
 
     def test_the_bare_tag_renders_only_the_cards_inside_a_section(self):
@@ -306,7 +333,9 @@ class CardHookTest(TestCase):
                 "{% load extension_tags %}{% extension_card_section 'alerts' %}"
             ).render(Context({}))
         self.assertTrue(
-            out.startswith('<div class="dashboard-section" data-card-category="alerts"><h2>')
+            out.startswith(
+                '<div class="dashboard-section" data-card-category="alerts" data-card-screen="dashboard"><h2>'
+            )
         )
         self.assertIn("</h2>", out)
         # The feature card comes first, full width, then the memo grid.
@@ -517,7 +546,7 @@ class ScreenWiringTest(TestCase):
                 Card(
                     id="map",
                     kind="feature",
-                    category="analysis",
+                    category="preparation",
                     renderer=map_card,
                 )
             ],
@@ -530,11 +559,11 @@ class ScreenWiringTest(TestCase):
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
         self.assertIn("<div id='my-extension-map'>MAP</div>", html)
-        self.assertIn('data-card-category="analysis"', html)
+        self.assertIn('data-card-category="preparation"', html)
         # The card lands inside the matching core section of the dashboard
-        # (the analysis/audit section comes after the alerts box).
+        # (the orders/preparation section comes after the alerts box).
         self.assertGreater(
-            html.index('data-card-category="analysis"'),
+            html.index('data-card-category="preparation"'),
             html.index("dashboard-alerts"),
         )
 
@@ -542,7 +571,12 @@ class ScreenWiringTest(TestCase):
         from repanier.extensions import Card
 
         def report_card(request, context):  # pragma: no cover - trivial markup
-            return "<div id='my-report-card'>REPORT</div>"
+            # An interactive memo card: form, selector, export button.
+            return (
+                "<form id='my-report-form'>"
+                "<select name='period'><option>2026</option></select>"
+                "<button name='download'>EXPORT</button></form>"
+            )
 
         def bad_feature(request, context):  # pragma: no cover - must be rejected
             return "<div>SHOULD-NOT-RENDER</div>"
@@ -551,11 +585,18 @@ class ScreenWiringTest(TestCase):
             name="report_extension",
             repanier_ready=lambda: None,
             repanier_cards=[
-                Card(id="r", kind="memo", category="reports", renderer=report_card),
+                Card(
+                    id="r",
+                    kind="memo",
+                    category="catalog",
+                    screen="reports",
+                    renderer=report_card,
+                ),
                 Card(
                     id="bad",
                     kind="feature",
-                    category="reports",
+                    category="catalog",
+                    screen="reports",
                     renderer=bad_feature,
                 ),
             ],
@@ -568,8 +609,15 @@ class ScreenWiringTest(TestCase):
                 response = self.client.get(reverse("repanier:accounting_exports"))
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertIn("<div id='my-report-card'>REPORT</div>", html)
-        self.assertIn('data-card-category="reports"', html)
+        # The interactive memo card joins the existing cards of the matching
+        # export section (catalog), inside the reports screen.
+        self.assertIn("<form id='my-report-form'>", html)
+        self.assertIn('data-card-screen="reports"', html)
+        self.assertIn('data-card-category="catalog"', html)
+        self.assertGreater(
+            html.index('data-card-category="catalog"'),
+            html.index('<section class="ae-section">'),
+        )
         # The feature card is rejected by the reports rule: logged, not rendered.
         self.assertNotIn("SHOULD-NOT-RENDER", html)
 

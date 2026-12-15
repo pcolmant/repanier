@@ -124,7 +124,6 @@
         {% if card.url %}</a>{% else %}</div>{% endif %}
       {% endfor %}
     </div>
-    {% extension_cards "catalog" %}
     {% extension_cards "preparation" %}
   </div>
 
@@ -186,7 +185,6 @@
     {% else %}
       <p class="dashboard-muted">{% translate "No download recorded yet." %}</p>
     {% endif %}
-    {% extension_cards "analysis" %}
   </div>
 </div>
 {% endblock %}
