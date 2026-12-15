@@ -886,7 +886,19 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                     "same_conditioning": same_conditioning,
                 })
         else:
-            pairs = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score)
+            result = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score)
+            if isinstance(result, dict):
+                pairs = result.get("pairs", [])
+                duplicate_scan_truncated = result.get("truncated", False)
+                duplicate_scan_scanned = result.get("scanned", 0)
+            else:
+                pairs = result
+                duplicate_scan_truncated = False
+                duplicate_scan_scanned = len(pairs)
+
+        if product_id:
+            duplicate_scan_truncated = False
+            duplicate_scan_scanned = len(pairs)
 
         producers = Producer.objects.filter(is_active=True).order_by("short_profile_name")
         selected_producer = producers.filter(pk=producer_id).first() if producer_id else None
@@ -899,6 +911,8 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             "selected_producer": selected_producer,
             "focus_product": focus_product,
             "min_score": min_score,
+            "duplicate_scan_truncated": duplicate_scan_truncated,
+            "duplicate_scan_scanned": duplicate_scan_scanned,
         }
         return render(request, "admin/repanier/product/find_duplicates.html", context)
 
@@ -1265,7 +1279,15 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         except ValueError:
             limit = 50
         limit = max(1, min(200, limit))
-        pairs = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score, limit=limit)
+        result = find_duplicate_pairs(producer_id=producer_id or None, min_score=min_score, limit=limit)
+        if isinstance(result, dict):
+            pairs = result.get("pairs", [])
+            duplicate_scan_truncated = result.get("truncated", False)
+            duplicate_scan_scanned = result.get("scanned", 0)
+        else:
+            pairs = result
+            duplicate_scan_truncated = False
+            duplicate_scan_scanned = len(pairs)
         producers = Producer.objects.filter(is_active=True).order_by("short_profile_name")
         selected_producer = producers.filter(pk=producer_id).first() if producer_id else None
         context = {
@@ -1277,6 +1299,8 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             "selected_producer": selected_producer,
             "min_score": min_score,
             "limit": limit,
+            "duplicate_scan_truncated": duplicate_scan_truncated,
+            "duplicate_scan_scanned": duplicate_scan_scanned,
         }
         return render(request, "admin/repanier/product/duplicate_learning.html", context)
 

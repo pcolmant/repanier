@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from functools import lru_cache
 
 from rapidfuzz import fuzz
 
@@ -7,6 +8,10 @@ from repanier.const import OrderUnit
 from repanier.models.product import Product
 
 
+MAX_DUPLICATE_PRODUCTS = 600
+
+
+@lru_cache(maxsize=4096)
 def _normalize_name(value):
     value = (value or "").strip().lower()
     value = unicodedata.normalize("NFKD", value)
@@ -122,18 +127,22 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
     products = list(
         qs.select_related("producer", "department_for_customer")
         .annotate(last_offer_date=Subquery(last_offer_date))
-        .order_by("producer__short_profile_name", "long_name_v2", "id")
+        .order_by("producer__short_profile_name", "long_name_v2", "id")[:MAX_DUPLICATE_PRODUCTS]
     )
+    truncated = len(products) >= MAX_DUPLICATE_PRODUCTS and not producer_id
+
+    # Precompute normalizations once per product (avoid repeated work in O(n^2) loop).
+    normalized = {p.id: _normalize_name(p.long_name_v2) for p in products}
 
     pairs = []
     for i, left in enumerate(products):
-        left_norm = _normalize_name(left.long_name_v2)
+        left_norm = normalized.get(left.id) or ""
         if not left_norm:
             continue
         for right in products[i + 1:]:
             if left.producer_id != right.producer_id:
                 continue
-            right_norm = _normalize_name(right.long_name_v2)
+            right_norm = normalized.get(right.id) or ""
             if not right_norm:
                 continue
             score, exact_name = _name_score(left_norm, right_norm)
@@ -183,7 +192,7 @@ def find_duplicate_pairs(*, producer_id=None, min_score=85, limit=200):
                     }
                 )
     pairs.sort(key=lambda p: (-int(p["exact"]), -int(p["same_department"]), -p["score"], p["left"].producer_id, p["left"].id))
-    return pairs[:limit]
+    return {"pairs": pairs[:limit], "truncated": truncated, "scanned": len(products)}
 
 
 def find_similar_products(

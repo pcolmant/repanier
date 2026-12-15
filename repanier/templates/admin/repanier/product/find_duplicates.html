@@ -11,6 +11,13 @@
 {% endblock %}
 
 {% block content %}
+
+{% if duplicate_scan_truncated %}
+  <p style="background:#fff3cd; border:1px solid #ffeeba; padding:10px; border-radius:4px; max-width:900px;">
+    {% blocktrans with n=duplicate_scan_scanned %}Scan limited to {{ n }} products to keep the report responsive. Select a producer to scan that producer fully.{% endblocktrans %}
+  </p>
+{% endif %}
+
 <div id="content-main">
   {% if focus_product %}
     <p style="margin-bottom: 12px;">
