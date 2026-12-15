@@ -34,18 +34,12 @@ SUBDOMAIN_PATTERN = re.compile(r"^[a-z0-9-]+$")
 
 
 def get_network_signer():
-    """The same shared key as the passport cookie, with its own salt:
-    a network token and a passport token never mix, even when both
-    fall back on the SECRET_KEY of a site without a family key."""
-    return signing.TimestampSigner(
-        key=(
-            getattr(
-                django_settings, "REPANIER_SETTINGS_PASSPORT_SIGNING_KEY", EMPTY_STRING
-            )
-            or django_settings.SECRET_KEY
-        ),
-        salt=PASSPORT_NETWORK_SALT,
-    )
+    """The same shared key as the passport cookie, with its own salt.
+    Without a family key the network passport feature is disabled (fail closed)."""
+    key = getattr(django_settings, "REPANIER_SETTINGS_PASSPORT_SIGNING_KEY", EMPTY_STRING)
+    if not key:
+        return None
+    return signing.TimestampSigner(key=key, salt=PASSPORT_NETWORK_SALT)
 
 
 def fetch_passport_profile(subdomain, email):
@@ -58,10 +52,11 @@ def fetch_passport_profile(subdomain, email):
     classical sign in of the target site."""
     subdomain = (subdomain or EMPTY_STRING).strip().lower()
     email = (email or EMPTY_STRING).strip().lower()
-    if not SUBDOMAIN_PATTERN.match(subdomain) or not email:
+    signer = get_network_signer()
+    if signer is None or not SUBDOMAIN_PATTERN.match(subdomain) or not email:
         return None
     url = PASSPORT_PROFILE_URL.format(subdomain)
-    token = get_network_signer().sign("{}|passport-enrolment".format(email))
+    token = signer.sign("{}|passport-enrolment".format(email))
     try:
         http_request = urllib_request.Request(
             url,
@@ -75,7 +70,7 @@ def fetch_passport_profile(subdomain, email):
             payload = json.loads(http_response.read().decode("utf-8"))
         profile_blob = payload.get("passport_profile", EMPTY_STRING)
         profile = json.loads(
-            get_network_signer().unsign(profile_blob, max_age=PASSPORT_NETWORK_MAX_AGE)
+            signer.unsign(profile_blob, max_age=PASSPORT_NETWORK_MAX_AGE)
         )
         if (profile.get("email") or EMPTY_STRING).strip().lower() != email:
             return None
@@ -118,10 +113,11 @@ def verify_passport_member(subdomain, email):
     from a family site."""
     subdomain = (subdomain or EMPTY_STRING).strip().lower()
     email = (email or EMPTY_STRING).strip().lower()
-    if not SUBDOMAIN_PATTERN.match(subdomain) or not email:
+    signer = get_network_signer()
+    if signer is None or not SUBDOMAIN_PATTERN.match(subdomain) or not email:
         return None
     url = PASSPORT_VERIFY_URL.format(subdomain)
-    token = get_network_signer().sign("{}|passport-audit".format(email))
+    token = signer.sign("{}|passport-audit".format(email))
     try:
         http_request = urllib_request.Request(
             url,
@@ -135,7 +131,7 @@ def verify_passport_member(subdomain, email):
             payload = json.loads(http_response.read().decode("utf-8"))
         member_blob = payload.get("passport_member", EMPTY_STRING)
         answer = json.loads(
-            get_network_signer().unsign(member_blob, max_age=PASSPORT_NETWORK_MAX_AGE)
+            signer.unsign(member_blob, max_age=PASSPORT_NETWORK_MAX_AGE)
         )
         if not isinstance(answer, dict) or not isinstance(
             answer.get("member"), bool

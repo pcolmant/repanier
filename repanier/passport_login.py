@@ -29,19 +29,12 @@ PASSPORT_LOGIN_SCHEMES = ["https", "http"]
 
 
 def get_login_signer():
-    """The same shared key as the passport cookie, with its own salt:
-    a login token never mixes with a passport cookie or a network
-    token, even when a site without a family key falls back on its
-    own SECRET_KEY."""
-    return signing.TimestampSigner(
-        key=(
-            getattr(
-                django_settings, "REPANIER_SETTINGS_PASSPORT_SIGNING_KEY", EMPTY_STRING
-            )
-            or django_settings.SECRET_KEY
-        ),
-        salt=PASSPORT_LOGIN_SALT,
-    )
+    """The same shared key as the passport cookie, with its own salt.
+    Without a family key the passport login-door feature is disabled (fail closed)."""
+    key = getattr(django_settings, "REPANIER_SETTINGS_PASSPORT_SIGNING_KEY", EMPTY_STRING)
+    if not key:
+        return None
+    return signing.TimestampSigner(key=key, salt=PASSPORT_LOGIN_SALT)
 
 
 def build_passport_login_token(email, origin):
@@ -49,9 +42,10 @@ def build_passport_login_token(email, origin):
     its own subdomain, valid for one minute through the browser."""
     email = (email or EMPTY_STRING).strip().lower()
     origin = (origin or EMPTY_STRING).strip().lower()
-    if not email or "|" in email or not origin:
+    signer = get_login_signer()
+    if signer is None or not email or "|" in email or not origin:
         return None
-    return get_login_signer().sign("{}|{}".format(email, origin))
+    return signer.sign("{}|{}".format(email, origin))
 
 
 def read_passport_login_token(token):
@@ -59,12 +53,11 @@ def read_passport_login_token(token):
     origin) when a family site really stamped it, None otherwise -
     a foreign signature, a forgery, or a member who took his time."""
     token = (token or EMPTY_STRING).strip()
-    if not token:
+    signer = get_login_signer()
+    if not token or signer is None:
         return None
     try:
-        value = get_login_signer().unsign(
-            token, max_age=PASSPORT_LOGIN_MAX_AGE
-        )
+        value = signer.unsign(token, max_age=PASSPORT_LOGIN_MAX_AGE)
     except signing.BadSignature:
         return None
     email, _separator, origin = value.partition("|")

@@ -594,14 +594,16 @@ def repanier_passport_middleware(get_response):
                 # and his home never drifts with his hops.
                 # Superusers log in by hand: no passport for them.
                 passport_email = (request.user.email or EMPTY_STRING).strip().lower()
+                signer = get_passport_signer()
                 if (
-                    not request.user.is_superuser
+                    signer is not None
+                    and not request.user.is_superuser
                     and passport_email
                     and "|" not in passport_email
                 ):
                     response.set_cookie(
                         PASSPORT_COOKIE,
-                        get_passport_signer().sign(
+                        signer.sign(
                             "{}|{}".format(
                                 passport_email,
                                 _passport_home(request, request.user),
