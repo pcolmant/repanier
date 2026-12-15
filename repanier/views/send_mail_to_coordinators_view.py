@@ -156,31 +156,47 @@ def send_mail_to_coordinators_view(request):
                 if customer.user_id and customer.user.email:
                     to_email = list(set(to_email + [customer.user.email]))
 
-            email = RepanierEmail(
-                strip_tags(form.cleaned_data.get("subject")),
-                email_nature=EmailNature.ADMIN,
-                html_body=strip_tags(form.cleaned_data.get("message")),
-                to=to_email,
-            )
-            t = threading.Thread(target=email.send_email)
-            t.start()
-            email = form.fields["your_email"]
-            email.initial = request.user.email
-            email.widget.attrs["readonly"] = True
-            return render(
-                request,
-                template_name,
-                {
-                    "form": form,
-                    "send": True,
-                    "near_permanences": near_permanences,
-                    "near_permanences_json": json.dumps(near_permanences),
-                    "suggested_staff_ids": suggested_staff_ids,
-                    "staff_roles": staff_roles,
-                    "extra_customer_ids": [str(cid) for cid, _ in extra_customer_choices],
-                    "extra_customer_ids_json": json.dumps([str(cid) for cid, _ in extra_customer_choices]),
-                },
-            )
+            # Abuse guard: max 5 recipients total per authenticated sender per day.
+            from django.core.cache import cache
+            from django.utils import timezone as dj_timezone
+            today = dj_timezone.localdate().isoformat()
+            cache_key = f"coord_mail_recipients:{request.user.id}:{today}"
+            sent_today = int(cache.get(cache_key) or 0)
+            recipients_count = len(to_email)
+            if sent_today + recipients_count > 5:
+                remaining = max(0, 5 - sent_today)
+                form.add_error(
+                    None,
+                    _("Daily limit reached: you can send to at most 5 recipients per day (remaining today: %(remaining)s).")
+                    % {"remaining": remaining},
+                )
+            else:
+                email = RepanierEmail(
+                    strip_tags(form.cleaned_data.get("subject")),
+                    email_nature=EmailNature.ADMIN,
+                    html_body=strip_tags(form.cleaned_data.get("message")),
+                    to=to_email,
+                )
+                t = threading.Thread(target=email.send_email)
+                t.start()
+                cache.set(cache_key, sent_today + recipients_count, 60 * 60 * 24)
+                email = form.fields["your_email"]
+                email.initial = request.user.email
+                email.widget.attrs["readonly"] = True
+                return render(
+                    request,
+                    template_name,
+                    {
+                        "form": form,
+                        "send": True,
+                        "near_permanences": near_permanences,
+                        "near_permanences_json": json.dumps(near_permanences),
+                        "suggested_staff_ids": suggested_staff_ids,
+                        "staff_roles": staff_roles,
+                        "extra_customer_ids": [str(cid) for cid, _ in extra_customer_choices],
+                        "extra_customer_ids_json": json.dumps([str(cid) for cid, _ in extra_customer_choices]),
+                    },
+                )
     else:
         form = CoordinatorsContactForm(staff_roles=staff_roles, extra_customer_choices=extra_customer_choices)
 
