@@ -285,10 +285,11 @@ class CustomerInvoice(Invoice):
           ``customer_charged=False``: returns this customer's own
           ``total_price_with_tax`` amount (``RepanierMoney``).
         - charged to another invoice/group, invoiced, and
-          ``customer_charged=True``: returns the ``CustomerInvoice`` object of
-          the payer (group). This is deliberate so callers can know the group
-          pays and the individual member is not the payer; callers must handle
-          this case explicitly (do not assume a money amount).
+          ``customer_charged=True``: returns the payer ``Customer`` object
+          (``customer_charged`` FK, i.e. the group). This is deliberate so
+          callers can know the group pays and the individual member is not the
+          payer; callers must handle this case explicitly (do not assume a
+          money amount).
         """
         if self.customer_id == self.customer_charged_id:
             return (

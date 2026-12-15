@@ -212,7 +212,7 @@ class GroupChargedContractTest(TestCase):
         result = invoice.get_total_price_with_tax(customer_charged=True)
         self.assertEqual(result.amount, D("12.34"))
 
-    def test_group_charged_invoiced_returns_payer_invoice_object(self):
+    def test_group_charged_invoiced_returns_payer_customer_object(self):
         permanence = Permanence.objects.create(
             permanence_date=datetime.date.today(), status=SaleStatus.INVOICED
         )
@@ -244,7 +244,7 @@ class GroupChargedContractTest(TestCase):
         )
         result = member_invoice.get_total_price_with_tax(customer_charged=True)
         self.assertIs(result, member_invoice.customer_charged)
-        self.assertEqual(result.id, group_invoice.id)
+        self.assertEqual(result.id, group.id)
 
     def test_group_charged_before_invoicing_returns_own_amount(self):
         permanence = Permanence.objects.create(

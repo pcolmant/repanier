@@ -125,6 +125,7 @@ def open_order(permanence_id, send_mail=True, mail_slot=None):
 def back_to_scheduled(permanence):
     from repanier.models.invoice import CustomerInvoice
 
+    permanence.refresh_from_db(fields=["status"])
     if permanence.status != SaleStatus.OPENED:
         logger.info(
             "back_to_scheduled: permanence %s not OPENED (status=%s), skipping",

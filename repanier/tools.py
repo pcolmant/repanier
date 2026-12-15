@@ -427,6 +427,7 @@ def create_or_update_one_purchase(
                 # Use a live aggregate as stock source of truth (the denormalized
                 # offer_item.quantity_invoiced can be stale during ordering).
                 from django.db.models import DecimalField as _DecimalField, Sum as _Sum
+                from repanier.models.purchase import PurchaseWoReceiver
 
                 live_total_ordered = (
                     PurchaseWoReceiver.objects.filter(
