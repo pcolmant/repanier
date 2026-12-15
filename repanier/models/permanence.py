@@ -758,6 +758,11 @@ class Permanence(models.Model):
                             customer_id=customer.id,
                             status=self.status,
                         )
+                        # Idempotence guard (no-schema crash recovery): if this
+                        # permanence already snapshotted/extended membership for this
+                        # customer, do not extend it again.
+                        if customer_invoice.membership_fee_valid_until_save is not None:
+                            continue
                         membership_fee_offer_item = (
                             membership_fee_product.get_or_create_offer_item(self)
                         )

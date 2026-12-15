@@ -310,10 +310,37 @@ def close_order(permanence_id, everything=True, deliveries_id=(), send_mail=True
             )
             return
         # WAIT_FOR_CLOSED can be either a normal admin-pre-set state (proceed)
-        # or a crash/stuck state (ambiguous). Preserve previous behavior: proceed,
-        # but warn so operators can reconcile if needed.
+        # or a crash/stuck state (ambiguous). No DB marker field: infer from
+        # purchase state. set_status() aligned purchases to WAIT_FOR_CLOSED;
+        # model.close_order() creates deposit/membership purchases with status
+        # OPENED, so OPENED purchases under a WAIT_FOR_CLOSED permanence indicate
+        # close_order() already produced closing side effects.
+        from repanier.models.purchase import PurchaseWoReceiver
+
+        has_open_status_purchases = PurchaseWoReceiver.objects.filter(
+            permanence_id=permanence_id, status=SaleStatus.OPENED
+        ).exists()
+        if has_open_status_purchases:
+            logger.warning(
+                "close_order: permanence %s is WAIT_FOR_CLOSED with OPENED purchases (close_order likely completed); resuming status/send only",
+                permanence_id,
+            )
+            permanence.set_status(
+                old_status=SaleStatus.WAIT_FOR_CLOSED,
+                new_status=SaleStatus.CLOSED,
+                everything=everything,
+                deliveries_id=deliveries_id,
+            )
+            permanence.set_status(
+                old_status=SaleStatus.CLOSED,
+                new_status=SaleStatus.WAIT_FOR_SEND,
+                everything=everything,
+                deliveries_id=deliveries_id,
+            )
+            send_order(permanence, everything, deliveries_id, send_mail)
+            return
         logger.warning(
-            "close_order: permanence %s is in WAIT_FOR_CLOSED; proceeding (may be admin pre-set or crash recovery)",
+            "close_order: permanence %s is WAIT_FOR_CLOSED without OPENED purchase marker; rerunning close_order() (idempotent guards)",
             permanence_id,
         )
     permanence.close_order(
