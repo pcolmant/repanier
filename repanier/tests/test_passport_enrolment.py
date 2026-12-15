@@ -445,6 +445,7 @@ class PassportProfileEndpointTest(TestCase):
         )
 
 
+@override_settings(REPANIER_SETTINGS_PASSPORT_SIGNING_KEY="shared-family-key")
 class PassportFetchTest(TestCase):
     """The network client answers a clean None to every branch of
     the crossed network - the enrolment then falls back on the

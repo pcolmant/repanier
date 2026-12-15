@@ -2,7 +2,7 @@ import datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from repanier.const import OrderUnit, SaleStatus, Vat
@@ -17,6 +17,7 @@ from repanier.models.purchase import Purchase
 D = Decimal
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class ClosingAdjustOfferIntegrationTest(TestCase):
     def setUp(self):
         from django.core.cache import cache
