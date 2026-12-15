@@ -1077,153 +1077,40 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             if canonical is None or duplicate is None:
                 self.message_user(request, _("Please choose the canonical product to keep."), level=contrib_messages.ERROR)
             else:
-                # Double click guard: the merge is slow enough for a second
-                # click to race the first POST. The two product rows are
-                # locked for the whole merge and an already merged pair is
-                # politely refused instead of merged twice.
-                with transaction.atomic():
-                    list(
-                        Product.objects.filter(pk__in=[left.pk, right.pk]).select_for_update()
+                from repanier.services.product_merge import execute_product_merge
+                result = execute_product_merge(
+                    producer=left.producer,
+                    left=left,
+                    right=right,
+                    canonical=canonical,
+                    duplicate=duplicate,
+                    user=request.user,
+                    delete_conflicting_duplicate_rows=True,
+                )
+                if result.get("already_merged"):
+                    self.message_user(request, _("These products have already been merged."))
+                    return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
+                if result.get("inactive_duplicate"):
+                    self.message_user(request, _("The duplicate product is no longer active: nothing to merge."), level=contrib_messages.WARNING)
+                    return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
+                if result.get("conflicts"):
+                    self.message_user(
+                        request,
+                        format_html(_("The merge cannot be completed because both products were purchased in the same permanence: {}."), ", ".join(result["conflicts"])),
+                        level=contrib_messages.ERROR,
                     )
-                    if ProductDuplicateDecision.objects.filter(
-                        decision=ProductDuplicateDecision.DECISION_MERGED,
-                        canonical_product_id=canonical.pk,
-                        duplicate_product_id=duplicate.pk,
-                    ).exists():
-                        self.message_user(request, _("These products have already been merged."))
-                        return HttpResponseRedirect(
-                            reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}"
-                        )
-                    duplicate.refresh_from_db(fields=["is_active"])
-                    if not duplicate.is_active:
-                        self.message_user(
-                            request,
-                            _("The duplicate product is no longer active: nothing to merge."),
-                            level=contrib_messages.WARNING,
-                        )
-                        return HttpResponseRedirect(
-                            reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}"
-                        )
-                    # Safety checks
-                    duplicate_offer_items = OfferItemReadOnly.objects.filter(product_id=duplicate.pk)
-                    duplicate_offer_item_count = duplicate_offer_items.count()
-                    conflict_qs = (
-                        OfferItemReadOnly.objects.filter(product_id=duplicate.pk)
-                        .filter(permanence_id__in=OfferItemReadOnly.objects.filter(product_id=canonical.pk).values("permanence_id"))
-                        .select_related("permanence")
-                        .order_by("-permanence__permanence_date", "-id")
-                    )
-                    conflict = conflict_qs.first()
-                    if conflict:
-                        from repanier.models.purchase import Purchase
-                        closed_statuses = {SaleStatus.INVOICED, SaleStatus.ARCHIVED, SaleStatus.CANCELLED}
-                        conflict_perm_ids = list(conflict_qs.values_list("permanence_id", flat=True).distinct())
-                        duplicate_rows = list(
-                            OfferItem.objects.filter(product_id=duplicate.pk, permanence_id__in=conflict_perm_ids)
-                            .select_related("permanence")
-                        )
-                        undeletable = []
-                        deletable = []
-                        for row in duplicate_rows:
-                            if Purchase.objects.filter(offer_item_id=row.pk).exists() or row.permanence.status not in closed_statuses:
-                                undeletable.append(row)
-                            else:
-                                deletable.append(row)
-                        if undeletable:
-                            labels = []
-                            seen = set()
-                            for row in undeletable:
-                                if row.permanence_id in seen:
-                                    continue
-                                seen.add(row.permanence_id)
-                                labels.append(getattr(row.permanence, "get_permanence_display", lambda: str(row.permanence))())
-                            self.message_user(
-                                request,
-                                format_html(_("The merge cannot be completed because both products were purchased in the same permanence: {}."), ", ".join(labels)),
-                                level=contrib_messages.ERROR,
-                            )
-                        else:
-                            # delete duplicate-side conflicting rows then merge
-                            for row in deletable:
-                                row.delete()
-                            try:
-                                with transaction.atomic():
-                                    OfferItemReadOnly.objects.filter(product_id=duplicate.pk).update(product_id=canonical.pk)
-                                    for alias in ProductAlias.objects.filter(canonical_product_id=duplicate.pk):
-                                        if ProductAlias.objects.filter(canonical_product_id=canonical.pk, alias_label=alias.alias_label).exclude(pk=alias.pk).exists():
-                                            alias.delete()
-                                        else:
-                                            alias.canonical_product_id = canonical.pk
-                                            alias.save(update_fields=["canonical_product"])
-                                    dup_name = (duplicate.long_name_v2 or "").strip()
-                                    if dup_name:
-                                        ProductAlias.objects.get_or_create(
-                                            canonical_product_id=canonical.pk,
-                                            alias_label=dup_name,
-                                            defaults={"confidence": 100, "manually_validated": True},
-                                        )
-                                    duplicate.is_active = False
-                                    duplicate.is_into_offer = False
-                                    duplicate.save(update_fields=["is_active", "is_into_offer"])
-                                    self._record_duplicate_decision(
-                                        producer=left.producer, left=left, right=right,
-                                        decision=ProductDuplicateDecision.DECISION_MERGED,
-                                        source=ProductDuplicateDecision.SOURCE_MERGE,
-                                        canonical=canonical, duplicate=duplicate,
-                                        user=request.user,
-                                    )
-                                self.message_user(
-                                    request,
-                                    format_html(
-                                        _("Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed."),
-                                        canonical.get_long_name() or canonical.reference or canonical.pk,
-                                        duplicate.get_long_name() or duplicate.reference or duplicate.pk,
-                                    ),
-                                )
-                                return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
-                            except ProtectedError:
-                                self.message_user(request, _("Cannot merge: the duplicate product is still referenced by protected records."), level=contrib_messages.ERROR)
+                elif result.get("protected"):
+                    self.message_user(request, _("Cannot merge: the duplicate product is still referenced by protected records."), level=contrib_messages.ERROR)
+                elif result.get("ok"):
+                    if result.get("deleted_conflicts"):
+                        msg = _("Products merged. Kept: {}. Deactivated duplicate: {}. Conflicting duplicate offer lines were deleted and remaining history was repointed.")
                     else:
-                        try:
-                            with transaction.atomic():
-                                # Repoint offer items to canonical (OfferItem is a snapshot; history stays intact).
-                                OfferItemReadOnly.objects.filter(product_id=duplicate.pk).update(product_id=canonical.pk)
-                                # Reassign aliases from duplicate to canonical when safe.
-                                for alias in ProductAlias.objects.filter(canonical_product_id=duplicate.pk):
-                                    if ProductAlias.objects.filter(canonical_product_id=canonical.pk, alias_label=alias.alias_label).exclude(pk=alias.pk).exists():
-                                        alias.delete()
-                                    else:
-                                        alias.canonical_product_id = canonical.pk
-                                        alias.save(update_fields=["canonical_product"])
-                                # Keep a trace of merged name.
-                                dup_name = (duplicate.long_name_v2 or "").strip()
-                                if dup_name:
-                                    ProductAlias.objects.get_or_create(
-                                        canonical_product_id=canonical.pk,
-                                        alias_label=dup_name,
-                                        defaults={"confidence": 100, "manually_validated": True},
-                                    )
-                                duplicate.is_active = False
-                                duplicate.is_into_offer = False
-                                duplicate.save(update_fields=["is_active", "is_into_offer"])
-                                self._record_duplicate_decision(
-                                    producer=left.producer, left=left, right=right,
-                                    decision=ProductDuplicateDecision.DECISION_MERGED,
-                                    source=ProductDuplicateDecision.SOURCE_MERGE,
-                                    canonical=canonical, duplicate=duplicate,
-                                    user=request.user,
-                                )
-                            self.message_user(
-                                request,
-                                format_html(
-                                    _("Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product."),
-                                    canonical.get_long_name() or canonical.reference or canonical.pk,
-                                    duplicate.get_long_name() or duplicate.reference or duplicate.pk,
-                                ),
-                            )
-                            return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
-                        except ProtectedError:
-                            self.message_user(request, _("Cannot merge: the duplicate product is still referenced by protected records."), level=contrib_messages.ERROR)
+                        msg = _("Products merged. Kept: {}. Deactivated duplicate: {}. Offer history lines were repointed to the kept product.")
+                    self.message_user(
+                        request,
+                        format_html(msg, canonical.get_long_name() or canonical.reference or canonical.pk, duplicate.get_long_name() or duplicate.reference or duplicate.pk),
+                    )
+                    return HttpResponseRedirect(reverse("admin:product-find-duplicates") + f"?producer={left.producer_id}")
 
 
         context = {
