@@ -102,6 +102,9 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
         return purchase
 
     def _post(self, data):
+        from unittest.mock import patch
+        from django.http import HttpResponse
+
         request = self.factory.post("/", data=data)
         request.user = self.superuser
         middleware = SessionMiddleware(lambda r: None)
@@ -110,13 +113,14 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
         setattr(request, "_messages", FallbackStorage(request))
         view = self.model_admin.closing_adjust_offer
         original = getattr(view, "__wrapped__", view)
-        return original(
-            self.model_admin,
-            request,
-            permanence_id=self.permanence.id,
-            permanence=self.permanence,
-            offer_item_id=self.offer_item.id,
-        )
+        with patch.object(self.model_admin, "_closing_products_response", return_value=HttpResponse("ok")):
+            return original(
+                self.model_admin,
+                request,
+                permanence_id=self.permanence.id,
+                permanence=self.permanence,
+                offer_item_id=self.offer_item.id,
+            )
 
     def test_nominal_qty_edit_updates_purchase(self):
         purchase = self._make_customer_and_purchase("1", D("1.0000"), D("2.00"))
@@ -153,4 +157,5 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
         p2.refresh_from_db()
         self.assertEqual(p1.quantity_invoiced + p2.quantity_invoiced, D("3.0000"))
         self.assertEqual(p1.purchase_price.amount + p2.purchase_price.amount, D("6.00"))
+
 
