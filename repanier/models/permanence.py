@@ -1260,7 +1260,25 @@ class Permanence(models.Model):
     #     return customer_invoice_buyinggroup
 
     @transaction.atomic
-    def cancel_invoice(self, last_bank_account_total):
+    def cancel_invoice(self, last_bank_account_total=None):
+        # Do not trust caller-provided total: resolve/lock the real latest total.
+        locked_permanence = (
+            Permanence.objects.select_for_update().filter(id=self.id).first()
+        )
+        if locked_permanence is None:
+            raise ValueError("Missing permanence")
+        if locked_permanence.status != SaleStatus.INVOICED:
+            raise ValueError("Per permanence can only be invoiced once")
+        latest_total = (
+            BankAccount.objects.select_for_update()
+            .filter(operation_status=BankMovement.LATEST_TOTAL)
+            .order_by("-id")
+            .first()
+        )
+        if latest_total is None or latest_total.permanence_id != self.id:
+            raise ValueError("Latest bank total does not match this permanence")
+        # Keep backward compat for callers passing the object.
+        last_bank_account_total = latest_total
         self.set_status(
             old_status=SaleStatus.INVOICED,
             new_status=SaleStatus.WAIT_FOR_CANCEL_INVOICE,
@@ -1321,13 +1339,17 @@ class Permanence(models.Model):
         # IMPORTANT : Do not update stock when canceling
         last_bank_account_total.delete()
         bank_account = (
-            BankAccount.objects.filter(customer=None, producer=None)
-            .order_by("-id")
+            BankAccount.objects.select_for_update()
+            .filter(customer=None, producer=None)
+            .order_by("-operation_date", "-id")
             .first()
         )
         if bank_account is not None:
+            BankAccount.objects.filter(operation_status=BankMovement.LATEST_TOTAL).exclude(
+                id=bank_account.id
+            ).update(operation_status=BankMovement.NOT_LATEST_TOTAL)
             bank_account.operation_status = BankMovement.LATEST_TOTAL
-            bank_account.save()
+            bank_account.save(update_fields=["operation_status"])
         # Delete also all payments recorded to producers, bank profit, bank tax
         # Delete also all compensation recorded to producers
         BankAccount.invoice_cancel_movements(self.id).delete()

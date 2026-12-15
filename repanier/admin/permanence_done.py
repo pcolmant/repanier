@@ -1863,9 +1863,15 @@ class PermanenceDoneAdmin(PerPageAdminMixin, SaleAdmin):
                     if last_permanence_invoiced_id is not None:
                         if last_permanence_invoiced_id == permanence.id:
                             # This is well the latest closed permanence. The invoices can be cancelled without damages.
-                            permanence.cancel_invoice(last_bank_account_total)
-                            user_message = _("The selected accounting entry has been cancelled")
-                            user_message_level = messages.INFO
+                            try:
+                                permanence.cancel_invoice()
+                                user_message = _("The selected accounting entry has been cancelled")
+                                user_message_level = messages.INFO
+                            except ValueError:
+                                user_message = _(
+                                    "The selected accounting entry can no longer be cancelled (latest total mismatch or concurrent change)."
+                                )
+                                user_message_level = messages.ERROR
                         else:
                             user_message = _(
                                 "You must first cancel the invoices of {} whose date is {}."
