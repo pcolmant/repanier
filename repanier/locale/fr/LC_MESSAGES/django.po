@@ -8066,3 +8066,26 @@ msgstr "Analyse limitée à %(n)s produits pour garder l'affichage réactif. Sé
 
 msgid "Invalid or unreadable Excel file."
 msgstr "Fichier Excel invalide ou illisible."
+
+
+
+
+
+
+msgid "Reports"
+msgstr "Rapports"
+
+msgid "Catalog & offer"
+msgstr "Catalogue & offre"
+
+msgid "Orders & preparation"
+msgstr "Commandes & préparation"
+
+msgid "Finance & invoicing"
+msgstr "Finances & facturation"
+
+msgid "Analysis & audit"
+msgstr "Analyse & audit"
+
+msgid "Group members"
+msgstr "Membres du groupe"

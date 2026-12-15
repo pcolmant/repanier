@@ -160,10 +160,10 @@ class PilotServiceExtractionTest(TestCase):
         )
 
 
-class PanelHookTest(TestCase):
-    """The UI slot hook: extensions contribute panels (a map, a custom
-    widget...) to the core screens without touching their views or
-    templates."""
+class CardHookTest(TestCase):
+    """The card registry hook: extensions contribute cards (a map, a
+    custom widget...) to the closed category taxonomy of the core,
+    without imposing their placement."""
 
     def _patch_registry(self, *configs):
         return mock.patch(
@@ -173,62 +173,158 @@ class PanelHookTest(TestCase):
     def _extension(self, name, **kwargs):
         return StubAppConfig(name=name, repanier_ready=lambda: None, **kwargs)
 
-    def test_panels_are_collected_per_slot_in_installed_order(self):
+    def _card(self, id="card", kind="memo", category="alerts", renderer=None, order=100):
+        from repanier.extensions import Card
+
+        return Card(
+            id=id,
+            kind=kind,
+            category=category,
+            renderer=renderer if renderer is not None else "my_extension/card.html",
+            order=order,
+        )
+
+    def test_cards_are_collected_per_category_in_order(self):
+        from repanier import extensions
+
         first = self._extension(
-            "first", repanier_panels={"dashboard": ["first/map.html"]}
+            "first",
+            repanier_cards=[
+                self._card(id="late", category="alerts", order=200),
+                self._card(id="early", category="alerts", order=10),
+                self._card(id="elsewhere", category="group"),
+            ],
         )
         second = self._extension(
             "second",
-            repanier_panels={
-                "dashboard": ["second/map.html"],
-                "accounting_exports": ["second/panel.html"],
-            },
+            repanier_cards=[self._card(id="mid", category="alerts", order=100)],
         )
-        without_panels = self._extension("third")
-        with self._patch_registry(first, second, without_panels):
-            from repanier import extensions
-
+        without_cards = self._extension("third")
+        with self._patch_registry(first, second, without_cards):
+            collected = extensions.cards("alerts")
+            self.assertEqual([card.id for card in collected], ["early", "mid", "late"])
             self.assertEqual(
-                extensions.panels("dashboard"),
-                ["first/map.html", "second/map.html"],
+                [card.id for card in extensions.cards("group")],
+                ["elsewhere"],
             )
-            self.assertEqual(
-                extensions.panels("accounting_exports"), ["second/panel.html"]
-            )
-            self.assertEqual(extensions.panels("nowhere"), [])
+            self.assertEqual(extensions.cards("nowhere"), [])
 
-    def test_a_none_panels_attribute_is_tolerated(self):
-        config = self._extension("my_extension", repanier_panels=None)
+    def test_a_none_cards_attribute_is_tolerated(self):
+        config = self._extension("my_extension", repanier_cards=None)
         with self._patch_registry(config):
             from repanier import extensions
 
-            self.assertEqual(extensions.panels("dashboard"), [])
+            self.assertEqual(extensions.cards("alerts"), [])
 
-    def test_the_tag_renders_callable_and_template_panels(self):
-        from django.template import Context, Template
-
-        def map_panel(request, context):
-            return "<div id='my-map'>MAP</div>"
+    def test_invalid_cards_are_logged_and_skipped(self):
+        from repanier import extensions
 
         extension = self._extension(
-            "map_extension",
-            repanier_panels={"dashboard": ["my_extension/map.html", map_panel]},
+            "messy",
+            repanier_cards=[
+                "not-a-card",
+                self._card(id="bad-kind", kind="banner"),
+                self._card(id="bad-category", category="sidebar"),
+                self._card(id="feature-in-reports", kind="feature", category="reports"),
+                self._card(id="bad-renderer", renderer=42),
+                self._card(id="good", category="alerts"),
+            ],
         )
         with self._patch_registry(extension):
-            with mock.patch(
-                "repanier.templatetags.extension_tags.render_to_string",
-                return_value="<div>TEMPLATE PANEL</div>",
-            ) as render:
-                out = Template(
-                    "{% load extension_tags %}{% extension_panels 'dashboard' %}"
-                ).render(Context({}))
-        self.assertIn("TEMPLATE PANEL", out)
-        self.assertIn("<div id='my-map'>MAP</div>", out)
-        # The template panel is rendered with the flattened context.
-        render.assert_called_once()
-        self.assertEqual(render.call_args[0][0], "my_extension/map.html")
+            with self.assertLogs("repanier.extensions", level="ERROR") as captured:
+                collected = extensions.cards("alerts")
+            self.assertEqual([card.id for card in collected], ["good"])
+            self.assertEqual(len(captured.output), 5)
+            # The reports rule is enforced per category as well.
+            with self.assertLogs("repanier.extensions", level="ERROR"):
+                self.assertEqual(extensions.cards("reports"), [])
 
-    def test_a_broken_panel_is_logged_and_skipped(self):
+    def test_an_unknown_category_is_logged_and_yields_nothing(self):
+        from repanier import extensions
+
+        extension = self._extension(
+            "my_extension", repanier_cards=[self._card(category="nowhere")]
+        )
+        with self._patch_registry(extension):
+            with self.assertLogs("repanier.extensions", level="ERROR"):
+                self.assertEqual(extensions.cards("nowhere"), [])
+
+    def test_a_duplicate_card_id_is_logged_and_skipped(self):
+        from repanier import extensions
+
+        first = self._extension("first", repanier_cards=[self._card(id="dup")])
+        second = self._extension("second", repanier_cards=[self._card(id="dup")])
+        with self._patch_registry(first, second):
+            with self.assertLogs("repanier.extensions", level="ERROR"):
+                collected = extensions.cards("alerts")
+        self.assertEqual([card.id for card in collected], ["dup"])
+
+    def test_the_bare_tag_renders_only_the_cards_inside_a_section(self):
+        from django.template import Context, Template
+
+        def memo_card(request, context):
+            return "<div class='ext-memo'>MEMO</div>"
+
+        extension = self._extension(
+            "card_extension",
+            repanier_cards=[self._card(id="m", kind="memo", renderer=memo_card)],
+        )
+        with self._patch_registry(extension):
+            out = Template(
+                "{% load extension_tags %}<section>{% extension_cards 'alerts' %}</section>"
+            ).render(Context({}))
+        # No section heading of its own: the cards sit inside the caller's
+        # section, wrapped only by the marker div.
+        self.assertNotIn("<h2>", out)
+        self.assertIn('data-card-category="alerts"', out)
+        self.assertIn("MEMO", out)
+        # An empty category renders nothing at all (no empty container).
+        with self._patch_registry(self._extension("quiet", repanier_cards=[])):
+            out = Template(
+                "{% load extension_tags %}[{% extension_cards 'alerts' %}]"
+            ).render(Context({}))
+        self.assertEqual(out, "[]")
+
+    def test_the_tag_renders_features_full_width_then_the_memo_grid(self):
+        from django.template import Context, Template
+
+        def feature_card(request, context):
+            return "<div class='ext-feature'>FEATURE</div>"
+
+        def memo_card(request, context):
+            return "<div class='ext-memo'>MEMO</div>"
+
+        extension = self._extension(
+            "card_extension",
+            repanier_cards=[
+                self._card(id="m", kind="memo", renderer=memo_card),
+                self._card(id="f", kind="feature", renderer=feature_card),
+            ],
+        )
+        with self._patch_registry(extension):
+            out = Template(
+                "{% load extension_tags %}{% extension_card_section 'alerts' %}"
+            ).render(Context({}))
+        self.assertTrue(
+            out.startswith('<div class="dashboard-section" data-card-category="alerts"><h2>')
+        )
+        self.assertIn("</h2>", out)
+        # The feature card comes first, full width, then the memo grid.
+        self.assertLess(out.index("FEATURE"), out.index("dashboard-grid"))
+        self.assertLess(out.index("dashboard-grid"), out.index("MEMO"))
+
+    def test_the_tag_renders_nothing_when_the_category_is_empty(self):
+        from django.template import Context, Template
+
+        extension = self._extension("quiet", repanier_cards=[])
+        with self._patch_registry(extension):
+            out = Template(
+                "{% load extension_tags %}[{% extension_card_section 'alerts' %}]"
+            ).render(Context({}))
+        # No empty container: only the literal brackets remain.
+        self.assertEqual(out, "[]")
+
+    def test_a_broken_card_is_logged_and_skipped(self):
         from django.template import Context, Template
 
         def broken(request, context):
@@ -238,14 +334,38 @@ class PanelHookTest(TestCase):
             return "<div>WORKING</div>"
 
         extension = self._extension(
-            "broken_extension", repanier_panels={"dashboard": [broken, working]}
+            "broken_extension",
+            repanier_cards=[
+                self._card(id="ko", renderer=broken),
+                self._card(id="ok", renderer=working),
+            ],
         )
         with self._patch_registry(extension):
             with self.assertLogs("repanier.templatetags.extension_tags", level="ERROR"):
                 out = Template(
-                    "{% load extension_tags %}{% extension_panels 'dashboard' %}"
+                    "{% load extension_tags %}{% extension_card_section 'alerts' %}"
                 ).render(Context({}))
         self.assertIn("WORKING", out)
+        self.assertNotIn("boom", out)
+
+    def test_a_template_renderer_is_rendered_with_the_context(self):
+        from django.template import Context, Template
+
+        extension = self._extension(
+            "tpl_extension",
+            repanier_cards=[self._card(id="t", renderer="my_extension/card.html")],
+        )
+        with self._patch_registry(extension):
+            with mock.patch(
+                "repanier.templatetags.extension_tags.render_to_string",
+                return_value="<div>TEMPLATE CARD</div>",
+            ) as render:
+                out = Template(
+                    "{% load extension_tags %}{% extension_card_section 'alerts' %}"
+                ).render(Context({}))
+        self.assertIn("TEMPLATE CARD", out)
+        render.assert_called_once()
+        self.assertEqual(render.call_args[0][0], "my_extension/card.html")
 
 
 class IniActivationTest(TestCase):
@@ -289,6 +409,69 @@ class IniActivationTest(TestCase):
             self.assertLess(installed.index(app), installed.index("django.forms"))
 
 
+class TaskItemSlotTest(TestCase):
+    """The per-card slot: the task cards of the task screen render the
+    panels of the task_item slot, with the role of the card in the
+    context - the hook a tour-map extension uses to draw its button."""
+
+    @classmethod
+    def setUpTestData(cls):
+        import datetime
+
+        from repanier.const import SaleStatus
+        from repanier.models.lut import LUT_PermanenceRole
+        from repanier.models.permanence import Permanence
+        from repanier.models.permanenceboard import PermanenceBoard
+
+        cls.permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(), status=SaleStatus.OPENED
+        )
+        cls.board = PermanenceBoard.objects.create(
+            permanence=cls.permanence,
+            permanence_date=cls.permanence.permanence_date,
+            permanence_role=LUT_PermanenceRole.objects.create(
+                short_name_v2="Le Buisson & Peter"
+            ),
+        )
+
+    def test_the_task_card_renders_the_task_item_panels(self):
+        from django.template import Context, Template
+        from django.test import RequestFactory
+
+        from repanier.const import EMPTY_STRING
+
+        def tour_button(request, context):
+            role = context.get("role_name")
+            return "TOUR-BUTTON:{}".format(role)
+
+        extension = StubAppConfig(
+            name="tour_extension",
+            repanier_ready=lambda: None,
+            repanier_panels={"task_item": [tour_button]},
+        )
+        request = RequestFactory().get("/dummy/")
+        with mock.patch(
+            "django.apps.apps.get_app_configs", return_value=[extension]
+        ):
+            html = Template(
+                "{% load repanier_tags %}"
+                "{% repanier_display_task task_id=board.id %}"
+            ).render(Context({"request": request, "board": self.board}))
+        self.assertIn("TOUR-BUTTON:Le Buisson & Peter", html)
+
+    def test_without_panels_the_card_renders_the_role_only(self):
+        from django.template import Context, Template
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/dummy/")
+        html = Template(
+            "{% load repanier_tags %}"
+            "{% repanier_display_task task_id=board.id %}"
+        ).render(Context({"request": request, "board": self.board}))
+        self.assertIn("Le Buisson", html)
+        self.assertNotIn("TOUR-BUTTON", html)
+
+
 @override_settings(
     SECURE_SSL_REDIRECT=False,
     SESSION_COOKIE_SECURE=False,
@@ -308,26 +491,36 @@ class ScreenWiringTest(TestCase):
             "extension-staff@example.com",
         )
 
-    def test_dashboard_renders_the_panel_hook(self):
+    def test_dashboard_renders_the_card_hook(self):
         self.client.force_login(self.staff)
         response = self.client.get(reverse("repanier:dashboard"))
         self.assertEqual(response.status_code, 200)
-        self.assertIn("dashboard-section", response.content.decode())
+        # No extension installed: no category section, no empty container.
+        self.assertNotIn("data-card-category", response.content.decode())
 
-    def test_accounting_exports_renders_the_panel_hook(self):
+    def test_accounting_exports_renders_the_card_hook(self):
         self.client.force_login(self.staff)
         response = self.client.get(reverse("repanier:accounting_exports"))
         self.assertEqual(response.status_code, 200)
-        self.assertIn("accounting-exports-section", response.content.decode())
+        self.assertNotIn("data-card-category", response.content.decode())
 
-    def test_an_extension_panel_appears_on_the_dashboard(self):
-        def map_panel(request, context):  # pragma: no cover - trivial markup
+    def test_an_extension_card_appears_on_the_dashboard(self):
+        from repanier.extensions import Card
+
+        def map_card(request, context):  # pragma: no cover - trivial markup
             return "<div id='my-extension-map'>MAP</div>"
 
         extension = StubAppConfig(
             name="map_extension",
             repanier_ready=lambda: None,
-            repanier_panels={"dashboard": [map_panel]},
+            repanier_cards=[
+                Card(
+                    id="map",
+                    kind="feature",
+                    category="analysis",
+                    renderer=map_card,
+                )
+            ],
         )
         self.client.force_login(self.staff)
         with mock.patch(
@@ -335,6 +528,113 @@ class ScreenWiringTest(TestCase):
         ):
             response = self.client.get(reverse("repanier:dashboard"))
         self.assertEqual(response.status_code, 200)
-        self.assertIn(
-            "<div id='my-extension-map'>MAP</div>", response.content.decode()
+        html = response.content.decode()
+        self.assertIn("<div id='my-extension-map'>MAP</div>", html)
+        self.assertIn('data-card-category="analysis"', html)
+        # The card lands inside the matching core section of the dashboard
+        # (the analysis/audit section comes after the alerts box).
+        self.assertGreater(
+            html.index('data-card-category="analysis"'),
+            html.index("dashboard-alerts"),
         )
+
+    def test_an_extension_memo_card_appears_on_the_reports_screen(self):
+        from repanier.extensions import Card
+
+        def report_card(request, context):  # pragma: no cover - trivial markup
+            return "<div id='my-report-card'>REPORT</div>"
+
+        def bad_feature(request, context):  # pragma: no cover - must be rejected
+            return "<div>SHOULD-NOT-RENDER</div>"
+
+        extension = StubAppConfig(
+            name="report_extension",
+            repanier_ready=lambda: None,
+            repanier_cards=[
+                Card(id="r", kind="memo", category="reports", renderer=report_card),
+                Card(
+                    id="bad",
+                    kind="feature",
+                    category="reports",
+                    renderer=bad_feature,
+                ),
+            ],
+        )
+        self.client.force_login(self.staff)
+        with mock.patch(
+            "django.apps.apps.get_app_configs", return_value=[extension]
+        ):
+            with self.assertLogs("repanier.extensions", level="ERROR"):
+                response = self.client.get(reverse("repanier:accounting_exports"))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn("<div id='my-report-card'>REPORT</div>", html)
+        self.assertIn('data-card-category="reports"', html)
+        # The feature card is rejected by the reports rule: logged, not rendered.
+        self.assertNotIn("SHOULD-NOT-RENDER", html)
+
+
+class MenuHookTest(TestCase):
+    """The repanier_menu hook: an extension contributes (label, url)
+    entries to the Manage menu of the toolbar."""
+
+    def test_menu_items_are_collected_in_installed_order(self):
+        requests_seen = []
+
+        def menu_a(request):
+            requests_seen.append(request)
+            return [("Extension A", "/extension-a/")]
+
+        def menu_b(request):
+            return [("Extension B", "/extension-b/")]
+
+        extension_a = StubAppConfig(
+            name="extension_a", repanier_ready=lambda: None, repanier_menu=menu_a
+        )
+        extension_b = StubAppConfig(
+            name="extension_b", repanier_ready=lambda: None, repanier_menu=menu_b
+        )
+        plain_app = StubAppConfig(name="django.contrib.admin")
+        request = SimpleNamespace(user=None)
+        with mock.patch(
+            "django.apps.apps.get_app_configs",
+            return_value=[plain_app, extension_a, extension_b],
+        ):
+            from repanier import extensions
+
+            items = extensions.collect_menu_items(request)
+        self.assertEqual(
+            items,
+            [("Extension A", "/extension-a/"), ("Extension B", "/extension-b/")],
+        )
+        self.assertEqual(requests_seen, [request])
+
+    def test_no_repanier_menu_attribute_contributes_nothing(self):
+        plain_extension = StubAppConfig(name="quiet", repanier_ready=lambda: None)
+        with mock.patch(
+            "django.apps.apps.get_app_configs", return_value=[plain_extension]
+        ):
+            from repanier import extensions
+
+            self.assertEqual(extensions.collect_menu_items(None), [])
+
+    def test_a_broken_menu_is_logged_and_skipped(self):
+        def broken(request):
+            raise RuntimeError("boom")
+
+        working_extension = StubAppConfig(
+            name="quiet",
+            repanier_ready=lambda: None,
+            repanier_menu=lambda request: [("Quiet", "/quiet/")],
+        )
+        broken_extension = StubAppConfig(
+            name="broken", repanier_ready=lambda: None, repanier_menu=broken
+        )
+        with mock.patch(
+            "django.apps.apps.get_app_configs",
+            return_value=[broken_extension, working_extension],
+        ):
+            from repanier import extensions
+
+            items = extensions.collect_menu_items(None)
+        self.assertEqual(items, [("Quiet", "/quiet/")])

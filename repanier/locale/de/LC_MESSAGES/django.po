@@ -8090,3 +8090,26 @@ msgstr "Scan auf %(n)s Produkte begrenzt, damit der Bericht reaktionsschnell ble
 
 msgid "Invalid or unreadable Excel file."
 msgstr "Ungültige oder nicht lesbare Excel-Datei."
+
+
+
+
+
+
+msgid "Reports"
+msgstr "Berichte"
+
+msgid "Catalog & offer"
+msgstr "Katalog & Angebot"
+
+msgid "Orders & preparation"
+msgstr "Bestellungen & Vorbereitung"
+
+msgid "Finance & invoicing"
+msgstr "Finanzen & Rechnungsstellung"
+
+msgid "Analysis & audit"
+msgstr "Analyse & Prüfung"
+
+msgid "Group members"
+msgstr "Gruppenmitglieder"

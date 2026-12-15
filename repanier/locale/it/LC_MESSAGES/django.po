@@ -8012,3 +8012,26 @@ msgstr "Scansione limitata a %(n)s prodotti per mantenere il rapporto reattivo. 
 
 msgid "Invalid or unreadable Excel file."
 msgstr "File Excel non valido o illeggibile."
+
+
+
+
+
+
+msgid "Reports"
+msgstr "Report"
+
+msgid "Catalog & offer"
+msgstr "Catalogo e offerta"
+
+msgid "Orders & preparation"
+msgstr "Ordini e preparazione"
+
+msgid "Finance & invoicing"
+msgstr "Finanze e fatturazione"
+
+msgid "Analysis & audit"
+msgstr "Analisi e audit"
+
+msgid "Group members"
+msgstr "Membri del gruppo"

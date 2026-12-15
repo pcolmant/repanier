@@ -8008,3 +8008,26 @@ msgstr "Análisis limitado a %(n)s productos para mantener el informe ágil. Sel
 
 msgid "Invalid or unreadable Excel file."
 msgstr "Archivo Excel no válido o ilegible."
+
+
+
+
+
+
+msgid "Reports"
+msgstr "Informes"
+
+msgid "Catalog & offer"
+msgstr "Catálogo y oferta"
+
+msgid "Orders & preparation"
+msgstr "Pedidos y preparación"
+
+msgid "Finance & invoicing"
+msgstr "Finanzas y facturación"
+
+msgid "Analysis & audit"
+msgstr "Análisis y auditoría"
+
+msgid "Group members"
+msgstr "Miembros del grupo"

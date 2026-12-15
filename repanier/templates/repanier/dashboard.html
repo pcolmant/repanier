@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static %}
+{% load i18n static extension_tags %}
 
 {% block extrastyle %}
 {{ block.super }}
@@ -61,6 +61,7 @@
     {% else %}
       <p class="dashboard-muted" style="margin:8px 0 0;">{% translate "No priority alerts detected." %}</p>
     {% endif %}
+    {% extension_cards "alerts" %}
   </div>
 
   {% if finance_cards %}
@@ -105,7 +106,11 @@
         {% if card.url %}</a>{% else %}</div>{% endif %}
       {% endif %}{% endfor %}
     </div>
+    {% extension_cards "finance" %}
   </div>
+  {% else %}
+  {# No core finance card: the extension cards get a standalone section. #}
+  {% extension_card_section "finance" %}
   {% endif %}
 
   <div class="dashboard-section">
@@ -119,6 +124,8 @@
         {% if card.url %}</a>{% else %}</div>{% endif %}
       {% endfor %}
     </div>
+    {% extension_cards "catalog" %}
+    {% extension_cards "preparation" %}
   </div>
 
   <div class="dashboard-section">
@@ -132,6 +139,7 @@
         {% if card.url %}</a>{% else %}</div>{% endif %}
       {% endfor %}
     </div>
+    {% extension_cards "members" %}
   </div>
 
   <div class="dashboard-section">
@@ -145,6 +153,7 @@
         {% if card.url %}</a>{% else %}</div>{% endif %}
       {% endfor %}
     </div>
+    {% extension_cards "group" %}
 
   </div>
 
@@ -177,13 +186,7 @@
     {% else %}
       <p class="dashboard-muted">{% translate "No download recorded yet." %}</p>
     {% endif %}
+    {% extension_cards "analysis" %}
   </div>
-</div>
-
-{# The extension boundary: panels contributed by the installed #}
-{# extensions (a map, a custom widget...) render after the core. #}
-{% load extension_tags %}
-<div class="dashboard-section">
-  {% extension_panels "dashboard" %}
 </div>
 {% endblock %}

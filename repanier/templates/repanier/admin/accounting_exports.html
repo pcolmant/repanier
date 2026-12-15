@@ -247,12 +247,11 @@
     {% endfor %}
 </div>
 
-{# The extension boundary: panels contributed by the installed #}
-{# extensions (a map, a custom widget...) render after the core. #}
+{# The extension boundary: the memo cards contributed by the installed #}
+{# extensions to the reports category (feature cards are rejected #}
+{# there). The section renders only when at least one card exists. #}
 {% load extension_tags %}
-<div class="accounting-exports-section">
-  {% extension_panels "accounting_exports" %}
-</div>
+{% extension_card_section "reports" wrapper_class="ae-section" grid_class="ae-cards" %}
 <script>
 (function () {
     document.querySelectorAll('.ae-preview-toggle').forEach(function (btn) {

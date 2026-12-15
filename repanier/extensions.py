@@ -18,11 +18,15 @@ two optional attributes:
     never shadow the core. Give the extension its own namespace with
     ``include((...), namespace=...)`` when it needs reverse() names.
 
-``repanier_panels``
-    A dict of UI-slot -> panels contributed to a core screen, rendered
-    by the ``{% extension_panels "slot" %}`` template tag (see
-    ``repanier/templatetags/extension_tags.py``). A panel is a template
-    name or a ``callable(request, context)`` returning safe html.
+``repanier_cards``
+    A sequence of ``repanier.extensions.Card`` entries contributed to
+    the core screens. The core owns the placement: cards are grouped by
+    their ``category`` (a closed taxonomy, see ``CARD_CATEGORIES``)
+    and rendered by the ``{% extension_card_section "..." %}`` template
+    tag (see ``repanier/templatetags/extension_tags.py``). A card declares
+    no placement itself, only a ``kind`` (``"feature"`` full width or
+    ``"memo"`` compact), a renderer (a template name or a
+    ``callable(request, context)`` returning safe html) and an ``order``.
 
 ``repanier_menu(request)``
     An optional callable returning a list of ``(label, url)`` entries
@@ -40,6 +44,7 @@ This module holds no mutable global state: the installed apps registry
 is the single source of truth, and every function re-reads it.
 """
 import logging
+from dataclasses import dataclass
 
 from django.apps import apps as django_apps
 
@@ -47,10 +52,126 @@ logger = logging.getLogger(__name__)
 
 EXTENSION_READY_ATTR = "repanier_ready"
 EXTENSION_URLS_ATTR = "repanier_urlpatterns"
-EXTENSION_PANELS_ATTR = "repanier_panels"
+EXTENSION_CARDS_ATTR = "repanier_cards"
+EXTENSION_PANELS_ATTR = "repanier_panels"  # per-task-card hook only (task_item slot)
 EXTENSION_MENU_ATTR = "repanier_menu"
 
 CORE_APP_NAME = "repanier"
+
+# The closed card taxonomy, owned by the core. Extensions pick a
+# category, never a placement.
+CARD_KIND_FEATURE = "feature"  # full-width card
+CARD_KIND_MEMO = "memo"  # compact card, grid
+CARD_KINDS = (CARD_KIND_FEATURE, CARD_KIND_MEMO)
+
+DASHBOARD_CATEGORIES = (
+    "alerts",
+    "catalog",
+    "preparation",
+    "finance",
+    "analysis",
+    "members",
+    "group",
+)
+REPORTS_CATEGORIES = ("reports",)  # memo cards only, free html
+CARD_CATEGORIES = DASHBOARD_CATEGORIES + REPORTS_CATEGORIES
+
+
+@dataclass(frozen=True)
+class Card:
+    """An immutable card contributed by an extension.
+
+    ``renderer`` is a template name (rendered with the screen context,
+    the template ships in the extension) or a ``callable(request,
+    context)`` returning already-safe html. ``order`` sorts the cards
+    of a category (default 100, ties broken by ``id``).
+    """
+
+    id: str
+    kind: str
+    category: str
+    renderer: object
+    order: int = 100
+
+
+def _validate_card(entry, extension_name):
+    """Return the Card when valid, None (and log an error) otherwise:
+    an invalid card never breaks the screen of the core."""
+    if not isinstance(entry, Card):
+        logger.error(
+            "The extension %s contributed %r to repanier_cards: not a Card, skipped",
+            extension_name,
+            entry,
+        )
+        return None
+    if entry.kind not in CARD_KINDS:
+        logger.error(
+            "The card %r of the extension %s has an unknown kind %r (expected one of %s), skipped",
+            entry.id,
+            extension_name,
+            entry.kind,
+            ", ".join(CARD_KINDS),
+        )
+        return None
+    if entry.category not in CARD_CATEGORIES:
+        logger.error(
+            "The card %r of the extension %s has an unknown category %r (expected one of %s), skipped",
+            entry.id,
+            extension_name,
+            entry.category,
+            ", ".join(CARD_CATEGORIES),
+        )
+        return None
+    if entry.category in REPORTS_CATEGORIES and entry.kind != CARD_KIND_MEMO:
+        logger.error(
+            "The card %r of the extension %s is a %r in the reports category: only %r cards are allowed there, skipped",
+            entry.id,
+            extension_name,
+            entry.kind,
+            CARD_KIND_MEMO,
+        )
+        return None
+    if not callable(entry.renderer) and not isinstance(entry.renderer, str):
+        logger.error(
+            "The card %r of the extension %s has a renderer that is neither a template name nor a callable, skipped",
+            entry.id,
+            extension_name,
+        )
+        return None
+    return entry
+
+
+def cards(category):
+    """The validated cards contributed by the extensions for a category
+    of the closed taxonomy, sorted by (order, id), in INSTALLED_APPS
+    order for equal keys. An unknown category is logged and yields no
+    card; invalid or duplicate cards are logged and skipped."""
+    if category not in CARD_CATEGORIES:
+        logger.error(
+            "Unknown repanier card category %r (expected one of %s)",
+            category,
+            ", ".join(CARD_CATEGORIES),
+        )
+        return []
+    collected = []
+    seen_ids = set()
+    for config in iter_extensions():
+        contributed = getattr(config, EXTENSION_CARDS_ATTR, None) or ()
+        for entry in contributed:
+            card = _validate_card(entry, config.name)
+            if card is None or card.category != category:
+                continue
+            if card.id in seen_ids:
+                logger.error(
+                    "The card id %r is contributed twice for the category %s (extension %s), the duplicate is skipped",
+                    card.id,
+                    category,
+                    config.name,
+                )
+                continue
+            seen_ids.add(card.id)
+            collected.append(card)
+    return sorted(collected, key=lambda card: (card.order, card.id))
 
 
 def parse_extension_apps(raw):
@@ -78,13 +199,15 @@ def iter_extensions():
 
 def panels(slot):
     """The panels contributed by the extensions for a UI slot of the
-    core (``"dashboard"``, ``"accounting_exports"``).
+    core. Only the per-task-card slot ``"task_item"`` is wired today
+    (``repanier/display_task.html``): the dashboard and reports screens
+    use the closed card taxonomy (``cards()``) instead.
 
     An extension declares them in its AppConfig::
 
         repanier_panels = {
-            "dashboard": [
-                "my_extension/map.html",          # a template name
+            "task_item": [
+                "my_extension/button.html",      # a template name
                 my_callable,                      # (request, context) -> safe html
             ],
         }

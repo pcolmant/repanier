@@ -70,21 +70,45 @@ class MyExtensionConfig(AppConfig):
         # with include((...), namespace=...) when it needs names.
     )
 
-    repanier_panels = {
-        # UI panels contributed to the slots of the core screens,
-        # rendered by {% extension_panels "slot" %}. A panel is a
-        # template name (rendered with the screen context, the
-        # template ships in the extension) or a callable
-        # (request, context) returning safe html.
-        "dashboard": ["my_extension/map.html"],
-        "accounting_exports": [],
-    }
+    repanier_cards = (
+        # Cards contributed to the closed category taxonomy of the core,
+        # rendered by {% extension_card_section "..." %}. The core owns
+        # the placement (category section, feature full width then memo
+        # grid); a card declares no placement itself. The renderer is a
+        # template name (rendered with the screen context, the template
+        # ships in the extension) or a callable (request, context)
+        # returning safe html. "reports" accepts memo cards only.
+        Card(
+            id="tour-map",
+            kind="feature",
+            category="analysis",
+            renderer="my_extension/map.html",
+            order=100,
+        ),
+    )
 ```
 
-The slots wired today: `"dashboard"` (end of
-`/fr/repanier/dashboard/`) and `"accounting_exports"` (end of
-`/fr/repanier/admin/accounting-exports/`). A panel that raises is
-logged and skipped, it never breaks the core screen.
+The closed taxonomy (`repanier.extensions.CARD_CATEGORIES`):
+
+- Dashboard (`/repanier/dashboard/`): `alerts` (« Priority alerts »),
+  `catalog` (« Catalog & offer »), `preparation` (« Orders & preparation »),
+  `finance` (« Finance & invoicing »), `analysis` (« Analysis & audit »),
+  `members` (« Group members »), `group` (« Group dynamics ») — each
+  rendered **inside the matching core section**
+  of the dashboard (alerts box, orders, finances, members, group
+  dynamics, downloads heatmap...) with `{% extension_cards %}`: the
+  `feature` cards full width, then the `memo` cards in a grid. A category
+  with no card renders nothing at all (no empty container); when the
+  core has no card of its own for a category (e.g. no finance card), the
+  extension cards get a standalone `{% extension_card_section %}`.
+- Reports (`/repanier/admin/accounting-exports/`): `reports` only,
+  rendered as a standalone section of `kind="memo"` cards with free
+  html content.
+
+An invalid card (unknown kind or category, a `feature` card in
+`reports`, a duplicate id, a renderer that is neither a template
+name nor a callable) is logged and skipped; a card that raises while
+rendering is logged and skipped. Neither ever breaks the core screen.
 
 What Django already gives the extension, with no further plumbing:
 
@@ -179,10 +203,12 @@ pip install git+https://github.com/<org>/<extension>.git@v1.0.0
 What the boundary does NOT provide yet: injecting new actions into an
 existing core `ModelAdmin` screen. When a feature needs that, add an
 explicit hook to the core (a small signal or a registry call in the
-concerned admin), do not monkey-patch the admin class. The UI panel
+concerned admin), do not monkey-patch the admin class. The UI card
 hook of the dashboard and the reports screen follows exactly that
-rule: two `{% extension_panels %}` tags in the core templates, fed by
-the extension registry.
+rule: the `{% extension_card_section %}` tags in the core templates,
+fed by the `repanier_cards` registry; the per-task-card hook uses the
+separate `{% extension_panels "task_item" %}` tag in
+`repanier/display_task.html`.
 
 ## The rules
 

@@ -8056,3 +8056,26 @@ msgstr "Scan beperkt tot %(n)s producten om het rapport responsief te houden. Se
 
 msgid "Invalid or unreadable Excel file."
 msgstr "Ongeldig of onleesbaar Excel-bestand."
+
+
+
+
+
+
+msgid "Reports"
+msgstr "Rapporten"
+
+msgid "Catalog & offer"
+msgstr "Catalogus & aanbod"
+
+msgid "Orders & preparation"
+msgstr "Bestellingen & voorbereiding"
+
+msgid "Finance & invoicing"
+msgstr "Financiën & facturatie"
+
+msgid "Analysis & audit"
+msgstr "Analyse & audit"
+
+msgid "Group members"
+msgstr "Groepsleden"
