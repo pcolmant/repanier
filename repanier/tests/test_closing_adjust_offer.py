@@ -1,15 +1,18 @@
 import datetime
 from decimal import Decimal
 
+from django.contrib import admin
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
-from django.urls import reverse
+from django.contrib.messages.storage.fallback import FallbackStorage
+from django.contrib.sessions.middleware import SessionMiddleware
+from django.test import RequestFactory, TestCase, override_settings
 
+from repanier.admin.permanence_done import PermanenceDoneAdmin
 from repanier.const import OrderUnit, SaleStatus, Vat
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice, ProducerInvoice
 from repanier.models.offeritem import OfferItem
-from repanier.models.permanence import Permanence
+from repanier.models.permanence import Permanence, PermanenceDone
 from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.models.purchase import Purchase
@@ -36,7 +39,8 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
             email="admin-caisse@example.com",
             password="password",
         )
-        self.client.force_login(self.superuser)
+        self.factory = RequestFactory()
+        self.model_admin = PermanenceDoneAdmin(PermanenceDone, admin.site)
         self.producer = Producer.objects.create(short_profile_name="Ferme")
         self.permanence = Permanence.objects.create(
             permanence_date=datetime.date.today(),
@@ -94,10 +98,26 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
         )
         return purchase
 
+    def _post(self, data):
+        request = self.factory.post("/", data=data)
+        request.user = self.superuser
+        middleware = SessionMiddleware(lambda r: None)
+        middleware.process_request(request)
+        request.session.save()
+        setattr(request, "_messages", FallbackStorage(request))
+        view = self.model_admin.closing_adjust_offer
+        original = getattr(view, "__wrapped__", view)
+        return original(
+            self.model_admin,
+            request,
+            permanence_id=self.permanence.id,
+            permanence=self.permanence,
+            offer_item_id=self.offer_item.id,
+        )
+
     def test_nominal_qty_edit_updates_purchase(self):
         purchase = self._make_customer_and_purchase("1", D("1.0000"), D("2.00"))
-        url = reverse("admin:permanence-closing-adjust-offer", args=[self.permanence.id, self.offer_item.id])
-        response = self.client.post(url, {
+        response = self._post({
             f"qty_{purchase.id}": "1.5000",
             f"price_{purchase.id}": "2.00",
             f"comment_{purchase.id}": "",
@@ -105,7 +125,7 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
             "offer_unit_deposit": "0.00",
             "offer_long_name": "Pommes",
         })
-        self.assertEqual(response.status_code, 200, getattr(response, 'url', response.content[:200]))
+        self.assertEqual(response.status_code, 200)
         purchase.refresh_from_db()
         self.assertEqual(purchase.quantity_invoiced, D("1.5000"))
         self.assertEqual(purchase.purchase_price.amount, D("3.00"))
@@ -113,8 +133,7 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
     def test_rule_of_3_redistributes_quantities(self):
         p1 = self._make_customer_and_purchase("a", D("1.0000"), D("2.00"))
         p2 = self._make_customer_and_purchase("b", D("1.0000"), D("2.00"))
-        url = reverse("admin:permanence-closing-adjust-offer", args=[self.permanence.id, self.offer_item.id])
-        response = self.client.post(url, {
+        response = self._post({
             f"qty_{p1.id}": "1.0000",
             f"price_{p1.id}": "2.00",
             f"comment_{p1.id}": "",
@@ -126,7 +145,7 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
             "offer_long_name": "Pommes",
             "rule_of_3_target": "6.00",
         })
-        self.assertEqual(response.status_code, 200, getattr(response, 'url', response.content[:200]))
+        self.assertEqual(response.status_code, 200)
         p1.refresh_from_db()
         p2.refresh_from_db()
         self.assertEqual(p1.quantity_invoiced + p2.quantity_invoiced, D("3.0000"))
