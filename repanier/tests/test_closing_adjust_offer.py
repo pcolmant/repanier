@@ -105,7 +105,7 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
             "offer_unit_deposit": "0.00",
             "offer_long_name": "Pommes",
         })
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200, getattr(response, 'url', response.content[:200]))
         purchase.refresh_from_db()
         self.assertEqual(purchase.quantity_invoiced, D("1.5000"))
         self.assertEqual(purchase.purchase_price.amount, D("3.00"))
@@ -126,7 +126,7 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
             "offer_long_name": "Pommes",
             "rule_of_3_target": "6.00",
         })
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200, getattr(response, 'url', response.content[:200]))
         p1.refresh_from_db()
         p2.refresh_from_db()
         self.assertEqual(p1.quantity_invoiced + p2.quantity_invoiced, D("3.0000"))
