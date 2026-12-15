@@ -2048,4 +2048,7 @@ class PermanenceDoneAdmin(PerPageAdminMixin, SaleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.filter(status__gte=SaleStatus.SEND)
+        return (
+            qs.filter(status__gte=SaleStatus.SEND)
+            .prefetch_related("producers")
+        )
