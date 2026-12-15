@@ -8045,3 +8045,15 @@ msgstr "Ces produits ont déjà été fusionnés."
 
 msgid "The duplicate product is no longer active: nothing to merge."
 msgstr "Le produit doublon n'est plus actif : il n'y a plus rien à fusionner."
+
+msgid "The product is duplicated. Please review the reference of the new product."
+msgstr "Le produit est dupliqué. Vérifiez la référence du nouveau produit."
+
+msgid "The product reference will be cleared on the copy. Please fill in the reference on the new product after duplication."
+msgstr "La référence du produit sera vidée sur la copie. Pensez à renseigner la référence du nouveau produit après la duplication."
+
+msgid "Product duplicate review"
+msgstr "Révision des doublons produits"
+
+msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
+msgstr "Passez en revue ces paires et exportez les décisions en JSON pour aider à affiner les règles de détection des doublons. Aucune donnée n'est enregistrée automatiquement."

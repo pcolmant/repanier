@@ -8069,3 +8069,15 @@ msgid "The duplicate product is no longer active: nothing to merge."
 msgstr ""
 "Das doppelte Produkt ist nicht mehr aktiv: Es gibt nichts mehr "
 "zusammenzuführen."
+
+msgid "The product is duplicated. Please review the reference of the new product."
+msgstr "Das Produkt wurde dupliziert. Bitte prüfen Sie die Referenz des neuen Produkts."
+
+msgid "The product reference will be cleared on the copy. Please fill in the reference on the new product after duplication."
+msgstr "Die Produktreferenz wird in der Kopie geleert. Bitte tragen Sie nach dem Duplizieren die Referenz des neuen Produkts ein."
+
+msgid "Product duplicate review"
+msgstr "Produktduplikate prüfen"
+
+msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
+msgstr "Prüfen Sie diese Paare und exportieren Sie Entscheidungen als JSON, um die Regeln zur Duplikaterkennung zu verfeinern. Es werden keine Daten automatisch gespeichert."

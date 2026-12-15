@@ -7991,3 +7991,15 @@ msgstr "Questi prodotti sono già stati uniti."
 
 msgid "The duplicate product is no longer active: nothing to merge."
 msgstr "Il prodotto duplicato non è più attivo: non c'è più niente da unire."
+
+msgid "The product is duplicated. Please review the reference of the new product."
+msgstr "Il prodotto è duplicato. Controllare il riferimento del nuovo prodotto."
+
+msgid "The product reference will be cleared on the copy. Please fill in the reference on the new product after duplication."
+msgstr "Il riferimento del prodotto verrà svuotato nella copia. Inserire il riferimento del nuovo prodotto dopo la duplicazione."
+
+msgid "Product duplicate review"
+msgstr "Revisione duplicati prodotti"
+
+msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
+msgstr "Rivedi queste coppie ed esporta le decisioni in JSON per aiutare ad affinare le regole di rilevamento dei duplicati. Nessun dato viene salvato automaticamente."

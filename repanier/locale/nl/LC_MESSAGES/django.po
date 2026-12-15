@@ -8035,3 +8035,15 @@ msgstr "Deze producten zijn al samengevoegd."
 msgid "The duplicate product is no longer active: nothing to merge."
 msgstr ""
 "Het dubbele product is niet meer actief: er is niets meer samen te voegen."
+
+msgid "The product is duplicated. Please review the reference of the new product."
+msgstr "Het product is gedupliceerd. Controleer de referentie van het nieuwe product."
+
+msgid "The product reference will be cleared on the copy. Please fill in the reference on the new product after duplication."
+msgstr "De productreferentie wordt leeggemaakt op de kopie. Vul de referentie van het nieuwe product in na het dupliceren."
+
+msgid "Product duplicate review"
+msgstr "Dubbele producten beoordelen"
+
+msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
+msgstr "Bekijk deze paren en exporteer beslissingen als JSON om de regels voor duplicatendetectie te verfijnen. Er worden geen gegevens automatisch opgeslagen."

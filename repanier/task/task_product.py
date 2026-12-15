@@ -15,7 +15,7 @@ def flip_flop_is_into_offer(queryset):
 
 
 def admin_duplicate(product, producer):
-    user_message = _("The product is duplicated.")
+    user_message = _("The product is duplicated. Please review the reference of the new product.")
     user_message_level = messages.INFO
     long_name_postfix = "{}".format(_(" (COPY)"))
     max_length = Product._meta.get_field("long_name_v2").max_length - len(

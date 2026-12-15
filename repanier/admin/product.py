@@ -1270,7 +1270,7 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         selected_producer = producers.filter(pk=producer_id).first() if producer_id else None
         context = {
             **self.admin_site.each_context(request),
-            "title": _("Product duplicate learning"),
+            "title": _("Product duplicate review"),
             "opts": self.model._meta,
             "pairs": pairs,
             "producers": producers,

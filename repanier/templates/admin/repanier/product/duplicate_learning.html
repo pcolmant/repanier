@@ -6,14 +6,14 @@
   <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
   &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
   &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
-  &rsaquo; {% translate "Product duplicate learning" %}
+  &rsaquo; {% translate "Product duplicate review" %}
 </div>
 {% endblock %}
 
 {% block content %}
 <div id="content-main">
   <p style="max-width:900px; color:#555;">
-    {% translate "Label these pairs to refine duplicate detection rules. No data is saved automatically; copy the generated JSON and share it." %}
+    {% translate "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically." %}
   </p>
 
   <form method="get" style="margin-bottom: 16px; display:flex; gap:12px; align-items:end; flex-wrap:wrap;">

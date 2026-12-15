@@ -18,6 +18,8 @@ except:
 from cms.toolbar_pool import toolbar_pool
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+
+from repanier import extensions
 from repanier.models.poll import is_new_poll_enabled
 from repanier.accounting_policy import AccountingPolicy
 
@@ -209,7 +211,7 @@ class RepanierToolbar(BasicToolbar):
             self.request.user, "is_repanier_admin", False
         ):
             repanier_menu.add_sideframe_item(
-                _("Product duplicate learning"),
+                _("Product duplicate review"),
                 url=reverse("admin:product-duplicate-learning"),
                 position=position,
             )
@@ -219,6 +221,13 @@ class RepanierToolbar(BasicToolbar):
                 url=reverse("admin:repanier_productalias_changelist"),
                 position=position,
             )
+            position += 1
+
+        # The entries contributed by the installed extensions: the
+        # extension owns the visibility logic (an empty list hides
+        # everything) and the urls it contributes.
+        for label, url in extensions.collect_menu_items(self.request):
+            repanier_menu.add_sideframe_item(label, url=url, position=position)
             position += 1
 
         repanier_menu.add_break("custom-break", position=position)
