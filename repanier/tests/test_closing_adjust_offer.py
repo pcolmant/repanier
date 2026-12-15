@@ -138,24 +138,43 @@ class ClosingAdjustOfferIntegrationTest(TestCase):
         self.assertEqual(purchase.purchase_price.amount, D("3.00"))
 
     def test_rule_of_3_redistributes_quantities(self):
+        from unittest.mock import patch
+        from django.http import HttpResponse
+
         p1 = self._make_customer_and_purchase("a", D("1.0000"), D("2.00"))
         p2 = self._make_customer_and_purchase("b", D("1.0000"), D("2.00"))
-        response = self._post({
-            f"qty_{p1.id}": "1.0000",
-            f"price_{p1.id}": "2.00",
-            f"comment_{p1.id}": "",
-            f"qty_{p2.id}": "1.0000",
-            f"price_{p2.id}": "2.00",
-            f"comment_{p2.id}": "",
-            "offer_producer_unit_price": "2.00",
-            "offer_unit_deposit": "0.00",
-            "offer_long_name": "Pommes",
-            "rule_of_3_target": "6.00",
-        })
+        captured = {}
+
+        def fake_render(request, template_name, context):
+            captured["context"] = context
+            return HttpResponse("ok")
+
+        with patch.object(self.model_admin.admin_site, "each_context", return_value={}), \
+             patch("repanier.admin.permanence_done.render", side_effect=fake_render):
+            response = self._post({
+                "preview": "1",
+                f"qty_{p1.id}": "1.0000",
+                f"price_{p1.id}": "2.00",
+                f"comment_{p1.id}": "",
+                f"qty_{p2.id}": "1.0000",
+                f"price_{p2.id}": "2.00",
+                f"comment_{p2.id}": "",
+                "offer_producer_unit_price": "2.00",
+                "offer_unit_deposit": "0.00",
+                "offer_long_name": "Pommes",
+                "rule_of_3_target": "6.00",
+            })
+
         self.assertEqual(response.status_code, 200)
+        ctx = captured["context"]
+        purchases = list(ctx["purchases"])
+        self.assertEqual(sum((p.quantity_invoiced for p in purchases), D("0.0000")), D("3.0000"))
+        self.assertEqual(sum((p.purchase_price.amount for p in purchases), D("0.00")), D("6.00"))
+        # preview does not persist
         p1.refresh_from_db()
         p2.refresh_from_db()
-        self.assertEqual(p1.quantity_invoiced + p2.quantity_invoiced, D("3.0000"))
-        self.assertEqual(p1.purchase_price.amount + p2.purchase_price.amount, D("6.00"))
+        self.assertEqual(p1.quantity_invoiced, D("1.0000"))
+
+
 
 
