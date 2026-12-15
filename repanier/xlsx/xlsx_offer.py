@@ -73,7 +73,7 @@ def export_offer(permanence: "Permanence", wb: Optional[Workbook] = None) -> Wor
             permanence=permanence, is_active=True
         )
         items = (
-            Product.objects.prefetch_related("producer", "department_for_customer")
+            Product.objects.select_related("producer", "department_for_customer")
             .filter(
                 producer__in=producers_in_this_permanence,
                 is_into_offer=True,
@@ -88,7 +88,7 @@ def export_offer(permanence: "Permanence", wb: Optional[Workbook] = None) -> Wor
 
     elif permanence.status == SaleStatus.OPENED.value:
         items = (
-            OfferItem.objects.prefetch_related("producer", "department_for_customer")
+            OfferItem.objects.select_related("producer", "department_for_customer")
             .filter(
                 permanence_id=permanence.id,
                 is_active=True,
