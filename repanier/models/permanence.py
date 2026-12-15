@@ -205,9 +205,10 @@ class Permanence(models.Model):
         if self.status == SaleStatus.PLANNED:
             producers = []
             producers_html = []
-            if len(self.producers.all()) > 0:
+            producers_qs = list(self.producers.all())
+            if producers_qs:
                 changelist_url = reverse("admin:repanier_product_changelist")
-                for p in self.producers.all():
+                for p in producers_qs:
                     producers.append(p.short_profile_name)
                     producers_html.append(
                         '<a href="{}?producer={}">&nbsp;{}</a>'.format(
@@ -220,7 +221,7 @@ class Permanence(models.Model):
             changelist_url = reverse("admin:repanier_product_changelist")
             producers = []
             producers_html = []
-            for p in self.producers.all():
+            for p in list(self.producers.all()):
                 producers.append(p.short_profile_name)
                 producers_html.append(
                     '<a href="{}?permanences={}&producer={}">{}</a>'.format(
@@ -249,6 +250,8 @@ class Permanence(models.Model):
                 latest_downloads[event.producer_id] = event.downloaded_at
             producers = []
             producers_html = []
+            group_producer = None
+            group_id = None
             for pi in (
                     ProducerInvoice.objects.filter(permanence_id=self.id)
                             .select_related("producer")
@@ -284,7 +287,9 @@ class Permanence(models.Model):
                         )
                     )
                 else:
-                    group_id = Producer.get_or_create_group().id
+                    if group_id is None:
+                        group_producer = Producer.get_or_create_group()
+                        group_id = group_producer.id if group_producer is not None else None
                     if pi.invoice_reference:
                         if (
                                 pi.to_be_invoiced_balance != DECIMAL_ZERO
@@ -380,7 +385,7 @@ class Permanence(models.Model):
             delivery_save = None
             for ci in (
                     CustomerInvoice.objects.filter(permanence_id=self.id, is_group=False)
-                            .select_related("customer")
+                            .select_related("customer", "delivery")
                             .order_by("delivery", "customer")
             ):
                 if delivery_save != ci.delivery:
