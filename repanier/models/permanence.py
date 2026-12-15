@@ -828,15 +828,19 @@ class Permanence(models.Model):
                         comment=EMPTY_STRING,
                     )
 
-    def send_to_producer(self):
+    def bulk_copy_ordered_to_invoiced(self):
+        """Bulk-copy ordered quantities to invoiced quantities for this permanence.
+
+        Intentional raw SQL (perf): this runs on close/send and can touch many
+        purchase rows. No business model-save signals are expected here; callers
+        must recalculate aggregates afterwards (see send_order()/calculate_order_amount()).
+        """
         with connection.cursor() as cursor:
             cursor.execute(
                 "UPDATE repanier_purchase AS a SET "
                 " quantity_invoiced = quantity_ordered "
                 " WHERE permanence_id = %s ",
-                [
-                    self.id,
-                ],
+                [self.id],
             )
         with connection.cursor() as cursor:
             cursor.execute(
@@ -848,6 +852,10 @@ class Permanence(models.Model):
                 " AND b.order_unit = %s ",
                 [self.id, OrderUnit.PC_KG.value],
             )
+
+    def send_to_producer(self):
+        # Keep backward-compatible name; implementation is intentionally SQL.
+        self.bulk_copy_ordered_to_invoiced()
 
     @transaction.atomic
     @debug_parameters
