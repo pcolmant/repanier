@@ -1680,30 +1680,68 @@ class Permanence(models.Model):
         what made the products screen slow on big groups. The offer
         item rows are the only ones carrying data that depends on the
         product record and its availability flag - recompute those."""
-        for offer_item in OfferItemReadOnly.objects.filter(
-                permanence_id=self.id, product_id=product.id
-        ):
+        offer_items = list(
+            OfferItemReadOnly.objects.filter(permanence_id=self.id, product_id=product.id)
+        )
+        for offer_item in offer_items:
             offer_item.calculate_order_amount(status=self.status)
-            offer_item.save()
+            offer_item.save(
+                update_fields=[
+                    "quantity_invoiced",
+                    "total_purchase_with_tax",
+                    "total_selling_with_tax",
+                ]
+            )
 
     def calculate_order_amount(self):
-        for customer_invoice in CustomerInvoice.objects.filter(permanence_id=self.id):
+        # Recalculate in memory then persist only changed numeric fields.
+        # Use update_fields to avoid full-row writes/signals side effects from bulk_update.
+        customer_invoices = list(CustomerInvoice.objects.filter(permanence_id=self.id))
+        for customer_invoice in customer_invoices:
             customer_invoice.calculate_order_amount()
-            customer_invoice.save()
+            customer_invoice.save(
+                update_fields=[
+                    "total_price_with_tax",
+                    "total_vat",
+                    "total_deposit",
+                    "delta_price_with_tax",
+                    "delta_vat",
+                    "delta_transport",
+                ]
+            )
 
-        for producer_invoice in ProducerInvoice.objects.filter(permanence_id=self.id):
+        producer_invoices = list(ProducerInvoice.objects.filter(permanence_id=self.id))
+        for producer_invoice in producer_invoices:
             producer_invoice.calculate_order_amount()
-            producer_invoice.save()
+            producer_invoice.save(
+                update_fields=[
+                    "total_price_with_tax",
+                    "total_vat",
+                    "total_deposit",
+                    "delta_price_with_tax",
+                    "delta_vat",
+                ]
+            )
 
-        for customer_producer_invoice in CustomerProducerInvoice.objects.filter(
-                permanence_id=self.id
-        ):
+        customer_producer_invoices = list(
+            CustomerProducerInvoice.objects.filter(permanence_id=self.id)
+        )
+        for customer_producer_invoice in customer_producer_invoices:
             customer_producer_invoice.calculate_order_amount()
-            customer_producer_invoice.save()
+            customer_producer_invoice.save(
+                update_fields=["total_purchase_with_tax", "total_selling_with_tax"]
+            )
 
-        for offer_item in OfferItemReadOnly.objects.filter(permanence_id=self.id):
+        offer_items = list(OfferItemReadOnly.objects.filter(permanence_id=self.id))
+        for offer_item in offer_items:
             offer_item.calculate_order_amount(status=self.status)
-            offer_item.save()
+            offer_item.save(
+                update_fields=[
+                    "quantity_invoiced",
+                    "total_purchase_with_tax",
+                    "total_selling_with_tax",
+                ]
+            )
 
         result_set = CustomerInvoice.objects.filter(permanence_id=self.id).aggregate(
             delta_price_with_tax=Sum(
@@ -1747,7 +1785,7 @@ class Permanence(models.Model):
             if result_set["delta_transport"] is not None
             else DECIMAL_ZERO
         )
-        producer_invoice_buyinggroup.save()
+        producer_invoice_buyinggroup.save(update_fields=["delta_price_with_tax", "delta_vat", "delta_transport"])
 
     @cached_property
     def get_new_products(self):
