@@ -525,6 +525,9 @@ class AdminSignInNotificationTest(TestCase):
         )
 
 
+@override_settings(
+    SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
+)
 class SingleStaffRowLoginTest(TestCase):
     """The role chooser only appears when the member holds several
     active staff rows; with a single row the role is activated

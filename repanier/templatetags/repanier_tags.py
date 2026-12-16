@@ -177,8 +177,8 @@ def history_label(request) -> str:
     return "{}".format(_("Basket history"))
 
 
-@register.simple_tag(takes_context=False)
-def repanier_display_task(*args, **kwargs):
+@register.simple_tag(takes_context=True)
+def repanier_display_task(context, *args, **kwargs):
     result = EMPTY_STRING
     p_task_id = sint(kwargs.get("task_id", 0))
     if p_task_id > 0:
@@ -188,12 +188,17 @@ def repanier_display_task(*args, **kwargs):
             .first()
         )
         if permanence_board is not None:
+            # The request travels into the card context so that the
+            # extension panels of the task_item slot (rendered by
+            # display_task.html) can build their links.
+            request = context.get("request")
             if permanence_board.permanence_role.customers_may_register:
                 result = render_to_string(
                     "repanier/display_task.html",
                     {
                         "role_name": permanence_board.permanence_role,
                         "bold": False,
+                        "request": request,
                     },
                 )
             else:
@@ -202,9 +207,12 @@ def repanier_display_task(*args, **kwargs):
                     {
                         "role_name": permanence_board.permanence_role,
                         "bold": True,
+                        "request": request,
                     },
                 )
-    return result
+    # The template emits HTML (<p><b>…) and the extension panels of the
+    # task_item slot return markup: the whole fragment is safe.
+    return mark_safe(result)
 
 
 @register.simple_tag(takes_context=True)
