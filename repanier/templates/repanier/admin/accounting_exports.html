@@ -26,6 +26,10 @@
         .ae-section { margin-top: 1.5rem; }
         .ae-section h2 { margin: 0 0 .75rem 0; font-size: 1.1rem; }
         .ae-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        /* The extension cards render as their own grid right after the
+           core cards of the section: keep the same 1rem gap between the
+           two grids so they do not look glued together. */
+        .ae-section .extension-cards { margin-top: 1rem; }
         .ae-card h3 { margin-top: 0; margin-bottom: .25rem; }
         .ae-meta { font-size: .9em; color: var(--body-quiet-color, #666); margin: .25rem 0; }
         .ae-muted { color: var(--body-quiet-color, #666); }

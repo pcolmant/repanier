@@ -50,20 +50,32 @@ def _render_card(card, request, context):
     return render_to_string(card.renderer, context.flatten())
 
 
+def _card_frame(screen):
+    """The frame the core puts around every extension card, identical to
+    the frame of its own cards on that screen: on the dashboard a
+    ``dashboard-card`` with a neutral colored line (``level-info``), on
+    the reports screen an ``ae-panel``. The extension only provides the
+    inner content."""
+    if screen == extensions.SCREEN_REPORTS:
+        return '<div class="ae-panel">', "</div>"
+    return '<div class="dashboard-card level-info">', "</div>"
+
+
 def _render_cards(cards, request, context, screen, category, grid_class):
     """The html of the cards of one category on one screen: the
     ``feature`` cards full width, then the ``memo`` cards in a grid,
-    wrapped in a marker div so the screen/category stay identifiable in
-    the served page."""
+    each wrapped in the core frame of the screen, inside a marker div
+    so the screen/category stay identifiable in the served page."""
     features = [card for card in cards if card.kind == extensions.CARD_KIND_FEATURE]
     memos = [card for card in cards if card.kind == extensions.CARD_KIND_MEMO]
+    frame_open, frame_close = _card_frame(screen)
     parts = [
         '<div class="extension-cards" data-card-screen="%s" data-card-category="%s">'
         % (escape(screen), escape(category))
     ]
     for card in features:
         try:
-            parts.append(str(_render_card(card, request, context)))
+            parts.append(frame_open + str(_render_card(card, request, context)) + frame_close)
         except Exception:
             logger.exception(
                 "The repanier card %r of the category %s failed to render",
@@ -74,7 +86,7 @@ def _render_cards(cards, request, context, screen, category, grid_class):
         parts.append('<div class="%s">' % escape(grid_class))
         for card in memos:
             try:
-                parts.append(str(_render_card(card, request, context)))
+                parts.append(frame_open + str(_render_card(card, request, context)) + frame_close)
             except Exception:
                 logger.exception(
                     "The repanier card %r of the category %s failed to render",

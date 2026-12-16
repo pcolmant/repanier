@@ -521,15 +521,21 @@ class ScreenWiringTest(TestCase):
         )
 
     def test_dashboard_renders_the_card_hook(self):
+        # Hermetic: the ambient INSTALLED_APPS may hold a real extension
+        # (e.g. the demo package CI). Mock the extension DISCOVERY (not
+        # the app registry itself: the app_directories template loader
+        # reads it too) to assert the "no extension" case.
         self.client.force_login(self.staff)
-        response = self.client.get(reverse("repanier:dashboard"))
+        with mock.patch("repanier.extensions.iter_extensions", return_value=[]):
+            response = self.client.get(reverse("repanier:dashboard"))
         self.assertEqual(response.status_code, 200)
         # No extension installed: no category section, no empty container.
         self.assertNotIn("data-card-category", response.content.decode())
 
     def test_accounting_exports_renders_the_card_hook(self):
         self.client.force_login(self.staff)
-        response = self.client.get(reverse("repanier:accounting_exports"))
+        with mock.patch("repanier.extensions.iter_extensions", return_value=[]):
+            response = self.client.get(reverse("repanier:accounting_exports"))
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("data-card-category", response.content.decode())
 
@@ -560,6 +566,9 @@ class ScreenWiringTest(TestCase):
         html = response.content.decode()
         self.assertIn("<div id='my-extension-map'>MAP</div>", html)
         self.assertIn('data-card-category="preparation"', html)
+        # The extension card is framed like the core dashboard cards
+        # (colored line included).
+        self.assertIn('<div class="dashboard-card level-info">', html)
         # The card lands inside the matching core section of the dashboard
         # (the orders/preparation section comes after the alerts box).
         self.assertGreater(
@@ -614,6 +623,11 @@ class ScreenWiringTest(TestCase):
         self.assertIn("<form id='my-report-form'>", html)
         self.assertIn('data-card-screen="reports"', html)
         self.assertIn('data-card-category="catalog"', html)
+        # The extension card is framed like the core reports panels.
+        self.assertIn('<div class="ae-panel">', html)
+        # The extension grid keeps the same gap as the core cards of the
+        # section (the spacing rule ships inline with the screen).
+        self.assertIn(".ae-section .extension-cards", html)
         self.assertGreater(
             html.index('data-card-category="catalog"'),
             html.index('<section class="ae-section">'),
