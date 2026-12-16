@@ -161,9 +161,6 @@ class GroupWithUserDataForm(UserDataForm):
         widget=FilteredSelectMultiple(_("Members"), False),
         required=False,
     )
-    inform_customer_responsible = forms.BooleanField(
-        label=_("Inform the group of orders placed by its members"), required=False
-    )
     transport = FormRepanierMoneyField(
         label=_("Shipping cost"),
         max_digits=5,
@@ -195,9 +192,6 @@ class GroupWithUserDataForm(UserDataForm):
                     Q(may_order=True, group__isnull=True)
                     | Q(group_id=delivery_point.group_id)
                 ).distinct()
-                self.fields[
-                    "inform_customer_responsible"
-                ].initial = delivery_point.inform_customer_responsible
                 self.fields["transport"].initial = delivery_point.transport
                 self.fields["min_transport"].initial = delivery_point.min_transport
             else:
@@ -298,7 +292,6 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
             "memo",
             "price_list_multiplier",
             ("transport", "min_transport"),
-            "inform_customer_responsible",
             "accepts_passport_members",
             "customers",
             "is_active",
@@ -388,9 +381,6 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         delivery_point = LUT_DeliveryPoint.objects.filter(group_id=group.id).first()
         if delivery_point is None:
             delivery_point = LUT_DeliveryPoint.objects.create(group=group)
-        delivery_point.inform_customer_responsible = form.cleaned_data[
-            "inform_customer_responsible"
-        ]
         delivery_point.is_active = form.cleaned_data["is_active"]
         delivery_point.transport = form.cleaned_data["transport"]
         delivery_point.min_transport = form.cleaned_data["min_transport"]

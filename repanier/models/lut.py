@@ -102,8 +102,10 @@ class LUT_DeliveryPoint(MPTTModel):
         default=None,
         on_delete=models.CASCADE,
     )
-    # Does the customer responsible of this delivery point be informed of
-    # each individual order for this delivery point ?
+    # Deprecated: the group is always informed of its members' orders
+    # (export_order_2_1_group in email/email_order.py), this flag is no
+    # longer read anywhere. The column is kept (no destructive
+    # migration); do not use it.
     inform_customer_responsible = models.BooleanField(
         _("Inform the group of orders placed by its members"), default=False
     )
