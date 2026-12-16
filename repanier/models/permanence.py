@@ -35,7 +35,6 @@ from repanier.models.invoice import (
     ProducerInvoice,
 )
 from repanier.models.offeritem import OfferItem, OfferItemReadOnly
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.picture.const import SIZE_L
@@ -532,61 +531,9 @@ class Permanence(models.Model):
 
     @cached_property
     def get_board(self):
-        permanenceboard_set = PermanenceBoard.objects.filter(
-            permanence=self, permanence_role__rght=F("permanence_role__lft") + 1
-        ).order_by("permanence_role__tree_id", "permanence_role__lft")
-        max_board_entry = 0
-        board = []
-        board_html = []
-        if permanenceboard_set:
-            for permanenceboard_row in permanenceboard_set:
-                max_board_entry += 1
-                r_link = EMPTY_STRING
-                r = permanenceboard_row.permanence_role
-                if r:
-                    r_url = add_filter(
-                        reverse(
-                            "admin:repanier_lut_permanencerole_change", args=(r.id,)
-                        )
-                    )
-                    r_link = (
-                            '<a href="'
-                            + r_url
-                            + '" target="_blank">'
-                            + r.short_name_v2.replace(" ", "&nbsp;")
-                            + "</a>"
-                    )
-                c_link = EMPTY_STRING
-                c = permanenceboard_row.customer
-                if c:
-                    c_url = add_filter(
-                        reverse("admin:repanier_customer_change", args=(c.id,))
-                    )
-                    c_link = (
-                            '&nbsp;->&nbsp;<a href="'
-                            + c_url
-                            + '" target="_blank">'
-                            + c.short_basket_name.replace(" ", "&nbsp;")
-                            + "</a>"
-                    )
-                    board.append(c.short_basket_name)
-                board_html.append(r_link + c_link)
-        len_board = len(board)
-        # At least one role is defined in the permanence board
-        has_entries = len_board > 0 or max_board_entry > 0
-        if len_board == max_board_entry:
-            msg_len = len_board
-        else:
-            msg_len = "{} / {}".format(len_board, max_board_entry)
-        return render_to_string(
-            "repanier/permanence_board_block.html",
-            {
-                "permanence_id": self.id,
-                "has_entries": has_entries,
-                "board_html": mark_safe("<br> ".join(board_html)),
-                "msg_len": msg_len,
-            },
-        )
+        from repanier.services.tasks import get_task_service
+
+        return get_task_service().board_html(self)
 
     get_board.short_description = _("Tasks")
 
@@ -1532,22 +1479,14 @@ class Permanence(models.Model):
             )
 
     def duplicate_permanence_board(self, new_permanence):
-        for permanence_board in PermanenceBoard.objects.filter(permanence=self):
-            PermanenceBoard.objects.create(
-                permanence=new_permanence,
-                permanence_date=new_permanence.permanence_date,
-                permanence_role=permanence_board.permanence_role,
-            )
+        from repanier.services.tasks import get_task_service
+
+        get_task_service().duplicate_boards(self, new_permanence, with_registration=False)
 
     def duplicate_permanence_board_and_registration(self, new_permanence):
-        for permanence_board in PermanenceBoard.objects.filter(permanence=self):
-            PermanenceBoard.objects.create(
-                permanence=new_permanence,
-                permanence_date=new_permanence.permanence_date,
-                permanence_role=permanence_board.permanence_role,
-                customer=permanence_board.customer,
-                is_registered_on=permanence_board.is_registered_on,
-            )
+        from repanier.services.tasks import get_task_service
+
+        get_task_service().duplicate_boards(self, new_permanence, with_registration=True)
 
     def generate_bank_account_movement(self, payment_date):
 
@@ -1967,17 +1906,9 @@ class Permanence(models.Model):
             return self.get_permanence_display()
 
     def get_html_board_composition(self):
-        from repanier.models.permanenceboard import PermanenceBoard
+        from repanier.services.tasks import get_task_service
 
-        board_composition = []
-        for permanence_board in PermanenceBoard.objects.filter(
-                permanence_id=self.id
-        ).order_by("permanence_role__tree_id", "permanence_role__lft"):
-            member = permanence_board.get_html_board_member
-            if member is not None:
-                board_composition.append(member)
-
-        return mark_safe("<br>".join(board_composition))
+        return get_task_service().board_composition_html(self)
 
     def get_automatic_closing_datetime(self):
         closing_time = apps.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME

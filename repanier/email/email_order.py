@@ -11,8 +11,8 @@ from repanier.email.email import RepanierEmail
 from repanier.models import Producer
 from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.staff import Staff
+from repanier.services.tasks import get_task_service
 from django.conf import settings
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -126,10 +126,7 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                 # itself (otherwise it would appear twice).
                 task_template = Template(order_staff_mail)
                 seen_customer_ids = set()
-                for permanence_board in PermanenceBoard.objects.filter(
-                    permanence_id=permanence.id
-                ).select_related("customer__user"):
-                    customer = permanence_board.customer
+                for customer in get_task_service().board_customers(permanence.id):
                     if customer is None or customer.id in seen_customer_ids:
                         continue
                     seen_customer_ids.add(customer.id)

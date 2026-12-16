@@ -14,7 +14,7 @@ from repanier.const import (
 from repanier.models import Permanence
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice, ProducerInvoice
-from repanier.models.permanenceboard import PermanenceBoard
+from repanier.services.tasks import get_task_service
 from repanier.tools import (
     my_basket,
     sboolean,
@@ -182,11 +182,7 @@ def repanier_display_task(context, *args, **kwargs):
     result = EMPTY_STRING
     p_task_id = sint(kwargs.get("task_id", 0))
     if p_task_id > 0:
-        permanence_board = (
-            PermanenceBoard.objects.filter(id=p_task_id)
-            .select_related("permanence_role")
-            .first()
-        )
+        permanence_board = get_task_service().board_by_id(p_task_id)
         if permanence_board is not None:
             # The request travels into the card context so that the
             # extension panels of the task_item slot (rendered by
@@ -224,11 +220,7 @@ def repanier_select_task(context, *args, **kwargs):
     if customer is not None:
         p_task_id = sint(kwargs.get("task_id", 0))
         if p_task_id > 0:
-            permanence_board = (
-                PermanenceBoard.objects.filter(id=p_task_id)
-                .select_related("customer", "permanence_role", "permanence")
-                .first()
-            )
+            permanence_board = get_task_service().board_by_id(p_task_id)
             if permanence_board is not None:
                 # Same display rules as the ajax view: one shared renderer.
                 from repanier.views.task_form_ajax import _render_task_select
@@ -336,11 +328,9 @@ def _get_permanence_items(request):
     is_anonymous = request.user.is_anonymous
     items = []
 
-    permanence_board_set = PermanenceBoard.objects.filter(
-        permanence__status__lte=SaleStatus.WAIT_FOR_INVOICED
-    ).only("id")
+    has_task_boards = get_task_service().any_board_exists()
 
-    if permanence_board_set.exists():
+    if has_task_boards:
         items.append({
             'title': _("Registration for tasks"),
             'url': reverse("repanier:task_view"),
@@ -357,7 +347,7 @@ def _get_permanence_items(request):
         master_permanence__isnull=True,
     ).order_by("-permanence_date", "id")
 
-    if qs.exists() and permanence_board_set.exists():
+    if qs.exists() and has_task_boards:
         items.append({'is_separator': True})
 
     for permanence in qs:

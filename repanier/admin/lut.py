@@ -5,6 +5,7 @@ from django_mptt_admin.admin import DjangoMpttAdmin
 from repanier.models import LUT_DeliveryPoint, LUT_PermanenceRole
 from repanier.const import MpttLevelDepth
 from repanier.models import LUT_DepartmentForCustomer, LUT_ProductionMode, Customer
+from repanier.services.tasks import get_task_service
 
 
 class LUTAdmin(DjangoMpttAdmin):
@@ -132,7 +133,6 @@ class LUTDepartmentForCustomerAdmin(LUTAdmin):
             qs = super().get_queryset(request)
         return qs
 
-@admin.register(LUT_PermanenceRole)
 class LUTPermanenceRoleAdmin(LUTAdmin):
     mptt_level_limit = MpttLevelDepth.ONE
     search_fields = ("short_name_v2",)
@@ -146,3 +146,9 @@ class LUTPermanenceRoleAdmin(LUTAdmin):
             "is_active",
         ]
         return fields
+
+
+# The task roles belong to the tasks domain: the admin entry is only
+# registered while that domain is active (phase-1 default: always).
+if get_task_service().is_enabled():
+    admin.site.register(LUT_PermanenceRole, LUTPermanenceRoleAdmin)

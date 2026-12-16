@@ -457,22 +457,11 @@ class Customer(models.Model):
     get_last_membership_fee_date.short_description = _("Last membership fee date")
 
     def get_participation_counter(self):
+        from repanier.services.tasks import get_task_service
+
         since = (timezone.now() - datetime.timedelta(ONE_YEAR)).date()
         now = timezone.now().date()
-        try:
-            with connection.cursor() as cursor:
-                cursor.execute(
-                    "SELECT COUNT(*) AS participation_counter "
-                    "  FROM repanier_permanenceboard INNER JOIN repanier_lut_permanencerole "
-                    "    ON (repanier_permanenceboard.permanence_role_id = repanier_lut_permanencerole.id) "
-                    "  WHERE repanier_permanenceboard.customer_id = %s "
-                    "    AND repanier_permanenceboard.permanence_date BETWEEN %s AND %s ",
-                    [self.id, since, now],
-                )
-                result = cursor.fetchone()
-                return Decimal(result[0])
-        except:
-            return DECIMAL_ZERO
+        return get_task_service().participation_counter(self.id, since, now)
 
     get_participation_counter.short_description = _(
         "Participations in the last 12 months"

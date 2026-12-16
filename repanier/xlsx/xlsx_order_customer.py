@@ -20,8 +20,8 @@ from repanier.models.customer import Customer
 from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.invoice import CustomerInvoice, ProducerInvoice
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
+from repanier.services.tasks import get_task_service
 from repanier.models.purchase import Purchase
 from repanier.models.staff import Staff
 from repanier.tools import get_base_unit, next_row
@@ -206,9 +206,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
             permanence_date__gte=permanence.permanence_date
         ).order_by("permanence_date")[:5]
         for next_permanence in next_permanence_set:
-            for permanenceboard in PermanenceBoard.objects.filter(
-                permanence_id=next_permanence.id
-            ).order_by("permanence_role__tree_id", "permanence_role__lft"):
+            for permanenceboard in get_task_service().xlsx_boards(next_permanence):
                 customer = permanenceboard.customer
                 if customer is not None:
                     if not at_least_one:

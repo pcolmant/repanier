@@ -8,8 +8,8 @@ from django.utils.translation import gettext as _
 
 from repanier.models.customer import Customer
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
+from repanier.services.tasks import get_task_service
 from repanier.xlsx.export_file import (
     EXPORT_AVAILABLE_STATUSES,
     export_available,
@@ -28,10 +28,7 @@ def _member_has_task(request, permanence):
     customer = Customer.objects.filter(user_id=request.user.id).only("id").first()
     if customer is None:
         return False
-    return PermanenceBoard.objects.filter(
-        permanence=permanence,
-        customer_id=customer.id,
-    ).exists()
+    return get_task_service().has_task(customer.id, permanence.id)
 
 
 @login_required

@@ -22,6 +22,7 @@ from django.utils.translation import gettext_lazy as _
 from repanier import extensions
 from repanier.models.poll import is_new_poll_enabled
 from repanier.accounting_policy import AccountingPolicy
+from repanier.services.tasks import get_task_service
 
 from django.conf import settings
 
@@ -106,10 +107,11 @@ class RepanierToolbar(BasicToolbar):
         url = reverse("admin:repanier_configuration_change", args=(1,))
         office_menu.add_sideframe_item(_("Configuration"), url=url)
 
-        url = "{}?is_active__exact=1".format(
-            reverse("admin:repanier_lut_permanencerole_changelist")
-        )
-        office_menu.add_sideframe_item(_("Tasks"), url=url)
+        if get_task_service().is_enabled():
+            url = "{}?is_active__exact=1".format(
+                reverse("admin:repanier_lut_permanencerole_changelist")
+            )
+            office_menu.add_sideframe_item(_("Tasks"), url=url)
 
         url = "{}?is_active__exact=1".format(
             reverse("admin:repanier_lut_productionmode_changelist")

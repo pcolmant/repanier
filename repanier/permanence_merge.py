@@ -508,10 +508,10 @@ def merge_permanence(target, source):
 
     # Clean up source: if no purchases, delete shell like cancel_prepared.
     from repanier.models.deliveryboard import DeliveryBoard
-    from repanier.models.permanenceboard import PermanenceBoard
+    from repanier.services.tasks import get_task_service
 
     DeliveryBoard.objects.filter(permanence_id=source.id).delete()
-    PermanenceBoard.objects.filter(permanence_id=source.id).delete()
+    get_task_service().delete_boards(source.id)
     OfferItem.objects.filter(permanence_id=source.id).delete()
     source.delete()
 

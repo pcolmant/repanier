@@ -13,8 +13,8 @@ from django.views.decorators.csrf import csrf_protect
 from repanier.const import EmailNature
 from repanier.email.email import RepanierEmail
 from repanier.models.customer import Customer
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.staff import Staff
+from repanier.services.tasks import get_task_service
 from repanier.tools import get_repanier_template_name
 
 
@@ -73,11 +73,7 @@ def get_near_permanences_data():
     today = timezone.now().date()
     date_min = today - datetime.timedelta(days=8)
     date_max = today + datetime.timedelta(days=8)
-    boards = (
-        PermanenceBoard.objects.filter(permanence_date__range=(date_min, date_max))
-        .select_related("permanence", "permanence_role", "customer", "customer__user")
-        .order_by("permanence_date", "permanence_id", "permanence_role__id")
-    )
+    boards = get_task_service().coordinator_boards(date_min, date_max)
     staff_by_customer = {
         s.customer_responsible_id: s
         for s in Staff.objects.filter(is_active=True, can_be_contacted=True).select_related(

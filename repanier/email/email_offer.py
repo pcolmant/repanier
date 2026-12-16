@@ -19,9 +19,9 @@ from repanier.models.emaillog import EmailLog
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.models.permanence import Permanence
 from repanier.models.permanence_reminder import PermanenceReminder
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.purchase import Purchase
 from repanier.models.staff import Staff
+from repanier.services.tasks import get_task_service
 
 logger = logging.getLogger(__name__)
 
@@ -37,51 +37,12 @@ def _attach_permanence_picture(email, permanence):
 
 
 def _get_roles_by_customer(permanence_id):
-    roles_by_customer = defaultdict(list)
-    for board in (
-        PermanenceBoard.objects.filter(
-            permanence_id=permanence_id,
-            customer__isnull=False,
-        )
-        .select_related("permanence_role")
-        .order_by("permanence_role__tree_id", "permanence_role__lft")
-    ):
-        roles_by_customer[board.customer_id].append(str(board.permanence_role))
-    return roles_by_customer
+    return get_task_service().roles_by_customer(permanence_id)
 
 
 def _build_board_task_notice(roles, exports_button_html="", at_closing=False):
-    if not roles:
-        return ""
-    roles_label = ", ".join(roles)
-    button_html = ""
-    if exports_button_html:
-        button_html = format_html(
-            '<p style="margin: 10px 0 0 0;">{}</p>',
-            exports_button_html,
-        )
-    if at_closing:
-        # At closing, ordering is over: no "place your own order" sentence.
-        body = _("Registered task(s): %(roles)s.") % {"roles": roles_label}
-    else:
-        body = _(
-            "Registered task(s): %(roles)s. Don't forget to place your own order before closing."
-        ) % {"roles": roles_label}
-    return format_html(
-        '<div style="margin: 16px 0; padding: 12px 16px; '
-        "background-color: #fff3cd; border-left: 4px solid #ffc107; "
-        'border-radius: 4px; color: #664d03;">'
-        '<p style="margin: 0 0 4px 0; font-size: 0.95em;">'
-        "<strong>{title}</strong>"
-        "</p>"
-        '<p style="margin: 0; font-size: 0.92em;">'
-        "{body}"
-        "</p>"
-        "{button}"
-        "</div>",
-        title=_("Reminder: you are registered for a task for this permanence!"),
-        body=body,
-        button=button_html,
+    return get_task_service().build_task_notice(
+        roles, exports_button_html=exports_button_html, at_closing=at_closing
     )
 
 

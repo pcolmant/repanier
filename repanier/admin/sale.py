@@ -10,6 +10,7 @@ from django.views.decorators.cache import never_cache
 from repanier.admin.inline_foreign_key_cache_mixin import InlineForeignKeyCacheMixin
 from repanier.const import EMPTY_STRING, SaleStatus
 from repanier.middleware import get_query_filters
+from repanier.services.tasks import get_task_service
 from repanier.models import (
     PermanenceBoard,
     Customer,
@@ -230,10 +231,11 @@ class SaleAdmin(admin.ModelAdmin):
                 and not LUT_DeliveryPoint.objects.filter(is_active=True).exists()
             ):
                 continue
-            # hide DeliveryBoardInline if no permanence role
-            if (
-                isinstance(inline, PermanenceBoardInline)
-                and not LUT_PermanenceRole.objects.filter(is_active=True).exists()
+            # hide PermanenceBoardInline if the tasks domain is inactive
+            # or no permanence role is active
+            if isinstance(inline, PermanenceBoardInline) and (
+                not get_task_service().is_enabled()
+                or not LUT_PermanenceRole.objects.filter(is_active=True).exists()
             ):
                 continue
             yield inline.get_formset(request, obj), inline
@@ -267,7 +269,7 @@ class SaleAdmin(admin.ModelAdmin):
 
     def save_model(self, request, permanence, form, change):
         if change and ("permanence_date" in form.changed_data):
-            PermanenceBoard.objects.filter(permanence_id=permanence.id).update(
-                permanence_date=permanence.permanence_date
+            get_task_service().update_boards_date(
+                permanence.id, permanence.permanence_date
             )
         super().save_model(request, permanence, form, change)

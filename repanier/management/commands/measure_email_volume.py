@@ -7,7 +7,7 @@ from django.utils import timezone
 from repanier.const import EmailDeliveryStatus, EmailNature, SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.emaillog import EmailLog
-from repanier.models.permanenceboard import PermanenceBoard
+from repanier.services.tasks import get_task_service
 
 
 class Command(BaseCommand):
@@ -286,13 +286,7 @@ class Command(BaseCommand):
             base.filter(user__date_joined__gte=now - timedelta(days=90))
             .values_list("id", flat=True)
         )
-        boards = set(
-            PermanenceBoard.objects.filter(
-                customer__isnull=False,
-                permanence__permanence_date__gte=now.date(),
-                permanence__status__lt=SaleStatus.SEND,
-            ).values_list("customer_id", flat=True)
-        )
+        boards = get_task_service().board_reader_customer_ids(now)
         kept = readers | recent_login | new_members | boards
         return {
             "total": total,
@@ -318,11 +312,7 @@ class Command(BaseCommand):
             ).order_by("-created_at")
             recent_open = logs.filter(created_at__gte=reader_since).exists()
             last_open = logs.first().created_at if logs.exists() else None
-            boards = PermanenceBoard.objects.filter(
-                customer=customer,
-                permanence__permanence_date__gte=now.date(),
-                permanence__status__lt=SaleStatus.SEND,
-            )
+            boards = get_task_service().customer_upcoming_boards(customer.id, now)
             doors = []
             if recent_open:
                 doors.append(f"lecteur (dernière ouverture : {last_open:%d-%m-%Y})")
@@ -330,7 +320,7 @@ class Command(BaseCommand):
                 doors.append(f"connexion récente ({user.last_login:%d-%m-%Y})")
             if user.date_joined >= now - timedelta(days=90):
                 doors.append(f"nouveau membre ({user.date_joined:%d-%m-%Y})")
-            if boards.exists():
+            if boards:
                 doors.append(
                     "tâche en cours : "
                     + ", ".join(str(b.permanence) for b in boards[:3])

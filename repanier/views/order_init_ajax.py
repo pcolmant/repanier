@@ -16,7 +16,7 @@ from repanier.const import (
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice, ProducerInvoice
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
+from repanier.services.tasks import get_task_service
 from repanier.tools import (
     sboolean,
     sint,
@@ -153,11 +153,8 @@ def order_init_ajax(request):
 def get_html_communication_message(customer):
     html_message = EMPTY_STRING
     now = timezone.now()
-    permanence_boards = PermanenceBoard.objects.filter(
-        customer_id=customer.id,
-        permanence_date__gte=now,
-        permanence__status__lte=SaleStatus.WAIT_FOR_INVOICED,
-    ).order_by("permanence_date")[:2]
+    task_service = get_task_service()
+    permanence_boards = task_service.upcoming_boards(customer.id)
     from repanier.apps import REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION
 
     if (
@@ -165,14 +162,13 @@ def get_html_communication_message(customer):
         or len(permanence_boards) > 0
     ):
         if len(permanence_boards) == 0:
-            count_activity = PermanenceBoard.objects.filter(
-                customer_id=customer.id,
-                permanence_date__lt=now,
-                permanence_date__gte=now
+            count_activity = task_service.activity_count(
+                customer.id,
+                now
                 - datetime.timedelta(
                     days=float(REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION or 0) * 7
                 ),
-            ).count()
+            )
         else:
             count_activity = None
         template_name = get_repanier_template_name(

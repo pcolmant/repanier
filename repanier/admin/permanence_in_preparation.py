@@ -42,8 +42,8 @@ from repanier.middleware import add_filter
 from repanier.models import Permanence, PermanenceInPreparation
 from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.invoice import CustomerInvoice
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
+from repanier.services.tasks import get_task_service
 from repanier.models.product import Product
 from repanier.models.purchase import Purchase
 from repanier.models.staff import Staff
@@ -749,9 +749,7 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
                 **self.admin_site.each_context(request),
                 "action": "generate_permanence",
                 "permanence": permanence,
-                "permanenceboard": PermanenceBoard.objects.filter(
-                    permanence=permanence_id
-                ).order_by("permanence_role"),
+                "permanenceboard": get_task_service().boards_of(permanence_id),
                 "deliverypoint": DeliveryBoard.objects.filter(
                     permanence=permanence_id
                 ).order_by("delivery_point"),

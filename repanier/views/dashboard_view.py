@@ -21,8 +21,8 @@ from repanier.models.bankaccount import BankAccount
 from repanier.models.customer import Customer
 from repanier.models.permanence import Permanence
 from repanier.models.invoice import CustomerInvoice
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
+from repanier.services.tasks import get_task_service
 from repanier.tools import get_repanier_template_name
 
 
@@ -524,28 +524,10 @@ def dashboard_view(request):
     ).order_by("permanence_date", "id")
 
     next_permanence = next_permanences.first()
-    understaffed = []
-    upcoming_task_slots = 0
-    upcoming_task_filled = 0
-    for perm in next_permanences[:5]:
-        boards = PermanenceBoard.objects.filter(permanence=perm).select_related("permanence_role")
-        roles = {}
-        for b in boards:
-            rid = b.permanence_role_id
-            if rid not in roles:
-                roles[rid] = {"role": b.permanence_role, "filled": 0}
-            if b.customer_id is not None:
-                roles[rid]["filled"] += 1
-        missing = []
-        for r in roles.values():
-            # No explicit required count in model; treat roles with 0 filled as understaffed
-            upcoming_task_slots += 1
-            if r["filled"] > 0:
-                upcoming_task_filled += 1
-            else:
-                missing.append(str(r["role"]))
-        if missing:
-            understaffed.append({"permanence": perm, "missing": missing})
+    task_stats = get_task_service().dashboard_task_stats(next_permanences)
+    understaffed = task_stats["understaffed"]
+    upcoming_task_slots = task_stats["slots"]
+    upcoming_task_filled = task_stats["filled"]
 
     dynamic_cards = [
         {
