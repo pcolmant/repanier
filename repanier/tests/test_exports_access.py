@@ -18,12 +18,24 @@ from repanier.const import (
 from repanier.models.customer import Customer
 from repanier.models.offeritem import OfferItem
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
 from repanier.models.product import Product
 from repanier.models.purchase import Purchase
-from repanier.models.lut import LUT_PermanenceRole
 from repanier.models.staff import Staff
+
+import unittest
+
+from django.apps import apps as django_apps
+
+TASKS_INSTALLED = django_apps.is_installed("tasks")
+if TASKS_INSTALLED:
+    from tasks.models_task import LUT_PermanenceRole, PermanenceBoard
+else:
+    LUT_PermanenceRole = PermanenceBoard = None
+
+task_required = unittest.skipUnless(
+    TASKS_INSTALLED, "repanier-tasks package not installed"
+)
 from repanier.preparation_closure import promote_preparation_to_accounting
 from repanier.preparation_sync import (
     make_preparation_token,
@@ -68,6 +80,7 @@ def create_staff_member(
     SESSION_COOKIE_SECURE=False,
     CSRF_COOKIE_SECURE=False,
 )
+@task_required
 class ExportsAccessTest(TestCase):
     """The exports page hands out the 30-day login-free signed xlsx link:
     it must stay limited to the preparation team, like the mail button."""
@@ -170,6 +183,7 @@ class ExportsAccessTest(TestCase):
     SESSION_COOKIE_SECURE=False,
     CSRF_COOKIE_SECURE=False,
 )
+@task_required
 class TaskSelectExportsLinkTest(TestCase):
     """The task select shown on the board carries the exports link, but
     only for the member who holds the task."""

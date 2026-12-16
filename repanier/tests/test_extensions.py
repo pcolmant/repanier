@@ -438,6 +438,18 @@ class IniActivationTest(TestCase):
             self.assertLess(installed.index(app), installed.index("django.forms"))
 
 
+import unittest
+
+from django.apps import apps as django_apps
+
+TASKS_INSTALLED = django_apps.is_installed("tasks")
+
+task_required = unittest.skipUnless(
+    TASKS_INSTALLED, "repanier-tasks package not installed"
+)
+
+
+@task_required
 class TaskItemSlotTest(TestCase):
     """The per-card slot: the task cards of the task screen render the
     panels of the task_item slot, with the role of the card in the
@@ -448,9 +460,9 @@ class TaskItemSlotTest(TestCase):
         import datetime
 
         from repanier.const import SaleStatus
-        from repanier.models.lut import LUT_PermanenceRole
+        from tasks.models_task import LUT_PermanenceRole
         from repanier.models.permanence import Permanence
-        from repanier.models.permanenceboard import PermanenceBoard
+        from tasks.models_task import PermanenceBoard
 
         cls.permanence = Permanence.objects.create(
             permanence_date=datetime.date.today(), status=SaleStatus.OPENED

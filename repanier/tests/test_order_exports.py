@@ -1,5 +1,14 @@
 import os
 import tempfile
+import unittest
+
+from django.apps import apps as django_apps
+
+TASKS_INSTALLED = django_apps.is_installed("tasks")
+
+task_required = unittest.skipUnless(
+    TASKS_INSTALLED, "repanier-tasks package not installed"
+)
 from datetime import timedelta
 from decimal import Decimal as D
 
@@ -106,6 +115,7 @@ class CleanupOldExportsTest(TestCase):
 @override_settings(
     SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
 )
+@task_required
 class PermanenceExportsViewsTest(TestCase):
     def setUp(self):
         self.media = tempfile.TemporaryDirectory()
@@ -140,8 +150,8 @@ class PermanenceExportsViewsTest(TestCase):
     def test_exports_page_lists_download_for_member(self):
         # Since the exports page hands the 30-day login-free signed link,
         # it is reserved to members with a task on the permanence.
-        from repanier.models.lut import LUT_PermanenceRole
-        from repanier.models.permanenceboard import PermanenceBoard
+        from tasks.models_task import LUT_PermanenceRole
+        from tasks.models_task import PermanenceBoard
 
         PermanenceBoard.objects.create(
             permanence=self.permanence,
@@ -353,6 +363,7 @@ class ProducerClosingMailLinkTest(TestCase):
                 self.assertTrue(staff_mails)
 
 
+@task_required
 class ClosingTaskMemberMailTest(TestCase):
     def test_closing_mail_to_task_member_has_amber_block_with_exports_link(self):
         with tempfile.TemporaryDirectory() as media:
@@ -366,8 +377,8 @@ class ClosingTaskMemberMailTest(TestCase):
 
                 from repanier import apps
                 from repanier.email import email_order
-                from repanier.models.lut import LUT_PermanenceRole
-                from repanier.models.permanenceboard import PermanenceBoard
+                from tasks.models_task import LUT_PermanenceRole
+                from tasks.models_task import PermanenceBoard
                 from repanier.xlsx.export_file import permanence_exports_url
 
                 # A member enrolled to a task on this permanence
@@ -441,8 +452,8 @@ class ClosingTaskMemberMailTest(TestCase):
 
                 from repanier import apps
                 from repanier.email import email_order
-                from repanier.models.lut import LUT_PermanenceRole
-                from repanier.models.permanenceboard import PermanenceBoard
+                from tasks.models_task import LUT_PermanenceRole
+                from tasks.models_task import PermanenceBoard
 
                 task_user = User.objects.create_user(
                     username="task2@example.com", email="task2@example.com", password="x"

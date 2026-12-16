@@ -7,7 +7,6 @@ from repanier.admin.group import GroupWithUserDataAdmin
 from repanier.admin.purchase import PurchaseAdmin
 from repanier.admin.lut import (
     LUTProductionModeAdmin,
-    LUTPermanenceRoleAdmin,
     LUTDepartmentForCustomerAdmin,
     LUTDeliveryPointAdmin,
 )

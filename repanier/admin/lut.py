@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.db.models import F
 from django_mptt_admin.admin import DjangoMpttAdmin
 
-from repanier.models import LUT_DeliveryPoint, LUT_PermanenceRole
+from repanier.models import LUT_DeliveryPoint
 from repanier.const import MpttLevelDepth
 from repanier.models import LUT_DepartmentForCustomer, LUT_ProductionMode, Customer
 
@@ -132,26 +132,6 @@ class LUTDepartmentForCustomerAdmin(LUTAdmin):
             qs = super().get_queryset(request)
         return qs
 
-class LUTPermanenceRoleAdmin(LUTAdmin):
-    mptt_level_limit = MpttLevelDepth.ONE
-    search_fields = ("short_name_v2",)
 
-    def get_fields(self, request, obj=None):
-        fields = [
-            "short_name_v2",
-            "customers_may_register",
-            "is_counted_as_participation",
-            "description_v2",
-            "is_active",
-        ]
-        return fields
-
-
-# The task roles belong to the tasks domain: when the repanier-tasks
-# package is installed, its own admin.py registers the model (same URL
-# name); the core only registers this fallback admin when the package
-# is absent (phase 1: the model still lives in the core app).
-from django.apps import apps as django_apps
-
-if not django_apps.is_installed("tasks"):
-    admin.site.register(LUT_PermanenceRole, LUTPermanenceRoleAdmin)
+# LUT_PermanenceRole moved to the repanier-tasks package (phase 2):
+# its admin is registered by tasks/admin.py when the package is installed.

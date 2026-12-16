@@ -4,10 +4,22 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
-from repanier.models.lut import LUT_PermanenceRole
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.tests.test_exports_access import create_staff_member
+
+import unittest
+
+from django.apps import apps as django_apps
+
+TASKS_INSTALLED = django_apps.is_installed("tasks")
+if TASKS_INSTALLED:
+    from tasks.models_task import LUT_PermanenceRole, PermanenceBoard
+else:
+    LUT_PermanenceRole = PermanenceBoard = None
+
+task_required = unittest.skipUnless(
+    TASKS_INSTALLED, "repanier-tasks package not installed"
+)
 
 
 @override_settings(
@@ -15,6 +27,7 @@ from repanier.tests.test_exports_access import create_staff_member
     SESSION_COOKIE_SECURE=False,
     CSRF_COOKIE_SECURE=False,
 )
+@task_required
 class NotifyCoordinatorsBadgeTest(TestCase):
     """The "upcoming permanence" dot on the notify form is a hint tied to
     the selected permanence: it stays hidden until the user picks one of

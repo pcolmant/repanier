@@ -13,11 +13,24 @@ from django.utils import timezone
 
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
-from repanier.models.lut import LUT_PermanenceRole
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
+
+import unittest
+
 from repanier.models.product import Product
+
+from django.apps import apps as django_apps
+
+TASKS_INSTALLED = django_apps.is_installed("tasks")
+if TASKS_INSTALLED:
+    from tasks.models_task import LUT_PermanenceRole, PermanenceBoard
+else:
+    LUT_PermanenceRole = PermanenceBoard = None
+
+task_required = unittest.skipUnless(
+    TASKS_INSTALLED, "repanier-tasks package not installed"
+)
 
 
 def render_tag(request, template_source, **ctx):
@@ -30,6 +43,7 @@ DISPLAY_TAG = "{% load repanier_tags %}{% repanier_display_task task_id=task.id 
 BTN_LIKE_TAG = "{% load repanier_tags %}{% repanier_btn_like offer_item=offer %}"
 
 
+@task_required
 class TaskFragmentTest(TestCase):
     @classmethod
     def setUpTestData(cls):

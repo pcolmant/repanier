@@ -12,9 +12,7 @@ from repanier.const import EMPTY_STRING, SaleStatus
 from repanier.middleware import get_query_filters
 from repanier.services.tasks import get_task_service
 from repanier.models import (
-    PermanenceBoard,
     Customer,
-    LUT_PermanenceRole,
     DeliveryBoard,
     Permanence,
     LUT_DeliveryPoint,
@@ -38,58 +36,6 @@ class ProducerAutocomplete(autocomplete.Select2QuerySetView):
         qs = qs.filter(is_active=True)
 
         return qs
-
-
-class PermanenceBoardInline(InlineForeignKeyCacheMixin, admin.TabularInline):
-    model = PermanenceBoard
-    ordering = ("permanence_role__tree_id", "permanence_role__lft")
-    fields = ["permanence_role", "customer"]
-    extra = 0
-
-    def has_delete_permission(self, request, obj=None):
-        object_id = request.resolver_match.kwargs.get("object_id", None)
-        if object_id:
-            # Update
-            return Permanence.objects.filter(
-                id=object_id, highest_status=SaleStatus.PLANNED
-            ).exists()
-        # Create
-        return True
-
-    def has_add_permission(self, request, obj):
-        object_id = request.resolver_match.kwargs.get("object_id", None)
-        if object_id:
-            # Update
-            return Permanence.objects.filter(
-                id=object_id, highest_status=SaleStatus.PLANNED
-            ).exists()
-        # Create
-        return True
-
-    def has_change_permission(self, request, permanence_board=None):
-        return True
-
-    def get_formset(self, request, obj=None, **kwargs):
-        formset = super().get_formset(request, obj, **kwargs)
-        form = formset.form
-        widget = form.base_fields["permanence_role"].widget
-        widget.can_add_related = False
-        widget.can_change_related = False
-        widget.can_delete_related = False
-        widget = form.base_fields["customer"].widget
-        widget.can_add_related = False
-        widget.can_change_related = False
-        widget.can_delete_related = False
-        return formset
-
-    def formfield_for_foreignkey(self, db_field, request, **kwargs):
-        if db_field.name == "customer":
-            kwargs["queryset"] = Customer.objects.filter(may_order=True)
-        if db_field.name == "permanence_role":
-            kwargs["queryset"] = LUT_PermanenceRole.objects.filter(
-                is_active=True, rght=F("lft") + 1
-            ).order_by("tree_id", "lft")
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 
 class DeliveryBoardInline(admin.TabularInline):
@@ -173,16 +119,32 @@ class SaleAdmin(admin.ModelAdmin):
     description = EMPTY_STRING
     list_per_page = 15
     list_max_show_all = 15
-    inlines = [DeliveryBoardInline, PermanenceBoardInline]
+    inlines = [DeliveryBoardInline]
+
+    def get_inline_instances(self, request, obj=None):
+        # The task-domain inline (PermanenceBoardInline) is provided by
+        # the active task service: present only when repanier-tasks is
+        # installed.
+        instances = super().get_inline_instances(request, obj)
+        for inline_class in get_task_service().task_inline_classes():
+            instances.append(inline_class(self, self.admin_site))
+        return instances
     date_hierarchy = "permanence_date"
 
     list_display_links = ("get_permanence_admin_display",)
     search_fields = [
         "producers__short_profile_name",
-        "permanenceboard__customer__short_basket_name",
         "customerinvoice__customer__short_basket_name",
         "producerinvoice__producer__short_profile_name",
     ]
+
+    def get_search_fields(self, request):
+        # The task-board search is only valid while the tasks domain is
+        # active (the PermanenceBoard model then lives in repanier-tasks).
+        fields = list(super().get_search_fields(request))
+        if get_task_service().is_enabled():
+            fields.append("permanenceboard__customer__short_basket_name")
+        return fields
 
     def get_redirect_to_change_list_url(self):
         return "{}{}".format(self.change_list_url, get_query_filters())
@@ -231,11 +193,10 @@ class SaleAdmin(admin.ModelAdmin):
                 and not LUT_DeliveryPoint.objects.filter(is_active=True).exists()
             ):
                 continue
-            # hide PermanenceBoardInline if the tasks domain is inactive
-            # or no permanence role is active
-            if isinstance(inline, PermanenceBoardInline) and (
+            # hide the task-domain inline (PermanenceBoardInline) when the
+            # tasks domain is inactive
+            if type(inline) in get_task_service().task_inline_classes() and (
                 not get_task_service().is_enabled()
-                or not LUT_PermanenceRole.objects.filter(is_active=True).exists()
             ):
                 continue
             yield inline.get_formset(request, obj), inline

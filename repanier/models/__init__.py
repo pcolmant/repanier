@@ -8,11 +8,9 @@ from .lut import (
     LUT_ProductionMode,
     LUT_DeliveryPoint,
     LUT_DepartmentForCustomer,
-    LUT_PermanenceRole,
 )
 from .offeritem import OfferItem
 from .permanence import Permanence
-from .permanenceboard import PermanenceBoard
 from .producer import Producer
 from .product import Product
 from .purchase import Purchase

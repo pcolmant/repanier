@@ -9,6 +9,7 @@ since 2017 but never covered by tests:
 - anything else is a silent "ko".
 """
 import datetime
+import unittest
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
@@ -16,9 +17,19 @@ from django.urls import reverse
 from django.utils import timezone
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
-from repanier.models.lut import LUT_PermanenceRole
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
+
+from django.apps import apps as django_apps
+
+TASKS_INSTALLED = django_apps.is_installed("tasks")
+if TASKS_INSTALLED:
+    from tasks.models_task import LUT_PermanenceRole, PermanenceBoard
+else:
+    LUT_PermanenceRole = PermanenceBoard = None
+
+task_required = unittest.skipUnless(
+    TASKS_INSTALLED, "repanier-tasks package not installed"
+)
 
 
 @override_settings(
@@ -26,6 +37,7 @@ from repanier.models.permanenceboard import PermanenceBoard
     SESSION_COOKIE_SECURE=False,
     CSRF_COOKIE_SECURE=False,
 )
+@task_required
 class TaskAjaxRulesTest(TestCase):
     @classmethod
     def setUpTestData(cls):

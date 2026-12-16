@@ -14,10 +14,22 @@ from django.utils.translation import gettext
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
-from repanier.models.lut import LUT_PermanenceRole
 from repanier.models.permanence import Permanence
-from repanier.models.permanenceboard import PermanenceBoard
 from repanier.models.producer import Producer
+
+import unittest
+
+from django.apps import apps as django_apps
+
+TASKS_INSTALLED = django_apps.is_installed("tasks")
+if TASKS_INSTALLED:
+    from tasks.models_task import LUT_PermanenceRole, PermanenceBoard
+else:
+    LUT_PermanenceRole = PermanenceBoard = None
+
+task_required = unittest.skipUnless(
+    TASKS_INSTALLED, "repanier-tasks package not installed"
+)
 
 
 class ProducersBlockTest(TestCase):
@@ -151,6 +163,7 @@ class CustomersBlockTest(TestCase):
                 self.assertNotIn(reverse("admin:repanier_purchase_add"), html)
 
 
+@task_required
 class BoardBlockTest(TestCase):
     @classmethod
     def setUpTestData(cls):

@@ -187,25 +187,9 @@ def repanier_display_task(context, *args, **kwargs):
             # The request travels into the card context so that the
             # extension panels of the task_item slot (rendered by
             # display_task.html) can build their links.
-            request = context.get("request")
-            if permanence_board.permanence_role.customers_may_register:
-                result = render_to_string(
-                    "repanier/display_task.html",
-                    {
-                        "role_name": permanence_board.permanence_role,
-                        "bold": False,
-                        "request": request,
-                    },
-                )
-            else:
-                result = render_to_string(
-                    "repanier/display_task.html",
-                    {
-                        "role_name": permanence_board.permanence_role,
-                        "bold": True,
-                        "request": request,
-                    },
-                )
+            result = get_task_service().render_task_display(
+                permanence_board, context.get("request")
+            )
     # The template emits HTML (<p><b>…) and the extension panels of the
     # task_item slot return markup: the whole fragment is safe.
     return mark_safe(result)
@@ -222,10 +206,11 @@ def repanier_select_task(context, *args, **kwargs):
         if p_task_id > 0:
             permanence_board = get_task_service().board_by_id(p_task_id)
             if permanence_board is not None:
-                # Same display rules as the ajax view: one shared renderer.
-                from repanier.views.task_form_ajax import _render_task_select
-
-                result = _render_task_select(customer, permanence_board)
+                # Same display rules as the ajax view: one shared renderer,
+                # owned by the task domain.
+                result = get_task_service().render_task_select(
+                    customer, permanence_board
+                )
     return result
 
 
