@@ -743,6 +743,13 @@ LOGGING = {
             "level": "WARNING",
             "propagate": False,
         },
+        # Watchdog of the deferred opening mails (check_opening_mails):
+        # an ERROR here is mailed to ADMINS, throttled to 1/hour.
+        "repanier.mailwatch": {
+            "handlers": ["throttled_mail_admins"],
+            "level": "ERROR",
+            "propagate": False,
+        },
     },
 }
 if DJANGO_SETTINGS_LOGGING:
@@ -758,6 +765,7 @@ if DJANGO_SETTINGS_LOGGING:
     LOGGING["loggers"]["django.request"]["level"] = "DEBUG"
     LOGGING["loggers"]["repanier.cache"]["handlers"].append("console")
     LOGGING["loggers"]["repanier.cache"]["level"] = "DEBUG"
+    LOGGING["loggers"]["repanier.mailwatch"]["handlers"].append("console")
     LOGGING["loggers"].update(
         {
             REPANIER_SETTINGS_VERSION: {"level": "DEBUG", "handlers": ["console"]},
