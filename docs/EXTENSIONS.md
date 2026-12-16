@@ -262,6 +262,48 @@ The migration rules of an extension:
   reactivated at any time. Dropping the tables is an explicit decision,
   never a side effect.
 
+## Domain services: the task-domain boundary (`repanier/services/tasks.py`)
+
+Some domains are *activatable*: the core must work with or without them.
+The pattern is a **domain service**: the core exposes a lazy-resolved
+adapter (`get_task_service()`), the extension registers the real
+implementation, and when no extension is installed the core falls back
+to a neutral no-op (`NullTaskService`).
+
+Registration (from the extension's `repanier_ready()`, idempotent):
+
+```python
+# my_tasks_extension/apps.py
+class MyTasksConfig(AppConfig):
+    def repanier_ready(self):
+        from repanier.services.tasks import register_task_service
+        from my_tasks_extension.services import MyTasksService
+        register_task_service(MyTasksService())
+```
+
+The adapter implements the whole contract of `NullTaskService` in
+`repanier/services/tasks.py`: data access (`has_task`,
+`roles_by_customer`, `participation_counter`, `dashboard_task_stats`,
+`coordinator_boards`, `xlsx_boards`, board duplication/deletion/date
+update...), screen entry points (`task_view`, `task_history_view`,
+`task_form_ajax` — the core urlconf keeps the URL names and delegates
+through `repanier/views/task_dispatch.py`), template renderers
+(`render_task_select`, `render_task_display`) and admin hooks
+(`task_inline_classes`).
+
+The degradation contract when the domain is inactive: screens 404,
+permanence exports stay staff-only, the opening-mail reader filter
+loses the "registered for a task" criterion, participation counters and
+task summaries return neutral values (`0` / `""` / empty). The core
+tests cover both sides: with the extension installed the real adapter
+runs, without it the neutral fallback runs (task tests are skipped via
+`apps.is_installed(...)`).
+
+The pilot of this pattern is `repanier-tasks` (private package), which
+owns `LUT_PermanenceRole` / `PermanenceBoard` (historical `db_table`
+preserved — see the adoption rule above), the task screens, the role
+admin and the permanence-board inline.
+
 ## Packaging and installation
 
 Two distribution models live side by side:
