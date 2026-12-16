@@ -50,9 +50,11 @@ from repanier.views.poll import poll_vote
 from repanier.views.producer_invoice_class import ProducerInvoiceView
 from repanier.views.reminder_view import reminder_view
 from repanier.views.send_mail_to_coordinators_view import send_mail_to_coordinators_view
-from repanier.views.task_class import TaskView
-from repanier.views.task_form_ajax import task_form_ajax
-from repanier.views.task_history_class import TaskHistoryView
+from repanier.views.task_dispatch import (
+    task_form_ajax,
+    task_history_view,
+    task_view,
+)
 from repanier.views.test_mail_config_ajax import test_mail_config_ajax
 from repanier.views.admin_guide_view import admin_guide_view
 from repanier.views.member_guide_view import member_guide_view
@@ -244,7 +246,7 @@ urlpatterns = [
     path("ajax/like/", login_required(never_cache(like_ajax)), name="like_ajax"),
     path("ajax/is-into-offer/<int:product_id>/", is_into_offer, name="is_into_offer"),
     path("ajax/test-mail-config/", test_mail_config_ajax, name="test_mail_config_ajax"),
-    path("task-view/", never_cache(TaskView.as_view()), name="task_view"),
+    path("task-view/", never_cache(task_view), name="task_view"),
     path(
         "customer-invoice/<int:invoice_id>/<int:customer_id>/<int:permanence_id>/",
         login_required(CustomerInvoiceView.as_view()),
@@ -299,7 +301,7 @@ urlpatterns = [
     ),
     path(
         "task-history/",
-        never_cache(TaskHistoryView.as_view()),
+        never_cache(task_history_view),
         name="task_history_view",
     ),
     path("rappeler/<str:token>/",

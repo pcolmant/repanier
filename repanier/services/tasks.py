@@ -20,6 +20,7 @@ import logging
 from decimal import Decimal
 
 from django.db import connection
+from django.http import Http404
 from django.utils import timezone
 
 from repanier.const import DECIMAL_ZERO
@@ -92,6 +93,18 @@ class NullTaskService:
 
     def customer_upcoming_boards(self, customer_id, now):
         return []
+
+    # Task-domain screens: the core urlconf keeps the URL names and
+    # delegates here. The repanier-tasks package owns the real views when
+    # installed; without an active domain these are 404.
+    def task_view(self, request):
+        raise Http404
+
+    def task_history_view(self, request):
+        raise Http404
+
+    def task_form_ajax(self, request):
+        raise Http404
 
 
 class CoreTaskService(NullTaskService):
@@ -424,6 +437,21 @@ class CoreTaskService(NullTaskService):
                 permanence__status__lt=SaleStatus.SEND,
             ).select_related("permanence")
         )
+
+    def task_view(self, request):
+        from repanier.views.task_class import TaskView
+
+        return TaskView.as_view()(request)
+
+    def task_history_view(self, request):
+        from repanier.views.task_history_class import TaskHistoryView
+
+        return TaskHistoryView.as_view()(request)
+
+    def task_form_ajax(self, request):
+        from repanier.views.task_form_ajax import task_form_ajax
+
+        return task_form_ajax(request)
 
 
 _registered_service = None
