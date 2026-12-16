@@ -29,7 +29,8 @@ Le azioni visibili dipendono dai diritti dell'utente connesso. Ruoli comuni:
 | Coordinatore / superutente | Configura il gruppo e gestisce tutte le operazioni. | Modificare la configurazione, creare una permanenza, fatturare. |
 | Gestore ordini | Prepara le offerte, segue gli ordini, usa la cassa. | Aggiungere un prodotto imprevisto o segnare un prodotto come non consegnato. |
 | Gestore fatturazione | Controlla e valida le fatture, consulta le esportazioni contabili. | Verificare i totali prima di fatturare una permanenza. |
-| Webmaster / redattore CMS | Gestisce pagine, menu e contenuti del sito. | Aggiornare la home page o un documento informativo. |
+
+Tutti i membri del team di gestione hanno inoltre accesso al CMS (pagine, menu e contenuti del sito): non serve un ruolo webmaster separato. I ruoli gestore degli ordini e gestore della fatturazione sono combinabili sulla stessa persona; il coordinatore li comprende tutti e può inoltre gestire il team di gestione e la configurazione del sito.
 
 ## Dashboard
 

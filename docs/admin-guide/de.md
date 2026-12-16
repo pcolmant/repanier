@@ -29,7 +29,8 @@ Die sichtbaren Aktionen hängen von den Rechten des angemeldeten Benutzers ab. H
 | Koordinator / Superuser | Konfiguriert die Gruppe und verwaltet alle Vorgänge. | Konfiguration ändern, Permanenz erstellen, abrechnen. |
 | Bestellverwalter | Bereitet Angebote vor, verfolgt Bestellungen, nutzt die Kasse. | Unvorhergesehenes Produkt hinzufügen oder Produkt als nicht geliefert markieren. |
 | Abrechnungsverwalter | Prüft und validiert Rechnungen, konsultiert Buchhaltungsexporte. | Summen vor der Abrechnung einer Permanenz prüfen. |
-| Webmaster / CMS-Redakteur | Verwaltet Seiten, Menüs und Inhalte der Website. | Startseite oder Informationsdokument aktualisieren. |
+
+Alle Mitglieder des Verwaltungsteams haben außerdem CMS-Zugang (Seiten, Menüs und Inhalte der Website): eine separate Webmaster-Rolle ist nicht nötig. Die Rollen Bestellverwalter und Abrechnungsverwalter sind kombinierbar; der Koordinator umfasst alle und verwaltet zusätzlich das Verwaltungsteam und die Konfiguration.
 
 ## Dashboard
 

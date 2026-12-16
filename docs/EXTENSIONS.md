@@ -182,6 +182,44 @@ What Django already gives the extension, with no further plumbing:
   events (a purchase created, a permanence closed...) without touching
   the core code.
 
+## Access rights and the card grid
+
+Access rights are a separate axis from the card taxonomy: the
+`AccountingMode` of the site decides **which data** is shown, the staff
+roles decide **which screens and actions** are open. The two combine
+into the visibility matrix below.
+
+Four roles are offered in the staff form:
+
+| Role (staff flag) | Effect | Can be combined with |
+|---|---|---|
+| Member | no management access | — (default) |
+| Order manager (`is_order_manager`) | offers in preparation, orders, LUTs, dashboard + reports (catalog/preparation/analysis) | invoice manager |
+| Invoice manager (`is_invoice_manager`) | + cash desk, dashboard finance cell, reports finance | order manager |
+| Repanier administrator (`is_repanier_admin`) | implies both managers, + staff management, site configuration | — (covers all) |
+
+Every member of the management team also gets **CMS access** (pages,
+menus, content): there is no separate webmaster role anymore. The
+Django superuser stays above all of this. In `SIMPLE_ORDERS` mode the
+invoice-manager choice is not offered (no accounting to manage).
+
+A staff user keeps **all member functions** (ordering, task
+registration, logout) in the same session, even with the CMS toolbar
+visible. The "sign in as which role" chooser only appears when a
+member holds several staff rows.
+
+Visibility matrix (which role sees which cell of the grid):
+
+| Category | Dashboard | Reports | Order mgr | Invoice mgr | Admin | Superuser |
+|---|---|---|---|---|---|---|
+| `alerts` | alerts box | — | ✓ | ✓ | ✓ | ✓ |
+| `catalog` | — | `_catalogue_section` | ✓ | ✓ | ✓ | ✓ |
+| `preparation` | Orders | `_orders_section` | ✓ | ✓ | ✓ | ✓ |
+| `finance` | Finances | `_invoicing_section` | — | ✓ | ✓ | ✓ |
+| `analysis` | — | `_analysis_section` | ✓ | ✓ | ✓ | ✓ |
+| `members` | Members | — | ✓ | ✓ | ✓ | ✓ |
+| `group` | Group dynamics | — | ✓ | ✓ | ✓ | ✓ |
+
 ## Models, migrations and the database
 
 One instance, one database. An extension never gets its own database:

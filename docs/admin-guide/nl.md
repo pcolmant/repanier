@@ -29,7 +29,8 @@ De zichtbare acties hangen af van de rechten van de ingelogde gebruiker. Veelvoo
 | Coördinator / supergebruiker | Configureert de groep en beheert alle bewerkingen. | Configuratie wijzigen, een permanence aanmaken, factureren. |
 | Bestelbeheerder | Bereidt aanbiedingen voor, volgt bestellingen op, gebruikt de kassa. | Een onverwacht product toevoegen of een product als niet geleverd markeren. |
 | Facturatiebeheerder | Controleert en valideert facturen, raadpleegt boekhoudkundige exports. | Totalen controleren vóór facturatie van een permanence. |
-| Webmaster / CMS-redacteur | Beheert sitepagina's, menu's en inhoud. | De startpagina of een informatiedocument bijwerken. |
+
+Alle leden van het beheersteam hebben bovendien toegang tot het CMS (pagina's, menu's en inhoud van de site): een aparte webmasterrol is niet nodig. De rollen bestelbeheerder en facturatiebeheerder zijn op één persoon combineerbaar; de coördinator omvat ze alle en beheert daarenboven het beheersteam en de siteconfiguratie.
 
 ## Dashboard
 

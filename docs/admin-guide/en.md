@@ -29,7 +29,8 @@ Visible actions depend on the connected user's rights. Common roles are:
 | Coordinator / superuser | Configures the group and manages all operations. | Change configuration, create a permanence, invoice. |
 | Order manager | Prepares offers, follows orders, uses the cash desk. | Add an unforeseen product or mark a product as not delivered. |
 | Invoice manager | Checks and validates invoices, consults accounting exports. | Check totals before invoicing a permanence. |
-| Webmaster / CMS editor | Manages site pages, menus and content. | Update the home page or an information document. |
+
+All management team members also have CMS access (site pages, menus and content): no separate webmaster role is needed. The order manager and invoice manager roles can be combined on the same person; the coordinator covers them all and can also manage the management team and the site configuration.
 
 ## Dashboard
 

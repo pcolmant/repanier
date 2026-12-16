@@ -29,7 +29,8 @@ Les actions visibles dépendent des droits de la personne connectée. Les rôles
 | Coordinateur / superutilisateur | Configure le groupe et gère l'ensemble des opérations. | Modifier la configuration, créer une permanence, facturer. |
 | Gestionnaire de commandes | Prépare les offres, suit les commandes, utilise la caisse. | Ajouter un produit imprévu ou marquer un produit non livré. |
 | Gestionnaire de facturation | Vérifie et valide les factures, consulte les exports comptables. | Contrôler les totaux avant de facturer une permanence. |
-| Webmaster / éditeur CMS | Gère les pages, menus et contenus du site. | Mettre à jour la page d'accueil ou un document d'information. |
+
+Tous les membres de l'équipe de gestion disposent par ailleurs de l'accès au CMS (pages, menus et contenus du site) : aucun rôle « webmaster » séparé n'est nécessaire. Les rôles « gestionnaire de commandes » et « gestionnaire de facturation » sont cumulables sur une même personne ; le coordinateur les englobe tous et peut en plus gérer l'équipe de gestion et la configuration du site.
 
 ## Tableau de bord
 

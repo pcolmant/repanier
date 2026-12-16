@@ -29,7 +29,8 @@ Las acciones visibles dependen de los derechos del usuario conectado. Roles habi
 | Coordinador / superusuario | Configura el grupo y gestiona todas las operaciones. | Modificar la configuración, crear una permanencia, facturar. |
 | Gestor de pedidos | Prepara ofertas, sigue pedidos, usa la caja. | Añadir un producto imprevisto o marcar un producto como no entregado. |
 | Gestor de facturación | Comprueba y valida facturas, consulta exportaciones contables. | Verificar totales antes de facturar una permanencia. |
-| Webmaster / editor CMS | Gestiona páginas, menús y contenidos del sitio. | Actualizar la página de inicio o un documento informativo. |
+
+Todos los miembros del equipo de gestión tienen además acceso al CMS (páginas, menús y contenidos del sitio): no hace falta un rol webmaster separado. Los roles gestor de pedidos y gestor de facturación son combinables en una misma persona; el coordinador los engloba todos y puede además gestionar el equipo de gestión y la configuración del sitio.
 
 ## Panel de control
 
