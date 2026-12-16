@@ -221,3 +221,75 @@ class ProductAliasAdminPermissionTest(TestCase):
     def test_superuser_is_allowed(self):
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(self.changelist_url).status_code, 200)
+
+
+class StaffRoleFormTest(TestCase):
+    """The staff form role model: administrator implies both manager
+    roles, and the invoice-manager role is not offered in
+    SIMPLE_ORDERS."""
+
+    def _form_data(self, customer, **overrides):
+        data = {
+            "long_name_v2": "Coordination",
+            "customer_responsible": customer.id,
+            "can_be_contacted": True,
+            "is_repanier_admin": False,
+            "is_order_manager": False,
+            "is_invoice_manager": False,
+            "is_other_manager": False,
+            "is_active": True,
+            "login_attempt_counter": "0",
+        }
+        data.update(overrides)
+        return data
+
+    def test_admin_check_implies_both_manager_roles(self):
+        from repanier.admin.staff import StaffWithUserDataForm
+
+        customer = Customer.objects.get(user=create_member("form-admin@example.com"))
+        form = StaffWithUserDataForm(data=self._form_data(customer, is_repanier_admin=True))
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertTrue(form.cleaned_data["is_order_manager"])
+        self.assertTrue(form.cleaned_data["is_invoice_manager"])
+
+    def test_invoice_manager_field_hidden_in_simple_orders(self):
+        from repanier.admin.staff import StaffWithUserDataAdmin
+        from repanier.const import AccountingMode
+        from django.contrib import admin as django_admin
+        from django.test import RequestFactory
+
+        previous = cache.get("repanier_accounting_mode")
+        cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
+        try:
+            model_admin = StaffWithUserDataAdmin(Staff, django_admin.site)
+            request = RequestFactory().get("/admin/repanier/staff/")
+            request.user = create_staff_member(
+                "fields@example.com", is_repanier_admin=True
+            )
+            fields = model_admin.get_fields(request)
+            self.assertNotIn("is_invoice_manager", fields)
+            self.assertIn("is_order_manager", fields)
+        finally:
+            cache.delete("repanier_accounting_mode")
+            if previous is not None:
+                cache.set("repanier_accounting_mode", previous, None)
+
+    def test_invoice_manager_field_present_with_accounting(self):
+        from repanier.admin.staff import StaffWithUserDataAdmin
+        from repanier.const import AccountingMode
+        from django.contrib import admin as django_admin
+        from django.test import RequestFactory
+
+        previous = cache.get("repanier_accounting_mode")
+        cache.set("repanier_accounting_mode", AccountingMode.INTERNAL_BANK, None)
+        try:
+            model_admin = StaffWithUserDataAdmin(Staff, django_admin.site)
+            request = RequestFactory().get("/admin/repanier/staff/")
+            request.user = create_staff_member(
+                "fields2@example.com", is_repanier_admin=True
+            )
+            self.assertIn("is_invoice_manager", model_admin.get_fields(request))
+        finally:
+            cache.delete("repanier_accounting_mode")
+            if previous is not None:
+                cache.set("repanier_accounting_mode", previous, None)

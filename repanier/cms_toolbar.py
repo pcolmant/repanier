@@ -238,8 +238,8 @@ class RepanierToolbar(BasicToolbar):
         position += 1
         # Users
         self.add_users_button(repanier_menu)
-        # Logout
-        self.add_logout_button(repanier_menu)
+        # No logout button here: the repanier navbar (base.html) already
+        # offers "Logout" to every authenticated user.
         # Help menu
         self.add_help_menu()
 

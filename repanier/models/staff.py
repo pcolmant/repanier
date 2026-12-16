@@ -65,6 +65,8 @@ class Staff(MPTTModel):
     is_invoice_manager = models.BooleanField(
         _("Offers in payment manager"), default=False
     )
+    # Deprecated: every member of the management team gets the CMS
+    # (webmaster) access, the flag is kept for the existing rows only.
     is_webmaster = models.BooleanField(_("Webmaster"), default=False)
     is_other_manager = models.BooleanField(_("Other responsibility"), default=False)
     can_be_contacted = models.BooleanField(_("Can be contacted"), default=True)

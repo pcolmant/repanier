@@ -21,13 +21,18 @@ class UserDataForm(forms.ModelForm):
         is_repanier_admin = self.cleaned_data.get("is_repanier_admin", False)
         is_order_manager = self.cleaned_data.get("is_order_manager", False)
         is_invoice_manager = self.cleaned_data.get("is_invoice_manager", False)
-        is_webmaster = self.cleaned_data.get("is_webmaster", False)
         is_other_manager = self.cleaned_data.get("is_other_manager", False)
+        if is_repanier_admin:
+            # The administrator covers both manager roles: keep the
+            # stored flags in sync so the form shows the effective rights.
+            is_order_manager = True
+            is_invoice_manager = True
+            self.cleaned_data["is_order_manager"] = True
+            self.cleaned_data["is_invoice_manager"] = True
         if is_active and not (
             is_repanier_admin
             or is_order_manager
             or is_invoice_manager
-            or is_webmaster
             or is_other_manager
         ):
             self.add_error(
@@ -54,6 +59,11 @@ class StaffWithUserDataForm(UserDataForm):
         model = Staff
         fields = "__all__"
 
+    class Media:
+        # Checking "Repanier administrator" also checks the two manager
+        # roles, mirroring the implication applied in clean().
+        js = ("repanier/js/staff_admin.js",)
+
 
 @admin.register(Staff)
 class StaffWithUserDataAdmin(LUTAdmin):
@@ -78,17 +88,22 @@ class StaffWithUserDataAdmin(LUTAdmin):
         return self.has_delete_permission(request)
 
     def get_fields(self, request, obj=None):
+        from repanier.accounting_policy import AccountingPolicy
+        from repanier.const import AccountingMode
+
         fields = [
             "long_name_v2",
             "customer_responsible",
             "can_be_contacted",
             "is_repanier_admin",
             "is_order_manager",
-            "is_invoice_manager",
             "is_other_manager",
-            "is_webmaster",
             "is_active",
         ]
+        # Without accounting tracking there is nothing to invoice: the
+        # payment manager role is not offered in SIMPLE_ORDERS.
+        if AccountingPolicy.accounting_mode() != AccountingMode.SIMPLE_ORDERS:
+            fields.insert(5, "is_invoice_manager")
         return fields
 
     def save_model(self, request, staff, form, change):

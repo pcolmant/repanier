@@ -523,3 +523,43 @@ class AdminSignInNotificationTest(TestCase):
         self.assertFalse(
             [m for m in mail.outbox if settings.ADMIN_EMAIL in m.to]
         )
+
+
+class SingleStaffRowLoginTest(TestCase):
+    """The role chooser only appears when the member holds several
+    active staff rows; with a single row the role is activated
+    directly."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from repanier.models.staff import Staff
+
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",
+            bank_account="BE99 9999 9999 9999",
+            currency="100",
+        )
+        cls.user = User.objects.create_user(
+            username="solo@example.com",
+            email="solo@example.com",
+            password="right-password",
+        )
+        cls.customer = Customer.objects.create(
+            user=cls.user, short_basket_name="Solo", may_order=True
+        )
+        cls.staff = Staff.objects.create(
+            customer_responsible=cls.customer,
+            is_active=True,
+            is_order_manager=True,
+            long_name_v2="Solo role",
+        )
+
+    def test_single_staff_row_is_activated_without_chooser(self):
+        response = self.client.post(
+            "/fr/repanier/go_repanier/",
+            data={"username": "solo@example.com", "password": "right-password"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.as_staff_id, self.staff.id)

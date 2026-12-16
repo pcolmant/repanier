@@ -264,16 +264,22 @@ class RepanierAuthBackend(ModelBackend):
         Customer.objects.filter(user_id=user.id).update(as_staff=as_staff)
         user.is_staff = True
         user.groups.clear()
-        if as_staff.is_webmaster:
-            group_id = Group.objects.filter(name=AuthGroup.WEBMASTER).first()
-            user.groups.add(group_id)
+        # Every member of the management team gets the CMS (webmaster
+        # group): the webmaster role is no longer a separate choice.
+        # The groups are created by Configuration.init_webmaster_group /
+        # the REPANIER group init: tolerate a missing group (fresh or
+        # test database) instead of failing the sign in.
+        webmaster_group = Group.objects.filter(name=AuthGroup.WEBMASTER).first()
+        if webmaster_group is not None:
+            user.groups.add(webmaster_group)
         if (
             as_staff.is_order_manager
             or as_staff.is_invoice_manager
             or as_staff.is_repanier_admin
         ):
-            group_id = Group.objects.filter(name=AuthGroup.REPANIER).first()
-            user.groups.add(group_id)
+            repanier_group = Group.objects.filter(name=AuthGroup.REPANIER).first()
+            if repanier_group is not None:
+                user.groups.add(repanier_group)
         user.save()
         auth_login(request, user)
 
@@ -324,7 +330,7 @@ class RepanierAuthBackend(ModelBackend):
                 user.is_repanier_staff = (
                     user.is_order_manager or user.is_invoice_manager
                 )
-                user.is_webmaster = staff.is_webmaster or staff.is_repanier_admin
+                user.is_webmaster = True  # every staff member, see set_staff_right
                 user.staff_id = staff.id
                 user.subscribe_to_email = True
                 if customer is None:
@@ -360,7 +366,6 @@ class RepanierAuthBackend(ModelBackend):
                                 "is_order_manager",
                                 "is_invoice_manager",
                                 "is_repanier_admin",
-                                "is_webmaster",
                             )
                             .first()
                         )

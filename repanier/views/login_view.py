@@ -99,6 +99,14 @@ def login_view(
                 if not staff_qs.exists():
                     return HttpResponseRedirect(redirect_to)
 
+                if staff_qs.count() == 1:
+                    # A single staff row: no role chooser, the role is
+                    # activated directly.
+                    RepanierAuthBackend.set_staff_right(
+                        request=request, user=user, as_staff=staff_qs.first()
+                    )
+                    return _get_redirect_response(redirect_to, request)
+
                 staff_responsibilities = staff_qs.all()
                 # The staff member lands on the role chooser, which the
                 # login template renders without the form: a fresh form
