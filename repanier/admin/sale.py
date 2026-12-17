@@ -226,7 +226,14 @@ class SaleAdmin(admin.ModelAdmin):
         permanence.with_delivery_point = DeliveryBoard.objects.filter(
             permanence_id=permanence.id
         ).exists()
-        form.instance.save(update_fields=["with_delivery_point"])
+        if permanence.with_delivery_point:
+            # Invariant: a permanence with delivery points must keep a public
+            # (no-group) delivery point so non-group customers can order.
+            permanence.ensure_public_delivery_board()
+            permanence.with_delivery_point = DeliveryBoard.objects.filter(
+                permanence_id=permanence.id
+            ).exists()
+        permanence.save(update_fields=["with_delivery_point"])
 
     def save_model(self, request, permanence, form, change):
         if change and ("permanence_date" in form.changed_data):

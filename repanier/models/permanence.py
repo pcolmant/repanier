@@ -1477,6 +1477,39 @@ class Permanence(models.Model):
                 delivery_point=delivery_board.delivery_point,
                 delivery_comment_v2=delivery_board.delivery_comment_v2,
             )
+        if new_permanence.with_delivery_point:
+            new_permanence.ensure_public_delivery_board()
+
+    def ensure_public_delivery_board(self):
+        """Guarantee at least one public (no-group) delivery point exists.
+
+        Invariant: a permanence with delivery points must remain orderable by
+        non-group customers. The fallback point is an explicit 'À confirmer'
+        public delivery point.
+        """
+        if not self.with_delivery_point:
+            return
+        if DeliveryBoard.objects.filter(
+            permanence_id=self.id, delivery_point__group__isnull=True
+        ).exists():
+            return
+        from repanier.models.lut import LUT_DeliveryPoint
+        fallback = LUT_DeliveryPoint.objects.filter(
+            group__isnull=True, short_name_v2="À confirmer"
+        ).first()
+        if fallback is None:
+            fallback = LUT_DeliveryPoint.objects.create(
+                short_name_v2="À confirmer",
+                is_active=True,
+            )
+        elif not fallback.is_active:
+            fallback.is_active = True
+            fallback.save(update_fields=["is_active"])
+        DeliveryBoard.objects.get_or_create(
+            permanence_id=self.id,
+            delivery_point=fallback,
+            defaults={"status": self.status, "highest_status": self.status},
+        )
 
     def duplicate_permanence_board(self, new_permanence):
         from repanier.services.tasks import get_task_service

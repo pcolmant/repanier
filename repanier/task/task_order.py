@@ -41,6 +41,8 @@ def open_order(permanence_id, send_mail=True, mail_slot=None):
     if permanence is None:
         logger.warning("Cannot open missing permanence %s", permanence_id)
         return
+    if permanence.with_delivery_point:
+        permanence.ensure_public_delivery_board()
     if permanence.status == SaleStatus.OPENED:
         logger.info("open_order: permanence %s already OPENED, skipping", permanence_id)
         return
