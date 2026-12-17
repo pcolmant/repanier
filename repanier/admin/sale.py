@@ -127,7 +127,7 @@ class SaleAdmin(admin.ModelAdmin):
         # installed.
         instances = super().get_inline_instances(request, obj)
         for inline_class in get_task_service().task_inline_classes():
-            instances.append(inline_class(self, self.admin_site))
+            instances.append(inline_class(self.model, self.admin_site))
         return instances
     date_hierarchy = "permanence_date"
 
