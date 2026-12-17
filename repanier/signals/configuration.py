@@ -63,9 +63,8 @@ def configuration_post_save(sender, **kwargs):
         apps.REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION = (
             config.max_week_wo_participation
         )
-        apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = (
-            config.send_order_mail_to_board
-        )
+        # Board/task closing mail is always sent (setting removed from UI).
+        apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = True
         apps.REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM = (
             config.display_anonymous_order_form
         )

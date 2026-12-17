@@ -147,14 +147,12 @@ class ConfigurationAdmin(admin.ModelAdmin):
                 "order_customer_mail_v2",
                 "cancel_order_customer_mail_v2",
                 "order_producer_mail_v2",
-                "send_order_mail_to_board",
                 "order_staff_mail_v2",
             )
         else:
             ordering_mail_fields = (
                 "order_customer_mail_v2",
                 "order_producer_mail_v2",
-                "send_order_mail_to_board",
                 "order_staff_mail_v2",
             )
         fieldsets.append(

@@ -444,7 +444,7 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
             order_board_email_will_be_sent,
             order_board_email_will_be_sent_to,
         ) = RepanierEmail.send_email_to_who(
-            is_email_send=repanier.apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD,
+            is_email_send=True,
             board=True,
         )
 

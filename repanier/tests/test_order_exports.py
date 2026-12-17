@@ -395,16 +395,11 @@ class ClosingTaskMemberMailTest(TestCase):
                     permanence=permanence, permanence_role=role, customer=task_customer
                 )
 
-                prev = apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD
-                apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = True
-                try:
-                    with patch(
-                        "repanier.email.email_order.generate_customer_xlsx",
-                        lambda *a, **kw: (Workbook(), None),
-                    ):
-                        email_order.email_order(permanence.id, everything=True)
-                finally:
-                    apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = prev
+                with patch(
+                    "repanier.email.email_order.generate_customer_xlsx",
+                    lambda *a, **kw: (Workbook(), None),
+                ):
+                    email_order.email_order(permanence.id, everything=True)
 
                 task_mails = [m for m in mail.outbox if m.to == [task_user.email]]
                 self.assertEqual(len(task_mails), 1)
@@ -474,16 +469,11 @@ class ClosingTaskMemberMailTest(TestCase):
                 )
                 config.save()
 
-                prev = apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD
-                apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = True
-                try:
-                    with patch(
-                        "repanier.email.email_order.generate_customer_xlsx",
-                        lambda *a, **kw: (Workbook(), None),
-                    ):
-                        email_order.email_order(permanence.id, everything=True)
-                finally:
-                    apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = prev
+                with patch(
+                    "repanier.email.email_order.generate_customer_xlsx",
+                    lambda *a, **kw: (Workbook(), None),
+                ):
+                    email_order.email_order(permanence.id, everything=True)
 
                 task_mails = [m for m in mail.outbox if m.to == [task_user.email]]
                 self.assertEqual(len(task_mails), 1)
@@ -598,4 +588,4 @@ class ConfigurationAdminTest(TestCase):
         for field in all_fields:
             flat.extend(field if isinstance(field, (list, tuple)) else [field])
         self.assertNotIn("send_abstract_order_mail_to_customer", flat)
-        self.assertIn("send_order_mail_to_board", flat)
+        self.assertNotIn("send_order_mail_to_board", flat)

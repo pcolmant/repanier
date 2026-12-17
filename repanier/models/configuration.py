@@ -65,10 +65,6 @@ class Configuration(models.Model):
     send_abstract_order_mail_to_customer = models.BooleanField(
         _("Send each customer an email with the orders of the whole group"), default=False
     )
-    send_order_mail_to_board = models.BooleanField(
-        _("Send an order distribution email to members registered for a task"),
-        default=True,
-    )
     invoice = models.BooleanField(_("Enable accounting module"), default=True)
     display_anonymous_order_form = models.BooleanField(
         _("Allow the anonymous visitor to see the customer order screen"), default=True

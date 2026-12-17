@@ -25,10 +25,7 @@ logger = logging.getLogger(__name__)
 
 # @debug_parameters
 def email_order(permanence_id, everything : bool=True, deliveries_id=()):
-    from repanier.apps import (
-        REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD,
-        REPANIER_SETTINGS_CONFIG,
-    )
+    from repanier.apps import REPANIER_SETTINGS_CONFIG
 
     permanence = Permanence.objects.get(id=permanence_id)
     config = REPANIER_SETTINGS_CONFIG
@@ -109,48 +106,47 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             # same amber task block as the opening mail (their roles + the
             # preparation-lists button); at closing the "place your own
             # order" sentence is dropped from the block.
-            if REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD:
-                from repanier.email.email_offer import (
-                    _build_board_task_notice,
-                    _get_roles_by_customer,
-                )
+            from repanier.email.email_offer import (
+                _build_board_task_notice,
+                _get_roles_by_customer,
+            )
 
-                roles_by_customer = _get_roles_by_customer(permanence.id)
-                # Any spacing inside {{ ... }} resolves the same variable in
-                # Django templates: detect the placeholder with a regex.
-                has_custom_board_placeholder = re.search(
-                    r"\{\{\s*permanence_board_reminder\s*\}\}", order_staff_mail
+            roles_by_customer = _get_roles_by_customer(permanence.id)
+            # Any spacing inside {{ ... }} resolves the same variable in
+            # Django templates: detect the placeholder with a regex.
+            has_custom_board_placeholder = re.search(
+                r"\{\{\s*permanence_board_reminder\s*\}\}", order_staff_mail
+            )
+            # The template is rendered as configured: the block is only
+            # prepended when the group did not place the placeholder
+            # itself (otherwise it would appear twice).
+            task_template = Template(order_staff_mail)
+            seen_customer_ids = set()
+            for customer in get_task_service().board_customers(permanence.id):
+                if customer is None or customer.id in seen_customer_ids:
+                    continue
+                seen_customer_ids.add(customer.id)
+                board_notice_html = _build_board_task_notice(
+                    roles_by_customer.get(customer.id, []),
+                    exports_button_html=exports_task_button,
+                    at_closing=True,
                 )
-                # The template is rendered as configured: the block is only
-                # prepended when the group did not place the placeholder
-                # itself (otherwise it would appear twice).
-                task_template = Template(order_staff_mail)
-                seen_customer_ids = set()
-                for customer in get_task_service().board_customers(permanence.id):
-                    if customer is None or customer.id in seen_customer_ids:
-                        continue
-                    seen_customer_ids.add(customer.id)
-                    board_notice_html = _build_board_task_notice(
-                        roles_by_customer.get(customer.id, []),
-                        exports_button_html=exports_task_button,
-                        at_closing=True,
-                    )
-                    task_context = TemplateContext(
-                        {
-                            **base_context,
-                            "permanence_board_reminder": mark_safe(board_notice_html),
-                        }
-                    )
-                    html_body = task_template.render(task_context)
-                    if board_notice_html and not has_custom_board_placeholder:
-                        html_body = f"{board_notice_html}{html_body}"
-                    RepanierEmail(
-                        email_nature=EmailNature.ORDER,
-                        permanence=permanence,
-                        subject=order_staff_mail_subject,
-                        html_body=html_body,
-                        to=[customer.user.email],
-                    ).send_email()
+                task_context = TemplateContext(
+                    {
+                        **base_context,
+                        "permanence_board_reminder": mark_safe(board_notice_html),
+                    }
+                )
+                html_body = task_template.render(task_context)
+                if board_notice_html and not has_custom_board_placeholder:
+                    html_body = f"{board_notice_html}{html_body}"
+                RepanierEmail(
+                    email_nature=EmailNature.ORDER,
+                    permanence=permanence,
+                    subject=order_staff_mail_subject,
+                    html_body=html_body,
+                    to=[customer.user.email],
+                ).send_email()
 
             to_email = list(set(order_responsible["to_email"]))
             if to_email:
