@@ -127,8 +127,9 @@ I punti di consegna si usano quando una permanenza funziona con luoghi di ritiro
 
 - **Attivare la funzione:** in *Configurazione*, attivare l'opzione gruppi/punti di consegna se la vostra organizzazione ne ha bisogno.
 - **Creare o verificare i punti:** menu **Gestione > Parametri... > Punti di consegna**.
-- **Collegare un gruppo se necessario:** un punto di consegna può essere associato a un gruppo per semplificare la gestione.
-- **Usare nelle permanenze:** quando una permanenza usa punti di consegna, i soci scelgono il loro punto secondo le regole previste.
+- **Collegare un gruppo se necessario:** un punto di consegna può essere associato a un gruppo per semplificare la gestione. Un punto collegato a un gruppo è riservato ai membri di quel gruppo.
+- **Punto pubblico « À confirmer »:** quando una permanenza usa punti di consegna, Repanier garantisce che almeno un punto pubblico (senza gruppo) resti disponibile per i soci non appartenenti a un gruppo. Se non è presente alcun punto pubblico, « À confirmer » viene aggiunto automaticamente.
+- **Usare nelle permanenze:** quando una permanenza usa punti di consegna, i soci scelgono il loro punto secondo le regole previste (nella schermata dell'ordine o in « Il mio paniere »).
 
 > **Esempio:** il vostro gruppo distribuisce il martedì alla "Casa di quartiere" e il giovedì alla "Scuola". Create due punti di consegna. Nelle permanenze interessate, gli ordini sono preparati e seguiti per punto di consegna, evitando scambi di panieri.
 

@@ -127,8 +127,9 @@ Lieferpunkte werden genutzt, wenn eine Permanenz mit Abhol- oder Lieferorten arb
 
 - **Funktion aktivieren:** In *Konfiguration* Gruppen/Lieferpunkte aktivieren, wenn Ihre Organisation dies benötigt.
 - **Punkte anlegen oder prüfen:** Menü **Verwalten > Parameter... > Lieferpunkte**.
-- **Bei Bedarf Gruppe verknüpfen:** Ein Lieferpunkt kann zur Vereinfachung mit einer Gruppe verbunden werden.
-- **In Permanenzen nutzen:** Wenn eine Permanenz Lieferpunkte nutzt, wählen Mitglieder ihren Punkt nach den festgelegten Regeln.
+- **Bei Bedarf Gruppe verknüpfen:** Ein Lieferpunkt kann zur Vereinfachung mit einer Gruppe verbunden werden. Ein mit einer Gruppe verknüpfter Lieferpunkt ist den Mitgliedern dieser Gruppe vorbehalten.
+- **Öffentlicher Punkt « À confirmer »:** Wenn eine Permanenz Lieferpunkte nutzt, stellt Repanier sicher, dass mindestens ein öffentlicher Lieferpunkt (ohne Gruppe) für Nicht-Gruppenmitglieder verfügbar bleibt. Fehlt ein öffentlicher Punkt, wird « À confirmer » automatisch hinzugefügt.
+- **In Permanenzen nutzen:** Wenn eine Permanenz Lieferpunkte nutzt, wählen Mitglieder ihren Punkt nach den festgelegten Regeln (auf dem Bestellbildschirm oder in „Mein Warenkorb“).
 
 > **Beispiel:** Ihre Gruppe verteilt dienstags im "Nachbarschaftshaus" und donnerstags in der "Schule". Sie legen zwei Lieferpunkte an. Für die betreffenden Permanenzen werden Bestellungen nach Lieferpunkt vorbereitet und verfolgt, wodurch Körbe nicht vermischt werden.
 

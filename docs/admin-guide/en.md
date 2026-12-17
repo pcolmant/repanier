@@ -129,8 +129,9 @@ Delivery points are used when a permanence works with pickup or delivery locatio
 
 - **Enable the feature:** in *Configuration*, enable groups/delivery points if your organisation needs them.
 - **Create or check points:** menu **Manage > Parameters... > Delivery points**.
-- **Link a group if needed:** a delivery point can be associated with a group to simplify management.
-- **Use in permanences:** when a permanence uses delivery points, members choose their point according to the defined rules.
+- **Link a group if needed:** a delivery point can be associated with a group to simplify management. A group-linked delivery point is reserved for members of that group.
+- **Public "To be confirmed" point:** when a permanence uses delivery points, Repanier ensures at least one public (no-group) delivery point remains available for non-group members. If no public point is present, the "À confirmer" point is added automatically.
+- **Use in permanences:** when a permanence uses delivery points, members choose their point according to the defined rules (on the order screen or in "My basket").
 
 > **Example:** your group distributes on Tuesday at "Community house" and Thursday at "School". You create two delivery points. For the relevant permanences, orders are prepared and tracked by delivery point, avoiding basket mix-ups.
 

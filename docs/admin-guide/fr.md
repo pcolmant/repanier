@@ -129,8 +129,9 @@ Les points de livraison sont utilisés quand une permanence fonctionne avec des 
 
 - **Activer la fonctionnalité :** dans *Configuration*, activez l'option des groupes/points de livraison si votre organisation en a besoin.
 - **Créer ou vérifier les points :** menu **Gérer > Paramètres... > Points de livraison**.
-- **Lier un groupe si nécessaire :** un point de livraison peut être associé à un groupe pour simplifier la gestion.
-- **Utiliser en permanence :** lorsqu'une permanence utilise les points de livraison, les membres choisissent leur point selon les règles prévues.
+- **Lier un groupe si nécessaire :** un point de livraison peut être associé à un groupe pour simplifier la gestion. Un point lié à un groupe est réservé aux membres de ce groupe.
+- **Point public « À confirmer » :** quand une permanence utilise des points de livraison, Repanier garantit qu'au moins un point public (sans groupe) reste disponible pour les membres hors groupe. Si aucun point public n'est présent, le point « À confirmer » est ajouté automatiquement.
+- **Utiliser en permanence :** lorsqu'une permanence utilise les points de livraison, les membres choisissent leur point selon les règles prévues (sur l'écran de commande ou dans « Mon panier »).
 
 > **Exemple :** votre groupement distribue le mardi à la "Maison de quartier" et le jeudi à "L'école". Vous créez deux points de livraison. Lors des permanences concernées, les commandes sont préparées et suivies par point de livraison, ce qui évite les mélanges de paniers.
 

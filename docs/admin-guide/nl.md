@@ -129,8 +129,9 @@ Leveringspunten worden gebruikt wanneer een permanence werkt met afhaal- of leve
 
 - **Functionaliteit inschakelen:** in *Configuratie*, activeer groepen/leveringspunten als je organisatie dit nodig heeft.
 - **Punten aanmaken of controleren:** menu **Beheren > Parameters... > Leveringspunten**.
-- **Indien nodig een groep koppelen:** een leveringspunt kan aan een groep gekoppeld worden om het beheer te vereenvoudigen.
-- **Gebruiken in permanences:** wanneer een permanence leveringspunten gebruikt, kiezen leden hun punt volgens de voorziene regels.
+- **Indien nodig een groep koppelen:** een leveringspunt kan aan een groep gekoppeld worden om het beheer te vereenvoudigen. Een aan een groep gekoppeld leveringspunt is voorbehouden aan leden van die groep.
+- **Publiek punt « À confirmer »:** wanneer een permanence leveringspunten gebruikt, zorgt Repanier ervoor dat er minstens één publiek leveringspunt (zonder groep) beschikbaar blijft voor leden buiten een groep. Als er geen publiek punt is, wordt het punt « À confirmer » automatisch toegevoegd.
+- **Gebruiken in permanences:** wanneer een permanence leveringspunten gebruikt, kiezen leden hun punt volgens de voorziene regels (op het bestelscherm of in "Mijn mand").
 
 > **Voorbeeld:** je groep verdeelt op dinsdag in het "Buurtcentrum" en donderdag op de "School". Je maakt twee leveringspunten aan. Voor de betrokken permanences worden bestellingen per leveringspunt voorbereid en opgevolgd, zodat manden niet door elkaar raken.
 

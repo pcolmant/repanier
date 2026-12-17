@@ -129,8 +129,9 @@ Los puntos de entrega se usan cuando una permanencia funciona con lugares de rec
 
 - **Activar la función:** en *Configuración*, active la opción de grupos/puntos de entrega si su organización lo necesita.
 - **Crear o verificar puntos:** menú **Gestionar > Parámetros... > Puntos de entrega**.
-- **Vincular un grupo si es necesario:** un punto de entrega puede asociarse a un grupo para simplificar la gestión.
-- **Usar en permanencias:** cuando una permanencia usa puntos de entrega, los socios eligen su punto según las reglas previstas.
+- **Vincular un grupo si es necesario:** un punto de entrega puede asociarse a un grupo para simplificar la gestión. Un punto vinculado a un grupo está reservado a los miembros de ese grupo.
+- **Punto público « À confirmer »:** cuando una permanencia usa puntos de entrega, Repanier garantiza que al menos un punto público (sin grupo) quede disponible para los socios que no pertenecen a un grupo. Si no hay ningún punto público, se añade automáticamente « À confirmer ».
+- **Usar en permanencias:** cuando una permanencia usa puntos de entrega, los socios eligen su punto según las reglas previstas (en la pantalla de pedido o en « Mi cesta »).
 
 > **Ejemplo:** su grupo distribuye el martes en el "Centro social" y el jueves en la "Escuela". Crea dos puntos de entrega. En las permanencias correspondientes, los pedidos se preparan y siguen por punto de entrega, evitando mezclas de cestas.
 
