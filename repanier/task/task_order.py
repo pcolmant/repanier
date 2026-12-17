@@ -45,9 +45,11 @@ def open_order(permanence_id, send_mail=True, mail_slot=None):
         logger.info("open_order: permanence %s already OPENED, skipping", permanence_id)
         return
     if permanence.status == SaleStatus.WAIT_FOR_OPEN:
-        # Crash/restart recovery: offer/producers build below is idempotent.
-        logger.warning(
-            "open_order: resuming permanence %s already in WAIT_FOR_OPEN", permanence_id
+        # Normal when the admin view pre-set WAIT_FOR_OPEN before starting
+        # the background thread; also covers crash/restart recovery.
+        logger.info(
+            "open_order: permanence %s already in WAIT_FOR_OPEN (pre-set or recovery), continuing",
+            permanence_id,
         )
     else:
         try:
