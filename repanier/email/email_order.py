@@ -122,10 +122,13 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             # itself (otherwise it would appear twice).
             task_template = Template(order_staff_mail)
             seen_customer_ids = set()
+            board_member_emails = set()
             for customer in get_task_service().board_customers(permanence.id):
                 if customer is None or customer.id in seen_customer_ids:
                     continue
                 seen_customer_ids.add(customer.id)
+                if customer.user_id and customer.user.email:
+                    board_member_emails.add(customer.user.email)
                 board_notice_html = _build_board_task_notice(
                     roles_by_customer.get(customer.id, []),
                     exports_button_html=exports_task_button,
@@ -148,9 +151,36 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                     to=[customer.user.email],
                 ).send_email()
 
-            to_email = list(set(order_responsible["to_email"]))
+            # Management / order-responsible team gets the same preparation
+            # access button in an amber card, but not the "registered task"
+            # reminder. A manager who is also on the preparation board already
+            # received the board-specific mail above and must not receive a
+            # second generic one.
+            to_email = [
+                email
+                for email in dict.fromkeys(order_responsible["to_email"])
+                if email not in board_member_emails
+            ]
             if to_email:
-                html_body = template.render(context)
+                from django.utils.html import format_html
+
+                manager_notice_html = format_html(
+                    '<div style="margin: 16px 0; padding: 12px 16px; '
+                    "background-color: #fff3cd; border-left: 4px solid #ffc107; "
+                    'border-radius: 4px; color: #664d03;">'
+                    '<p style="margin: 0;">{button}</p>'
+                    "</div>",
+                    button=mark_safe(exports_task_button),
+                )
+                manager_context = TemplateContext(
+                    {
+                        **base_context,
+                        "permanence_board_reminder": mark_safe(manager_notice_html),
+                    }
+                )
+                html_body = template.render(manager_context)
+                if not has_custom_board_placeholder:
+                    html_body = f"{manager_notice_html}{html_body}"
                 email = RepanierEmail(
                     email_nature=EmailNature.ORDER,
                     permanence=permanence,
