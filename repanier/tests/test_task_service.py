@@ -101,3 +101,59 @@ class NullTaskServiceTest(TestCase):
             reverse("repanier:permanence_exports", args=(permanence.id,))
         )
         self.assertEqual(response.status_code, 403)
+
+
+class CheckTasksTablesTest(TestCase):
+    """The check_tasks_tables guard must flag destructive migrations on the
+    protected task tables unless they are state-only adoption operations."""
+
+    def _migration(self, operations):
+        from django.db.migrations.migration import Migration
+
+        migration = Migration("0099_test", "repanier")
+        migration.operations = operations
+        return {("repanier", "0099_test"): migration}
+
+    def test_top_level_delete_model_is_flagged(self):
+        from django.db.migrations.operations.models import DeleteModel
+
+        from repanier.management.commands.check_tasks_tables import (
+            find_destructive_task_ops,
+        )
+
+        migrations = self._migration([DeleteModel("PermanenceBoard")])
+        problems = find_destructive_task_ops(migrations)
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0][0], "repanier")
+        self.assertIsInstance(problems[0][2], DeleteModel)
+
+    def test_state_only_adoption_is_allowed(self):
+        from django.db.migrations.operations.models import DeleteModel
+        from django.db.migrations.operations.special import SeparateDatabaseAndState
+
+        from repanier.management.commands.check_tasks_tables import (
+            find_destructive_task_ops,
+        )
+
+        migrations = self._migration(
+            [
+                SeparateDatabaseAndState(
+                    state_operations=[
+                        DeleteModel("LUT_PermanenceRole"),
+                        DeleteModel("PermanenceBoard"),
+                    ],
+                    database_operations=[],
+                )
+            ]
+        )
+        self.assertEqual(find_destructive_task_ops(migrations), [])
+
+    def test_unrelated_delete_model_is_allowed(self):
+        from django.db.migrations.operations.models import DeleteModel
+
+        from repanier.management.commands.check_tasks_tables import (
+            find_destructive_task_ops,
+        )
+
+        migrations = self._migration([DeleteModel("SomeOtherModel")])
+        self.assertEqual(find_destructive_task_ops(migrations), [])

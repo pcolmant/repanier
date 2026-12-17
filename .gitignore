@@ -33,3 +33,5 @@ repanier/management/commands/*
 !repanier/management/commands/send_opening_mail_batch.py
 !repanier/management/commands/check_opening_mails.py
 !repanier/management/commands/backup_db_report.py
+!repanier/management/commands/check_tasks_tables.py
+!repanier/management/commands/send_opening_mails_now.py

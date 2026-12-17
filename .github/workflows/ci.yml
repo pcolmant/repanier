@@ -71,6 +71,8 @@ jobs:
       # No --check here: repanier migrations are generated per site (MIGRATION_MODULES
       # in common_settings.py) and none live in this repository. The dry run validates
       # that the model layer is coherent and that Django can build the migration state.
+      - name: Guard task tables (no destructive migration on repanier_lut_permanencerole / repanier_permanenceboard)
+        run: python manage.py check_tasks_tables
       - name: Model consistency (makemigrations dry-run)
         run: python manage.py makemigrations --dry-run --verbosity 2
       # repanier migrations are generated per site (see comment above): build
