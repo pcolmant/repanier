@@ -123,6 +123,12 @@ class LUTDeliveryPointAdmin(LUTAdmin):
         fields = ["short_name_v2", "is_active", ("transport", "min_transport")]
         return fields
 
+    def has_delete_permission(self, request, obj=None):
+        # A delivery point linked to a group is managed from the Group admin.
+        if obj is not None and getattr(obj, "group_id", None):
+            return False
+        return super().has_delete_permission(request, obj)
+
     def save_model(self, request, delivery_point, form, change):
         super().save_model(request, delivery_point, form, change)
         if delivery_point.group is not None:

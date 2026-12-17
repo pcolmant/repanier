@@ -100,7 +100,7 @@ class LUT_DeliveryPoint(MPTTModel):
         blank=True,
         null=True,
         default=None,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
     )
     # Deprecated: the group is always informed of its members' orders
     # (export_order_2_1_group in email/email_order.py), this flag is no
