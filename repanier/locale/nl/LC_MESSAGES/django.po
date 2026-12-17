@@ -2473,11 +2473,8 @@ msgstr ""
 "lezer beschouwd."
 
 #: models/configuration.py:183
-msgid ""
-"Content of the order confirmation email sent to the consumers concerned"
-msgstr ""
-"Inhoud van de mail met de orderbevestiging, verstuurd aan de betrokken "
-"klanten"
+msgid "Content of the order confirmation email sent to the concerned groups"
+msgstr "Inhoud van de bevestigingsmail van de bestellingen die naar de betrokken groepen wordt verzonden"
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87

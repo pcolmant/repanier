@@ -158,7 +158,7 @@ class Configuration(models.Model):
         ),
     )
     order_customer_mail_v2 = HTMLField(
-        _("Content of the order confirmation email sent to the consumers concerned"),
+        _("Content of the order confirmation email sent to the concerned groups"),
         help_text=EMPTY_STRING,
         configuration="CKEDITOR_SETTINGS_MODEL2",
         default=EMPTY_STRING,

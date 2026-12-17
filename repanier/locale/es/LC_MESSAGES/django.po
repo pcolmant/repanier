@@ -2457,11 +2457,8 @@ msgstr ""
 "considera lector."
 
 #: models/configuration.py:183
-msgid ""
-"Content of the order confirmation email sent to the consumers concerned"
-msgstr ""
-"Contenido del correo de confirmación de pedido enviado a los consumidores "
-"afectados"
+msgid "Content of the order confirmation email sent to the concerned groups"
+msgstr "Contenido del correo de confirmación de los pedidos enviado a los grupos afectados"
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87

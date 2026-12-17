@@ -2484,10 +2484,8 @@ msgstr ""
 "gilt als Leser."
 
 #: models/configuration.py:183
-msgid ""
-"Content of the order confirmation email sent to the consumers concerned"
-msgstr ""
-"Inhalt der Bestellbestätigungs-E-Mail, gesendet an die betroffenen Kunden"
+msgid "Content of the order confirmation email sent to the concerned groups"
+msgstr "Inhalt der Bestätigungs-E-Mail für die Bestellungen, die an die betroffenen Gruppen gesendet wird"
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87

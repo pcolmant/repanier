@@ -2481,10 +2481,8 @@ msgstr ""
 " lecteur."
 
 #: models/configuration.py:183
-msgid ""
-"Content of the order confirmation email sent to the consumers concerned"
-msgstr ""
-"Contenu du mail de confirmation du panier envoyé aux membres concernés"
+msgid "Content of the order confirmation email sent to the concerned groups"
+msgstr "Contenu du mail de confirmation des paniers envoyé aux groupes concernés"
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
