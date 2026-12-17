@@ -67,14 +67,11 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                     error_str,
                 )
             base_url = f"https://{settings.ALLOWED_HOSTS[0]}"
-            exports_link = exports_link_html(
-                permanence, base_url, _("Order lists (xlsx)")
-            )
             # The amber button of the task block, same as in the opening mail.
             exports_task_button = exports_link_html(
                 permanence,
                 base_url,
-                _("Access the preparation lists to do my task"),
+                _("Access the preparation lists"),
                 tone="amber",
             )
             # At least one order
@@ -95,7 +92,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             )
             base_context = {
                 "permanence_link": permanence_link,
-                "exports_link": exports_link,
                 "board_composition": board_composition,
                 "board_composition_and_description": board_composition,
                 "signature": order_responsible["html_signature"],

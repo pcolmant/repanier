@@ -140,7 +140,7 @@ def send_closing_reminders(permanence):
     exports_button_html = exports_link_html(
         permanence,
         f"https://{settings.ALLOWED_HOSTS[0]}",
-        _("Access the preparation lists to do my task"),
+        _("Access the preparation lists"),
         tone="amber",
     )
 

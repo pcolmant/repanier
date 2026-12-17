@@ -2100,7 +2100,7 @@ msgstr "Promemoria: sei iscritto a un compito per questa permanenza!"
 
 #: email/email_offer.py:199 email/email_order.py:82
 #: email/email_reminder.py:143 templates/repanier/select_task.html:10
-msgid "Access the preparation lists to do my task"
+msgid "Access the preparation lists"
 msgstr "Accedi agli elenchi di preparazione per svolgere la mia mansione"
 
 #: email/email_offer.py:210 email/email_reminder.py:75

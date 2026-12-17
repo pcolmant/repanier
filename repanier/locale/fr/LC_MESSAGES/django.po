@@ -2112,8 +2112,8 @@ msgstr "Rappel : Vous êtes inscrit(e) à une tâche pour cette permanence !"
 
 #: email/email_offer.py:199 email/email_order.py:82
 #: email/email_reminder.py:143 templates/repanier/select_task.html:10
-msgid "Access the preparation lists to do my task"
-msgstr "Accéder aux listes de préparation pour faire ma tâche"
+msgid "Access the preparation lists"
+msgstr "Accéder aux listes de préparation"
 
 #: email/email_offer.py:210 email/email_reminder.py:75
 msgid "Place my order now"

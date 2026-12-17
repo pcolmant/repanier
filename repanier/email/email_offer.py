@@ -157,7 +157,7 @@ def _permanence_offer_context(permanence, base_url):
     exports_task_button_html = exports_link_html(
         permanence,
         base_url,
-        _("Access the preparation lists to do my task"),
+        _("Access the preparation lists"),
         tone="amber",
     )
     order_button_html = format_html(
