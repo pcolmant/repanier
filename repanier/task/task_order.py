@@ -68,6 +68,19 @@ def open_order(permanence_id, send_mail=True, mail_slot=None):
                 )
                 return
 
+    try:
+        _open_order_body(permanence, permanence_id, send_mail, mail_slot)
+    except Exception:
+        logger.exception("open_order failed for permanence %s", permanence_id)
+        # Avoid an endless admin spinner: leave a recoverable state.
+        Permanence.objects.filter(
+            id=permanence_id, status=SaleStatus.WAIT_FOR_OPEN
+        ).update(status=SaleStatus.PLANNED)
+        raise
+
+
+def _open_order_body(permanence, permanence_id, send_mail=True, mail_slot=None):
+
     # Create offer items which can be purchased depending on selection in the admin
     producers_in_this_permanence = Producer.objects.filter(
         permanence=permanence, is_active=True
