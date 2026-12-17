@@ -73,6 +73,30 @@ def order_init_ajax(request):
         customer_invoice.set_order_delivery(delivery=None)
         customer_invoice.calculate_order_amount()
         customer_invoice.save()
+    elif (
+        permanence.status == SaleStatus.OPENED
+        and customer_invoice.status in (
+            SaleStatus.PLANNED,
+            SaleStatus.WAIT_FOR_OPEN,
+            SaleStatus.WAIT_FOR_CLOSED,
+            SaleStatus.CLOSED,
+            SaleStatus.WAIT_FOR_SEND,
+            SaleStatus.SEND,
+            SaleStatus.CANCELLED,
+        )
+    ):
+        # Reopen after close/back_to_scheduled: the permanence is OPENED again
+        # but the previous cycle left this invoice in a stale status.
+        customer_invoice.status = SaleStatus.OPENED
+        customer_invoice.is_order_confirm_send = False
+        customer_invoice.date_confirm_order = None
+        customer_invoice.confirmation_signature = None
+        customer_invoice.confirmation_signed_on = None
+        customer_invoice.confirmation_content_hash = EMPTY_STRING
+        customer_invoice.delivery = None
+        customer_invoice.set_order_delivery(delivery=None)
+        customer_invoice.calculate_order_amount()
+        customer_invoice.save()
 
     if customer_invoice is None:
         raise Http404
