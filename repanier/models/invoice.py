@@ -399,9 +399,13 @@ class CustomerInvoice(Invoice):
         #span_btn_confirm_order. Displayed on the basket page, or on the
         order page when the group forces the confirmation step.
         """
-        if not is_basket and not delivery_message:
-            # On the order page, show the box only when there is a delivery-point
-            # selector to display; the basket page keeps its confirmation box.
+        if (
+            not is_basket
+            and not settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
+            and not delivery_message
+        ):
+            # No confirmation step and no delivery-point selector to show on
+            # the order page: keep the page compact (basket page still shows it).
             confirm_box = EMPTY_STRING
         else:
             from repanier.models.distribution import PickupSlot
