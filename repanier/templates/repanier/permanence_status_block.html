@@ -10,8 +10,12 @@
                         // Statut stable : la tâche de fond est terminée, on rafraîchit la page.
                         window.location.reload();
                     } else {
-                        django.jQuery("#id_get_status_{{ permanence_id }}").html(result);
+                        django.jQuery("#id_get_status_{{ permanence_id }}").replaceWith(result);
                     }
+                },
+                error: function () {
+                    // Transient error: retry on next tick instead of freezing the spinner.
+                    window.setTimeout(function(){ window.location.reload(); }, 2000);
                 }
             });
         }, {{ delay }});
