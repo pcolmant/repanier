@@ -55,6 +55,25 @@ class LUTAdmin(DjangoMpttAdmin):
         qs = super().get_queryset(request)
         return qs
 
+    def changelist_view(self, request, extra_context=None):
+        # Defensive: some preserved changelist filters arrive as a stringified
+        # list (e.g. is_active__exact="['1']"), which crashes BooleanField lookup.
+        q = request.GET.copy()
+        changed = False
+        for key in list(q.keys()):
+            values = q.getlist(key)
+            if len(values) == 1:
+                v = values[0]
+                if v.startswith("[") and v.endswith("]"):
+                    inner = v[1:-1].strip().strip("'\"")
+                    if inner in {"0", "1", "True", "False"}:
+                        q.setlist(key, [inner])
+                        changed = True
+        if changed:
+            request.GET = q
+            request.META["QUERY_STRING"] = q.urlencode()
+        return super().changelist_view(request, extra_context)
+
     def get_actions(self, request):
         actions = super().get_actions(request)
         if "delete_selected" in actions:
