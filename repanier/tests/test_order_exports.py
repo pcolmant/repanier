@@ -415,14 +415,15 @@ class ClosingTaskMemberMailTest(TestCase):
                 # was auto-added AND the block prepended).
                 self.assertEqual(html.count("#fff3cd"), 1)
                 self.assertIn("1a. Le Buisson &amp; Peter", html)
-                self.assertIn("Accéder aux listes de préparation pour faire ma tâche", html)
+                self.assertIn("Accéder aux listes de préparation", html)
                 self.assertIn(permanence_exports_url(permanence), html)
                 # At closing, the "place your own order before closing"
                 # sentence is dropped from the block.
                 self.assertNotIn("N'oubliez pas de passer votre propre commande", html)
                 self.assertNotIn("Don't forget to place your own order", html)
                 # The shared mail to the order responsible keeps the exports
-                # link but carries no personal amber block.
+                # link (amber manager notice since d0bb926c) but carries no
+                # personal task reminder.
                 responsible_mails = [m for m in mail.outbox if m.to == [customer.user.email]]
                 self.assertTrue(responsible_mails)
                 responsible_html = (
@@ -430,7 +431,9 @@ class ClosingTaskMemberMailTest(TestCase):
                     if responsible_mails[0].alternatives
                     else responsible_mails[0].body
                 )
-                self.assertNotIn("#fff3cd", responsible_html)
+                self.assertIn("Accéder aux listes de préparation", responsible_html)
+                self.assertIn(permanence_exports_url(permanence), responsible_html)
+                self.assertNotIn("inscrit(e) à une tâche", responsible_html)
 
     def test_closing_mail_with_custom_placeholder_renders_block_once_in_place(self):
         # A group whose order_staff_mail_v2 explicitly places
