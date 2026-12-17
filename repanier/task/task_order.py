@@ -342,8 +342,10 @@ def close_order(permanence_id, everything=True, deliveries_id=(), send_mail=True
             )
             send_order(permanence, everything, deliveries_id, send_mail)
             return
-        logger.warning(
-            "close_order: permanence %s is WAIT_FOR_CLOSED without OPENED purchase marker; rerunning close_order() (idempotent guards)",
+        # Normal when the admin view pre-set WAIT_FOR_CLOSED before starting
+        # the background thread, or on crash/restart recovery.
+        logger.info(
+            "close_order: permanence %s already in WAIT_FOR_CLOSED (pre-set or recovery), continuing",
             permanence_id,
         )
     permanence.close_order(
