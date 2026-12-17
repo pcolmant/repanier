@@ -8,12 +8,12 @@ repanier/static/repanier/js/delivery_dropdown.js, which also updates
 the basket and the order confirmation box.
 {% endcomment %}
 
-{% translate "Delivery point" %} :
+<span class="fw-semibold">{% translate "Delivery point" %} :</span>
 <div class="dropdown delivery-dropdown" id="delivery-dropdown"
      data-delivery-url="{% url 'repanier:delivery_ajax' %}"
      data-permanence="{{ permanence_id|unlocalize }}"
      {% if is_basket %}data-is-basket="yes"{% endif %}>
-    <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+    <button class="btn btn-sm btn-outline-dark dropdown-toggle fw-semibold"
             type="button"
             id="deliveryBtn"
             data-bs-toggle="dropdown"

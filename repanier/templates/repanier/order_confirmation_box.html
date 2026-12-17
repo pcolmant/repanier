@@ -24,7 +24,7 @@
                     <span class="badge text-bg-success order-confirmed-badge"><i class="bi bi-patch-check" aria-hidden="true"></i> {{ confirmed_label }}</span>
                 </p>
                 {% if download_url %}
-                    <a href="{{ download_url }}" class="btn btn-outline-secondary btn-sm mt-2" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a><br>
+                    <a href="{{ download_url }}" class="btn btn-outline-primary btn-sm mt-2" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a><br>
                 {% endif %}
             {% endif %}
             {% if reservation_deadline_iso %}
@@ -55,7 +55,7 @@
                     {% blocktranslate with datetime=order_confirmed_at_display %}Your order was modified after your confirmation of {{ datetime }}: your previously confirmed quantities remain reserved.{% endblocktranslate %}
                 </div>
                 {% if last_confirmation_url %}
-                    <a href="{{ last_confirmation_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download the last confirmation (Excel)" %}</a>
+                    <a href="{{ last_confirmation_url }}" class="btn btn-outline-primary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {% translate "Download the last confirmation (Excel)" %}</a>
                 {% endif %}
             {% endif %}
             {% if goto_basket %}
@@ -63,7 +63,7 @@
             {% endif %}
             {% if confirm_basket %}
                 {% if summary_download_url %}
-                    <a href="{{ summary_download_url }}" class="btn btn-outline-secondary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a>
+                    <a href="{{ summary_download_url }}" class="btn btn-outline-primary btn-sm mt-1" target="_blank"><span class="bi bi-download" aria-hidden="true"></span> {{ download_label }}</a>
                 {% else %}
                     <button id="btn_confirm_order" class="btn btn-success{% if confirm_disabled %} disabled{% endif %}" onclick="btn_receive_order_email();">
                         <span class="bi bi-floppy" aria-hidden="true"></span>&nbsp;&nbsp;{{ confirm_button_label }}
