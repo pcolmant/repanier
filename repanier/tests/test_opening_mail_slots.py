@@ -181,6 +181,21 @@ class OpenOrderSlotViewTest(TestCase):
             start_task.call_args[0][2:], (self.permanence.id, False, None)
         )
 
+    def test_post_bare_apply_without_mail_choice_is_rejected(self):
+        # The "send the mail now" path is gone: a bare "apply" (no
+        # mail_choice) must not open the permanence.
+        with patch(
+            "repanier.admin.permanence_in_preparation.start_background_task"
+        ) as start_task:
+            response = self.client.post(
+                self.url, {"apply": "1", "action": "open_order"}
+            )
+        self.assertEqual(response.status_code, 302)
+        self.permanence.refresh_from_db()
+        self.assertEqual(self.permanence.status, SaleStatus.PLANNED)
+        self.assertIsNone(self.permanence.opening_mail_slot)
+        start_task.assert_not_called()
+
     def test_legacy_button_names_are_still_accepted(self):
         slot = next_slot_occurrences()[0]
         iso = slot.astimezone(datetime.timezone.utc).isoformat()
@@ -369,6 +384,37 @@ class BatchCommandTest(TestCase):
             call_command("send_opening_mail_batch")
         permanence.refresh_from_db()
         self.assertEqual(permanence.opening_mail_slot, slot)
+
+    def test_now_command_sends_future_slot_immediately(self):
+        slot = timezone.now() + datetime.timedelta(hours=2)
+        permanence = self._opened_permanence(slot=slot)
+        with patch(
+            "repanier.email.email_offer.send_open_orders"
+        ) as send:
+            call_command("send_opening_mails_now")
+        send.assert_called_once_with([permanence.id])
+        permanence.refresh_from_db()
+        self.assertIsNone(permanence.opening_mail_slot)
+
+    def test_now_command_still_skips_closed_and_dedups(self):
+        future = timezone.now() + datetime.timedelta(hours=2)
+        past = timezone.now() - datetime.timedelta(minutes=5)
+        closed = self._opened_permanence(status=SaleStatus.CLOSED, slot=future)
+        done = self._opened_permanence(slot=past)
+        EmailLog.objects.create(
+            permanence=done,
+            nature=EmailNature.OPENING,
+            recipient_email="m@example.org",
+        )
+        with patch(
+            "repanier.email.email_offer.send_open_orders"
+        ) as send:
+            call_command("send_opening_mails_now")
+        send.assert_not_called()
+        closed.refresh_from_db()
+        done.refresh_from_db()
+        self.assertIsNone(closed.opening_mail_slot)
+        self.assertIsNone(done.opening_mail_slot)
 
     def test_recover_stuck_requeues_stuck_wait_for_open(self):
         old = timezone.now() - datetime.timedelta(minutes=30)

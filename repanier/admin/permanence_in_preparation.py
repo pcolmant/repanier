@@ -237,7 +237,8 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
         ):
             # The confirmation screen posts "apply" plus a single radio
             # "mail_choice" ("wo-mail" or the ISO slot). The legacy button
-            # names are still accepted.
+            # names are still accepted. A missing choice is rejected below:
+            # there is no "send the mail now" path anymore.
             if "apply-slot" in request.POST:
                 choice = request.POST.get("apply-slot")
             elif "mail_choice" in request.POST:
@@ -245,19 +246,24 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
             elif "apply-wo-mail" in request.POST:
                 choice = "wo-mail"
             else:
-                choice = None  # legacy plain "apply": send the mail now
-            send_mail = choice != "wo-mail"
+                choice = None
+            send_mail = choice is not None and choice != "wo-mail"
             mail_slot = None
-            if send_mail and choice is not None:
+            if choice is None:
+                is_valid_choice = False
+            elif send_mail:
                 mail_slot = parse_slot(choice)
-                if not is_valid_slot(mail_slot):
-                    user_message = _(
-                        "Invalid mail slot. The order has not been opened."
-                    )
-                    self.message_user(request, user_message, messages.ERROR)
-                    return HttpResponseRedirect(
-                        self.get_redirect_to_change_list_url()
-                    )
+                is_valid_choice = is_valid_slot(mail_slot)
+            else:
+                is_valid_choice = True
+            if not is_valid_choice:
+                user_message = _(
+                    "Invalid mail slot. The order has not been opened."
+                )
+                self.message_user(request, user_message, messages.ERROR)
+                return HttpResponseRedirect(
+                    self.get_redirect_to_change_list_url()
+                )
             # Set the "waiting" status synchronously, BEFORE starting the
             # background thread: the changelist rendered after the redirect
             # must already show the spinner/polling block (it is never cached).
