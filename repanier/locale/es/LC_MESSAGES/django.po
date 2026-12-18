@@ -8028,3 +8028,6 @@ msgstr "Análisis y auditoría"
 
 msgid "Group members"
 msgstr "Miembros del grupo"
+
+msgid "Back to admin"
+msgstr "Volver al admin"

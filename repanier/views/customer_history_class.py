@@ -47,6 +47,9 @@ class CustomerHistoryView(DetailView):
         # The permanence the member came from travels in the URL third
         # segment: the navbar basket follows it.
         context["permanence_id"] = self.kwargs.get("permanence_id", 0) or 0
+        if self.request.user.is_staff:
+            from django.urls import reverse
+            context["admin_back_url"] = reverse("admin:repanier_customer_changelist")
         customer = context["object"]
         if customer is None:
             customer_id = self.kwargs.get("pk") or self.kwargs.get("customer_id")

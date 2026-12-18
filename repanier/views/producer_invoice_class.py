@@ -83,6 +83,9 @@ class ProducerInvoiceView(DetailView):
             if next_producer_invoice is not None:
                 context["next_producer_invoice_id"] = next_producer_invoice.id
             context["producer"] = producer_invoice.producer
+        if self.request.user.is_staff:
+            from django.urls import reverse
+            context["admin_back_url"] = reverse("admin:repanier_producer_changelist")
         return context
 
     def get_queryset(self):

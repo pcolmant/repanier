@@ -8033,3 +8033,6 @@ msgstr "Analisi e audit"
 
 msgid "Group members"
 msgstr "Membri del gruppo"
+
+msgid "Back to admin"
+msgstr "Torna all'admin"

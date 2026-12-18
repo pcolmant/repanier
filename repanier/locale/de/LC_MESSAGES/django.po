@@ -8111,3 +8111,6 @@ msgstr "Analyse & Prüfung"
 
 msgid "Group members"
 msgstr "Gruppenmitglieder"
+
+msgid "Back to admin"
+msgstr "Zurück zum Admin"

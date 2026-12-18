@@ -7,7 +7,12 @@
                 <div class="col-lg-10">
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
                         <div>
-                            <h1 class="h3 mb-1">{% translate "Basket history" %}</h1>
+                            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                <h1 class="h3 mb-0">{% translate "Basket history" %}</h1>
+                                {% if admin_back_url %}
+                                    <a class="btn btn-outline-secondary btn-sm" id="repanier-back-to-admin" href="{{ admin_back_url }}">&larr; {% translate "Back to admin" %}</a>
+                                {% endif %}
+                            </div>
                             {% if my_invoices %}{% else %}
                                 <div class="text-muted">
                                     {{ object.short_basket_name }}{% if object.long_basket_name %} / {{ object.long_basket_name }}{% endif %}
@@ -153,4 +158,29 @@
             </div>
         </div>
     </div>
+    {% if admin_back_url %}
+    <script>
+        (function () {
+            var back = document.getElementById("repanier-back-to-admin");
+            if (!back) return;
+            back.addEventListener("click", function (e) {
+                var CMS = window.CMS;
+                if (CMS && CMS.API && CMS.API.Sideframe && typeof CMS.API.Sideframe.open === "function") {
+                    e.preventDefault();
+                    CMS.API.Sideframe.open({url: back.href, animate: true});
+                    return;
+                }
+                // Fallback: if we came from admin in same tab, go back.
+                try {
+                    var ref = document.referrer ? new URL(document.referrer) : null;
+                    if (ref && ref.origin === window.location.origin && ref.pathname.indexOf("/admin/") !== -1 && window.history.length > 1) {
+                        e.preventDefault();
+                        window.history.back();
+                        return;
+                    }
+                } catch (err) {}
+            });
+        })();
+    </script>
+    {% endif %}
 {% endblock %}

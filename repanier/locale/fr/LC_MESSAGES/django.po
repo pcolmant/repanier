@@ -8087,3 +8087,6 @@ msgstr "Analyse & audit"
 
 msgid "Group members"
 msgstr "Membres du groupe"
+
+msgid "Back to admin"
+msgstr "Retour à l'admin"
