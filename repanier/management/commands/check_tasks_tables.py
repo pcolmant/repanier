@@ -26,8 +26,10 @@ from django.db.migrations.operations.models import AlterModelTable, DeleteModel,
 from django.db.migrations.operations.special import SeparateDatabaseAndState
 
 # Historical db_table names of the task-domain models (owned by the
-# repanier-tasks package since phase 2).
-PROTECTED_MODELS = {"lut_permanencerole", "permanenceboard"}
+# repanier-tasks package since phase 2), plus the package's own
+# TourEstimate table: none of them may ever be dropped/altered by a
+# migration outside a state-only adoption.
+PROTECTED_MODELS = {"lut_permanencerole", "permanenceboard", "tourestimate"}
 
 DESTRUCTIVE_OPS = (DeleteModel, RemoveField, AlterModelTable, RenameModel)
 
@@ -70,9 +72,9 @@ def find_destructive_task_ops(migrations):
 class Command(BaseCommand):
     help = (
         "Fail if any migration on disk would destructively alter the "
-        "repanier_lut_permanencerole / repanier_permanenceboard tables "
-        "(i.e. a DeleteModel/RemoveField/... outside a state-only "
-        "SeparateDatabaseAndState adoption)."
+        "repanier_lut_permanencerole / repanier_permanenceboard / "
+        "tasks_tourestimate tables (i.e. a DeleteModel/RemoveField/... "
+        "outside a state-only SeparateDatabaseAndState adoption)."
     )
 
     def handle(self, *args, **options):
@@ -81,7 +83,8 @@ class Command(BaseCommand):
         if problems:
             lines = [
                 "Destructive migration(s) on the protected task tables "
-                "(repanier_lut_permanencerole / repanier_permanenceboard):"
+                "(repanier_lut_permanencerole / repanier_permanenceboard / "
+                "tasks_tourestimate):"
             ]
             for app_label, name, op in problems:
                 lines.append(f"  - {app_label}.{name}: {op!r}")

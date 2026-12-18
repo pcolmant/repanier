@@ -127,6 +127,17 @@ class CheckTasksTablesTest(TestCase):
         self.assertEqual(problems[0][0], "repanier")
         self.assertIsInstance(problems[0][2], DeleteModel)
 
+    def test_delete_tourestimate_is_flagged(self):
+        from django.db.migrations.operations.models import DeleteModel
+
+        from repanier.management.commands.check_tasks_tables import (
+            find_destructive_task_ops,
+        )
+
+        migrations = self._migration([DeleteModel("TourEstimate")])
+        problems = find_destructive_task_ops(migrations)
+        self.assertEqual(len(problems), 1)
+
     def test_state_only_adoption_is_allowed(self):
         from django.db.migrations.operations.models import DeleteModel
         from django.db.migrations.operations.special import SeparateDatabaseAndState
