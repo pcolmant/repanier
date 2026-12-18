@@ -40,7 +40,9 @@ settings, so enabling an extension per site is a settings change, not
 a code change.
 
 The `AppConfig` of the app declares itself a Repanier extension by
-exposing three optional members:
+exposing a callable `repanier_ready` (that callable alone is the
+discovery convention — see `repanier/extensions.py:iter_extensions`),
+plus these optional members:
 
 ```python
 # my_extension/apps.py
@@ -97,6 +99,22 @@ class MyExtensionConfig(AppConfig):
             screen="reports",
         ),
     )
+
+    repanier_panels = {
+        # Per-task-card hook only: the "task_item" slot is rendered by
+        # {% extension_panels "task_item" %} in repanier/display_task.html.
+        # An entry is a template name or a callable (request, context) -> safe html.
+        "task_item": ["my_extension/task_button.html"],
+    }
+
+    def repanier_menu(self, request):
+        # Optional (label, url) entries appended to the "Manage" menu of the
+        # CMS toolbar (before the user settings). The extension owns the
+        # visibility logic: return [] when the current user must not see
+        # the entries. A broken extension is logged and skipped.
+        if not request.user.is_staff:
+            return []
+        return [(_("My feature"), reverse("my_extension:home"))]
 ```
 
 ## The card taxonomy, in plain terms
@@ -302,7 +320,15 @@ runs, without it the neutral fallback runs (task tests are skipped via
 The pilot of this pattern is `repanier-tasks` (private package), which
 owns `LUT_PermanenceRole` / `PermanenceBoard` (historical `db_table`
 preserved — see the adoption rule above), the task screens, the role
-admin and the permanence-board inline.
+admin (with the `WaypointInline` editing the round waypoints directly
+on the role detail page — there is no standalone waypoint admin) and
+the permanence-board inline. It also contributes the tour map page
+(`repanier_urlpatterns`), the "Voir la tournée" button on the task
+cards (`repanier_panels`, `task_item` slot), memo cards on the group
+cells (`repanier_cards`) and the `TourEstimate` recomputation command;
+it no longer adds a "Manage" menu entry (`repanier_menu` removed: the
+waypoints are managed from the role admin, filtered with
+`?is_active__exact=1`).
 
 ## Packaging and installation
 
@@ -351,7 +377,10 @@ hook of the dashboard and the reports screen follows exactly that
 rule: the `{% extension_cards %}` tags in the core templates (inside the
 matching dashboard sections and export sections), fed by the
 `repanier_cards` registry; the per-task-card hook uses the separate
-`{% extension_panels "task_item" %}` tag in `repanier/display_task.html`.
+`{% extension_panels "task_item" %}` tag in `repanier/display_task.html`,
+fed by the `repanier_panels` registry; and the "Manage" menu of the CMS
+toolbar collects the `(label, url)` entries returned by each extension's
+`repanier_menu(request)` callable (`repanier/extensions.py:collect_menu_items`).
 
 ## The rules
 
