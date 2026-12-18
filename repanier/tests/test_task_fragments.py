@@ -179,7 +179,7 @@ class TaskFragmentTest(TestCase):
             permanence=self.permanence, permanence_role=closed_role
         )
         html = render_tag(self.request(), DISPLAY_TAG, task=board2)
-        self.assertIn("<p><b>Responsable</b></p>", html)
+        self.assertIn('<p class="d-inline-block mb-0"><b>Responsable</b></p>', html)
 
 
 class BtnLikeFragmentTest(TestCase):
