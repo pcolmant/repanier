@@ -518,3 +518,15 @@ input[type=checkbox]:checked + label:before {
     min-width: 320px;
     max-width: calc(100vw - 340px);
 }
+
+/* Keep save/delete buttons visible on long admin change forms */
+body.change-form #content-main .submit-row {
+    position: sticky;
+    bottom: 0;
+    z-index: 100;
+    background: var(--body-bg, #fff);
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-top: 1px solid var(--hairline-color, #ddd);
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06);
+}
