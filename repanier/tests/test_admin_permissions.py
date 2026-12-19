@@ -224,33 +224,56 @@ class ProductAliasAdminPermissionTest(TestCase):
 
 
 class RepanierGroupContentTest(TestCase):
-    """The REPANIER group must carry every repanier permission, plus the
-    "tasks" extension permissions when that app is installed (phase 2
-    extraction moved the task models out of the core app)."""
+    """The REPANIER group carries every repanier permission plus whatever
+    the installed extensions declare through the permission hook
+    (repanier.extensions.group_permissions). The core never references an
+    extension app by name: with no extension installed, the group is
+    exactly the repanier app permissions."""
 
-    def test_group_carries_repanier_and_tasks_permissions(self):
-        from django.apps import apps
+    def test_group_carries_repanier_permissions_plus_hook_contributions(self):
         from django.contrib.auth.models import Group, Permission
 
+        from repanier import extensions
         from repanier.const import AuthGroup
         from repanier.models.configuration import Configuration
 
         Configuration.init_repanier_group()
         group = Group.objects.get(name=AuthGroup.REPANIER)
-        app_labels = set(
+        expected = set(
+            Permission.objects.filter(content_type__app_label="repanier")
+        ) | set(extensions.group_permissions(AuthGroup.REPANIER))
+        self.assertEqual(set(group.permissions.all()), expected)
+        self.assertIn("repanier", set(
             group.permissions.values_list("content_type__app_label", flat=True)
+        ))
+
+    def test_core_code_has_no_hard_reference_to_an_extension_app(self):
+        # The extensions plug in through the declarative hooks only: no
+        # app label, admin url name or extension module may appear as a
+        # literal in the core package (test modules excluded: the
+        # apps.is_installed(...) skips there are the documented
+        # both-sides pattern).
+        import re
+        from pathlib import Path
+
+        import repanier
+
+        patterns = (
+            re.compile(r"""['"]tasks['"]"""),
+            re.compile(r"admin:tasks"),
+            re.compile(r"tasks_lut_"),
+            re.compile(r"models_task"),
         )
-        self.assertIn("repanier", app_labels)
-        expected = {"repanier", "tasks"} & {
-            app.label for app in apps.get_app_configs()
-        }
-        self.assertEqual(app_labels, expected)
-        if apps.is_installed("tasks"):
-            self.assertTrue(
-                Permission.objects.filter(
-                    content_type__app_label="tasks"
-                ).exists()
-            )
+        package = Path(repanier.__file__).parent
+        offenders = []
+        for path in sorted(package.rglob("*.py")):
+            if "tests" in path.parts or "__pycache__" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for pattern in patterns:
+                if pattern.search(text):
+                    offenders.append("{}: {}".format(path, pattern.pattern))
+        self.assertEqual(offenders, [])
 
 
 class StaffRoleFormTest(TestCase):

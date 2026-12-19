@@ -38,6 +38,15 @@ two optional attributes:
     user settings. The extension owns the visibility logic: return an
     empty list when the current user must not see the entries.
 
+``repanier_group_permissions(group_name)`` / ``repanier_permission_apps``
+    The Django auth permissions the extension contributes to the core
+    groups (``"repanier"`` / ``"webmaster"``), consumed by
+    ``Configuration.init_repanier_group`` / ``init_webmaster_group``.
+    Either a callable ``(group_name) -> iterable of Permission | None``
+    for fine-grained control, or an iterable of app labels whose whole
+    permission set is contributed to each core-managed group. Fail-soft:
+    a broken extension is logged and skipped (see ``group_permissions``).
+
 Extensions never edit the core modules (models/, admin/, task/, xlsx/,
 tools.py). They may read the core models, listen to the Django model
 signals, and ask for a new hook when a flow needs one. New core
@@ -59,6 +68,8 @@ EXTENSION_URLS_ATTR = "repanier_urlpatterns"
 EXTENSION_CARDS_ATTR = "repanier_cards"
 EXTENSION_PANELS_ATTR = "repanier_panels"  # per-task-card hook only (task_item slot)
 EXTENSION_MENU_ATTR = "repanier_menu"
+EXTENSION_GROUP_PERMISSIONS_ATTR = "repanier_group_permissions"
+EXTENSION_PERMISSION_APPS_ATTR = "repanier_permission_apps"
 
 CORE_APP_NAME = "repanier"
 
@@ -293,3 +304,76 @@ def collect_urlpatterns():
     for config in iter_extensions():
         patterns.extend(getattr(config, EXTENSION_URLS_ATTR, ()) or ())
     return patterns
+
+
+def group_permissions(group_name):
+    """The ``Permission`` objects contributed by the extensions for the
+    auth ``group_name`` (``"repanier"`` / ``"webmaster"``), in
+    INSTALLED_APPS order, deduplicated by id.
+
+    Two declaration styles, per extension:
+
+    - ``repanier_group_permissions(group_name)``: a callable returning a
+      ``QuerySet`` or any iterable of ``Permission`` (or ``None`` when the
+      group does not concern the extension). Fine-grained: the extension
+      sees the group name and decides.
+    - ``repanier_permission_apps``: an iterable of app labels; the core
+      resolves it to every ``Permission`` of those apps and contributes
+      them to each core-managed group. Coarse but sufficient for the
+      common case "my models' permissions belong to the management team".
+
+    Fail-soft, like every other hook: a raising callable, an invalid
+    return value or a not-yet-migrated database is logged and skipped -
+    one broken extension never blocks the group initialization of the
+    core or of the other extensions.
+    """
+    from django.contrib.auth.models import Permission
+    from django.db import DatabaseError
+
+    collected = []
+    seen_ids = set()
+
+    def _add(permission, extension_name):
+        if not isinstance(permission, Permission):
+            logger.error(
+                "The extension %s contributed %r to the permissions of the group %r: not a Permission, skipped",
+                extension_name,
+                permission,
+                group_name,
+            )
+            return
+        if permission.id in seen_ids:
+            return
+        seen_ids.add(permission.id)
+        collected.append(permission)
+
+    for config in iter_extensions():
+        hook = getattr(config, EXTENSION_GROUP_PERMISSIONS_ATTR, None)
+        try:
+            if callable(hook):
+                contributed = hook(group_name)
+                if contributed is None:
+                    continue
+                for permission in contributed:
+                    _add(permission, config.name)
+                continue
+            app_labels = getattr(config, EXTENSION_PERMISSION_APPS_ATTR, None) or ()
+            for permission in Permission.objects.filter(
+                content_type__app_label__in=list(app_labels)
+            ):
+                _add(permission, config.name)
+        except DatabaseError:
+            # Fresh install / migrate in progress: the auth tables may not
+            # exist yet. The groups are re-initialized at the next boot.
+            logger.warning(
+                "The permissions of the group %r could not be collected from the extension %s: database not ready",
+                group_name,
+                config.name,
+            )
+        except Exception:
+            logger.exception(
+                "The permission hook of the extension %s failed for the group %r",
+                config.name,
+                group_name,
+            )
+    return collected

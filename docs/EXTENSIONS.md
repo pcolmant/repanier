@@ -115,6 +115,18 @@ class MyExtensionConfig(AppConfig):
         if not request.user.is_staff:
             return []
         return [(_("My feature"), reverse("my_extension:home"))]
+
+    repanier_permission_apps = ("my_extension",)
+    # Coarse declaration: every permission of the app is contributed to
+    # each core-managed auth group ("repanier" / "webmaster"). For
+    # fine-grained control, expose a callable instead:
+    #
+    # def repanier_group_permissions(self, group_name):
+    #     from django.contrib.auth.models import Permission
+    #     if group_name == "repanier":
+    #         return Permission.objects.filter(
+    #             content_type__app_label="my_extension")
+    #     return None  # this group does not concern the extension
 ```
 
 ## The card taxonomy, in plain terms
@@ -237,6 +249,36 @@ Visibility matrix (which role sees which cell of the grid):
 | `analysis` | — | `_analysis_section` | ✓ | ✓ | ✓ | ✓ |
 | `members` | Members | — | ✓ | ✓ | ✓ | ✓ |
 | `group` | Group dynamics | — | ✓ | ✓ | ✓ | ✓ |
+
+### Granting Django permissions to the core groups
+
+The core manages two auth groups: **webmaster** (CMS access, every
+permission except a small blacklist of core/admin apps) and **repanier**
+(the management team, every permission of the `repanier` app). An
+extension whose models live in their own app label must be able to add
+their permissions to these groups **without the core knowing the
+extension by name** — the core never hardcodes an extension app label.
+
+That is the `repanier_group_permissions` / `repanier_permission_apps`
+hook, consumed by `Configuration.init_repanier_group()` /
+`init_webmaster_group()` through
+`repanier.extensions.group_permissions(group_name)`:
+
+- `repanier_permission_apps = ("my_extension",)` — coarse: every
+  `Permission` of the listed apps is contributed to each core-managed
+  group.
+- `def repanier_group_permissions(self, group_name)` — fine-grained: a
+  callable returning a `QuerySet` or iterable of `Permission`, or `None`
+  when the group does not concern the extension.
+
+The hook is **fail-soft**, like every other extension hook: a raising
+callable, an invalid return value (non-`Permission` entries) or a
+database that is not migrated yet (initial `migrate`, system `check`)
+is logged and skipped — one broken extension never blocks the group
+initialization of the core or of the other extensions. Contributions
+are deduplicated by permission id, in `INSTALLED_APPS` order. Groups
+are re-initialized at every boot (`init_repanier`), so permissions
+missing during an initial `migrate` appear at the next start.
 
 ## Models, migrations and the database
 

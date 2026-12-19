@@ -14,6 +14,7 @@ from django.db import models, transaction
 from repanier.const import (
     AuthGroup, Currency, DECIMAL_ZERO, EMPTY_STRING, PermanenceName, AccountingMode
 )
+from repanier import extensions
 from repanier.fields.RepanierMoneyField import ModelRepanierMoneyField
 
 logger = logging.getLogger(__name__)
@@ -336,9 +337,13 @@ class Configuration(models.Model):
                 "sites",
             ]
         ).only("id")
-        permissions = Permission.objects.filter(content_type__in=content_types).only(
-            "id"
+        permissions = list(
+            Permission.objects.filter(content_type__in=content_types).only("id")
         )
+        # Additive: the exclude-list above already covers the extension
+        # apps; the hook lets an extension grant extra permissions on this
+        # group explicitly (fail-soft, deduplicated).
+        permissions += extensions.group_permissions(AuthGroup.WEBMASTER)
         webmaster_group.permissions.set(permissions)
 
     @classmethod
@@ -352,18 +357,14 @@ class Configuration(models.Model):
         )
         if repanier_group is None:
             repanier_group = Group.objects.create(name=AuthGroup.REPANIER)
-        content_types = ContentType.objects.filter(
-            app_label__in=[
-                "repanier",
-                # Phase 2 extraction: the task models live in the optional
-                # "tasks" extension app. Harmless when the extension is not
-                # installed (no matching content types).
-                "tasks",
-            ]
-        ).only("id")
-        permissions = Permission.objects.filter(content_type__in=content_types).only(
-            "id"
+        content_types = ContentType.objects.filter(app_label="repanier").only("id")
+        permissions = list(
+            Permission.objects.filter(content_type__in=content_types).only("id")
         )
+        # The extensions contribute their own permissions (fail-soft hook,
+        # see repanier.extensions.group_permissions): the core stays
+        # ignorant of the installed extensions.
+        permissions += extensions.group_permissions(AuthGroup.REPANIER)
         repanier_group.permissions.set(permissions)
 
     @classmethod

@@ -111,6 +111,13 @@ class NullTaskService:
     def task_inline_classes(self):
         return []
 
+    def role_admin_url(self):
+        """The changelist url of the role admin registered by the active
+        domain, or None when the domain exposes no admin entry of its own.
+        The core toolbar calls this instead of referencing the extension
+        app (its admin url names) directly."""
+        return None
+
 
 _registered_service = None
 _service_cache = None

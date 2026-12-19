@@ -107,13 +107,14 @@ class RepanierToolbar(BasicToolbar):
         url = reverse("admin:repanier_configuration_change", args=(1,))
         office_menu.add_sideframe_item(_("Configuration"), url=url)
 
-        if get_task_service().is_enabled():
-            # The role admin is registered by the repanier-tasks package
-            # (app label "tasks") when the domain is active.
-            url = "{}?is_active__exact=1".format(
-                reverse("admin:tasks_lut_permanencerole_changelist")
-            )
-            office_menu.add_sideframe_item(_("Tasks"), url=url)
+        task_service = get_task_service()
+        if task_service.is_enabled():
+            # The role admin is registered by the task-domain extension;
+            # the core asks the service for the url, it never references
+            # the extension app itself.
+            url = task_service.role_admin_url()
+            if url:
+                office_menu.add_sideframe_item(_("Tasks"), url=url)
 
         url = "{}?is_active__exact=1".format(
             reverse("admin:repanier_lut_productionmode_changelist")

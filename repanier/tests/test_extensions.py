@@ -712,3 +712,129 @@ class MenuHookTest(TestCase):
 
             items = extensions.collect_menu_items(None)
         self.assertEqual(items, [("Quiet", "/quiet/")])
+
+
+class GroupPermissionsHookTest(TestCase):
+    """The repanier_group_permissions / repanier_permission_apps hooks:
+    extensions contribute Django auth permissions to the core groups,
+    fail-soft (a broken extension is logged and skipped)."""
+
+    def _patch_registry(self, *configs):
+        return mock.patch(
+            "django.apps.apps.get_app_configs", return_value=list(configs)
+        )
+
+    def _some_permission(self):
+        from django.contrib.auth.models import Permission
+
+        return Permission.objects.filter(content_type__app_label="repanier").first()
+
+    def test_no_extension_contributes_nothing(self):
+        plain_app = StubAppConfig(name="django.contrib.admin")
+        with self._patch_registry(plain_app):
+            from repanier import extensions
+
+            self.assertEqual(extensions.group_permissions("repanier"), [])
+
+    def test_callable_hook_contributes_permissions_for_the_group(self):
+        from django.contrib.auth.models import Permission
+
+        perm = self._some_permission()
+        seen_groups = []
+
+        def hook(group_name):
+            seen_groups.append(group_name)
+            return Permission.objects.filter(pk=perm.pk)
+
+        extension = StubAppConfig(
+            name="my_extension",
+            repanier_ready=lambda: None,
+            repanier_group_permissions=hook,
+        )
+        with self._patch_registry(extension):
+            from repanier import extensions
+
+            collected = extensions.group_permissions("repanier")
+        self.assertEqual(collected, [perm])
+        self.assertEqual(seen_groups, ["repanier"])
+
+    def test_callable_hook_may_return_none_for_an_unconcerned_group(self):
+        extension = StubAppConfig(
+            name="my_extension",
+            repanier_ready=lambda: None,
+            repanier_group_permissions=lambda group_name: None,
+        )
+        with self._patch_registry(extension):
+            from repanier import extensions
+
+            self.assertEqual(extensions.group_permissions("webmaster"), [])
+
+    def test_app_scope_declaration_resolves_to_the_app_permissions(self):
+        extension = StubAppConfig(
+            name="my_extension",
+            repanier_ready=lambda: None,
+            repanier_permission_apps=("repanier",),
+        )
+        with self._patch_registry(extension):
+            from repanier import extensions
+
+            collected = extensions.group_permissions("repanier")
+        self.assertTrue(collected)
+        self.assertEqual(
+            {p.content_type.app_label for p in collected}, {"repanier"}
+        )
+
+    def test_a_raising_hook_is_logged_and_does_not_block_the_others(self):
+        perm = self._some_permission()
+
+        def broken(group_name):
+            raise RuntimeError("boom")
+
+        broken_extension = StubAppConfig(
+            name="broken",
+            repanier_ready=lambda: None,
+            repanier_group_permissions=broken,
+        )
+        working_extension = StubAppConfig(
+            name="working",
+            repanier_ready=lambda: None,
+            repanier_group_permissions=lambda group_name: [perm],
+        )
+        with self._patch_registry(broken_extension, working_extension):
+            with self.assertLogs("repanier.extensions", level="ERROR"):
+                from repanier import extensions
+
+                collected = extensions.group_permissions("repanier")
+        self.assertEqual(collected, [perm])
+
+    def test_an_invalid_return_value_is_logged_and_skipped(self):
+        extension = StubAppConfig(
+            name="my_extension",
+            repanier_ready=lambda: None,
+            repanier_group_permissions=lambda group_name: ["not-a-permission"],
+        )
+        with self._patch_registry(extension):
+            with self.assertLogs("repanier.extensions", level="ERROR"):
+                from repanier import extensions
+
+                collected = extensions.group_permissions("repanier")
+        self.assertEqual(collected, [])
+
+    def test_contributions_are_deduplicated(self):
+        perm = self._some_permission()
+        first = StubAppConfig(
+            name="first",
+            repanier_ready=lambda: None,
+            repanier_group_permissions=lambda group_name: [perm],
+        )
+        second = StubAppConfig(
+            name="second",
+            repanier_ready=lambda: None,
+            repanier_permission_apps=("repanier",),
+        )
+        with self._patch_registry(first, second):
+            from repanier import extensions
+
+            collected = extensions.group_permissions("repanier")
+        self.assertEqual(len(collected), len({p.id for p in collected}))
+        self.assertIn(perm, collected)
