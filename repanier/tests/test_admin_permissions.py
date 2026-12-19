@@ -223,6 +223,36 @@ class ProductAliasAdminPermissionTest(TestCase):
         self.assertEqual(self.client.get(self.changelist_url).status_code, 200)
 
 
+class RepanierGroupContentTest(TestCase):
+    """The REPANIER group must carry every repanier permission, plus the
+    "tasks" extension permissions when that app is installed (phase 2
+    extraction moved the task models out of the core app)."""
+
+    def test_group_carries_repanier_and_tasks_permissions(self):
+        from django.apps import apps
+        from django.contrib.auth.models import Group, Permission
+
+        from repanier.const import AuthGroup
+        from repanier.models.configuration import Configuration
+
+        Configuration.init_repanier_group()
+        group = Group.objects.get(name=AuthGroup.REPANIER)
+        app_labels = set(
+            group.permissions.values_list("content_type__app_label", flat=True)
+        )
+        self.assertIn("repanier", app_labels)
+        expected = {"repanier", "tasks"} & {
+            app.label for app in apps.get_app_configs()
+        }
+        self.assertEqual(app_labels, expected)
+        if apps.is_installed("tasks"):
+            self.assertTrue(
+                Permission.objects.filter(
+                    content_type__app_label="tasks"
+                ).exists()
+            )
+
+
 class StaffRoleFormTest(TestCase):
     """The staff form role model: administrator implies both manager
     roles, and the invoice-manager role is not offered in

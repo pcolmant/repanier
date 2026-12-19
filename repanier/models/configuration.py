@@ -355,6 +355,10 @@ class Configuration(models.Model):
         content_types = ContentType.objects.filter(
             app_label__in=[
                 "repanier",
+                # Phase 2 extraction: the task models live in the optional
+                # "tasks" extension app. Harmless when the extension is not
+                # installed (no matching content types).
+                "tasks",
             ]
         ).only("id")
         permissions = Permission.objects.filter(content_type__in=content_types).only(
