@@ -126,15 +126,15 @@ function setAdjustLoading(cellId, url) {
     if (!cell) return;
     if (cell._adjustLoadTimer) { clearTimeout(cell._adjustLoadTimer); cell._adjustLoadTimer = null; }
     if (url) { cell._adjustLoadUrl = url; }
-    cell.innerHTML = '<div class="caisse-detail-empty" data-adjust-loading="1"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}</div>';
+    cell.innerHTML = '<div class="caisse-detail-empty" data-adjust-loading="1"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loading) || 'Loading...') + '</div>';
     cell._adjustLoadTimer = setTimeout(function() {
         var c = document.getElementById(cellId);
         if (!c || !c.querySelector('[data-adjust-loading]')) return;
         var retryUrl = c._adjustLoadUrl || url || '';
         c.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
-            + '<div style="margin-bottom:8px;">{% translate "Loading is taking longer than expected." %}</div>'
-            + '<button type="button" class="button" data-adjust-retry="1">{% translate "Retry" %}</button>'
-            + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+            + '<div style="margin-bottom:8px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loadingSlow) || 'Loading is taking longer than expected.') + '</div>'
+            + '<button type="button" class="button" data-adjust-retry="1">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.retry) || 'Retry') + '</button>'
+            + '<div style="margin-top:8px; font-size:12px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.reload) || 'If needed, reload the page (Ctrl+F5).') + '</div>'
             + '</div>';
         var btn = c.querySelector('[data-adjust-retry]');
         if (btn) btn.addEventListener('click', function() { if (retryUrl) { loadAdjustRow(cellId, retryUrl); } });
@@ -218,14 +218,14 @@ function switchPermanence(selectEl) {
     var loading = document.getElementById('caisse-permanence-loading');
     if (loading) {
         loading.style.display = 'block';
-        loading.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}';
+        loading.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loading) || 'Loading...') + '';
     }
     selectEl.disabled = true;
     setTimeout(function() {
         if (loading) {
-            loading.innerHTML = '<span style="color:#856404;">{% translate "Loading is taking longer than expected." %}</span> '
-                + '<a href="' + url.replace(/"/g, '&quot;') + '">{% translate "Retry" %}</a>'
-                + '<span style="margin-left:8px; color:#856404;">{% translate "If needed, reload the page (Ctrl+F5)." %}</span>';
+            loading.innerHTML = '<span style="color:#856404;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loadingSlow) || 'Loading is taking longer than expected.') + '</span> '
+                + '<a href="' + url.replace(/"/g, '&quot;') + '">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.retry) || 'Retry') + '</a>'
+                + '<span style="margin-left:8px; color:#856404;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.reload) || 'If needed, reload the page (Ctrl+F5).') + '</span>';
         }
         selectEl.disabled = false;
     }, 10000);
@@ -244,16 +244,16 @@ function setDetailLoading(url, activeBtnId) {
     if (target._detailLoadTimer) { clearTimeout(target._detailLoadTimer); target._detailLoadTimer = null; }
     if (url) { target._detailLoadUrl = url; }
     if (activeBtnId) { target._detailActiveBtnId = activeBtnId; }
-    target.innerHTML = '<div class="caisse-detail-empty" data-detail-loading="1"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}</div>';
+    target.innerHTML = '<div class="caisse-detail-empty" data-detail-loading="1"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loading) || 'Loading...') + '</div>';
     target._detailLoadTimer = setTimeout(function() {
         var t = document.getElementById('closing-products-detail');
         if (!t || !t.querySelector('[data-detail-loading]')) return;
         var retryUrl = t._detailLoadUrl || url || '';
         var retryBtnId = t._detailActiveBtnId || activeBtnId || '';
         t.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
-            + '<div style="margin-bottom:8px;">{% translate "Loading is taking longer than expected." %}</div>'
-            + (retryUrl ? '<button type="button" class="button" data-detail-retry="1">{% translate "Retry" %}</button>' : '')
-            + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+            + '<div style="margin-bottom:8px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loadingSlow) || 'Loading is taking longer than expected.') + '</div>'
+            + (retryUrl ? '<button type="button" class="button" data-detail-retry="1">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.retry) || 'Retry') + '</button>' : '')
+            + '<div style="margin-top:8px; font-size:12px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.reload) || 'If needed, reload the page (Ctrl+F5).') + '</div>'
             + '</div>';
         var btn = t.querySelector('[data-detail-retry]');
         if (btn && retryUrl) btn.addEventListener('click', function() {
@@ -282,9 +282,9 @@ function loadProducerDetailUrl(url, activeBtn) {
             .catch(function() {
                 clearDetailLoading();
                 target.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
-                    + '<div style="margin-bottom:8px;">{% translate "Loading failed." %}</div>'
-                    + '<button type="button" class="button" data-detail-retry="1">{% translate "Retry" %}</button>'
-                    + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+                    + '<div style="margin-bottom:8px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loadingFailed) || 'Loading failed.') + '</div>'
+                    + '<button type="button" class="button" data-detail-retry="1">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.retry) || 'Retry') + '</button>'
+                    + '<div style="margin-top:8px; font-size:12px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.reload) || 'If needed, reload the page (Ctrl+F5).') + '</div>'
                     + '</div>';
                 var btn = target.querySelector('[data-detail-retry]');
                 if (btn) btn.addEventListener('click', function() { loadProducerDetailUrl(url, activeBtn); });
@@ -323,9 +323,9 @@ function showAdjustLoadError(target) {
     clearAdjustLoading(target.id);
     var retryUrl = target._adjustLoadUrl || '';
     target.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
-        + '<div style="margin-bottom:8px;">{% translate "Loading failed." %}</div>'
-        + (retryUrl ? '<button type="button" class="button" data-adjust-retry="1">{% translate "Retry" %}</button>' : '')
-        + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+        + '<div style="margin-bottom:8px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loadingFailed) || 'Loading failed.') + '</div>'
+        + (retryUrl ? '<button type="button" class="button" data-adjust-retry="1">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.retry) || 'Retry') + '</button>' : '')
+        + '<div style="margin-top:8px; font-size:12px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.reload) || 'If needed, reload the page (Ctrl+F5).') + '</div>'
         + '</div>';
     var btn = target.querySelector('[data-adjust-retry]');
     if (btn && retryUrl) btn.addEventListener('click', function() { loadAdjustRow(target.id, retryUrl); });
@@ -336,9 +336,9 @@ function showDetailLoadError(target) {
     var retryUrl = target._detailLoadUrl || '';
     var retryBtnId = target._detailActiveBtnId || '';
     target.innerHTML = '<div class="caisse-detail-empty" style="color:#856404; background:#fff8e1;">'
-        + '<div style="margin-bottom:8px;">{% translate "Loading failed." %}</div>'
-        + (retryUrl ? '<button type="button" class="button" data-detail-retry="1">{% translate "Retry" %}</button>' : '')
-        + '<div style="margin-top:8px; font-size:12px;">{% translate "If needed, reload the page (Ctrl+F5)." %}</div>'
+        + '<div style="margin-bottom:8px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loadingFailed) || 'Loading failed.') + '</div>'
+        + (retryUrl ? '<button type="button" class="button" data-detail-retry="1">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.retry) || 'Retry') + '</button>' : '')
+        + '<div style="margin-top:8px; font-size:12px;">' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.reload) || 'If needed, reload the page (Ctrl+F5).') + '</div>'
         + '</div>';
     var btn = target.querySelector('[data-detail-retry]');
     if (btn && retryUrl) btn.addEventListener('click', function() {
@@ -438,7 +438,7 @@ window.addEventListener('pageshow', function() {
     if (sel) sel.disabled = false;
     if (loading) {
         loading.style.display = 'none';
-        loading.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>{% translate "Loading…" %}';
+        loading.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i>' + ((window.repanierCaisseI18n && window.repanierCaisseI18n.loading) || 'Loading...') + '';
     }
 });
 document.addEventListener('DOMContentLoaded', function() {
