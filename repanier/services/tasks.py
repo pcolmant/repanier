@@ -88,6 +88,13 @@ class NullTaskService:
     def customer_upcoming_boards(self, customer_id, now):
         return []
 
+    def task_links_by_customer(self, permanence_id):
+        # Task-page links per board customer:
+        # {customer_id: [{"url": ..., "label": ...}, ...]}.
+        # Empty without the task domain: the contacts list then shows the
+        # role names as plain text.
+        return {}
+
     # -- task-domain screens: the core urlconf keeps the URL names and
     # delegates here; without an active domain they are 404. --
 

@@ -8093,3 +8093,36 @@ msgstr "Retour à l'admin"
 
 msgid "Page break on customer check"
 msgstr "Saut de page sur le contrôle client"
+
+msgid "Preparation lists"
+msgstr "Listes de préparation"
+
+msgid "The preparation lists are reserved to the members on duty for this permanence. If you think this is a mistake, please contact the coordinators."
+msgstr "Les listes de préparation sont réservées aux membres de service pour cette permanence. Si vous pensez qu'il s'agit d'une erreur, veuillez contacter les coordinateurs."
+
+msgid "Download the preparation list (xlsx)"
+msgstr "Télécharger la liste de préparation (xlsx)"
+
+msgid "Preparation document generated on"
+msgstr "Document de préparation généré le"
+
+msgid "This link expires 30 days after the preparation list was made available."
+msgstr "Ce lien expire 30 jours après la mise à disposition de la liste de préparation."
+
+msgid "The preparation list will be available here after the order closes."
+msgstr "La liste de préparation sera disponible ici après la clôture des commandes."
+
+msgid "Planned closure"
+msgstr "Clôture prévue"
+
+msgid "Preparation team contacts"
+msgstr "Contacts de l'équipe de préparation"
+
+msgid "you yourself"
+msgstr "vous-même"
+
+msgid "Call"
+msgstr "Appeler"
+
+msgid "View the tour"
+msgstr "Voir la tournée"

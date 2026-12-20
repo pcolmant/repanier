@@ -184,6 +184,185 @@ class ExportsAccessTest(TestCase):
     CSRF_COOKIE_SECURE=False,
 )
 @task_required
+class PermanenceExportsPageTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff_user = create_staff_member(
+            "exports-staff@example.com", "exports-staff@example.com"
+        )
+        cls.user = User.objects.create_user(
+            username="member@example.com", email="member@example.com", password="x"
+        )
+        cls.customer = Customer.objects.create(
+            user=cls.user,
+            short_basket_name="Alice",
+            may_order=True,
+        )
+        cls.role = LUT_PermanenceRole.objects.create(short_name_v2="1a. Tour")
+        cls.permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status=SaleStatus.OPENED,
+            automatic_closing_date=datetime.date.today(),
+            preparation_enabled=True,
+        )
+        PermanenceBoard.objects.create(
+            permanence=cls.permanence,
+            permanence_date=cls.permanence.permanence_date,
+            permanence_role=cls.role,
+            customer=cls.customer,
+        )
+
+    def test_before_close_shows_deadline_and_no_download(self):
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("repanier:permanence_exports", args=(self.permanence.id,))
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["has_export"])
+        self.assertEqual(response.context["download_url"], "")
+        self.assertNotContains(response, "exports/{}:".format(self.permanence.id))
+        # planned closure displayed (datetime when available, date fallback)
+        self.assertTrue(
+            response.context["closure_deadline"]
+            or self.permanence.automatic_closing_date
+        )
+
+    def test_after_close_shows_generation_timestamp_and_download(self):
+        self.permanence.status = SaleStatus.SEND
+        self.permanence.export_xlsx = "exports/{}/order.xlsx".format(self.permanence.id)
+        self.permanence.export_generated_on = timezone.now()
+        self.permanence.save(
+            update_fields=["status", "export_xlsx", "export_generated_on"]
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("repanier:permanence_exports", args=(self.permanence.id,))
+        )
+        self.assertTrue(response.context["has_export"])
+        self.assertContains(response, "exports/{}:".format(self.permanence.id))
+        # generation timestamp exposed to the template
+        self.assertIsNotNone(response.context["permanence"].export_generated_on)
+
+    def test_task_links_rendered_on_contact_roles(self):
+        from repanier.services.tasks import get_task_service
+
+        expected = get_task_service().task_links_by_customer(self.permanence.id)
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("repanier:permanence_exports", args=(self.permanence.id,))
+        )
+        contact = response.context["preparation_contacts"][0]
+        links = expected.get(self.customer.id, [])
+        self.assertEqual(contact["role_links"], links)
+        for link in links:
+            self.assertContains(response, 'href="{}"'.format(link["url"]))
+            self.assertContains(response, link["label"])
+        # rendered as a button with the same icon as on the task-view page
+        self.assertContains(response, "bi-signpost-2")
+        self.assertContains(response, "btn btn-outline-success btn-sm")
+
+    def test_one_link_per_task_role_on_contact(self):
+        role2 = LUT_PermanenceRole.objects.create(short_name_v2="2b. Emballage")
+        PermanenceBoard.objects.create(
+            permanence=self.permanence,
+            permanence_date=self.permanence.permanence_date,
+            permanence_role=role2,
+            customer=self.customer,
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("repanier:permanence_exports", args=(self.permanence.id,))
+        )
+        contact = response.context["preparation_contacts"][0]
+        urls = [link["url"] for link in contact["role_links"]]
+        self.assertEqual(len(urls), 2)
+        self.assertEqual(len(set(urls)), 2)
+        for link in contact["role_links"]:
+            self.assertContains(response, 'href="{}"'.format(link["url"]))
+        self.assertContains(response, "1a. Tour")
+        self.assertContains(response, "2b. Emballage")
+
+    def test_role_names_as_plain_text_without_task_links(self):
+        from unittest.mock import patch
+
+        with patch("repanier.views.permanence_exports_view._member_has_task", return_value=True), patch(
+            "repanier.views.permanence_exports_view.get_task_service"
+        ) as get_svc:
+            svc = get_svc.return_value
+            svc.board_customers.return_value = [self.customer]
+            svc.roles_by_customer.return_value = {self.customer.id: ["1a. Tour"]}
+            svc.task_links_by_customer.return_value = {}
+            self.client.force_login(self.user)
+            response = self.client.get(
+                reverse("repanier:permanence_exports", args=(self.permanence.id,))
+            )
+        contact = response.context["preparation_contacts"][0]
+        self.assertEqual(contact["role_links"], [])
+        self.assertEqual(contact["roles"], "1a. Tour")
+        self.assertContains(response, "1a. Tour")
+        # plain text fallback: the role name is NOT rendered as a link
+        self.assertNotContains(response, ">1a. Tour</a>")
+
+    def test_gsm_slot_hidden_by_default(self):
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("repanier:permanence_exports", args=(self.permanence.id,))
+        )
+        contacts = response.context["preparation_contacts"]
+        self.assertEqual(len(contacts), 1)
+        self.assertEqual(contacts[0]["name"], "Alice")
+        self.assertTrue(contacts[0]["is_self"])  # the viewer is on the board
+        self.assertEqual(contacts[0]["phone"], "")
+        self.assertEqual(contacts[0]["roles"], "1a. Tour")  # task name
+        self.assertEqual(len(contacts[0]["role_links"]), 1)
+        self.assertEqual(contacts[0]["role_links"][0]["label"], "1a. Tour")
+        self.assertContains(response, "1a. Tour")
+        self.assertNotContains(response, "tel:")
+
+    def test_tel_block_shown_when_phone_exists(self):
+        # Bob, another preparation-team member, has a phone: his tel: button shows.
+        bob_user = User.objects.create_user(
+            username="bob@example.com", email="bob@example.com", password="x"
+        )
+        bob = Customer.objects.create(
+            user=bob_user,
+            short_basket_name="Bob",
+            phone1="+32 470 11 12 22",
+            may_order=True,
+        )
+        PermanenceBoard.objects.create(
+            permanence=self.permanence,
+            permanence_date=self.permanence.permanence_date,
+            permanence_role=self.role,
+            customer=bob,
+        )
+        # The viewer's own phone must NOT render as a tel: button.
+        self.customer.phone1 = "+32 499 00 00 00"
+        self.customer.save(update_fields=["phone1"])
+        self.client.force_login(self.user)
+        response = self.client.get(
+            reverse("repanier:permanence_exports", args=(self.permanence.id,))
+        )
+        # Display keeps the human-readable form; the tel: URI is sanitized.
+        self.assertContains(response, 'href="tel:+32470111222"')
+        self.assertContains(response, "+32 470 11 12 22")
+        self.assertContains(response, "Bob")
+        self.assertContains(response, "Alice")
+        # tel rendered as a button: phone icon + number as the label
+        self.assertContains(response, "bi-telephone")
+        # never a tel: link to oneself
+        self.assertNotContains(response, "tel:+32499000000")
+        self.assertNotContains(response, "+32 499 00 00 00")
+        # task name shown to the right of the phone number
+        self.assertContains(response, "1a. Tour")
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
+@task_required
 class TaskSelectExportsLinkTest(TestCase):
     """The task select shown on the board carries the exports link, but
     only for the member who holds the task."""

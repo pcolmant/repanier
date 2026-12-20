@@ -1,26 +1,60 @@
 {% extends 'cms_page.html' %}
 {% load cms_tags sekizai_tags i18n l10n %}
 {% block sub_content %}
-    <div class="container py-3">
-        <h2>{% trans "Order lists" %} - {{ permanence }}</h2>
-        {% if not_on_duty %}
-            <div class="alert alert-warning">
-                <p class="mb-1">
-                    {% trans "The order lists are reserved to the members on duty for this permanence. If you think this is a mistake, please contact the coordinators." %}
-                </p>
-                <a class="btn btn-sm btn-outline-secondary" href="{% url 'repanier:send_mail_to_coordinators_view' %}">{% trans "Notify" %}</a>
-            </div>
-        {% elif has_export %}
-            <p>
-                <a class="btn btn-primary" href="{{ download_url }}">
-                    {% trans "Download the order list (xlsx)" %}
-                </a>
-            </p>
-            <p class="text-muted">
-                {% trans "This link expires 30 days after the order list was made available." %}
-            </p>
-        {% else %}
-            <p>{% trans "The order list is generated at order closing and will be available here." %}</p>
+  <div class="container py-3" style="max-width: 42rem;">
+    <h2 class="h4 mb-3">{% trans "Preparation lists" %} – {{ permanence }}</h2>
+    {% if not_on_duty %}
+      <div class="alert alert-warning" role="alert">
+        <p class="mb-2">
+          {% trans "The preparation lists are reserved to the members on duty for this permanence. If you think this is a mistake, please contact the coordinators." %}
+        </p>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'repanier:send_mail_to_coordinators_view' %}">{% trans "Notify" %}</a>
+      </div>
+    {% else %}
+      {% if has_export %}
+        <p class="mb-2">
+          <a class="btn btn-primary" href="{{ download_url }}">
+            {% trans "Download the preparation list (xlsx)" %}
+          </a>
+        </p>
+        {% if permanence.export_generated_on %}
+          <p class="text-muted small mb-3">
+            {% trans "Preparation document generated on" %} {{ permanence.export_generated_on|date:"SHORT_DATETIME_FORMAT" }}.
+          </p>
         {% endif %}
-    </div>
+        <p class="text-muted small mb-3">
+          {% trans "This link expires 30 days after the preparation list was made available." %}
+        </p>
+      {% else %}
+        <div class="alert alert-info" role="status">
+          <p class="mb-1">{% trans "The preparation list will be available here after the order closes." %}</p>
+          {% if closure_deadline %}
+            <p class="mb-0 small">{% trans "Planned closure" %} : {{ closure_deadline|date:"SHORT_DATETIME_FORMAT" }}</p>
+          {% elif permanence.automatic_closing_date %}
+            <p class="mb-0 small">{% trans "Planned closure" %} : {{ permanence.automatic_closing_date|date:"SHORT_DATE_FORMAT" }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if preparation_contacts %}
+        <div class="mt-3">
+          <p class="small text-muted mb-1">{% trans "Preparation team contacts" %}</p>
+          <ul class="list-unstyled small mb-0">
+            {% for contact in preparation_contacts %}
+              <li class="mb-2">
+                {{ contact.name }}{% if contact.is_self %} ({% trans "you yourself" %}){% endif %}
+                {% if contact.phone and not contact.is_self %}
+                  <a class="btn btn-outline-success btn-sm ms-1 align-middle" href="tel:{{ contact.phone_uri }}" title="{% trans "Call" %}"><i class="bi bi-telephone" aria-hidden="true"></i> {{ contact.phone }}</a>
+                {% endif %}
+                {% for role in contact.role_links %}
+                  <a class="btn btn-outline-success btn-sm ms-1 align-middle" href="{{ role.url }}" title="{% trans "View the tour" %}"><i class="bi bi-signpost-2" aria-hidden="true"></i> {{ role.label }}</a>
+                {% endfor %}
+                {% if not contact.role_links and contact.roles %} — {{ contact.roles }}{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
 {% endblock %}
