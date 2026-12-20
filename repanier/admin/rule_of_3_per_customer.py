@@ -49,8 +49,8 @@ class OfferItemAutocomplete(autocomplete.Select2QuerySetView):
             return OfferItem.objects.none()
 
         qs = super().get_queryset()
-        permanence_id = self.forwarded.get("permanence", None)
-        producer_id = self.forwarded.get("producer", None)
+        permanence_id = self.forwarded.get("permanence") or None
+        producer_id = self.forwarded.get("producer") or None
         qs = qs.filter(
             permanence_id=permanence_id,
             producer_id=producer_id,
@@ -194,7 +194,7 @@ class CustomerPurchaseSendInline(admin.TabularInline):
         "comment",
     ]
     readonly_fields = ["get_html_producer_unit_price", "get_html_unit_deposit"]
-    extra = 1
+    extra = 0
     fk_name = "customer_producer_invoice"
     parent_object = None
 

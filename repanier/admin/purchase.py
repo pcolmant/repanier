@@ -128,7 +128,7 @@ class CustomerAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
     def get_result_label(self, item):
-        permanence_id = self.forwarded.get("permanence", None)
+        permanence_id = self.forwarded.get("permanence") or None
         return item.get_filter_display(permanence_id)
 
 
@@ -144,7 +144,7 @@ class ProducerAutocomplete(autocomplete.Select2QuerySetView):
         if not self.request.user.is_staff:
             return Producer.objects.none()
 
-        permanence_id = self.forwarded.get("permanence", None)
+        permanence_id = self.forwarded.get("permanence") or None
         qs = super().get_queryset()
         qs = qs.filter(permanence=permanence_id, is_active=True)
 
@@ -157,8 +157,8 @@ class DeliveryAutocomplete(autocomplete.Select2QuerySetView):
         if not self.request.user.is_staff:
             return DeliveryBoard.objects.none()
 
-        permanence_id = self.forwarded.get("permanence", None)
-        customer_id = self.forwarded.get("customer", None)
+        permanence_id = self.forwarded.get("permanence") or None
+        customer_id = self.forwarded.get("customer") or None
         customer = Customer.objects.filter(id=customer_id).first()
         if customer is not None:
 
@@ -189,8 +189,8 @@ class DeliveryAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
     def get_result_label(self, item):
-        permanence_id = self.forwarded.get("permanence", None)
-        customer_id = self.forwarded.get("customer", None)
+        permanence_id = self.forwarded.get("permanence") or None
+        customer_id = self.forwarded.get("customer") or None
         customer_invoice = (
             CustomerInvoice.objects.filter(
                 permanence_id=permanence_id,
@@ -219,8 +219,8 @@ class OfferItemAutocomplete(autocomplete.Select2QuerySetView):
         if not self.request.user.is_staff:
             return OfferItem.objects.none()
 
-        permanence_id = self.forwarded.get("permanence", None)
-        producer_id = self.forwarded.get("producer", None)
+        permanence_id = self.forwarded.get("permanence") or None
+        producer_id = self.forwarded.get("producer") or None
         qs = OfferItem.objects.filter(
             permanence_id=permanence_id,
             is_box_content=False,
@@ -238,8 +238,8 @@ class OfferItemAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
     def get_result_label(self, item):
-        permanence_id = self.forwarded.get("permanence", None)
-        customer_id = self.forwarded.get("customer", None)
+        permanence_id = self.forwarded.get("permanence") or None
+        customer_id = self.forwarded.get("customer") or None
         purchase = Purchase.objects.filter(
             permanence_id=permanence_id,
             customer_id=customer_id,

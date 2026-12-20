@@ -44,7 +44,7 @@ class CustomerAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
     def get_result_label(self, item):
-        permanence_id = self.forwarded.get("permanence", 0)
+        permanence_id = self.forwarded.get("permanence") or None
         return item.get_filter_display(permanence_id)
 
 
@@ -165,7 +165,7 @@ class OfferItemPurchaseSendInline(admin.TabularInline):
     model = Purchase
     fields = ["customer", "quantity_invoiced", "purchase_price", "comment"]
     ordering = ("quantity_for_preparation_sort_order", "customer__short_basket_name")
-    extra = 1
+    extra = 0
     fk_name = "offer_item"
 
     def has_delete_permission(self, request, obj=None):
