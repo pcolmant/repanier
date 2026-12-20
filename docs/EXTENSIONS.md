@@ -127,6 +127,10 @@ class MyExtensionConfig(AppConfig):
     #         return Permission.objects.filter(
     #             content_type__app_label="my_extension")
     #     return None  # this group does not concern the extension
+
+    # Optional: refuse to initialize on an incompatible core
+    # (fail-soft: logged, the other extensions still boot).
+    repanier_requires_core = ">=2.0.0"  # or a callable -> bool
 ```
 
 ## The card taxonomy, in plain terms
@@ -406,10 +410,41 @@ pip install git+https://github.com/<org>/<extension>.git@v1.0.0
   sources editable.
 - Activation is per site, from the site `.ini`: the
   `DJANGO_SETTINGS_INSTALLED_EXTENSIONS` key takes a comma-separated
-  list of app config paths. The apps land after every core app — a core
+  list of app config paths — fully qualified (`tasks.apps.TasksConfig`)
+  or plain app names (`tasks`, resolved to the single `AppConfig` of the
+  app; an unimportable or ambiguous short name is a hard `ValueError`
+  at settings load). The apps land after every core app — a core
   template always wins — and before `django.forms`, which stays last
   for the `FORM_RENDERER` setting. Never activate an extension by
   editing `common_settings.py`.
+- Two boot-time guards watch the activation: a Django system check
+  (`repanier.E001` / `repanier.E002`, `repanier/checks.py`) reports any
+  entry that is not an importable app config or lacks a callable
+  `repanier_ready`; and the optional AppConfig attribute
+  `repanier_requires_core` (a callable `-> bool`, or a `">=x.y"` spec
+  compared with the core `__version__` when it exists) is verified in
+  `extensions.ready()` — an unsatisfied requirement is logged as an
+  error and the extension is skipped, fail-soft: the boot of the core
+  and of the other extensions continues.
+
+### Extension settings from the site `.ini`
+
+An extension reads its own keys from the same site `.ini` as the core
+through the core helpers — no `configparser` of its own:
+
+```python
+from repanier import extensions
+
+value = extensions.ini_setting("MY_EXTENSION", "MY_KEY", fallback="default")
+# Typo guard, once at import: warns on every key of [MY_EXTENSION]
+# that is not declared:
+extensions.validate_ini_section("MY_EXTENSION", ("MY_KEY", "OTHER_KEY"))
+```
+
+`ini_setting` uses the parser already loaded by the settings module
+(`settings.SITE_INI_CONFIG`); any missing section/key/file falls back
+to `fallback`. Keys are case-insensitive (ConfigParser). Secrets (API
+keys) live in the same `.ini`, never committed, never logged.
 
 What the boundary does NOT provide yet: injecting new actions into an
 existing core `ModelAdmin` screen. When a feature needs that, add an

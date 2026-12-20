@@ -49,6 +49,9 @@ if not conf_file_name.exists():
     raise SystemExit(-1)
 config = configparser.ConfigParser()
 config.read(conf_file_name, encoding="utf-8")
+# The shared parser of the site .ini: read by repanier.extensions.ini_setting
+# so extensions do not build their own configparser.
+SITE_INI_CONFIG = config
 
 ADMIN_EMAIL = config.get("DJANGO_SETTINGS", "DJANGO_SETTINGS_ADMIN_EMAIL")
 ADMIN_NAME = config.get("DJANGO_SETTINGS", "DJANGO_SETTINGS_ADMIN_NAME")

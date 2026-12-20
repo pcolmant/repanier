@@ -70,6 +70,7 @@ EXTENSION_PANELS_ATTR = "repanier_panels"  # per-task-card hook only (task_item 
 EXTENSION_MENU_ATTR = "repanier_menu"
 EXTENSION_GROUP_PERMISSIONS_ATTR = "repanier_group_permissions"
 EXTENSION_PERMISSION_APPS_ATTR = "repanier_permission_apps"
+EXTENSION_REQUIRES_CORE_ATTR = "repanier_requires_core"
 
 CORE_APP_NAME = "repanier"
 
@@ -218,10 +219,70 @@ def cards(screen, category):
 def parse_extension_apps(raw):
     """Parse the comma-separated DJANGO_SETTINGS_INSTALLED_EXTENSIONS
     value of the site ``.ini`` into a tuple of app config paths.
-    Empty entries and surrounding whitespace are tolerated."""
+    Empty entries and surrounding whitespace are tolerated.
+
+    Each entry is either a fully qualified app config path
+    (``tasks.apps.TasksConfig`` - kept as is, full backward
+    compatibility) or a plain app name (``tasks``), resolved to the
+    single ``AppConfig`` of that app. A short name that cannot be
+    imported, or that matches several ``AppConfig`` classes, raises a
+    ``ValueError`` with an explicit message: a typo in the site .ini
+    must be visible immediately, not silently ignored."""
     if not raw:
         return ()
-    return tuple(app.strip() for app in raw.split(",") if app.strip())
+    return tuple(
+        _resolve_extension_app(app.strip())
+        for app in raw.split(",")
+        if app.strip()
+    )
+
+
+def _resolve_extension_app(entry):
+    """Resolve one DJANGO_SETTINGS_INSTALLED_EXTENSIONS entry to an app
+    config path. Entries containing a dot are assumed fully qualified
+    and returned unchanged."""
+    if "." in entry:
+        return entry
+    import importlib
+    import inspect
+
+    from django.apps import AppConfig
+
+    try:
+        importlib.import_module(entry)
+    except ImportError as exc:
+        raise ValueError(
+            "DJANGO_SETTINGS_INSTALLED_EXTENSIONS: the extension %r cannot "
+            "be imported (%s). Use the fully qualified app config path, "
+            "e.g. '%s.apps.<AppConfig>'." % (entry, exc, entry)
+        ) from exc
+    try:
+        apps_module = importlib.import_module(entry + ".apps")
+    except ImportError:
+        apps_module = None
+    configs = []
+    if apps_module is not None:
+        for _, obj in inspect.getmembers(apps_module, inspect.isclass):
+            if (
+                issubclass(obj, AppConfig)
+                and obj is not AppConfig
+                and getattr(obj, "name", None) == entry
+            ):
+                configs.append(obj)
+    if len(configs) > 1:
+        raise ValueError(
+            "DJANGO_SETTINGS_INSTALLED_EXTENSIONS: the extension name %r is "
+            "ambiguous, several AppConfig classes match: %s. Use the fully "
+            "qualified path of one of them."
+            % (entry, ", ".join("%s.%s" % (c.__module__, c.__name__) for c in configs))
+        )
+    if len(configs) == 1:
+        config = configs[0]
+        return "%s.%s" % (config.__module__, config.__name__)
+    # No apps module or no AppConfig: the plain app name is still valid
+    # for Django (default AppConfig); the system check flags it when it
+    # lacks repanier_ready.
+    return entry
 
 
 def iter_extensions():
@@ -269,6 +330,7 @@ def ready():
     initialized = 0
     for config in iter_extensions():
         try:
+            _check_core_requirement(config)
             getattr(config, EXTENSION_READY_ATTR)()
             initialized += 1
         except Exception:
@@ -276,6 +338,119 @@ def ready():
                 "The repanier extension %s failed to initialize", config.name
             )
     return initialized
+
+
+def _check_core_requirement(config):
+    """Verify the optional ``repanier_requires_core`` attribute of an
+    extension: either a callable returning a bool, or a string spec
+    (">=x.y", ">x.y", "==x.y", ...) compared with the core
+    ``__version__`` when the core exposes one. An unsatisfied or
+    unverifiable requirement raises (caught by ``ready()``: the
+    extension is skipped, the boot of the others continues)."""
+    requirement = getattr(config, EXTENSION_REQUIRES_CORE_ATTR, None)
+    if requirement is None:
+        return
+    if callable(requirement):
+        satisfied = bool(requirement())
+    elif isinstance(requirement, str):
+        import repanier
+
+        core_version = getattr(repanier, "__version__", None)
+        if core_version is None:
+            logger.warning(
+                "The extension %s requires core %r but the core exposes no "
+                "__version__: requirement not verifiable, accepted",
+                config.name,
+                requirement,
+            )
+            return
+        satisfied = _version_satisfies(core_version, requirement)
+    else:
+        raise TypeError(
+            "repanier_requires_core of %s must be a callable or a version "
+            "spec string, got %r" % (config.name, requirement)
+        )
+    if not satisfied:
+        raise RuntimeError(
+            "The extension %s requires core %r, the core does not satisfy "
+            "it: the extension is not initialized" % (config.name, requirement)
+        )
+
+
+def _version_satisfies(version, spec):
+    """Minimal "<op><version>" check (ops: >=, >, ==, <=, <), versions
+    compared as integer tuples ("2.0.1" -> (2, 0, 1))."""
+    import re
+
+    match = re.match(r"^(>=|<=|==|>|<)?\s*([0-9]+(?:\.[0-9]+)*)$", spec.strip())
+    if not match:
+        raise ValueError("Invalid core version spec %r" % spec)
+    op = match.group(1) or "=="
+    expected = tuple(int(p) for p in match.group(2).split("."))
+    current = tuple(int(p) for p in version.split("."))
+    pad = max(len(current), len(expected))
+    current += (0,) * (pad - len(current))
+    expected += (0,) * (pad - len(expected))
+    return {
+        ">=": current >= expected,
+        ">": current > expected,
+        "==": current == expected,
+        "<=": current <= expected,
+        "<": current < expected,
+    }[op]
+
+
+def ini_setting(section, key, fallback=None):
+    """One key of a section of the site ``.ini``, read through the
+    parser already loaded by the settings module
+    (``settings.SITE_INI_CONFIG``). When that parser is absent (tests,
+    alternative settings modules), the site ``.ini`` is read directly
+    from ``settings.PROJECT_DIR``. Any problem falls back to
+    ``fallback`` - an extension never breaks on a missing key or file.
+    """
+    from django.conf import settings
+
+    parser = getattr(settings, "SITE_INI_CONFIG", None)
+    if parser is None:
+        import configparser
+
+        parser = configparser.ConfigParser()
+        try:
+            parser.read(
+                settings.PROJECT_DIR
+                / (settings.DJANGO_SETTINGS_SITE_NAME + ".ini"),
+                encoding="utf-8",
+            )
+        except Exception:  # noqa: BLE001 - any ini problem -> fallback
+            return fallback
+    try:
+        if parser.has_option(section, key):
+            return parser.get(section, key)
+    except Exception:  # noqa: BLE001 - defensive: parser without the section
+        pass
+    return fallback
+
+
+def validate_ini_section(section, known_keys):
+    """Typo guard: log a warning for every key of the ini ``section``
+    that is not in ``known_keys`` (compared case-insensitively, like
+    ConfigParser). Call it once at extension import, never per request.
+    """
+    from django.conf import settings
+
+    parser = getattr(settings, "SITE_INI_CONFIG", None)
+    if parser is None or not parser.has_section(section):
+        return
+    known = {k.lower() for k in known_keys}
+    for key in parser[section]:
+        if key.lower() not in known:
+            logger.warning(
+                "The ini section [%s] of the site contains the unknown key "
+                "%r (known keys: %s) - typo?",
+                section,
+                key,
+                ", ".join(sorted(known_keys)),
+            )
 
 
 def collect_menu_items(request):

@@ -106,6 +106,7 @@ class RepanierConfig(AppConfig):
         # The extension boundary: initialize the installed extensions
         # (see repanier.extensions). A broken extension is logged, it
         # never blocks the boot of the core.
+        from repanier import checks  # noqa: F401 - registers the system checks
         from repanier import extensions
 
         extensions.ready()

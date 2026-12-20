@@ -838,3 +838,258 @@ class GroupPermissionsHookTest(TestCase):
             collected = extensions.group_permissions("repanier")
         self.assertEqual(len(collected), len({p.id for p in collected}))
         self.assertIn(perm, collected)
+
+
+class ParseExtensionAppsShortNameTest(TestCase):
+    """parse_extension_apps accepts plain app names next to fully
+    qualified app config paths, and raises an explicit ValueError when a
+    short name is not importable or is ambiguous."""
+
+    def _fake_app_module(self, name, config_classes):
+        import sys
+        import types
+
+        from django.apps import AppConfig
+
+        module = types.ModuleType(name)
+        apps_module = types.ModuleType(name + ".apps")
+        for cls in config_classes:
+            setattr(apps_module, cls.__name__, cls)
+        module.apps = apps_module
+        sys.modules[name] = module
+        sys.modules[name + ".apps"] = apps_module
+        self.addCleanup(sys.modules.pop, name, None)
+        self.addCleanup(sys.modules.pop, name + ".apps", None)
+
+    def test_fully_qualified_paths_are_kept_as_is(self):
+        from repanier.extensions import parse_extension_apps
+
+        self.assertEqual(
+            parse_extension_apps("tasks.apps.TasksConfig"),
+            ("tasks.apps.TasksConfig",),
+        )
+
+    def test_a_short_app_name_resolves_to_its_app_config(self):
+        from repanier.extensions import parse_extension_apps
+
+        # "repanier" is a real app of this project with a single
+        # AppConfig (repanier.apps.RepanierConfig).
+        self.assertEqual(
+            parse_extension_apps("repanier"), ("repanier.apps.RepanierConfig",)
+        )
+
+    def test_an_unimportable_short_name_raises_a_clear_error(self):
+        from repanier.extensions import parse_extension_apps
+
+        with self.assertRaises(ValueError) as ctx:
+            parse_extension_apps("no_such_extension_module_xyz")
+        self.assertIn("no_such_extension_module_xyz", str(ctx.exception))
+
+    def test_an_ambiguous_short_name_raises_a_clear_error(self):
+        from django.apps import AppConfig
+
+        from repanier.extensions import parse_extension_apps
+
+        class FirstConfig(AppConfig):
+            name = "fake_amb"
+
+        class SecondConfig(AppConfig):
+            name = "fake_amb"
+
+        self._fake_app_module("fake_amb", (FirstConfig, SecondConfig))
+        with self.assertRaises(ValueError) as ctx:
+            parse_extension_apps("fake_amb")
+        self.assertIn("ambiguous", str(ctx.exception))
+
+
+class IniSettingTest(TestCase):
+    """extensions.ini_setting reads the site .ini through the shared
+    parser (settings.SITE_INI_CONFIG), falls back cleanly, and
+    validate_ini_section warns on unknown keys of an extension section."""
+
+    def _parser(self, section, values):
+        import configparser
+
+        parser = configparser.ConfigParser()
+        parser.add_section(section)
+        for key, value in values.items():
+            parser.set(section, key, value)
+        return parser
+
+    def test_a_present_key_is_returned(self):
+        from repanier import extensions
+
+        parser = self._parser("MY_EXT", {"FEATURE_ON": "yes", "LIMIT": "5"})
+        with override_settings(SITE_INI_CONFIG=parser):
+            self.assertEqual(extensions.ini_setting("MY_EXT", "FEATURE_ON"), "yes")
+            self.assertEqual(extensions.ini_setting("MY_EXT", "LIMIT"), "5")
+
+    def test_a_missing_key_or_section_returns_the_fallback(self):
+        from repanier import extensions
+
+        parser = self._parser("MY_EXT", {"FEATURE_ON": "yes"})
+        with override_settings(SITE_INI_CONFIG=parser):
+            self.assertIsNone(extensions.ini_setting("MY_EXT", "NOPE"))
+            self.assertEqual(
+                extensions.ini_setting("MY_EXT", "NOPE", fallback="d"), "d"
+            )
+            self.assertEqual(
+                extensions.ini_setting("NO_SECTION", "NOPE", fallback="d"), "d"
+            )
+
+    def test_an_empty_parser_returns_the_fallback(self):
+        import configparser
+
+        from repanier import extensions
+
+        with override_settings(SITE_INI_CONFIG=configparser.ConfigParser()):
+            self.assertEqual(extensions.ini_setting("X", "Y", fallback="d"), "d")
+
+    def test_validate_ini_section_warns_on_unknown_keys(self):
+        from repanier import extensions
+
+        parser = self._parser(
+            "MY_EXT", {"FEATURE_ON": "yes", "FEATURE_TYPO": "oops"}
+        )
+        with override_settings(SITE_INI_CONFIG=parser):
+            with self.assertLogs("repanier.extensions", level="WARNING") as logs:
+                extensions.validate_ini_section("MY_EXT", ("FEATURE_ON",))
+        # ConfigParser lowercases the option names: compare case-insensitively.
+        self.assertTrue(
+            any("feature_typo" in line.lower() for line in logs.output)
+        )
+
+    def test_validate_ini_section_is_silent_when_all_keys_are_known(self):
+        from repanier import extensions
+
+        parser = self._parser("MY_EXT", {"FEATURE_ON": "yes"})
+        with override_settings(SITE_INI_CONFIG=parser):
+            # No warning: assertLogs would fail if nothing is logged.
+            with self.assertNoLogs("repanier.extensions", level="WARNING"):
+                extensions.validate_ini_section("MY_EXT", ("FEATURE_ON",))
+
+
+class SystemChecksTest(TestCase):
+    """The repanier.E001 / repanier.E002 system checks on
+    DJANGO_SETTINGS_INSTALLED_EXTENSIONS entries."""
+
+    def _fake_extension_module(self, name, with_ready=True):
+        import sys
+        import types
+
+        from django.apps import AppConfig
+
+        module = types.ModuleType(name)
+        apps_module = types.ModuleType(name + ".apps")
+
+        class FakeConfig(AppConfig):
+            pass
+
+        FakeConfig.name = name
+        if with_ready:
+            FakeConfig.repanier_ready = lambda self: None
+        apps_module.FakeConfig = FakeConfig
+        module.apps = apps_module
+        sys.modules[name] = module
+        sys.modules[name + ".apps"] = apps_module
+        self.addCleanup(sys.modules.pop, name, None)
+        self.addCleanup(sys.modules.pop, name + ".apps", None)
+        return name + ".apps.FakeConfig"
+
+    def test_an_unimportable_entry_is_an_E001_error(self):
+        from repanier.checks import check_installed_extensions
+
+        with override_settings(
+            DJANGO_SETTINGS_INSTALLED_EXTENSIONS=("no_such_ext_xyz.apps.Nope",)
+        ):
+            errors = check_installed_extensions()
+        self.assertEqual([e.id for e in errors], ["repanier.E001"])
+
+    def test_an_entry_without_repanier_ready_is_an_E002_error(self):
+        from repanier.checks import check_installed_extensions
+
+        entry = self._fake_extension_module("fake_no_ready", with_ready=False)
+        with override_settings(DJANGO_SETTINGS_INSTALLED_EXTENSIONS=(entry,)):
+            errors = check_installed_extensions()
+        self.assertEqual([e.id for e in errors], ["repanier.E002"])
+
+    def test_a_proper_entry_yields_no_error(self):
+        from repanier.checks import check_installed_extensions
+
+        entry = self._fake_extension_module("fake_ok", with_ready=True)
+        with override_settings(DJANGO_SETTINGS_INSTALLED_EXTENSIONS=(entry,)):
+            self.assertEqual(check_installed_extensions(), [])
+
+    def test_no_entry_yields_no_error(self):
+        from repanier.checks import check_installed_extensions
+
+        with override_settings(DJANGO_SETTINGS_INSTALLED_EXTENSIONS=()):
+            self.assertEqual(check_installed_extensions(), [])
+
+
+class RequiresCoreTest(TestCase):
+    """The optional repanier_requires_core attribute, verified in
+    extensions.ready(): fail-soft, the other extensions still boot."""
+
+    def _patch_registry(self, *configs):
+        return mock.patch(
+            "django.apps.apps.get_app_configs", return_value=list(configs)
+        )
+
+    def test_a_satisfied_callable_requirement_initializes(self):
+        extension = StubAppConfig(
+            name="my_extension",
+            repanier_ready=lambda: None,
+            repanier_requires_core=lambda: True,
+        )
+        with self._patch_registry(extension):
+            from repanier import extensions
+
+            self.assertEqual(extensions.ready(), 1)
+
+    def test_an_unsatisfied_callable_requirement_is_logged_and_skipped(self):
+        extension = StubAppConfig(
+            name="my_extension",
+            repanier_ready=lambda: None,
+            repanier_requires_core=lambda: False,
+        )
+        with self._patch_registry(extension):
+            with self.assertLogs("repanier.extensions", level="ERROR"):
+                from repanier import extensions
+
+                self.assertEqual(extensions.ready(), 0)
+
+    def test_a_version_spec_is_compared_with_the_core_version(self):
+        import repanier
+
+        ok = StubAppConfig(
+            name="ok_ext",
+            repanier_ready=lambda: None,
+            repanier_requires_core=">=2.0.0",
+        )
+        ko = StubAppConfig(
+            name="ko_ext",
+            repanier_ready=lambda: None,
+            repanier_requires_core=">=3.0.0",
+        )
+        with mock.patch.object(repanier, "__version__", "2.1.0", create=True):
+            with self._patch_registry(ko, ok):
+                with self.assertLogs("repanier.extensions", level="ERROR"):
+                    from repanier import extensions
+
+                    self.assertEqual(extensions.ready(), 1)
+
+    def test_a_version_spec_without_core_version_warns_and_accepts(self):
+        import repanier
+
+        extension = StubAppConfig(
+            name="my_extension",
+            repanier_ready=lambda: None,
+            repanier_requires_core=">=2.0.0",
+        )
+        with mock.patch.object(repanier, "__version__", None, create=True):
+            with self._patch_registry(extension):
+                with self.assertLogs("repanier.extensions", level="WARNING"):
+                    from repanier import extensions
+
+                    self.assertEqual(extensions.ready(), 1)
