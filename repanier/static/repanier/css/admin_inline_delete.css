@@ -1,0 +1,94 @@
+/* Generic admin inline delete UX (core).
+ * Replaces the confusing DELETE checkbox on existing inline rows with an
+ * accessible round "x" button + undo. The real checkbox stays in the DOM so
+ * Django formset submission remains intact. */
+
+.inline-group td.delete input.inline-delete-checkbox {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.inline-group .inline-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #d0d7de;
+    border-radius: 50%;
+    background: #fff;
+    color: #b94a48;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+.inline-group .inline-delete-btn:hover,
+.inline-group .inline-delete-btn:focus {
+    background: #fff5f5;
+    border-color: #e3b7b7;
+    color: #a94442;
+    outline: 2px solid rgba(185, 74, 72, 0.2);
+    outline-offset: 1px;
+}
+
+.inline-group tr.inline-undo-row td,
+.inline-group .inline-undo-row > * {
+    padding: 6px 10px;
+    background: #fff8e6;
+    border-top: 1px solid #f0e2b6;
+    color: #6b5a1e;
+    font-size: 12px;
+}
+.inline-group .inline-undo-message {
+    margin-right: 10px;
+}
+.inline-group .inline-undo-btn {
+    padding: 2px 10px;
+    border: 1px solid #c8b46a;
+    border-radius: 4px;
+    background: #fff;
+    color: #6b5a1e;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.4;
+}
+.inline-group .inline-undo-btn:hover,
+.inline-group .inline-undo-btn:focus {
+    background: #fffdf2;
+    outline: 2px solid rgba(200, 180, 106, 0.3);
+    outline-offset: 1px;
+}
+
+/* Django's own inline-deletelink (dynamically added rows) - consistent look. */
+.inline-group a.inline-deletelink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0 4px;
+    border: 1px solid #d0d7de;
+    border-radius: 50%;
+    background: #fff;
+    color: #b94a48;
+    line-height: 1;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+.inline-group a.inline-deletelink:hover,
+.inline-group a.inline-deletelink:focus {
+    background: #fff5f5;
+    border-color: #e3b7b7;
+    color: #a94442;
+}
