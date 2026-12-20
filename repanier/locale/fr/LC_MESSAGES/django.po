@@ -8126,3 +8126,18 @@ msgstr "Appeler"
 
 msgid "View the tour"
 msgstr "Voir la tournée"
+
+msgid "Access reserved to the preparation team"
+msgstr "Accès réservé à l'équipe de préparation"
+
+msgid "Preparation document ready"
+msgstr "Document de préparation prêt"
+
+msgid "Download the latest preparation list for this permanence."
+msgstr "Téléchargez la dernière liste de préparation pour cette permanence."
+
+msgid "Preparation list not available yet"
+msgstr "La liste de préparation n'est pas encore disponible"
+
+msgid "(Yourself)"
+msgstr "(Vous-même)"

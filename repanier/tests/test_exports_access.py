@@ -304,13 +304,15 @@ class PermanenceExportsPageTest(TestCase):
         self.assertNotContains(response, ">1a. Tour</a>")
 
     def test_gsm_slot_hidden_by_default(self):
+        from django.utils.translation import gettext as _
+
         self.client.force_login(self.user)
         response = self.client.get(
             reverse("repanier:permanence_exports", args=(self.permanence.id,))
         )
         contacts = response.context["preparation_contacts"]
         self.assertEqual(len(contacts), 1)
-        self.assertEqual(contacts[0]["name"], "Alice")
+        self.assertEqual(contacts[0]["name"], _("(Yourself)"))
         self.assertTrue(contacts[0]["is_self"])  # the viewer is on the board
         self.assertEqual(contacts[0]["phone"], "")
         self.assertEqual(contacts[0]["roles"], "1a. Tour")  # task name
@@ -320,6 +322,8 @@ class PermanenceExportsPageTest(TestCase):
         self.assertNotContains(response, "tel:")
 
     def test_tel_block_shown_when_phone_exists(self):
+        from django.utils.translation import gettext as _
+
         # Bob, another preparation-team member, has a phone: his tel: button shows.
         bob_user = User.objects.create_user(
             username="bob@example.com", email="bob@example.com", password="x"
@@ -327,6 +331,7 @@ class PermanenceExportsPageTest(TestCase):
         bob = Customer.objects.create(
             user=bob_user,
             short_basket_name="Bob",
+            long_basket_name="Bob Martin",
             phone1="+32 470 11 12 22",
             may_order=True,
         )
@@ -346,8 +351,8 @@ class PermanenceExportsPageTest(TestCase):
         # Display keeps the human-readable form; the tel: URI is sanitized.
         self.assertContains(response, 'href="tel:+32470111222"')
         self.assertContains(response, "+32 470 11 12 22")
-        self.assertContains(response, "Bob")
-        self.assertContains(response, "Alice")
+        self.assertContains(response, "Bob Martin")
+        self.assertContains(response, _("(Yourself)"))
         # tel rendered as a button: phone icon + number as the label
         self.assertContains(response, "bi-telephone")
         # never a tel: link to oneself

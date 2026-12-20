@@ -42,17 +42,19 @@ def _preparation_contacts(permanence, viewer_customer_id):
         if customer.id in seen:
             continue
         seen.add(customer.id)
-        first_name = (customer.user.first_name or "").strip()
-        if not first_name:
-            first_name = (customer.short_basket_name or "").strip()
+        is_self = customer.id == viewer_customer_id
+        if is_self:
+            name = _("(Yourself)")
+        else:
+            name = (customer.long_basket_name or "").strip()
         phone = (customer.phone1 or "").strip() or (customer.phone2 or "").strip()
         contacts.append(
             {
-                "name": first_name,
+                "name": name,
                 "phone": phone,
                 # tel: URIs forbid whitespace; keep the display value as-is.
                 "phone_uri": re.sub(r"\s+", "", phone),
-                "is_self": customer.id == viewer_customer_id,
+                "is_self": is_self,
                 "roles": ", ".join(roles_map.get(customer.id, [])),
                 "role_links": links_map.get(customer.id, []),
             }
@@ -82,6 +84,13 @@ def permanence_exports_view(request, permanence_id):
     has_export = export_available(permanence)
     customer = Customer.objects.filter(user_id=request.user.id).only("id").first()
     customer_id = customer.id if customer is not None else None
+    task_service = get_task_service()
+    tour_url_getter = getattr(task_service, "member_tour_url", None)
+    task_tour_url = (
+        tour_url_getter(customer_id, permanence.id)
+        if callable(tour_url_getter)
+        else ""
+    )
     return render(
         request,
         "repanier/permanence_exports.html",
@@ -92,6 +101,7 @@ def permanence_exports_view(request, permanence_id):
                 permanence_export_download_url(permanence) if has_export else ""
             ),
             "closure_deadline": permanence.get_automatic_closing_datetime(),
+            "task_tour_url": task_tour_url,
             "preparation_contacts": _preparation_contacts(permanence, customer_id),
         },
     )
