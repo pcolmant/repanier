@@ -2387,7 +2387,7 @@ msgstr "0 significa: sin recordatorio automático antes del cierre."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr ""
+msgstr "Enviar el recordatorio previo al cierre solo a los miembros que hicieron clic en «Recuérdame»"
 "Enviar el recordatorio previo al cierre solo a los miembros que pulsaron "
 "'Recordarme'"
 
@@ -2429,7 +2429,7 @@ msgstr ""
 
 #: models/configuration.py:166
 msgid "Send the order opening email only to members who read their emails"
-msgstr ""
+msgstr "Enviar el correo de apertura de pedido solo a los miembros que leen sus correos"
 "Enviar el correo de apertura del pedido solo a los miembros que leen sus "
 "correos"
 
@@ -2513,7 +2513,7 @@ msgstr "Activar preparación de productores por cesta"
 
 #: models/configuration.py:243
 msgid "Displays the 'preparation by basket' option on producer records."
-msgstr ""
+msgstr "Muestra la opción «preparación por cesta» en los registros de productores."
 "Muestra la opción 'preparación por cesta' en los registros de productores."
 
 #: models/configuration.py:247
@@ -2522,7 +2522,7 @@ msgstr "Activar depósitos retornables"
 
 #: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
-msgstr ""
+msgstr "Muestra los campos y columnas de depósito en productos, pedidos y exportaciones."
 "Muestra campos y columnas de depósito en productos, pedidos y exportaciones."
 
 #: models/configuration.py:254
@@ -2535,12 +2535,12 @@ msgstr "Activa la página de preparación GSM firmada."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr ""
+msgstr "La preparación por cesta no se puede activar en el modo de pedidos simples."
 "La preparación por cesta no puede activarse en el modo de pedidos simples."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr ""
+msgstr "La preparación móvil no se puede usar para el cierre en el modo de pedidos simples."
 "La preparación móvil no puede usarse para el cierre en el modo de pedidos "
 "simples."
 
@@ -4863,7 +4863,7 @@ msgstr "avisos"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr ""
+msgstr "Acepto facturar; las provisiones de los miembros se registran en la cuenta bancaria"
 "Acepto facturar; las provisiones de los miembros se registran en la cuenta "
 "bancaria"
 
@@ -8031,3 +8031,6 @@ msgstr "Miembros del grupo"
 
 msgid "Back to admin"
 msgstr "Volver al admin"
+
+msgid "Page break on customer check"
+msgstr "Salto de página en la comprobación del cliente"

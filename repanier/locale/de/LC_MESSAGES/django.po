@@ -2370,7 +2370,7 @@ msgstr "0 bedeutet: nie einen Hinweis anzeigen."
 
 #: models/configuration.py:84
 msgid "Send each customer an email with the orders of the whole group"
-msgstr ""
+msgstr "Jedem Kunden eine E-Mail mit den Bestellungen der ganzen Gruppe senden"
 "Sende jedem Kunden eine E-Mail mit den Bestellungen der gesamten Gruppe"
 
 #: models/configuration.py:87
@@ -2409,12 +2409,12 @@ msgstr "Vorlaufzeit der Erinnerung vor Bestellschluss (in Stunden)"
 
 #: models/configuration.py:108
 msgid "0 means: no automatic reminder before closing."
-msgstr ""
+msgstr "0 bedeutet: keine automatische Erinnerung vor dem Abschluss."
 "Der Wert 0 deaktiviert die automatische Erinnerung vor Bestellschluss."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr ""
+msgstr "Die Erinnerung vor dem Abschluss nur an Mitglieder senden, die auf „Erinnere mich“ geklickt haben"
 "Die Erinnerung vor Bestellschluss nur an Mitglieder senden, die auf "
 "„Erinnern“ geklickt haben"
 
@@ -2432,7 +2432,7 @@ msgstr "Abdeckung in Monaten"
 
 #: models/configuration.py:129
 msgid "Number of months. 0 means: no membership fee."
-msgstr ""
+msgstr "Anzahl der Monate. 0 bedeutet: keine Mitgliedsgebühr."
 "Anzahl der durch den Mitgliedsbeitrag abgedeckten Monate. 0 bedeutet: kein "
 "Mitgliedsbeitrag."
 
@@ -2540,7 +2540,7 @@ msgstr "Vorbereitung durch Erzeuger nach Korb aktivieren"
 
 #: models/configuration.py:243
 msgid "Displays the 'preparation by basket' option on producer records."
-msgstr ""
+msgstr "Zeigt die Option „Vorbereitung nach Warenkorb“ in den Produzentendatensätzen an."
 "Zeigt die Option «Vorbereitung nach Korb» bei den Erzeugerdatensätzen an."
 
 #: models/configuration.py:247
@@ -2549,7 +2549,7 @@ msgstr "Pfand aktivieren"
 
 #: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
-msgstr ""
+msgstr "Zeigt Pfandfelder und -spalten bei Produkten, Bestellungen und Exporten an."
 "Zeigt Pfandfelder und -spalten bei Produkten, Bestellungen und Exporten an."
 
 #: models/configuration.py:254
@@ -2562,13 +2562,13 @@ msgstr "Aktiviert die signierte GSM-Vorbereitungsseite."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr ""
+msgstr "Die Vorbereitung nach Warenkorb kann im Modus „einfache Bestellungen“ nicht aktiviert werden."
 "Vorbereitung nach Korb kann im einfachen Bestellmodus nicht aktiviert "
 "werden."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr ""
+msgstr "Die mobile Vorbereitung kann im Modus „einfache Bestellungen“ nicht für den Abschluss verwendet werden."
 "Mobile Vorbereitung kann im einfachen Bestellmodus nicht für den Abschluss "
 "verwendet werden."
 
@@ -4917,7 +4917,7 @@ msgstr "Warnungen"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr ""
+msgstr "Ich stimme der Rechnungsstellung zu; die Provisionen der Mitglieder werden auf dem Bankkonto erfasst"
 "Ich stimme der Abrechnung zu; die Vorauszahlungen der Mitglieder sind auf "
 "dem Bankkonto erfasst."
 
@@ -8114,3 +8114,6 @@ msgstr "Gruppenmitglieder"
 
 msgid "Back to admin"
 msgstr "Zurück zum Admin"
+
+msgid "Page break on customer check"
+msgstr "Seitenumbruch bei der Kundenprüfung"

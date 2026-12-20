@@ -2411,7 +2411,7 @@ msgstr "Une valeur de 0 désactive le rappel automatique avant la clôture."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr ""
+msgstr "Envoyer le rappel de pré-clôture uniquement aux membres ayant cliqué sur « M'avertir »"
 "Envoyer le rappel avant la clôture uniquement aux membres qui ont cliqué sur"
 " « Me rappeler »"
 
@@ -2429,7 +2429,7 @@ msgstr "Mois couverts"
 
 #: models/configuration.py:129
 msgid "Number of months. 0 means: no membership fee."
-msgstr ""
+msgstr "Nombre de mois. 0 signifie : pas de cotisation."
 "Nombre de mois couvert(s) par la cotisation. 0 signifie : pas de cotisation."
 
 #: models/configuration.py:136
@@ -2454,7 +2454,7 @@ msgstr ""
 
 #: models/configuration.py:166
 msgid "Send the order opening email only to members who read their emails"
-msgstr ""
+msgstr "Envoyer l'e-mail d'ouverture de commande uniquement aux membres qui lisent leurs e-mails"
 "Envoyer l'e-mail d'ouverture uniquement aux membres qui lisent leurs e-mails"
 
 #: models/configuration.py:169
@@ -2535,7 +2535,7 @@ msgstr "Activer la préparation des producteurs par panier"
 
 #: models/configuration.py:243
 msgid "Displays the 'preparation by basket' option on producer records."
-msgstr ""
+msgstr "Affiche l'option « préparation par panier » sur les fiches des producteurs."
 "Affiche l'option « préparation par panier » sur les fiches producteurs."
 
 #: models/configuration.py:247
@@ -2544,7 +2544,7 @@ msgstr "Activer les consignes"
 
 #: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
-msgstr ""
+msgstr "Affiche les champs et colonnes de consigne sur les produits, les commandes et les exports."
 "Affiche les champs et colonnes de consigne sur les produits, commandes et "
 "exports."
 
@@ -2558,13 +2558,13 @@ msgstr "Active la page de préparation GSM signée."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr ""
+msgstr "La préparation par panier ne peut pas être activée en mode commandes simples."
 "La préparation par panier ne peut pas être activée en mode commandes "
 "simples."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr ""
+msgstr "La préparation mobile ne peut pas être utilisée pour la clôture en mode commandes simples."
 "La préparation mobile ne peut pas être utilisée pour la clôture en mode "
 "commandes simples."
 
@@ -4903,7 +4903,7 @@ msgstr "avertissement(s)"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr ""
+msgstr "J'accepte de facturer ; les provisions des membres sont enregistrées sur le compte bancaire"
 "Je marque mon accord pour facturer, les provisions des membres sont "
 "enregistrées dans le compte bancaire"
 
@@ -8090,3 +8090,6 @@ msgstr "Membres du groupe"
 
 msgid "Back to admin"
 msgstr "Retour à l'admin"
+
+msgid "Page break on customer check"
+msgstr "Saut de page sur le contrôle client"

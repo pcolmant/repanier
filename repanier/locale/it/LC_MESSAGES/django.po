@@ -2344,7 +2344,7 @@ msgstr "Valuta"
 
 #: models/configuration.py:76
 msgid "Alert the customer after this number of weeks without participation"
-msgstr ""
+msgstr "Avvisa il cliente dopo questo numero di settimane senza partecipazione"
 "Avvisare il cliente dopo questo numero di settimane senza partecipazione"
 
 #: models/configuration.py:77
@@ -2366,7 +2366,7 @@ msgstr "Abilita modulo contabilità"
 
 #: models/configuration.py:92
 msgid "Allow the anonymous visitor to see the customer order screen"
-msgstr ""
+msgstr "Consenti al visitatore anonimo di vedere la schermata degli ordini del cliente"
 "Consentire al visitatore anonimo di vedere la schermata ordine cliente"
 
 #: models/configuration.py:95
@@ -2395,7 +2395,7 @@ msgstr "0 significa: nessun promemoria automatico prima della chiusura."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr ""
+msgstr "Inviare il promemoria pre-chiusura solo ai membri che hanno cliccato «Ricordami»"
 "Inviare il promemoria pre-chiusura solo ai membri che hanno cliccato "
 "'Ricordami'"
 
@@ -2437,7 +2437,7 @@ msgstr ""
 
 #: models/configuration.py:166
 msgid "Send the order opening email only to members who read their emails"
-msgstr ""
+msgstr "Inviare l'email di apertura dell'ordine solo ai membri che leggono le loro email"
 "Invia l’email di apertura dell’ordine solo ai membri che leggono le loro "
 "email"
 
@@ -2540,13 +2540,13 @@ msgstr "Abilita la pagina di preparazione GSM firmata."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr ""
+msgstr "La preparazione per cesto non può essere attivata in modalità ordini semplici."
 "La preparazione per cesto non può essere abilitata in modalità ordini "
 "semplici."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr ""
+msgstr "La preparazione mobile non può essere usata per la chiusura in modalità ordini semplici."
 "La preparazione mobile non può essere usata per la chiusura in modalità "
 "ordini semplici."
 
@@ -4872,7 +4872,7 @@ msgstr "avvisi"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr ""
+msgstr "Accetto di fatturare; le provvigioni dei membri sono registrate sul conto bancario"
 "Accetto di fatturare; gli accantonamenti dei membri sono registrati nel "
 "conto bancario"
 
@@ -8036,3 +8036,6 @@ msgstr "Membri del gruppo"
 
 msgid "Back to admin"
 msgstr "Torna all'admin"
+
+msgid "Page break on customer check"
+msgstr "Interruzione di pagina al controllo cliente"

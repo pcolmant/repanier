@@ -2398,13 +2398,13 @@ msgstr "Tijd tussen herinnering en bestelsluiting (in uren)"
 
 #: models/configuration.py:108
 msgid "0 means: no automatic reminder before closing."
-msgstr ""
+msgstr "0 betekent: geen automatische herinnering vóór het afsluiten."
 "Met de waarde 0 schakel je de automatische herinnering vóór de "
 "bestelsluiting uit."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr ""
+msgstr "Stuur de herinnering vóór het afsluiten alleen naar leden die op « Herinner me » hebben geklikt"
 "Stuur de herinnering vóór de bestelsluiting alleen naar leden die op "
 "‘Herinner me’ hebben geklikt"
 
@@ -2422,7 +2422,7 @@ msgstr "Dekking in maanden"
 
 #: models/configuration.py:129
 msgid "Number of months. 0 means: no membership fee."
-msgstr ""
+msgstr "Aantal maanden. 0 betekent: geen lidmaatschapsbijdrage."
 "Aantal maanden dat door het lidgeld wordt gedekt. 0 betekent: geen lidgeld."
 
 #: models/configuration.py:136
@@ -2537,7 +2537,7 @@ msgstr "Statiegeld inschakelen"
 
 #: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
-msgstr ""
+msgstr "Toont statiegeldvelden en -kolommen bij producten, bestellingen en exports."
 "Geeft statiegeldvelden en -kolommen weer op producten, bestellingen en "
 "exports."
 
@@ -2551,13 +2551,13 @@ msgstr "Schakelt de ondertekende GSM-voorbereidingspagina in."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr ""
+msgstr "Voorbereiding per mandje kan niet worden ingeschakeld in de modus eenvoudige bestellingen."
 "Voorbereiding per mand kan niet worden ingeschakeld in de eenvoudige "
 "bestelmodus."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr ""
+msgstr "Mobiele voorbereiding kan niet worden gebruikt voor het afsluiten in de modus eenvoudige bestellingen."
 "Mobiele voorbereiding kan niet worden gebruikt voor afsluiting in de "
 "eenvoudige bestelmodus."
 
@@ -4890,7 +4890,7 @@ msgstr "waarschuwingen"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr ""
+msgstr "Ik ga akkoord met factureren; de provisies van leden worden op de bankrekening geboekt"
 "Ik ga akkoord met factureren; de provisies van de leden zijn op de "
 "bankrekening geregistreerd."
 
@@ -8079,3 +8079,6 @@ msgstr "Groepsleden"
 
 msgid "Back to admin"
 msgstr "Terug naar admin"
+
+msgid "Page break on customer check"
+msgstr "Pagina-einde bij klantencontrole"
