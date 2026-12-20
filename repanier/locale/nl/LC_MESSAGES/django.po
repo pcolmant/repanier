@@ -2398,15 +2398,16 @@ msgstr "Tijd tussen herinnering en bestelsluiting (in uren)"
 
 #: models/configuration.py:108
 msgid "0 means: no automatic reminder before closing."
-msgstr "0 betekent: geen automatische herinnering vóór het afsluiten."
-"Met de waarde 0 schakel je de automatische herinnering vóór de "
-"bestelsluiting uit."
+msgstr ""
+"0 betekent: geen automatische herinnering vóór het afsluiten.Met de waarde 0"
+" schakel je de automatische herinnering vóór de bestelsluiting uit."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr "Stuur de herinnering vóór het afsluiten alleen naar leden die op « Herinner me » hebben geklikt"
-"Stuur de herinnering vóór de bestelsluiting alleen naar leden die op "
-"‘Herinner me’ hebben geklikt"
+msgstr ""
+"Stuur de herinnering vóór het afsluiten alleen naar leden die op « Herinner "
+"me » hebben gekliktStuur de herinnering vóór de bestelsluiting alleen naar "
+"leden die op ‘Herinner me’ hebben geklikt"
 
 #: models/configuration.py:116 models/producer.py:70
 msgid "Bank account"
@@ -2422,8 +2423,9 @@ msgstr "Dekking in maanden"
 
 #: models/configuration.py:129
 msgid "Number of months. 0 means: no membership fee."
-msgstr "Aantal maanden. 0 betekent: geen lidmaatschapsbijdrage."
-"Aantal maanden dat door het lidgeld wordt gedekt. 0 betekent: geen lidgeld."
+msgstr ""
+"Aantal maanden. 0 betekent: geen lidmaatschapsbijdrage.Aantal maanden dat "
+"door het lidgeld wordt gedekt. 0 betekent: geen lidgeld."
 
 #: models/configuration.py:136
 msgid "Forced membership fee on"
@@ -2474,7 +2476,9 @@ msgstr ""
 
 #: models/configuration.py:183
 msgid "Content of the order confirmation email sent to the concerned groups"
-msgstr "Inhoud van de bevestigingsmail van de bestellingen die naar de betrokken groepen wordt verzonden"
+msgstr ""
+"Inhoud van de bevestigingsmail van de bestellingen die naar de betrokken "
+"groepen wordt verzonden"
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
@@ -2537,9 +2541,10 @@ msgstr "Statiegeld inschakelen"
 
 #: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
-msgstr "Toont statiegeldvelden en -kolommen bij producten, bestellingen en exports."
-"Geeft statiegeldvelden en -kolommen weer op producten, bestellingen en "
-"exports."
+msgstr ""
+"Toont statiegeldvelden en -kolommen bij producten, bestellingen en "
+"exports.Geeft statiegeldvelden en -kolommen weer op producten, bestellingen "
+"en exports."
 
 #: models/configuration.py:254
 msgid "Enable mobile preparation"
@@ -2551,15 +2556,17 @@ msgstr "Schakelt de ondertekende GSM-voorbereidingspagina in."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr "Voorbereiding per mandje kan niet worden ingeschakeld in de modus eenvoudige bestellingen."
-"Voorbereiding per mand kan niet worden ingeschakeld in de eenvoudige "
-"bestelmodus."
+msgstr ""
+"Voorbereiding per mandje kan niet worden ingeschakeld in de modus eenvoudige"
+" bestellingen.Voorbereiding per mand kan niet worden ingeschakeld in de "
+"eenvoudige bestelmodus."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr "Mobiele voorbereiding kan niet worden gebruikt voor het afsluiten in de modus eenvoudige bestellingen."
-"Mobiele voorbereiding kan niet worden gebruikt voor afsluiting in de "
-"eenvoudige bestelmodus."
+msgstr ""
+"Mobiele voorbereiding kan niet worden gebruikt voor het afsluiten in de "
+"modus eenvoudige bestellingen.Mobiele voorbereiding kan niet worden gebruikt"
+" voor afsluiting in de eenvoudige bestelmodus."
 
 #: models/configuration.py:439 templates/admin/cms/page/tree/base_PCO.html:23
 #: templates/admin/delete_confirmation.html:9
@@ -4890,9 +4897,10 @@ msgstr "waarschuwingen"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr "Ik ga akkoord met factureren; de provisies van leden worden op de bankrekening geboekt"
-"Ik ga akkoord met factureren; de provisies van de leden zijn op de "
-"bankrekening geregistreerd."
+msgstr ""
+"Ik ga akkoord met factureren; de provisies van leden worden op de "
+"bankrekening geboektIk ga akkoord met factureren; de provisies van de leden "
+"zijn op de bankrekening geregistreerd."
 
 #: templates/repanier/admin/confirm_invoice.html:122
 msgid "Closing balance: blocking findings."
@@ -8033,31 +8041,46 @@ msgid "The duplicate product is no longer active: nothing to merge."
 msgstr ""
 "Het dubbele product is niet meer actief: er is niets meer samen te voegen."
 
-msgid "The product is duplicated. Please review the reference of the new product."
-msgstr "Het product is gedupliceerd. Controleer de referentie van het nieuwe product."
+msgid ""
+"The product is duplicated. Please review the reference of the new product."
+msgstr ""
+"Het product is gedupliceerd. Controleer de referentie van het nieuwe "
+"product."
 
-msgid "The product reference will be cleared on the copy. Please fill in the reference on the new product after duplication."
-msgstr "De productreferentie wordt leeggemaakt op de kopie. Vul de referentie van het nieuwe product in na het dupliceren."
+msgid ""
+"The product reference will be cleared on the copy. Please fill in the "
+"reference on the new product after duplication."
+msgstr ""
+"De productreferentie wordt leeggemaakt op de kopie. Vul de referentie van "
+"het nieuwe product in na het dupliceren."
 
 msgid "Product duplicate review"
 msgstr "Dubbele producten beoordelen"
 
-msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
-msgstr "Bekijk deze paren en exporteer beslissingen als JSON om de regels voor duplicatendetectie te verfijnen. Er worden geen gegevens automatisch opgeslagen."
+msgid ""
+"Review these pairs and export decisions as JSON to help refine duplicate "
+"detection rules. No data is saved automatically."
+msgstr ""
+"Bekijk deze paren en exporteer beslissingen als JSON om de regels voor "
+"duplicatendetectie te verfijnen. Er worden geen gegevens automatisch "
+"opgeslagen."
 
-msgid "Daily limit reached: you can send to at most 5 recipients per day (remaining today: %(remaining)s)."
-msgstr "Daglimiet bereikt: u kunt maximaal 5 ontvangers per dag mailen (vandaag resterend: %(remaining)s)."
+msgid ""
+"Daily limit reached: you can send to at most 5 recipients per day (remaining"
+" today: %(remaining)s)."
+msgstr ""
+"Daglimiet bereikt: u kunt maximaal 5 ontvangers per dag mailen (vandaag "
+"resterend: %(remaining)s)."
 
-msgid "Scan limited to %(n)s products to keep the report responsive. Select a producer to scan that producer fully."
-msgstr "Scan beperkt tot %(n)s producten om het rapport responsief te houden. Selecteer een producent om die producent volledig te scannen."
+msgid ""
+"Scan limited to %(n)s products to keep the report responsive. Select a "
+"producer to scan that producer fully."
+msgstr ""
+"Scan beperkt tot %(n)s producten om het rapport responsief te houden. "
+"Selecteer een producent om die producent volledig te scannen."
 
 msgid "Invalid or unreadable Excel file."
 msgstr "Ongeldig of onleesbaar Excel-bestand."
-
-
-
-
-
 
 msgid "Reports"
 msgstr "Rapporten"
@@ -8082,3 +8105,60 @@ msgstr "Terug naar admin"
 
 msgid "Page break on customer check"
 msgstr "Pagina-einde bij klantencontrole"
+
+msgid "Preparation lists"
+msgstr "Voorbereidingslijsten"
+
+msgid ""
+"The preparation lists are reserved to the members on duty for this "
+"permanence. If you think this is a mistake, please contact the coordinators."
+msgstr ""
+"De voorbereidingslijsten zijn voorbehouden aan de leden van dienst voor deze"
+" permanentie. Als u denkt dat dit een fout is, neem dan contact op met de "
+"coördinatoren."
+
+msgid "Download the preparation list (xlsx)"
+msgstr "Voorbereidingslijst downloaden (xlsx)"
+
+msgid "Preparation document generated on"
+msgstr "Voorbereidingsdocument aangemaakt op"
+
+msgid ""
+"This link expires 30 days after the preparation list was made available."
+msgstr ""
+"Deze link verloopt 30 dagen nadat de voorbereidingslijst beschikbaar is "
+"gesteld."
+
+msgid "The preparation list will be available here after the order closes."
+msgstr ""
+"De voorbereidingslijst is hier beschikbaar nadat de bestelling is gesloten."
+
+msgid "Planned closure"
+msgstr "Geplande sluiting"
+
+msgid "Preparation team contacts"
+msgstr "Contacten van het voorbereidingsteam"
+
+msgid "Call"
+msgstr "Bellen"
+
+msgid "View the tour"
+msgstr "Bekijk de ronde"
+
+msgid "View my tour sheet"
+msgstr "Bekijk mijn rondeblad"
+
+msgid "Access reserved to the preparation team"
+msgstr "Toegang voorbehouden aan het voorbereidingsteam"
+
+msgid "Preparation document ready"
+msgstr "Voorbereidingsdocument gereed"
+
+msgid "Download the latest preparation list for this permanence."
+msgstr "Download de nieuwste voorbereidingslijst voor deze permanentie."
+
+msgid "Preparation list not available yet"
+msgstr "Voorbereidingslijst nog niet beschikbaar"
+
+msgid "(Yourself)"
+msgstr "(Uzelf)"

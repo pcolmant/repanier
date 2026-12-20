@@ -2387,9 +2387,10 @@ msgstr "0 significa: sin recordatorio automático antes del cierre."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr "Enviar el recordatorio previo al cierre solo a los miembros que hicieron clic en «Recuérdame»"
-"Enviar el recordatorio previo al cierre solo a los miembros que pulsaron "
-"'Recordarme'"
+msgstr ""
+"Enviar el recordatorio previo al cierre solo a los miembros que hicieron "
+"clic en «Recuérdame»Enviar el recordatorio previo al cierre solo a los "
+"miembros que pulsaron 'Recordarme'"
 
 #: models/configuration.py:116 models/producer.py:70
 msgid "Bank account"
@@ -2429,9 +2430,10 @@ msgstr ""
 
 #: models/configuration.py:166
 msgid "Send the order opening email only to members who read their emails"
-msgstr "Enviar el correo de apertura de pedido solo a los miembros que leen sus correos"
-"Enviar el correo de apertura del pedido solo a los miembros que leen sus "
-"correos"
+msgstr ""
+"Enviar el correo de apertura de pedido solo a los miembros que leen sus "
+"correosEnviar el correo de apertura del pedido solo a los miembros que leen "
+"sus correos"
 
 #: models/configuration.py:169
 msgid ""
@@ -2458,7 +2460,9 @@ msgstr ""
 
 #: models/configuration.py:183
 msgid "Content of the order confirmation email sent to the concerned groups"
-msgstr "Contenido del correo de confirmación de los pedidos enviado a los grupos afectados"
+msgstr ""
+"Contenido del correo de confirmación de los pedidos enviado a los grupos "
+"afectados"
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
@@ -2513,8 +2517,10 @@ msgstr "Activar preparación de productores por cesta"
 
 #: models/configuration.py:243
 msgid "Displays the 'preparation by basket' option on producer records."
-msgstr "Muestra la opción «preparación por cesta» en los registros de productores."
-"Muestra la opción 'preparación por cesta' en los registros de productores."
+msgstr ""
+"Muestra la opción «preparación por cesta» en los registros de "
+"productores.Muestra la opción 'preparación por cesta' en los registros de "
+"productores."
 
 #: models/configuration.py:247
 msgid "Enable returnable deposits"
@@ -2522,8 +2528,10 @@ msgstr "Activar depósitos retornables"
 
 #: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
-msgstr "Muestra los campos y columnas de depósito en productos, pedidos y exportaciones."
-"Muestra campos y columnas de depósito en productos, pedidos y exportaciones."
+msgstr ""
+"Muestra los campos y columnas de depósito en productos, pedidos y "
+"exportaciones.Muestra campos y columnas de depósito en productos, pedidos y "
+"exportaciones."
 
 #: models/configuration.py:254
 msgid "Enable mobile preparation"
@@ -2535,14 +2543,17 @@ msgstr "Activa la página de preparación GSM firmada."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr "La preparación por cesta no se puede activar en el modo de pedidos simples."
-"La preparación por cesta no puede activarse en el modo de pedidos simples."
+msgstr ""
+"La preparación por cesta no se puede activar en el modo de pedidos "
+"simples.La preparación por cesta no puede activarse en el modo de pedidos "
+"simples."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr "La preparación móvil no se puede usar para el cierre en el modo de pedidos simples."
-"La preparación móvil no puede usarse para el cierre en el modo de pedidos "
-"simples."
+msgstr ""
+"La preparación móvil no se puede usar para el cierre en el modo de pedidos "
+"simples.La preparación móvil no puede usarse para el cierre en el modo de "
+"pedidos simples."
 
 #: models/configuration.py:439 templates/admin/cms/page/tree/base_PCO.html:23
 #: templates/admin/delete_confirmation.html:9
@@ -4863,9 +4874,10 @@ msgstr "avisos"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr "Acepto facturar; las provisiones de los miembros se registran en la cuenta bancaria"
+msgstr ""
 "Acepto facturar; las provisiones de los miembros se registran en la cuenta "
-"bancaria"
+"bancariaAcepto facturar; las provisiones de los miembros se registran en la "
+"cuenta bancaria"
 
 #: templates/repanier/admin/confirm_invoice.html:122
 msgid "Closing balance: blocking findings."
@@ -7985,31 +7997,44 @@ msgstr "Estos productos ya se han fusionado."
 msgid "The duplicate product is no longer active: nothing to merge."
 msgstr "El producto duplicado ya no está activo: no queda nada por fusionar."
 
-msgid "The product is duplicated. Please review the reference of the new product."
+msgid ""
+"The product is duplicated. Please review the reference of the new product."
 msgstr "El producto está duplicado. Revise la referencia del nuevo producto."
 
-msgid "The product reference will be cleared on the copy. Please fill in the reference on the new product after duplication."
-msgstr "La referencia del producto se vaciará en la copia. Complete la referencia del nuevo producto después de la duplicación."
+msgid ""
+"The product reference will be cleared on the copy. Please fill in the "
+"reference on the new product after duplication."
+msgstr ""
+"La referencia del producto se vaciará en la copia. Complete la referencia "
+"del nuevo producto después de la duplicación."
 
 msgid "Product duplicate review"
 msgstr "Revisión de duplicados de productos"
 
-msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
-msgstr "Revise estos pares y exporte las decisiones en JSON para ayudar a ajustar las reglas de detección de duplicados. No se guarda ningún dato automáticamente."
+msgid ""
+"Review these pairs and export decisions as JSON to help refine duplicate "
+"detection rules. No data is saved automatically."
+msgstr ""
+"Revise estos pares y exporte las decisiones en JSON para ayudar a ajustar "
+"las reglas de detección de duplicados. No se guarda ningún dato "
+"automáticamente."
 
-msgid "Daily limit reached: you can send to at most 5 recipients per day (remaining today: %(remaining)s)."
-msgstr "Límite diario alcanzado: puede enviar a un máximo de 5 destinatarios por día (restante hoy: %(remaining)s)."
+msgid ""
+"Daily limit reached: you can send to at most 5 recipients per day (remaining"
+" today: %(remaining)s)."
+msgstr ""
+"Límite diario alcanzado: puede enviar a un máximo de 5 destinatarios por día"
+" (restante hoy: %(remaining)s)."
 
-msgid "Scan limited to %(n)s products to keep the report responsive. Select a producer to scan that producer fully."
-msgstr "Análisis limitado a %(n)s productos para mantener el informe ágil. Seleccione un productor para analizar ese productor por completo."
+msgid ""
+"Scan limited to %(n)s products to keep the report responsive. Select a "
+"producer to scan that producer fully."
+msgstr ""
+"Análisis limitado a %(n)s productos para mantener el informe ágil. "
+"Seleccione un productor para analizar ese productor por completo."
 
 msgid "Invalid or unreadable Excel file."
 msgstr "Archivo Excel no válido o ilegible."
-
-
-
-
-
 
 msgid "Reports"
 msgstr "Informes"
@@ -8034,3 +8059,61 @@ msgstr "Volver al admin"
 
 msgid "Page break on customer check"
 msgstr "Salto de página en la comprobación del cliente"
+
+msgid "Preparation lists"
+msgstr "Listas de preparación"
+
+msgid ""
+"The preparation lists are reserved to the members on duty for this "
+"permanence. If you think this is a mistake, please contact the coordinators."
+msgstr ""
+"Las listas de preparación están reservadas a los miembros de guardia de esta"
+" permanencia. Si cree que es un error, póngase en contacto con los "
+"coordinadores."
+
+msgid "Download the preparation list (xlsx)"
+msgstr "Descargar la lista de preparación (xlsx)"
+
+msgid "Preparation document generated on"
+msgstr "Documento de preparación generado el"
+
+msgid ""
+"This link expires 30 days after the preparation list was made available."
+msgstr ""
+"Este enlace caduca 30 días después de que la lista de preparación esté "
+"disponible."
+
+msgid "The preparation list will be available here after the order closes."
+msgstr ""
+"La lista de preparación estará disponible aquí después del cierre del "
+"pedido."
+
+msgid "Planned closure"
+msgstr "Cierre previsto"
+
+msgid "Preparation team contacts"
+msgstr "Contactos del equipo de preparación"
+
+msgid "Call"
+msgstr "Llamar"
+
+msgid "View the tour"
+msgstr "Ver la ruta"
+
+msgid "View my tour sheet"
+msgstr "Ver mi hoja de ruta"
+
+msgid "Access reserved to the preparation team"
+msgstr "Acceso reservado al equipo de preparación"
+
+msgid "Preparation document ready"
+msgstr "Documento de preparación listo"
+
+msgid "Download the latest preparation list for this permanence."
+msgstr "Descargue la última lista de preparación para esta permanencia."
+
+msgid "Preparation list not available yet"
+msgstr "La lista de preparación aún no está disponible"
+
+msgid "(Yourself)"
+msgstr "(Usted mismo)"

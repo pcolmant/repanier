@@ -2370,8 +2370,9 @@ msgstr "0 bedeutet: nie einen Hinweis anzeigen."
 
 #: models/configuration.py:84
 msgid "Send each customer an email with the orders of the whole group"
-msgstr "Jedem Kunden eine E-Mail mit den Bestellungen der ganzen Gruppe senden"
-"Sende jedem Kunden eine E-Mail mit den Bestellungen der gesamten Gruppe"
+msgstr ""
+"Jedem Kunden eine E-Mail mit den Bestellungen der ganzen Gruppe sendenSende "
+"jedem Kunden eine E-Mail mit den Bestellungen der gesamten Gruppe"
 
 #: models/configuration.py:87
 msgid "Send an order distribution email to members registered for a task"
@@ -2409,14 +2410,16 @@ msgstr "Vorlaufzeit der Erinnerung vor Bestellschluss (in Stunden)"
 
 #: models/configuration.py:108
 msgid "0 means: no automatic reminder before closing."
-msgstr "0 bedeutet: keine automatische Erinnerung vor dem Abschluss."
-"Der Wert 0 deaktiviert die automatische Erinnerung vor Bestellschluss."
+msgstr ""
+"0 bedeutet: keine automatische Erinnerung vor dem Abschluss.Der Wert 0 "
+"deaktiviert die automatische Erinnerung vor Bestellschluss."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr "Die Erinnerung vor dem Abschluss nur an Mitglieder senden, die auf „Erinnere mich“ geklickt haben"
-"Die Erinnerung vor Bestellschluss nur an Mitglieder senden, die auf "
-"„Erinnern“ geklickt haben"
+msgstr ""
+"Die Erinnerung vor dem Abschluss nur an Mitglieder senden, die auf „Erinnere"
+" mich“ geklickt habenDie Erinnerung vor Bestellschluss nur an Mitglieder "
+"senden, die auf „Erinnern“ geklickt haben"
 
 #: models/configuration.py:116 models/producer.py:70
 msgid "Bank account"
@@ -2432,9 +2435,9 @@ msgstr "Abdeckung in Monaten"
 
 #: models/configuration.py:129
 msgid "Number of months. 0 means: no membership fee."
-msgstr "Anzahl der Monate. 0 bedeutet: keine Mitgliedsgebühr."
-"Anzahl der durch den Mitgliedsbeitrag abgedeckten Monate. 0 bedeutet: kein "
-"Mitgliedsbeitrag."
+msgstr ""
+"Anzahl der Monate. 0 bedeutet: keine Mitgliedsgebühr.Anzahl der durch den "
+"Mitgliedsbeitrag abgedeckten Monate. 0 bedeutet: kein Mitgliedsbeitrag."
 
 #: models/configuration.py:136
 msgid "Forced membership fee on"
@@ -2485,7 +2488,9 @@ msgstr ""
 
 #: models/configuration.py:183
 msgid "Content of the order confirmation email sent to the concerned groups"
-msgstr "Inhalt der Bestätigungs-E-Mail für die Bestellungen, die an die betroffenen Gruppen gesendet wird"
+msgstr ""
+"Inhalt der Bestätigungs-E-Mail für die Bestellungen, die an die betroffenen "
+"Gruppen gesendet wird"
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
@@ -2540,8 +2545,10 @@ msgstr "Vorbereitung durch Erzeuger nach Korb aktivieren"
 
 #: models/configuration.py:243
 msgid "Displays the 'preparation by basket' option on producer records."
-msgstr "Zeigt die Option „Vorbereitung nach Warenkorb“ in den Produzentendatensätzen an."
-"Zeigt die Option «Vorbereitung nach Korb» bei den Erzeugerdatensätzen an."
+msgstr ""
+"Zeigt die Option „Vorbereitung nach Warenkorb“ in den Produzentendatensätzen"
+" an.Zeigt die Option «Vorbereitung nach Korb» bei den Erzeugerdatensätzen "
+"an."
 
 #: models/configuration.py:247
 msgid "Enable returnable deposits"
@@ -2549,8 +2556,10 @@ msgstr "Pfand aktivieren"
 
 #: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
-msgstr "Zeigt Pfandfelder und -spalten bei Produkten, Bestellungen und Exporten an."
-"Zeigt Pfandfelder und -spalten bei Produkten, Bestellungen und Exporten an."
+msgstr ""
+"Zeigt Pfandfelder und -spalten bei Produkten, Bestellungen und Exporten "
+"an.Zeigt Pfandfelder und -spalten bei Produkten, Bestellungen und Exporten "
+"an."
 
 #: models/configuration.py:254
 msgid "Enable mobile preparation"
@@ -2562,15 +2571,17 @@ msgstr "Aktiviert die signierte GSM-Vorbereitungsseite."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr "Die Vorbereitung nach Warenkorb kann im Modus „einfache Bestellungen“ nicht aktiviert werden."
-"Vorbereitung nach Korb kann im einfachen Bestellmodus nicht aktiviert "
-"werden."
+msgstr ""
+"Die Vorbereitung nach Warenkorb kann im Modus „einfache Bestellungen“ nicht "
+"aktiviert werden.Vorbereitung nach Korb kann im einfachen Bestellmodus nicht"
+" aktiviert werden."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr "Die mobile Vorbereitung kann im Modus „einfache Bestellungen“ nicht für den Abschluss verwendet werden."
-"Mobile Vorbereitung kann im einfachen Bestellmodus nicht für den Abschluss "
-"verwendet werden."
+msgstr ""
+"Die mobile Vorbereitung kann im Modus „einfache Bestellungen“ nicht für den "
+"Abschluss verwendet werden.Mobile Vorbereitung kann im einfachen "
+"Bestellmodus nicht für den Abschluss verwendet werden."
 
 #: models/configuration.py:439 templates/admin/cms/page/tree/base_PCO.html:23
 #: templates/admin/delete_confirmation.html:9
@@ -4917,9 +4928,10 @@ msgstr "Warnungen"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr "Ich stimme der Rechnungsstellung zu; die Provisionen der Mitglieder werden auf dem Bankkonto erfasst"
-"Ich stimme der Abrechnung zu; die Vorauszahlungen der Mitglieder sind auf "
-"dem Bankkonto erfasst."
+msgstr ""
+"Ich stimme der Rechnungsstellung zu; die Provisionen der Mitglieder werden "
+"auf dem Bankkonto erfasstIch stimme der Abrechnung zu; die Vorauszahlungen "
+"der Mitglieder sind auf dem Bankkonto erfasst."
 
 #: templates/repanier/admin/confirm_invoice.html:122
 msgid "Closing balance: blocking findings."
@@ -8068,31 +8080,46 @@ msgstr ""
 "Das doppelte Produkt ist nicht mehr aktiv: Es gibt nichts mehr "
 "zusammenzuführen."
 
-msgid "The product is duplicated. Please review the reference of the new product."
-msgstr "Das Produkt wurde dupliziert. Bitte prüfen Sie die Referenz des neuen Produkts."
+msgid ""
+"The product is duplicated. Please review the reference of the new product."
+msgstr ""
+"Das Produkt wurde dupliziert. Bitte prüfen Sie die Referenz des neuen "
+"Produkts."
 
-msgid "The product reference will be cleared on the copy. Please fill in the reference on the new product after duplication."
-msgstr "Die Produktreferenz wird in der Kopie geleert. Bitte tragen Sie nach dem Duplizieren die Referenz des neuen Produkts ein."
+msgid ""
+"The product reference will be cleared on the copy. Please fill in the "
+"reference on the new product after duplication."
+msgstr ""
+"Die Produktreferenz wird in der Kopie geleert. Bitte tragen Sie nach dem "
+"Duplizieren die Referenz des neuen Produkts ein."
 
 msgid "Product duplicate review"
 msgstr "Produktduplikate prüfen"
 
-msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
-msgstr "Prüfen Sie diese Paare und exportieren Sie Entscheidungen als JSON, um die Regeln zur Duplikaterkennung zu verfeinern. Es werden keine Daten automatisch gespeichert."
+msgid ""
+"Review these pairs and export decisions as JSON to help refine duplicate "
+"detection rules. No data is saved automatically."
+msgstr ""
+"Prüfen Sie diese Paare und exportieren Sie Entscheidungen als JSON, um die "
+"Regeln zur Duplikaterkennung zu verfeinern. Es werden keine Daten "
+"automatisch gespeichert."
 
-msgid "Daily limit reached: you can send to at most 5 recipients per day (remaining today: %(remaining)s)."
-msgstr "Tageslimit erreicht: Sie können pro Tag maximal 5 Empfänger anschreiben (heute verbleibend: %(remaining)s)."
+msgid ""
+"Daily limit reached: you can send to at most 5 recipients per day (remaining"
+" today: %(remaining)s)."
+msgstr ""
+"Tageslimit erreicht: Sie können pro Tag maximal 5 Empfänger anschreiben "
+"(heute verbleibend: %(remaining)s)."
 
-msgid "Scan limited to %(n)s products to keep the report responsive. Select a producer to scan that producer fully."
-msgstr "Scan auf %(n)s Produkte begrenzt, damit der Bericht reaktionsschnell bleibt. Wählen Sie einen Erzeuger aus, um diesen vollständig zu scannen."
+msgid ""
+"Scan limited to %(n)s products to keep the report responsive. Select a "
+"producer to scan that producer fully."
+msgstr ""
+"Scan auf %(n)s Produkte begrenzt, damit der Bericht reaktionsschnell bleibt."
+" Wählen Sie einen Erzeuger aus, um diesen vollständig zu scannen."
 
 msgid "Invalid or unreadable Excel file."
 msgstr "Ungültige oder nicht lesbare Excel-Datei."
-
-
-
-
-
 
 msgid "Reports"
 msgstr "Berichte"
@@ -8117,3 +8144,60 @@ msgstr "Zurück zum Admin"
 
 msgid "Page break on customer check"
 msgstr "Seitenumbruch bei der Kundenprüfung"
+
+msgid "Preparation lists"
+msgstr "Vorbereitungslisten"
+
+msgid ""
+"The preparation lists are reserved to the members on duty for this "
+"permanence. If you think this is a mistake, please contact the coordinators."
+msgstr ""
+"Die Vorbereitungslisten sind den Mitgliedern im Dienst für diese Permanenz "
+"vorbehalten. Wenn Sie das für einen Fehler halten, wenden Sie sich bitte an "
+"die Koordinatoren."
+
+msgid "Download the preparation list (xlsx)"
+msgstr "Vorbereitungsliste herunterladen (xlsx)"
+
+msgid "Preparation document generated on"
+msgstr "Vorbereitungsdokument erstellt am"
+
+msgid ""
+"This link expires 30 days after the preparation list was made available."
+msgstr ""
+"Dieser Link läuft 30 Tage nach Bereitstellung der Vorbereitungsliste ab."
+
+msgid "The preparation list will be available here after the order closes."
+msgstr ""
+"Die Vorbereitungsliste ist hier nach Abschluss der Bestellung verfügbar."
+
+msgid "Planned closure"
+msgstr "Geplanter Abschluss"
+
+msgid "Preparation team contacts"
+msgstr "Kontakte des Vorbereitungsteams"
+
+msgid "Call"
+msgstr "Anrufen"
+
+msgid "View the tour"
+msgstr "Tour ansehen"
+
+msgid "View my tour sheet"
+msgstr "Mein Tourenzettel ansehen"
+
+msgid "Access reserved to the preparation team"
+msgstr "Zugang nur für das Vorbereitungsteam"
+
+msgid "Preparation document ready"
+msgstr "Vorbereitungsdokument bereit"
+
+msgid "Download the latest preparation list for this permanence."
+msgstr ""
+"Laden Sie die neueste Vorbereitungsliste für diese Permanenz herunter."
+
+msgid "Preparation list not available yet"
+msgstr "Vorbereitungsliste noch nicht verfügbar"
+
+msgid "(Yourself)"
+msgstr "(Sie selbst)"

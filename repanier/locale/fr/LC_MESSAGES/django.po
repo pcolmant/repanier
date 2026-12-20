@@ -8118,9 +8118,6 @@ msgstr "Clôture prévue"
 msgid "Preparation team contacts"
 msgstr "Contacts de l'équipe de préparation"
 
-msgid "you yourself"
-msgstr "vous-même"
-
 msgid "Call"
 msgstr "Appeler"
 
@@ -8141,3 +8138,6 @@ msgstr "La liste de préparation n'est pas encore disponible"
 
 msgid "(Yourself)"
 msgstr "(Vous-même)"
+
+msgid "View my tour sheet"
+msgstr "Voir ma feuille de tournée"
