@@ -64,6 +64,14 @@ jobs:
               "[DJANGO_SETTINGS]\nDJANGO_SETTINGS_DATABASE_ENGINE=django.db.backends.sqlite3",
               1,
           )
+          # CI does not install private extensions: never let an active
+          # extension line reach INSTALLED_APPS here (ModuleNotFoundError).
+          import re
+          text = re.sub(
+              r"(?m)^DJANGO_SETTINGS_INSTALLED_EXTENSIONS=.*$",
+              ";DJANGO_SETTINGS_INSTALLED_EXTENSIONS=my_extension.apps.MyExtensionConfig",
+              text,
+          )
           p.write_text(text, encoding="utf-8")
           EOF
       - name: System checks
