@@ -379,7 +379,7 @@ INSTALLED_APPS = (
     "djangocms_link",
     "djangocms_file",
     "djangocms_picture",
-    "djangocms_video",
+    # "djangocms_video",
     "djangocms_alias",  # required to run django CMS
     "cms",  # required to run django CMS
     "menus",  # required to run django CMS
@@ -409,7 +409,7 @@ text_only_plugins = [
     "PicturePlugin",  # djangocms_picture
     "FilePlugin",  # filer
     "FolderPlugin",  # filer
-    "VideoPlayerPlugin",  # djangocms_video
+    # "VideoPlayerPlugin",  # djangocms_video
 ]
 
 MIGRATION_MODULES = {
@@ -1067,7 +1067,7 @@ Lorem ipsum dolor sit amet
 CMS_PLACEHOLDER_CONF = {
     "home-hero": {
         "name": gettext("Hero"),
-        "plugins": ["TextPlugin"],
+        "plugins": ["TextPlugin", "MdHtmlPlugin"],
         "text_only_plugins": text_only_plugins,
         "default_plugins": [
             {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_HERO}}
@@ -1075,7 +1075,7 @@ CMS_PLACEHOLDER_CONF = {
     },
     "home-col-1": {
         "name": gettext("Column 1"),
-        "plugins": ["TextPlugin"],
+        "plugins": ["TextPlugin", "MdHtmlPlugin"],
         "text_only_plugins": text_only_plugins,
         "default_plugins": [
             {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_1}}
@@ -1083,7 +1083,7 @@ CMS_PLACEHOLDER_CONF = {
     },
     "home-col-2": {
         "name": gettext("Column 2"),
-        "plugins": ["TextPlugin"],
+        "plugins": ["TextPlugin", "MdHtmlPlugin"],
         "text_only_plugins": text_only_plugins,
         "default_plugins": [
             {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_2}}
@@ -1091,7 +1091,7 @@ CMS_PLACEHOLDER_CONF = {
     },
     "home-col-3": {
         "name": gettext("Column 3"),
-        "plugins": ["TextPlugin"],
+        "plugins": ["TextPlugin", "MdHtmlPlugin"],
         "text_only_plugins": text_only_plugins,
         "default_plugins": [
             {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_3}}
@@ -1099,7 +1099,7 @@ CMS_PLACEHOLDER_CONF = {
     },
     "subpage_content": {
         "name": gettext("Content"),
-        "plugins": ["TextPlugin"],
+        "plugins": ["TextPlugin", "MdHtmlPlugin"],
         "text_only_plugins": text_only_plugins,
         "default_plugins": [
             {
@@ -1116,7 +1116,7 @@ CMS_PLACEHOLDER_CONF = {
     },
     "footer": {
         "name": gettext("Footer"),
-        "plugins": ["TextPlugin"],
+        "plugins": ["TextPlugin", "MdHtmlPlugin"],
         "text_only_plugins": text_only_plugins,
         "limits": {"TextPlugin": 1},
         "default_plugins": [

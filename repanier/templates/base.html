@@ -35,6 +35,7 @@
     <link rel="manifest" href="/favicon/site.webmanifest">
     <link rel="manifest" href="{% static 'repanier/manifest.webmanifest' %}">
     <link rel="stylesheet" href="{% static 'repanier/css/preparation.css' %}">
+    <link rel="stylesheet" href="{% static 'repanier/css/video_embed.css' %}">
     <title>{% page_attribute "title" %}</title>
     {% render_block "css" %}
     {% render_block "jshead" %}
@@ -231,6 +232,7 @@
 {% if REPANIER_USE_MOBILE_PREPARATION %}
 <script src="{% static 'repanier/js/preparation-offline.js' %}" defer></script>
 {% endif %}
+<script src="{% static 'repanier/js/video_embed.js' %}" defer></script>
 <script>
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
