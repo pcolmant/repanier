@@ -5,6 +5,8 @@ from django.utils.translation import gettext_lazy as _
 from repanier.const import EMPTY_STRING
 from repanier.models.configuration import Configuration
 from repanier.widget.button_test_mail_config import ButtonTestMailConfigWidget
+from repanier.widget.email_markdown import EmailMarkdownWidget
+from repanier.widget.simple_html import SimpleHTMLWidget
 
 
 class ConfigurationDataForm(forms.ModelForm):
@@ -37,6 +39,21 @@ class ConfigurationDataForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["group_name"].widget.attrs["readonly"] = True
         self.fields["email"].widget.attrs["readonly"] = True
+        from repanier.widget.email_markdown import EMAIL_FIELD_VARIABLES
+        for name in [
+            "offer_customer_mail_v2",
+            "order_customer_mail_v2",
+            "order_staff_mail_v2",
+            "order_producer_mail_v2",
+        ]:
+            if name in self.fields:
+                self.fields[name].widget = SimpleHTMLWidget(
+                    field_name=name,
+                    variables=EMAIL_FIELD_VARIABLES.get(name, []),
+                    preview_url_name="config_email_preview",
+                )
+        if "how_to_register_v2" in self.fields:
+            self.fields["how_to_register_v2"].widget = SimpleHTMLWidget()
 
     class Meta:
         model = Configuration
@@ -145,7 +162,6 @@ class ConfigurationAdmin(admin.ModelAdmin):
         if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
             ordering_mail_fields = (
                 "order_customer_mail_v2",
-                "cancel_order_customer_mail_v2",
                 "order_producer_mail_v2",
                 "order_staff_mail_v2",
             )

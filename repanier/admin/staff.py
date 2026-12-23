@@ -6,6 +6,8 @@ from repanier.auth_backend import RepanierAuthBackend
 from repanier.const import MpttLevelDepth
 from repanier.models.staff import Staff
 from .lut import LUTAdmin
+from djangocms_text_ckeditor.fields import HTMLField
+from repanier.widget.simple_html import SimpleHTMLWidget
 
 
 class UserDataForm(forms.ModelForm):
@@ -67,6 +69,7 @@ class StaffWithUserDataForm(UserDataForm):
 
 @admin.register(Staff)
 class StaffWithUserDataAdmin(LUTAdmin):
+    formfield_overrides = {HTMLField: {"widget": SimpleHTMLWidget()}}
     mptt_level_limit = MpttLevelDepth.ONE
     item_label_field_name = "get_str_member"
     form = StaffWithUserDataForm

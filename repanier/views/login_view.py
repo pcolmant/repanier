@@ -140,8 +140,9 @@ def login_view(
 
     if user.is_anonymous:
         from repanier.apps import REPANIER_SETTINGS_CONFIG
+        from django.utils.safestring import mark_safe
 
-        how_to_register = REPANIER_SETTINGS_CONFIG.how_to_register_v2
+        how_to_register = mark_safe(REPANIER_SETTINGS_CONFIG.how_to_register_v2 or "")
         # The passport door: a member of another family site signs in
         # here with his home password, when this site accepts the
         # passport members somewhere.

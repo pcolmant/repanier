@@ -17,6 +17,8 @@ from repanier.admin.background import start_background_task
 from repanier.models.customer import Customer
 from repanier.models.poll import Poll, PollChoice, PollResponse, is_new_poll_enabled
 from repanier.xlsx.xlsx_poll import export_poll_xlsx
+from djangocms_text_ckeditor.fields import HTMLField
+from repanier.widget.simple_html import SimpleHTMLWidget
 
 logger = logging.getLogger(__name__)
 
@@ -295,6 +297,7 @@ def _start_poll_email_task(
 
 @admin.register(Poll)
 class PollAdmin(admin.ModelAdmin):
+    formfield_overrides = {HTMLField: {"widget": SimpleHTMLWidget()}}
     list_display = (
         "title",
         "allow_multiple",

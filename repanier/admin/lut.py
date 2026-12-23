@@ -3,11 +3,14 @@ from django.db.models import F
 from django_mptt_admin.admin import DjangoMpttAdmin
 
 from repanier.models import LUT_DeliveryPoint
+from djangocms_text_ckeditor.fields import HTMLField
+from repanier.widget.simple_html import SimpleHTMLWidget
 from repanier.const import MpttLevelDepth
 from repanier.models import LUT_DepartmentForCustomer, LUT_ProductionMode, Customer
 
 
 class LUTAdmin(DjangoMpttAdmin):
+    formfield_overrides = {HTMLField: {"widget": SimpleHTMLWidget()}}
     list_display = ("__str__", "is_active")
     list_display_links = ("__str__",)
     mptt_level_indent = 20

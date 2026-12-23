@@ -4,6 +4,8 @@ from decimal import Decimal
 from dal import autocomplete, forward
 from django import forms
 from django.contrib import admin
+from djangocms_text_ckeditor.fields import HTMLField
+from repanier.widget.simple_html import SimpleHTMLWidget
 from django.db import transaction
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.contrib import messages
@@ -161,6 +163,7 @@ def _update_producer_invoice_calculated(permanence, producer):
 
 @admin.register(PermanenceDone)
 class PermanenceDoneAdmin(PerPageAdminMixin, SaleAdmin):
+    formfield_overrides = {HTMLField: {"widget": SimpleHTMLWidget()}}
     change_list_template = "admin/repanier/change_list_per_page.html"
     per_page_change_list_template = "admin/repanier/change_list_per_page.html"
     per_page_default = 25

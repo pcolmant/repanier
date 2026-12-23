@@ -3,6 +3,8 @@ from datetime import timedelta, timezone as dt_timezone
 from urllib.parse import quote
 
 from django.contrib import admin
+from djangocms_text_ckeditor.fields import HTMLField
+from repanier.widget.simple_html import SimpleHTMLWidget
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.checks import messages
 from django.http import HttpResponseRedirect
@@ -92,6 +94,7 @@ class PermanenceMergeAutocomplete(autocomplete.Select2QuerySetView):
 
 @admin.register(PermanenceInPreparation)
 class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
+    formfield_overrides = {HTMLField: {"widget": SimpleHTMLWidget()}}
     change_list_template = "admin/repanier/change_list_per_page.html"
     per_page_change_list_template = "admin/repanier/change_list_per_page.html"
     per_page_default = 25

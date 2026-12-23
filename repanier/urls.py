@@ -36,6 +36,7 @@ from repanier.views.home_info_ajax import home_info_ajax
 from repanier.views.is_into_offer_ajax import is_into_offer
 from repanier.views.like_ajax import like_ajax
 from repanier.views.login_view import login_view
+from repanier.views.config_email_preview_view import config_email_preview_view
 from repanier.views.logout_view import logout_view
 from repanier.views.my_balance_ajax import my_balance_ajax
 from repanier.views.my_cart_amount_ajax import my_cart_amount_ajax
@@ -148,6 +149,7 @@ urlpatterns = [
         name="accounting_export_autocomplete_customer",
     ),
     path("go_repanier/", login_view, name="login_form"),
+    path("admin/config-email-preview/", config_email_preview_view, name="config_email_preview"),
     path("leave_repanier/", logout_view, name="logout"),
     path(
         "password_reset/",

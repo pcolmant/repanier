@@ -15,6 +15,8 @@ from django.utils.html import format_html, mark_safe
 from django.utils.translation import gettext_lazy as _
 from import_export import resources, fields
 from import_export.admin import ImportExportMixin
+from djangocms_text_ckeditor.fields import HTMLField
+from repanier.widget.simple_html import SimpleHTMLWidget
 from import_export.formats.base_formats import CSV, XLSX
 from import_export.widgets import ForeignKeyWidget, ManyToManyWidget
 from repanier.admin.admin_filter import (
@@ -484,6 +486,7 @@ class ProductInvoicedPriceFilter(admin.SimpleListFilter):
 
 @admin.register(Product)
 class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
+    formfield_overrides = {HTMLField: {"widget": SimpleHTMLWidget()}}
     change_list_template = "admin/repanier/product/change_list.html"
     per_page_change_list_template = "admin/repanier/product/change_list.html"
     change_form_template = "admin/repanier/product/change_form.html"

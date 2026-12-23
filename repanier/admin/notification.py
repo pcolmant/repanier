@@ -1,10 +1,13 @@
 from django.contrib import admin
+from djangocms_text_ckeditor.fields import HTMLField
 
 from repanier.models.notification import Notification
+from repanier.widget.simple_html import SimpleHTMLWidget
 
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
+    formfield_overrides = {HTMLField: {"widget": SimpleHTMLWidget()}}
     def has_delete_permission(self, request, obj=None):
         # nobody even a superadmin
         return False

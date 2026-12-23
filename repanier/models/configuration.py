@@ -1,20 +1,19 @@
 import logging
 from datetime import time
 
+from django.conf import settings
 from django.contrib.sites.models import Site
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
+from django.db import models, transaction
 from django.template import Template
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from djangocms_text_ckeditor.fields import HTMLField
-
-from django.conf import settings
-from django.db import models, transaction
+from repanier import extensions
 from repanier.const import (
     AuthGroup, Currency, DECIMAL_ZERO, EMPTY_STRING, PermanenceName, AccountingMode
 )
-from repanier import extensions
 from repanier.fields.RepanierMoneyField import ModelRepanierMoneyField
 
 logger = logging.getLogger(__name__)
@@ -165,15 +164,6 @@ class Configuration(models.Model):
         default=EMPTY_STRING,
         blank=True,
     )
-    cancel_order_customer_mail_v2 = HTMLField(
-        _(
-            "Content of the email in case of cancellation of the order sent to the consumers concerned"
-        ),
-        help_text=EMPTY_STRING,
-        configuration="CKEDITOR_SETTINGS_MODEL2",
-        default=EMPTY_STRING,
-        blank=True,
-    )
     order_staff_mail_v2 = HTMLField(
         _(
             "Content of the order distribution email sent to the members enrolled to a task"
@@ -241,32 +231,29 @@ class Configuration(models.Model):
                 errors["use_mobile_preparation"] = _(
                     "Mobile preparation cannot be used for closure in simple orders mode."
                 )
+
+        # HTML email fields: normalize mailto links and validate Django template syntax.
+        from repanier.email.email_content import normalize_mailto_links
+
+        email_html_fields = [
+            "offer_customer_mail_v2",
+            "order_customer_mail_v2",
+            "order_staff_mail_v2",
+            "order_producer_mail_v2",
+        ]
+        for field_name in email_html_fields:
+            value = getattr(self, field_name) or ""
+            normalized = normalize_mailto_links(value)
+            if normalized != value:
+                setattr(self, field_name, normalized)
+                value = normalized
+            try:
+                Template(value)
+            except Exception as error_str:
+                errors[field_name] = mark_safe("{}".format(error_str))
+
         if errors:
             raise ValidationError(errors)
-        try:
-            Template(self.offer_customer_mail_v2)
-        except Exception as error_str:
-            raise ValidationError(
-                mark_safe("{} : {}".format(self.offer_customer_mail_v2, error_str))
-            )
-        try:
-            Template(self.order_customer_mail_v2)
-        except Exception as error_str:
-            raise ValidationError(
-                mark_safe("{} : {}".format(self.order_customer_mail_v2, error_str))
-            )
-        try:
-            Template(self.order_staff_mail_v2)
-        except Exception as error_str:
-            raise ValidationError(
-                mark_safe("{} : {}".format(self.order_staff_mail_v2, error_str))
-            )
-        try:
-            Template(self.order_producer_mail_v2)
-        except Exception as error_str:
-            raise ValidationError(
-                mark_safe("{} : {}".format(self.order_producer_mail_v2, error_str))
-            )
 
     @classmethod
     def init_repanier(cls):
@@ -598,13 +585,6 @@ class Configuration(models.Model):
             <br>
             {{ signature }}
             """
-        self.cancel_order_customer_mail_v2 = """
-            Bonjour {{ long_basket_name }},<br>
-            <br>
-            La commande ci-jointe de votre panier {{ short_basket_name }} de la {{ permanence_link }} <b>a été annulée</b> car vous ne l'avez pas confirmée.<br>
-            <br>
-            {{ signature }}
-            """
         self.order_staff_mail_v2 = """
             Cher/Chère membre de l'équipe de préparation,<br>
             <br>
@@ -618,7 +598,7 @@ class Configuration(models.Model):
         self.order_producer_mail_v2 = """
             Cher/Chère {{ name }},<br>
             <br>
-            {% if order_empty %}Le groupe ne vous a rien acheté pour la {{ permanence_link }}.{% else %}Voici la commande du groupe pour la {{ permanence }} :<br>
+            {% if order_empty %}Le groupe ne vous a rien acheté pour la {{ permanence_link }}.{% else %}Voici la commande du groupe pour la {{ permanence_link }} :<br>
             {{ order_download_link }}<br>
             Ce lien est valable 30 jours.{% if duplicate %}<br>
             <strong>ATTENTION </strong>: La commande est présente en deux exemplaires. Le premier exemplaire est classé par produit et le duplicata est classé par panier.{% else %}{% endif %}{% endif %}<br>
