@@ -58,7 +58,7 @@ reportlab==5.1.0
 rapidfuzz==3.14.3
 setuptools==84.2.1					# from django-cms
 six==1.17.0							# from html5lib
-sqlparse==0.6.0					# from Django
+sqlparse==0.6.1					# from Django
 svglib==2.5.0
 tablib==3.10.0						# from django-import-export -  django-import-export 4.1.1 depends on tablib==3.5.0
 tinycss2==1.5.1					# ???
