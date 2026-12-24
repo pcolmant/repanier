@@ -1,7 +1,7 @@
 import json
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 
 from repanier.widget.email_markdown import EmailMarkdownWidget
@@ -40,12 +40,28 @@ class EmailMarkdownWidgetTests(TestCase):
         self.assertEqual(ctx["widget"]["attrs"].get("data-simple-html"), "1")
 
 
+# CI runs with SECURE_SSL_REDIRECT=True (common_settings fallback): the test
+# client must not get 301 where the app answers 302/200/400.
+@override_settings(SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
 class ConfigEmailPreviewViewTests(TestCase):
     def setUp(self):
+        # RepanierAuthBackend only opens a session for real coordination
+        # accounts (Customer carrying an active Staff), not bare Django staff.
+        from repanier.models.customer import Customer
+        from repanier.models.staff import Staff
+
         User = get_user_model()
         self.staff = User.objects.create_user(
             username="staff_cfg_preview", email="staff-cfg-preview@example.com", password="pass", is_staff=True
         )
+        customer = Customer.objects.create(
+            user=self.staff, short_basket_name="Staff Preview", may_order=True
+        )
+        staff = Staff.objects.create(
+            customer_responsible=customer, is_active=True, long_name_v2="Coordination"
+        )
+        customer.as_staff = staff
+        customer.save(update_fields=["as_staff"])
 
     def test_preview_requires_staff(self):
         resp = self.client.post(_rev("config_email_preview"), {"body": "**x**"})

@@ -91,6 +91,16 @@ Merci pour votre commande.
 
 
 class ConfigEmailCleanTests(TestCase):
+    def setUp(self):
+        from repanier.models.configuration import Configuration
+
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",
+            bank_account="BE99 9999 9999 9999",
+            currency="100",
+        )
+
     def test_clean_normalizes_mailto_querystring(self):
         from repanier.models.configuration import Configuration
 
