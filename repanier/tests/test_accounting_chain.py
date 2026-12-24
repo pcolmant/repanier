@@ -42,7 +42,10 @@ from repanier.task import task_order
 from repanier.tools import create_or_update_one_cart_item
 
 D = Decimal
-PAYMENT_DATE = datetime.date(2026, 12, 24)
+# Anchor date of the invoiced permanence. Must track "today": the audit F3
+# rule only flags payments dated strictly before the latest anchor, so a
+# hardcoded date silently disables the check once the calendar passes it.
+PAYMENT_DATE = datetime.date.today()
 
 
 class AccountingJourneyMixin:
@@ -188,7 +191,9 @@ class AccountingJourneyMixin:
         # Accounting staff: a payment from Alice, claimed producer amounts
         BankAccount.objects.create(
             customer_id=cls.alice.id,
-            operation_date=datetime.date.today(),
+            # Dated strictly before the invoicing anchor (today), otherwise
+            # the audit F3 filter (operation_date < latest anchor) ignores it.
+            operation_date=datetime.date.today() - datetime.timedelta(days=1),
             operation_comment="Payment Alice",
             bank_amount_in=D("10.00"),
         )
