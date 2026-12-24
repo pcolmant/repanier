@@ -129,14 +129,12 @@ class Configuration(models.Model):
     how_to_register_v2 = HTMLField(
         _("How to register"),
         help_text=EMPTY_STRING,
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         default=EMPTY_STRING,
         blank=True,
     )
     offer_customer_mail_v2 = HTMLField(
         _("Contents of the order opening email sent to consumers authorized to order"),
         help_text=EMPTY_STRING,
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         default=EMPTY_STRING,
         blank=True,
     )
@@ -160,7 +158,6 @@ class Configuration(models.Model):
     order_customer_mail_v2 = HTMLField(
         _("Content of the order confirmation email sent to the concerned groups"),
         help_text=EMPTY_STRING,
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         default=EMPTY_STRING,
         blank=True,
     )
@@ -169,14 +166,12 @@ class Configuration(models.Model):
             "Content of the order distribution email sent to the members enrolled to a task"
         ),
         help_text=EMPTY_STRING,
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         default=EMPTY_STRING,
         blank=True,
     )
     order_producer_mail_v2 = HTMLField(
         _("Content of the order confirmation email sent to the producers concerned"),
         help_text=EMPTY_STRING,
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         default=EMPTY_STRING,
         blank=True,
     )

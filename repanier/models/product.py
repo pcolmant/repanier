@@ -23,7 +23,7 @@ class Product(Item):
         _("Long name"), max_length=100, default=EMPTY_STRING
     )
     offer_description_v2 = HTMLField(
-        _("Offer_description"), configuration="CKEDITOR_SETTINGS_MODEL2", blank=True
+        _("Offer_description"), blank=True
     )
     production_mode = models.ManyToManyField(
         "LUT_ProductionMode", verbose_name=_("Production mode"), blank=True

@@ -30,6 +30,7 @@
 .repanier-html-help {
   padding: 7px 10px; font-size: 12px; color: #5b6470; background: #fafbfc; border-bottom: 1px solid #e6eaee;
 }
+.repanier-html-help-error { color: #b00020; font-weight: 400; }
 .repanier-html-editor, .repanier-html-source {
   width: 100%; min-height: 220px; box-sizing: border-box; padding: 12px 14px;
   font-size: 14px; line-height: 1.5; background: #fff; border-radius: 0 0 8px 8px;
@@ -73,7 +74,7 @@
 }
 .repanier-html-preview-wrap.preview-open .repanier-html-preview { display: block; }
 .repanier-html-preview .error { color: #b00020; white-space: pre-wrap; }
-.repanier-html-status { margin-left: 4px; font-size: 12px; color: #5c6672; }
+.repanier-html-status { margin-left: 4px; font-size: 12px; color: #5c6672; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
 .repanier-html-btn.primary { background: #2f6f4e; color: #fff; border-color: #2f6f4e; }
 .repanier-html-btn.primary:hover { background: #275d42; border-color: #275d42; }
 @media (max-width: 1100px) {

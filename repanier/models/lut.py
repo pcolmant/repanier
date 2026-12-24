@@ -35,7 +35,6 @@ class LUT_ProductionMode(MPTTModel):
     )
     description_v2 = HTMLField(
         _("Description"),
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         blank=True,
         default=EMPTY_STRING,
     )
@@ -82,7 +81,6 @@ class LUT_DeliveryPoint(MPTTModel):
     )
     description_v2 = HTMLField(
         _("Description"),
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         blank=True,
         default=EMPTY_STRING,
     )
@@ -164,7 +162,6 @@ class LUT_DepartmentForCustomer(MPTTModel):
     )
     description_v2 = HTMLField(
         _("Description"),
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         blank=True,
         default=EMPTY_STRING,
     )

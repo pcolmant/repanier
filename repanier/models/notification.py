@@ -10,7 +10,6 @@ class Notification(models.Model):
     notification_v2 = HTMLField(
         _("Notification"),
         help_text=EMPTY_STRING,
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         default=EMPTY_STRING,
         blank=True,
     )

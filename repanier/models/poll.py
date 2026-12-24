@@ -17,7 +17,6 @@ class Poll(models.Model):
     description = HTMLField(
         _("Message"),
         help_text=_("Rich HTML message included in the email sent to members."),
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         default=EMPTY_STRING,
         blank=True,
     )

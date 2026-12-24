@@ -41,6 +41,79 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function checkTemplateIssues(text, allowedVars) {
+    var issues = [];
+    var src = text || "";
+    var ifs = 0;
+    var tagRe = /\{%\s*(if\b[^%]*|else|endif)\s*%\}/g;
+    var m;
+    while ((m = tagRe.exec(src)) !== null) {
+      var tag = m[1];
+      if (tag.indexOf('if') === 0) ifs++;
+      else if (tag === 'else') { if (ifs === 0) issues.push('{% else %} sans {% if %}.'); }
+      else if (tag === 'endif') {
+        ifs--;
+        if (ifs < 0) { issues.push('{% endif %} en trop.'); ifs = 0; }
+      }
+    }
+    if (ifs > 0) issues.push(ifs + ' {% if %} sans {% endif %}.');
+
+    var unknown = [];
+    function pushUnknown(name) {
+      var n = String(name || '').trim();
+      if (!n) n = '{{...}}';
+      if (unknown.indexOf(n) === -1) unknown.push(n);
+    }
+    function isAllowedName(name) {
+      return allowedVars.indexOf(name) !== -1;
+    }
+
+    // Validate every well-formed {{ ... }} block.
+    var varRe = /\{\{([\s\S]*?)\}\}/g;
+    while ((m = varRe.exec(src)) !== null) {
+      var inner = (m[1] || '').trim();
+      // Accept only a simple variable name (as inserted by the widget).
+      if (!/^[a-zA-Z0-9_]+$/.test(inner) || !isAllowedName(inner)) {
+        pushUnknown(inner || m[0]);
+      }
+    }
+
+    // Validate identifiers used in {% if ... %} conditions.
+    var djangoKw = {not:1, and:1, or:1, True:1, False:1, None:1, in:1, is:1, as:1, by:1, with:1};
+    var ifRe = /\{%\s*if\b([^%]*?)%\}/g;
+    while ((m = ifRe.exec(src)) !== null) {
+      var expr = m[1] || '';
+      var idRe = /\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g;
+      var im;
+      while ((im = idRe.exec(expr)) !== null) {
+        var name = im[1];
+        if (djangoKw[name]) continue;
+        if (!isAllowedName(name)) pushUnknown(name);
+      }
+    }
+
+    // Malformed tokens: missing closing brace(s) like {{ name } or {{ name
+    var badCloseRe = /\{\{\s*([a-zA-Z0-9_]+)\s*\}(?!\})/g;
+    while ((m = badCloseRe.exec(src)) !== null) {
+      pushUnknown(m[1]);
+    }
+    var badNoCloseRe = /\{\{\s*([a-zA-Z0-9_]+)\s*(?![a-zA-Z0-9_\s]*\}\})/g;
+    while ((m = badNoCloseRe.exec(src)) !== null) {
+      // avoid flagging valid starts already handled
+      var rest = src.slice(m.index);
+      if (/^\{\{[\s\S]*?\}\}/.test(rest)) continue;
+      pushUnknown(m[1]);
+    }
+
+    if (unknown.length) {
+      var shown = unknown.slice(0, 2);
+      var msg = 'Variable(s) inconnue(s) : ' + shown.join(', ');
+      if (unknown.length > 2) msg += ', ...';
+      issues.push(msg);
+    }
+    return issues;
+  }
+
   function sanitizePastedHtml(html) {
     const doc = new DOMParser().parseFromString("<div>" + (html || "") + "</div>", "text/html");
     const allowed = new Set(["P","BR","STRONG","B","EM","I","U","S","SPAN","UL","OL","LI","A","DIV","HR","H3","H4","BLOCKQUOTE"]);
@@ -377,7 +450,13 @@
         const data = await resp.json();
         if (!resp.ok || !data.ok) { previewPane.innerHTML = '<div class="error">' + escapeHtml(data && data.error || "Erreur de rendu") + '</div>'; statusEl.textContent = "Erreur"; return; }
         previewPane.innerHTML = data.html || "";
-        statusEl.textContent = (modeSel && modeSel.value === "latest") ? "Aperçu réel OK" : "Aperçu OK";
+        const issues = checkTemplateIssues(textarea.value || "", vars);
+        renderHelp(issues);
+        if (statusEl) {
+          statusEl.textContent = (modeSel && modeSel.value === "latest") ? "Aperçu réel OK" : "Aperçu OK";
+          statusEl.title = "";
+          statusEl.className = "repanier-html-status";
+        }
       } catch (e) {
         previewPane.innerHTML = '<div class="error">' + escapeHtml(String(e && e.message || e)) + '</div>';
         statusEl.textContent = "Erreur";
@@ -397,13 +476,32 @@
 
     const help = document.createElement("div");
     help.className = "repanier-html-help";
-    help.textContent = vars.length
+    const helpBase = vars.length
       ? ("Variables disponibles : " + vars.map(v => "{{ " + v + " }}").join(", "))
       : "Éditeur HTML simple (sans variables). Les icônes Unicode sont acceptées (coller ou choisir).";
+    function renderHelp(issues) {
+      help.innerHTML = "";
+      if (issues && issues.length) {
+        const err = document.createElement("span");
+        err.className = "repanier-html-help-error";
+        err.textContent = issues.join(" ") + " ";
+        err.title = issues.join(" ");
+        help.appendChild(err);
+      }
+      const base = document.createElement("span");
+      base.textContent = (issues && issues.length ? " - " : "") + helpBase;
+      help.appendChild(base);
+    }
+    renderHelp([]);
 
-    editor.addEventListener("input", syncToTextarea);
-    editor.addEventListener("blur", syncToTextarea);
-    source.addEventListener("input", syncToTextarea);
+    function updateIssues() {
+      if (!vars.length) return;
+      const issues = checkTemplateIssues(textarea.value || "", vars);
+      renderHelp(issues);
+    }
+    editor.addEventListener("input", function(){ syncToTextarea(); updateIssues(); });
+    editor.addEventListener("blur", function(){ syncToTextarea(); updateIssues(); });
+    source.addEventListener("input", function(){ syncToTextarea(); updateIssues(); });
     editor.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
         const k = (e.key || "").toLowerCase();

@@ -65,7 +65,6 @@ class Permanence(models.Model):
     short_name_v2 = models.CharField(_("Offer name"), max_length=50, blank=True)
     offer_description_v2 = HTMLField(
         _("Offer description"),
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         help_text=_(
             "This message is sent by mail to all customers when opening the order or on top."
         ),
@@ -74,7 +73,6 @@ class Permanence(models.Model):
     )
     invoice_description_v2 = HTMLField(
         _("Accounting entry description"),
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         help_text=_(
             "When orders are closed, this e-mail is sent to customers who have placed an order"
         ),

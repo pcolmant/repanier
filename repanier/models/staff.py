@@ -53,7 +53,6 @@ class Staff(MPTTModel):
     )
     function_description_v2 = HTMLField(
         _("Function description"),
-        configuration="CKEDITOR_SETTINGS_MODEL2",
         blank=True,
         default=EMPTY_STRING,
     )
