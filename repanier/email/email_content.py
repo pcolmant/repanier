@@ -24,41 +24,46 @@ from typing import Any, Mapping
 from django.template import Context, Template
 from django.utils.safestring import mark_safe
 
-# Explicit assumption: markdown renderer callable.
-# If the project later exposes a central converter, replace MARKDOWN_RENDERER only.
+# Markdown renderer seam.
+# Default backend: Python-Markdown ("markdown" package).
+# To switch backend later, change only render_markdown() (keep signature/HTML output).
 try:
     import markdown as _markdown
+except Exception:  # pragma: no cover - dependency missing in runtime
+    _markdown = None
 
-    def MARKDOWN_RENDERER(text: str) -> str:
+
+def render_markdown(text: str) -> str:
+    """Render Markdown to HTML (single seam)."""
+    if _markdown is not None:
         return _markdown.markdown(
             text or "",
             extensions=["extra", "sane_lists", "nl2br"],
             output_format="html5",
         )
 
-except Exception:  # pragma: no cover - dependency missing in runtime
+    # Minimal fallback: preserve paragraphs/line breaks and basic inline markdown.
+    escaped = html.escape(text or "")
+    blocks = []
+    for raw in re.split(r"\n\s*\n", escaped):
+        block = raw.strip()
+        if not block:
+            continue
+        block = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", block)
+        block = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"<em>\1</em>", block)
+        block = re.sub(r"`([^`]+?)`", r"<code>\1</code>", block)
+        block = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', block)
+        lines = block.split("\n")
+        if all(re.match(r"^\s*[-*]\s+", ln) for ln in lines if ln.strip()):
+            items = [re.sub(r"^\s*[-*]\s+", "", ln).strip() for ln in lines if ln.strip()]
+            blocks.append("<ul>" + "".join(f"<li>{it}</li>" for it in items) + "</ul>")
+        else:
+            blocks.append("<p>" + "<br>\n".join(lines) + "</p>")
+    return "".join(blocks)
 
-    def MARKDOWN_RENDERER(text: str) -> str:
-        # Minimal fallback: preserve paragraphs/line breaks and basic inline markdown.
-        escaped = html.escape(text or "")
-        blocks = []
-        for raw in re.split(r"\n\s*\n", escaped):
-            block = raw.strip()
-            if not block:
-                continue
-            # basic inline markdown
-            block = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", block)
-            block = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"<em>\1</em>", block)
-            block = re.sub(r"`([^`]+?)`", r"<code>\1</code>", block)
-            block = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', block)
-            lines = block.split("\n")
-            # simple unordered list
-            if all(re.match(r"^\s*[-*]\s+", ln) for ln in lines if ln.strip()):
-                items = [re.sub(r"^\s*[-*]\s+", "", ln).strip() for ln in lines if ln.strip()]
-                blocks.append("<ul>" + "".join(f"<li>{it}</li>" for it in items) + "</ul>")
-            else:
-                blocks.append("<p>" + "<br>\n".join(lines) + "</p>")
-        return "".join(blocks)
+
+# Backward-compatible alias.
+MARKDOWN_RENDERER = render_markdown
 
 
 DJANGO_TOKEN_RE = re.compile(r"(\{\{.*?\}\}|\{%.*?%\})", re.DOTALL)
@@ -129,7 +134,7 @@ def compile_markdown_email_source(source: str) -> str:
     """Compile Markdown source (with protected Django tokens) to HTML template source."""
     source = normalize_markdown_source(normalize_mailto_links(source or ""))
     protected, replacements = protect_django_tokens(source)
-    rendered = MARKDOWN_RENDERER(protected)
+    rendered = render_markdown(protected)
     return restore_django_tokens(rendered, replacements)
 
 
