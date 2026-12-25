@@ -38,7 +38,7 @@ ENSURE_BEFORE_SIGNATURE = "before_signature"
 ENSURE_APPEND = "append"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class EmailTag:
     name: str  # English, stable, never translated
     description: str  # gettext_lazy; source text for the guides and the preview fallback
