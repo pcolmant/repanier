@@ -374,3 +374,55 @@ class MutatingAjaxEndpointsRequirePostTest(AjaxFixtureMixin, TestCase):
             with self.subTest(url=url):
                 response = client.post(url, self._post_data(url))
                 self.assertEqual(response.status_code, 403)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
+class OrderSelectAjaxXssTest(AjaxFixtureMixin, TestCase):
+    """The "other qty" option carries the product name in a
+    data-product-name attribute. A product name containing quotes or
+    tags (staff-editable) must be HTML-escaped, never injected raw."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from repanier.models.configuration import Configuration
+
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",  # PermanenceName.PERMANENCE
+            bank_account="BE99 9999 9999 9999",
+            currency="100",  # Currency.EUR
+        )
+        cls.build_fixture()
+        from repanier.task import task_order
+
+        cls.permanence.set_status(
+            old_status=SaleStatus.OPENED, new_status=SaleStatus.PLANNED
+        )
+        task_order.open_order(cls.permanence.id, send_mail=False)
+        cls.offer_item = cls.product.offeritem_set.get(permanence=cls.permanence)
+
+    def _get_options(self):
+        self.client.login(username="client@example.com", password="x")
+        return self.client.get(
+            reverse("repanier:order_select_ajax"), {"offer_item": self.offer_item.id}
+        )
+
+    def test_product_name_is_escaped_in_data_attribute(self):
+        # The dropdown reads the offer item's own (denormalized) name
+        self.offer_item.long_name_v2 = 'Poires "><script>alert(1)</script>'
+        self.offer_item.save()
+        response = self._get_options()
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+        # The raw payload must not appear: the attribute value is escaped
+        self.assertNotIn("<script>alert(1)</script>", content)
+        self.assertNotIn('data-product-name="Poires ">', content)
+        self.assertIn("&lt;script&gt;", content)
+        self.assertIn("&quot;&gt;", content)
+
+    def test_normal_product_name_renders_unescaped_text(self):
+        response = self._get_options()
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+        self.assertIn("Poires", content)
+        self.assertIn("other-qty-option", content)

@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.utils import translation
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -116,11 +116,11 @@ def order_select_ajax(request):
         if q_valid <= q_alert:
             # Option "---" ou "Sold out"
             display_text = "---" if q_valid <= q_alert else _("Sold out")
-            html += '<li><a class="dropdown-item quantity-option" href="#" data-offer-item-id="{}" data-quantity="0" onclick="event.preventDefault(); selectQuantity({}, 0, this);">{}</a></li>'.format(
+            html += format_html('<li><a class="dropdown-item quantity-option" href="#" data-offer-item-id="{}" data-quantity="0" onclick="event.preventDefault(); selectQuantity({}, 0, this);">{}</a></li>',
                 offer_item.id, offer_item.id, display_text
             )
         else:
-            html += '<li><a class="dropdown-item quantity-option" href="#" data-offer-item-id="{}" data-quantity="0" onclick="event.preventDefault(); selectQuantity({}, 0, this);">{}</a></li>'.format(
+            html += format_html('<li><a class="dropdown-item quantity-option" href="#" data-offer-item-id="{}" data-quantity="0" onclick="event.preventDefault(); selectQuantity({}, 0, this);">{}</a></li>',
                 offer_item.id, offer_item.id, _("Sold out")
             )
 
@@ -137,7 +137,7 @@ def order_select_ajax(request):
                 order_unit=product.order_unit,
                 unit_price_amount=unit_price_amount,
             )
-            html += '<li><a class="dropdown-item quantity-option" href="#" data-offer-item-id="{}" data-quantity="{}" onclick="event.preventDefault(); selectQuantity({}, {}, this);">{}</a></li>'.format(
+            html += format_html('<li><a class="dropdown-item quantity-option" href="#" data-offer-item-id="{}" data-quantity="{}" onclick="event.preventDefault(); selectQuantity({}, {}, this);">{}</a></li>',
                 offer_item.id, q_select_id, offer_item.id, q_select_id, display
             )
 
@@ -153,13 +153,13 @@ def order_select_ajax(request):
                 order_unit=product.order_unit,
                 unit_price_amount=unit_price_amount,
             )
-            html += '<li><a class="dropdown-item quantity-option" href="#" data-offer-item-id="{}" data-quantity="{}" onclick="event.preventDefault(); selectQuantity({}, {}, this);">{}</a></li>'.format(
+            html += format_html('<li><a class="dropdown-item quantity-option" href="#" data-offer-item-id="{}" data-quantity="{}" onclick="event.preventDefault(); selectQuantity({}, {}, this);">{}</a></li>',
                 offer_item.id, q_select_id, offer_item.id, q_select_id, display
             )
 
         if status == SaleStatus.OPENED:
             # Option "Autre qté" avec gestion spéciale
-            html += '<li><a class="dropdown-item quantity-option other-qty-option" href="#" data-offer-item-id="{}" data-quantity="other_qty" data-product-name="{}" onclick="event.preventDefault(); showOtherQtyModal({}, this);">{}</a></li>'.format(
+            html += format_html('<li><a class="dropdown-item quantity-option other-qty-option" href="#" data-offer-item-id="{}" data-quantity="other_qty" data-product-name="{}" onclick="event.preventDefault(); showOtherQtyModal({}, this);">{}</a></li>',
                 offer_item.id, offer_item.get_long_name_with_customer_price(), offer_item.id, _("Other qty")
             )
 
@@ -169,6 +169,6 @@ def order_select_ajax(request):
             display = _("Closed")
         else:
             display = "---"
-        html += '<li><a class="dropdown-item" href="#" disabled>{}</a></li>'.format(display)
+        html += format_html('<li><a class="dropdown-item" href="#" disabled>{}</a></li>', display)
 
-    return HttpResponse(mark_safe(html))
+    return HttpResponse(html)
