@@ -43,11 +43,24 @@
 
   function checkTemplateIssues(text, allowedVars, requiredVars) {
     var issues = [];
+    // Required tags missing from the template are reported separately: they
+    // belong to the help/error line, not to the status next to the preview
+    // button (they are re-inserted automatically at send time anyway).
+    var requiredMissing = [];
     var src = text || "";
+    var missing = [];
     (requiredVars || []).forEach(function (v) {
       var re = new RegExp("\\{\\{\\s*" + v + "\\s*\\}\\}");
-      if (!re.test(src)) issues.push("Variable requise manquante : {{ " + v + " }} (elle sera ajoutée automatiquement à l'envoi).");
+      if (!re.test(src)) missing.push("{{ " + v + " }}");
     });
+    if (missing.length) {
+      var plural = missing.length > 1;
+      requiredMissing.push(
+        (plural ? "Variables requises manquantes : " : "Variable requise manquante : ")
+        + missing.join(", ")
+        + (plural ? " (elles seront ajoutées automatiquement à l'envoi)." : " (elle sera ajoutée automatiquement à l'envoi).")
+      );
+    }
     var ifs = 0;
     var tagRe = /\{%\s*(if\b[^%]*|else|endif)\s*%\}/g;
     var m;
@@ -115,7 +128,7 @@
       if (unknown.length > 2) msg += ', ...';
       issues.push(msg);
     }
-    return issues;
+    return { issues: issues, requiredMissing: requiredMissing };
   }
 
   function sanitizePastedHtml(html) {
@@ -467,12 +480,18 @@
           editor.innerHTML = data.canonical_body;
         }
         const serverWarnings = (data.warnings || []).map(w => w.message);
-        const issues = serverWarnings.length ? serverWarnings : checkTemplateIssues(textarea.value || "", vars, requiredVars);
-        renderHelp(issues);
+        let helpIssues = serverWarnings, helpWarn = [], statusIssues = serverWarnings;
+        if (!serverWarnings.length) {
+          const res = checkTemplateIssues(textarea.value || "", vars, requiredVars);
+          helpIssues = res.issues;
+          helpWarn = res.requiredMissing;
+          statusIssues = res.issues;
+        }
+        renderHelp(helpIssues, helpWarn);
         if (statusEl) {
-          if (issues.length) {
-            statusEl.textContent = issues[0];
-            statusEl.title = issues.join("\n");
+          if (statusIssues.length) {
+            statusEl.textContent = statusIssues[0];
+            statusEl.title = statusIssues.join("\n");
             statusEl.className = "repanier-html-status warn";
           } else {
             statusEl.textContent = (modeSel && modeSel.value === "latest") ? "Aperçu réel OK" : "Aperçu OK";
@@ -502,8 +521,9 @@
     const helpBase = vars.length
       ? ("Variables disponibles : " + vars.map(v => "{{ " + v + " }}").join(", "))
       : "Éditeur HTML simple (sans variables). Les icônes Unicode sont acceptées (coller ou choisir).";
-    function renderHelp(issues) {
+    function renderHelp(issues, requiredMissing) {
       help.innerHTML = "";
+      const all = (issues || []).concat(requiredMissing || []);
       if (issues && issues.length) {
         const err = document.createElement("span");
         err.className = "repanier-html-help-error";
@@ -511,16 +531,24 @@
         err.title = issues.join(" ");
         help.appendChild(err);
       }
+      if (requiredMissing && requiredMissing.length) {
+        // not blocking: shown in brown, not red
+        const warn = document.createElement("span");
+        warn.className = "repanier-html-help-warn";
+        warn.textContent = requiredMissing.join(" ") + " ";
+        warn.title = requiredMissing.join(" ");
+        help.appendChild(warn);
+      }
       const base = document.createElement("span");
-      base.textContent = (issues && issues.length ? " - " : "") + helpBase;
+      base.textContent = (all.length ? " - " : "") + helpBase;
       help.appendChild(base);
     }
     renderHelp([]);
 
     function updateIssues() {
       if (!vars.length) return;
-      const issues = checkTemplateIssues(textarea.value || "", vars, requiredVars);
-      renderHelp(issues);
+      const res = checkTemplateIssues(textarea.value || "", vars, requiredVars);
+      renderHelp(res.issues, res.requiredMissing);
     }
     editor.addEventListener("input", function(){ syncToTextarea(); updateIssues(); });
     editor.addEventListener("blur", function(){ syncToTextarea(); updateIssues(); });

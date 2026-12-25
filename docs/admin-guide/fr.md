@@ -459,46 +459,52 @@ La fermeture automatique permet de clôturer les commandes à une date/heure pr�
 
 Les modèles de mails se configurent dans **Configuration**. Les balises entre `{{ ... }}` sont remplacées automatiquement par Repanier au moment de l'envoi. Vous pouvez les placer dans le texte pour personnaliser le message. Pour les cas avancés, vous pouvez aussi utiliser des conditions, par exemple ` if payment_needed ... endif `.
 
+
+<!-- email-tag-docs:begin -->
 #### Mail d'ouverture des commandes
 
 | Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Lien cliquable vers la permanence / commande. | "Les commandes de la {{ permanence_link }} sont ouvertes." |
-| `{{ offer_producer }}` | Liste des producteurs présents dans l'offre. | "Cette semaine : {{ offer_producer }}." |
 | `{{ offer_description }}` | Description/message d'offre de la permanence. | Afficher un message spécial : "Attention, distribution décalée." |
 | `{{ offer_detail }}` | Détail des produits proposés. | Ajouter la liste des produits sous le message d'ouverture. |
 | `{{ offer_recent_detail }}` | Nouveaux produits ou éléments récents. | "Nouveautés : {{ offer_recent_detail }}". |
+| `{{ offer_producer }}` | Liste des producteurs présents dans l'offre. | "Cette semaine : {{ offer_producer }}." |
 | `{{ closing_datetime }}` | Date et heure de clôture automatique, si configurée. | "Commandez avant {{ closing_datetime }}." |
-| `{{ reminder_link }}` | Lien pour activer un rappel, si la fonction de rappel est active. | "Besoin d'un rappel ? {{ reminder_link }}". |
-| `{{ permanence_board_reminder }}` | Rappel des tâches/permanences auxquelles le membre est inscrit. | Afficher automatiquement "Vous êtes inscrit à l'accueil". |
-| `{{ signature }}` | Signature configurée de l'équipe/coordinateur. | Terminer le mail par {{ signature }}. |
+| `{{ exports_link }}` | Bouton d'accès aux listes de préparation (xlsx). — requise : réinsérée automatiquement si absente | Accéder aux listes de préparation : {{ exports_link }}. |
+| `{{ reminder_link }}` | Lien pour activer un rappel, si la fonction de rappel est active. — requise : réinsérée automatiquement si absente | "Besoin d'un rappel ? {{ reminder_link }}". |
+| `{{ permanence_board_reminder }}` | Rappel des tâches/permanences auxquelles le membre est inscrit. — requise : réinsérée automatiquement si absente | Afficher automatiquement "Vous êtes inscrit à l'accueil". |
+| `{{ signature }}` | Signature configurée de l'équipe/coordinateur. — requise : réinsérée automatiquement si absente | Terminer le mail par {{ signature }}. |
+
+*Balises requises: `{{ exports_link }}`, `{{ reminder_link }}`, `{{ permanence_board_reminder }}`, `{{ signature }}`.*
 
 #### Mail de commande / annulation de commande au membre
 
 | Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
-| `{{ name }}` ou `{{ long_basket_name }}` | Nom du membre / nom long du panier. | "Bonjour {{ name }}," |
-| `{{ basket_name }}` ou `{{ short_basket_name }}` | Nom court du panier. | "Votre panier {{ basket_name }} est enregistré." |
+| `{{ name }}` | Nom du membre / nom long du panier. | "Bonjour {{ name }}," |
+| `{{ basket_name }}` | Nom court du panier. | "Votre panier {{ basket_name }} est enregistré." |
 | `{{ permanence_link }}` | Lien vers la permanence concernée. | "Votre commande pour {{ permanence_link }}." |
-| `{{ last_balance }}` | Dernier solde connu du membre. | "Votre solde : {{ last_balance }}." |
 | `{{ last_balance_link }}` | Lien vers l'historique/solde du membre. | "Voir le détail : {{ last_balance_link }}." |
 | `{{ order_amount }}` | Montant de la commande. | "Montant de la commande : {{ order_amount }}." |
-| `{{ on_hold_movement }}` | Mouvement en attente, si applicable. | Afficher un avertissement de paiement en attente. |
-| `{{ payment_needed }}` | Message indiquant si un paiement est nécessaire. | "{{ payment_needed }}" pour rappeler un versement. |
 | `{{ delivery_point }}` | Point de livraison, si utilisé. | "Retrait : {{ delivery_point }}." |
-| `{{ signature }}` | Signature de l'équipe. | Terminer le mail par {{ signature }}. |
+| `{{ signature }}` | Signature de l'équipe. — requise : réinsérée automatiquement si absente | Terminer le mail par {{ signature }}. |
+
+*Balises requises: `{{ signature }}`.*
 
 #### Mail au producteur
 
 | Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ name }}` | Nom du producteur. | "Bonjour {{ name }}," |
-| `{{ long_profile_name }}` | Nom long/profil du producteur (alias de nom). | Utiliser le nom complet dans la formule de politesse. |
-| `{{ permanence_link }}` | Lien cliquable vers la permanence. | "Commande pour {{ permanence_link }}." |
 | `{{ permanence }}` | Nom de la permanence. | "Pour la {{ permanence }}..." |
+| `{{ permanence_link }}` | Lien cliquable vers la permanence. | "Commande pour {{ permanence_link }}." |
 | `{{ order_empty }}` | Vrai si aucune commande n'a été passée à ce producteur. | Condition : afficher "Aucune commande cette semaine" si vide. |
 | `{{ duplicate }}` | Vrai si la commande est fournie en double (deux exemplaires). | Condition : prévenir que le duplicata est joint. |
-| `{{ signature }}` | Signature de l'équipe. | Terminer le mail par {{ signature }}. |
+| `{{ order_download_link }}` | Bouton pour télécharger le bon de commande du producteur (xlsx). — requise : réinsérée automatiquement si absente | Télécharger votre bon de commande : {{ order_download_link }}. |
+| `{{ signature }}` | Signature de l'équipe. — requise : réinsérée automatiquement si absente | Terminer le mail par {{ signature }}. |
+
+*Balises requises: `{{ order_download_link }}`, `{{ signature }}`.*
 
 #### Mail à l'équipe de préparation
 
@@ -506,8 +512,15 @@ Les modèles de mails se configurent dans **Configuration**. Les balises entre `
 | --- | --- | --- |
 | `{{ permanence_link }}` | Lien vers la permanence concernée. | "Préparation pour {{ permanence_link }}." |
 | `{{ board_composition }}` | Composition de l'équipe inscrite. | "Équipe : {{ board_composition }}." |
-| `{{ board_composition_and_description }}` | Composition de l'équipe avec descriptions/détails. | Afficher les tâches et consignes de préparation. |
-| `{{ signature }}` | Signature de l'équipe. | Terminer le mail par {{ signature }}. |
+| `{{ permanence_board_reminder }}` | Rappel des tâches/permanences auxquelles le membre est inscrit. — requise : réinsérée automatiquement si absente | Afficher automatiquement "Vous êtes inscrit à l'accueil". |
+| `{{ signature }}` | Signature de l'équipe. — requise : réinsérée automatiquement si absente | Terminer le mail par {{ signature }}. |
+
+*Balises requises: `{{ permanence_board_reminder }}`, `{{ signature }}`.*
+
+**Alias dépréciés**: `{{ long_basket_name }}` → `{{ name }}`, `{{ short_basket_name }}` → `{{ basket_name }}`, `{{ board_composition_and_description }}` → `{{ board_composition }}`, `{{ long_profile_name }}` → `{{ name }}`. fonctionnent toujours et sont réécrits vers la balise canonique à l'envoi
+
+**Balises retirées**: `{{ last_balance }}`, `{{ on_hold_movement }}`, `{{ payment_needed }}`. toujours acceptées dans les modèles existants mais rendues vides ; un avertissement s'affiche dans l'aperçu admin
+<!-- email-tag-docs:end -->
 
 > **Bon réflexe :** après modification d'un modèle de mail, faites un test avec un petit groupe ou une permanence de test avant un envoi réel.
 

@@ -76,6 +76,7 @@
 .repanier-emailtpl-status.ok { color: #1f7a45; }
 .repanier-emailtpl-status.warn { color: #9a5b00; }
 .repanier-emailtpl-status.error { color: #b00020; }
+.repanier-emailtpl-help-warn { color: #9a5b00; font-weight: 400; }
 .repanier-emailtpl-help {
   padding: 7px 10px;
   font-size: 12px;

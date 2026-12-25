@@ -163,6 +163,24 @@ class ConfigEmailPreviewViewTests(TestCase):
         self.assertFalse(data["ok"])
         self.assertIn("error", data)
 
+    def test_preview_renders_html_sample_values_as_markup(self):
+        # Sample values that are HTML (offer_description, signature, ...)
+        # must render as markup in the preview, not as escaped literal tags.
+        self.client.force_login(self.staff)
+        resp = self.client.post(
+            _rev("config_email_preview"),
+            {
+                "body": "{{ offer_description }} {{ signature }} {{ permanence_link }}",
+                "field": "offer_customer_mail_v2",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        html = resp.json()["html"]
+        self.assertIn("<p>Offre de test</p>", html)
+        self.assertIn("<p>L'équipe Repanier</p>", html)
+        self.assertIn('<a href="https://example.test/permanence/">', html)
+        self.assertNotIn("&lt;p&gt;", html)
+
     def test_preview_accepts_latest_context_mode(self):
         from django.utils import timezone
 

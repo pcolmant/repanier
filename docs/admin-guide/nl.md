@@ -459,46 +459,52 @@ Automatische sluiting sluit bestellingen op een geplande datum/tijd, zonder manu
 
 E-mailsjablonen worden geconfigureerd in **Configuratie**. Tags tussen `{{ ... }}` worden automatisch door Repanier vervangen bij verzending. Je kan ze in de tekst plaatsen om het bericht te personaliseren. Voor gevorderde gevallen kan je ook voorwaarden gebruiken, bijvoorbeeld ` if payment_needed ... endif `.
 
+
+<!-- email-tag-docs:begin -->
 #### Openingsmail van bestellingen
 
 | Tag | Wat het toont | Gebruiksvoorbeeld |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Klikbare link naar de permanence / bestelling. | "Bestellingen voor {{ permanence_link }} zijn open." |
-| `{{ offer_producer }}` | Lijst van producenten in de aanbieding. | "Deze week: {{ offer_producer }}." |
 | `{{ offer_description }}` | Beschrijving/bericht van de aanbieding. | Een speciaal bericht tonen: "Opgelet, verdeling uitgesteld." |
 | `{{ offer_detail }}` | Detail van aangeboden producten. | De productlijst onder het openingsbericht toevoegen. |
 | `{{ offer_recent_detail }}` | Nieuwe producten of recente items. | "Nieuw: {{ offer_recent_detail }}". |
+| `{{ offer_producer }}` | Lijst van producenten in de aanbieding. | "Deze week: {{ offer_producer }}." |
 | `{{ closing_datetime }}` | Automatische sluitingsdatum en -tijd, indien geconfigureerd. | "Bestel vóór {{ closing_datetime }}." |
-| `{{ reminder_link }}` | Link om een herinnering te activeren, als de herinneringsfunctie actief is. | "Herinnering nodig? {{ reminder_link }}". |
-| `{{ permanence_board_reminder }}` | Herinnering aan taken/permanences waarvoor het lid ingeschreven is. | Automatisch tonen "Je bent ingeschreven voor onthaal". |
-| `{{ signature }}` | Geconfigureerde team-/coördinatorhandtekening. | De mail afsluiten met {{ signature }}. |
+| `{{ exports_link }}` | Knop voor toegang tot de voorbereidingslijsten (xlsx). — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | Ga naar de voorbereidingslijsten: {{ exports_link }}. |
+| `{{ reminder_link }}` | Link om een herinnering te activeren, als de herinneringsfunctie actief is. — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | "Herinnering nodig? {{ reminder_link }}". |
+| `{{ permanence_board_reminder }}` | Herinnering aan taken/permanences waarvoor het lid ingeschreven is. — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | Automatisch tonen "Je bent ingeschreven voor onthaal". |
+| `{{ signature }}` | Geconfigureerde team-/coördinatorhandtekening. — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | De mail afsluiten met {{ signature }}. |
+
+*Vereiste tags: `{{ exports_link }}`, `{{ reminder_link }}`, `{{ permanence_board_reminder }}`, `{{ signature }}`.*
 
 #### Bestel- / bestelannulatiemail aan lid
 
 | Tag | Wat het toont | Gebruiksvoorbeeld |
 | --- | --- | --- |
-| `{{ name }}` of `{{ long_basket_name }}` | Naam van het lid / lange mandnaam. | "Hallo {{ name }}," |
-| `{{ basket_name }}` of `{{ short_basket_name }}` | Korte mandnaam. | "Je mand {{ basket_name }} is geregistreerd." |
+| `{{ name }}` | Naam van het lid / lange mandnaam. | "Hallo {{ name }}," |
+| `{{ basket_name }}` | Korte mandnaam. | "Je mand {{ basket_name }} is geregistreerd." |
 | `{{ permanence_link }}` | Link naar de betrokken permanence. | "Je bestelling voor {{ permanence_link }}." |
-| `{{ last_balance }}` | Laatst gekend saldo van het lid. | "Je saldo: {{ last_balance }}." |
 | `{{ last_balance_link }}` | Link naar historiek/saldo van het lid. | "Zie detail: {{ last_balance_link }}." |
 | `{{ order_amount }}` | Bestelbedrag. | "Bestelbedrag: {{ order_amount }}." |
-| `{{ on_hold_movement }}` | Beweging in wacht, indien van toepassing. | Een waarschuwing voor betaling in afwachting tonen. |
-| `{{ payment_needed }}` | Bericht dat aangeeft of een betaling nodig is. | "{{ payment_needed }}" om aan een overschrijving te herinneren. |
 | `{{ delivery_point }}` | Leveringspunt, indien gebruikt. | "Afhaling: {{ delivery_point }}." |
-| `{{ signature }}` | Teamhandtekening. | De mail afsluiten met {{ signature }}. |
+| `{{ signature }}` | Teamhandtekening. — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | De mail afsluiten met {{ signature }}. |
+
+*Vereiste tags: `{{ signature }}`.*
 
 #### Mail aan producent
 
 | Tag | Wat het toont | Gebruiksvoorbeeld |
 | --- | --- | --- |
 | `{{ name }}` | Naam van de producent. | "Hallo {{ name }}," |
-| `{{ long_profile_name }}` | Lange/profielnaam van de producent (alias). | De volledige naam in de begroeting gebruiken. |
-| `{{ permanence_link }}` | Klikbare link naar de permanence. | "Bestelling voor {{ permanence_link }}." |
 | `{{ permanence }}` | Naam van de permanence. | "Voor {{ permanence }}..." |
+| `{{ permanence_link }}` | Klikbare link naar de permanence. | "Bestelling voor {{ permanence_link }}." |
 | `{{ order_empty }}` | Waar als er geen bestelling is voor deze producent. | Voorwaarde: "Geen bestelling deze week" tonen als leeg. |
 | `{{ duplicate }}` | Waar als de bestelling in tweevoud wordt geleverd. | Voorwaarde: verwittigen dat een duplicaat is toegevoegd. |
-| `{{ signature }}` | Teamhandtekening. | De mail afsluiten met {{ signature }}. |
+| `{{ order_download_link }}` | Knop om het bestelformulier van de producent te downloaden (xlsx). — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | Download uw bestelformulier: {{ order_download_link }}. |
+| `{{ signature }}` | Teamhandtekening. — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | De mail afsluiten met {{ signature }}. |
+
+*Vereiste tags: `{{ order_download_link }}`, `{{ signature }}`.*
 
 #### Mail aan voorbereidingsteam
 
@@ -506,8 +512,15 @@ E-mailsjablonen worden geconfigureerd in **Configuratie**. Tags tussen `{{ ... }
 | --- | --- | --- |
 | `{{ permanence_link }}` | Link naar de betrokken permanence. | "Voorbereiding voor {{ permanence_link }}." |
 | `{{ board_composition }}` | Samenstelling van het ingeschreven team. | "Team: {{ board_composition }}." |
-| `{{ board_composition_and_description }}` | Teamsamenstelling met beschrijvingen/details. | Taken en voorbereidingsinstructies tonen. |
-| `{{ signature }}` | Teamhandtekening. | De mail afsluiten met {{ signature }}. |
+| `{{ permanence_board_reminder }}` | Herinnering aan taken/permanences waarvoor het lid ingeschreven is. — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | Automatisch tonen "Je bent ingeschreven voor onthaal". |
+| `{{ signature }}` | Teamhandtekening. — vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt | De mail afsluiten met {{ signature }}. |
+
+*Vereiste tags: `{{ permanence_board_reminder }}`, `{{ signature }}`.*
+
+**Afgekeurde aliassen**: `{{ long_basket_name }}` → `{{ name }}`, `{{ short_basket_name }}` → `{{ basket_name }}`, `{{ board_composition_and_description }}` → `{{ board_composition }}`, `{{ long_profile_name }}` → `{{ name }}`. werken nog steeds en worden bij verzending omgezet naar de canonieke tag
+
+**Verwijderde tags**: `{{ last_balance }}`, `{{ on_hold_movement }}`, `{{ payment_needed }}`. nog geaccepteerd in bestaande sjablonen maar leeg weergegeven; er verschijnt een waarschuwing in de admin-voorvertoning
+<!-- email-tag-docs:end -->
 
 > **Goede reflex:** na wijziging van een e-mailsjabloon, test met een kleine groep of test-permanence vóór een echte verzending.
 

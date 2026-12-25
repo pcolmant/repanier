@@ -457,46 +457,52 @@ Der automatische Schluss schließt Bestellungen zu einem geplanten Datum/Uhrzeit
 
 E-Mail-Vorlagen werden in **Konfiguration** konfiguriert. Tags zwischen `{{ ... }}` werden beim Versand automatisch von Repanier ersetzt. Sie können sie im Text platzieren, um die Nachricht zu personalisieren. Für fortgeschrittene Fälle können Sie auch Bedingungen verwenden, z. B. ` if payment_needed ... endif `.
 
+
+<!-- email-tag-docs:begin -->
 #### Bestellöffnungs-E-Mail
 
 | Tag | Was es anzeigt | Anwendungsbeispiel |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Klickbarer Link zur Permanenz / Bestellung. | "Bestellungen für {{ permanence_link }} sind offen." |
-| `{{ offer_producer }}` | Liste der Erzeuger im Angebot. | "Diese Woche: {{ offer_producer }}." |
 | `{{ offer_description }}` | Angebotsbeschreibung/-nachricht der Permanenz. | Spezielle Nachricht anzeigen: "Achtung, Verteilung verschoben." |
 | `{{ offer_detail }}` | Detail der angebotenen Produkte. | Produktliste unter der Öffnungsnachricht hinzufügen. |
 | `{{ offer_recent_detail }}` | Neue Produkte oder aktuelle Elemente. | "Neu: {{ offer_recent_detail }}". |
+| `{{ offer_producer }}` | Liste der Erzeuger im Angebot. | "Diese Woche: {{ offer_producer }}." |
 | `{{ closing_datetime }}` | Automatisches Schlussdatum und -zeit, falls konfiguriert. | "Bestellen vor {{ closing_datetime }}." |
-| `{{ reminder_link }}` | Link zur Aktivierung einer Erinnerung, wenn Erinnerungsfunktion aktiv ist. | "Erinnerung nötig? {{ reminder_link }}". |
-| `{{ permanence_board_reminder }}` | Erinnerung an Aufgaben/Permanenzen, für die das Mitglied eingetragen ist. | Automatisch anzeigen "Sie sind für Empfang eingetragen". |
-| `{{ signature }}` | Konfigurierte Team-/Koordinator-Signatur. | E-Mail mit {{ signature }} beenden. |
+| `{{ exports_link }}` | Schaltfläche zum Öffnen der Vorbereitungslisten (xlsx). — erforderlich: wird automatisch wieder eingefügt, falls fehlt | Zu den Vorbereitungslisten: {{ exports_link }}. |
+| `{{ reminder_link }}` | Link zur Aktivierung einer Erinnerung, wenn Erinnerungsfunktion aktiv ist. — erforderlich: wird automatisch wieder eingefügt, falls fehlt | "Erinnerung nötig? {{ reminder_link }}". |
+| `{{ permanence_board_reminder }}` | Erinnerung an Aufgaben/Permanenzen, für die das Mitglied eingetragen ist. — erforderlich: wird automatisch wieder eingefügt, falls fehlt | Automatisch anzeigen "Sie sind für Empfang eingetragen". |
+| `{{ signature }}` | Konfigurierte Team-/Koordinator-Signatur. — erforderlich: wird automatisch wieder eingefügt, falls fehlt | E-Mail mit {{ signature }} beenden. |
+
+*Erforderliche Tags: `{{ exports_link }}`, `{{ reminder_link }}`, `{{ permanence_board_reminder }}`, `{{ signature }}`.*
 
 #### Bestell- / Bestellstornierungs-E-Mail an Mitglied
 
 | Tag | Was es anzeigt | Anwendungsbeispiel |
 | --- | --- | --- |
-| `{{ name }}` oder `{{ long_basket_name }}` | Name des Mitglieds / langer Warenkorbname. | "Hallo {{ name }}," |
-| `{{ basket_name }}` oder `{{ short_basket_name }}` | Kurzer Warenkorbname. | "Ihr Warenkorb {{ basket_name }} ist registriert." |
+| `{{ name }}` | Name des Mitglieds / langer Warenkorbname. | "Hallo {{ name }}," |
+| `{{ basket_name }}` | Kurzer Warenkorbname. | "Ihr Warenkorb {{ basket_name }} ist registriert." |
 | `{{ permanence_link }}` | Link zur betreffenden Permanenz. | "Ihre Bestellung für {{ permanence_link }}." |
-| `{{ last_balance }}` | Letzter bekannter Saldo des Mitglieds. | "Ihr Saldo: {{ last_balance }}." |
 | `{{ last_balance_link }}` | Link zur Historie/zum Saldo des Mitglieds. | "Detail ansehen: {{ last_balance_link }}." |
 | `{{ order_amount }}` | Bestellbetrag. | "Bestellbetrag: {{ order_amount }}." |
-| `{{ on_hold_movement }}` | Wartende Bewegung, falls zutreffend. | Warnung zu ausstehender Zahlung anzeigen. |
-| `{{ payment_needed }}` | Nachricht, ob eine Zahlung nötig ist. | "{{ payment_needed }}" um an Überweisung zu erinnern. |
 | `{{ delivery_point }}` | Lieferpunkt, falls verwendet. | "Abholung: {{ delivery_point }}." |
-| `{{ signature }}` | Team-Signatur. | E-Mail mit {{ signature }} beenden. |
+| `{{ signature }}` | Team-Signatur. — erforderlich: wird automatisch wieder eingefügt, falls fehlt | E-Mail mit {{ signature }} beenden. |
+
+*Erforderliche Tags: `{{ signature }}`.*
 
 #### E-Mail an Erzeuger
 
 | Tag | Was es anzeigt | Anwendungsbeispiel |
 | --- | --- | --- |
 | `{{ name }}` | Name des Erzeugers. | "Hallo {{ name }}," |
-| `{{ long_profile_name }}` | Langer/Profilname des Erzeugers (Alias). | Vollständigen Namen in der Anrede verwenden. |
-| `{{ permanence_link }}` | Klickbarer Link zur Permanenz. | "Bestellung für {{ permanence_link }}." |
 | `{{ permanence }}` | Name der Permanenz. | "Für {{ permanence }}..." |
+| `{{ permanence_link }}` | Klickbarer Link zur Permanenz. | "Bestellung für {{ permanence_link }}." |
 | `{{ order_empty }}` | Wahr, wenn keine Bestellung für diesen Erzeuger vorliegt. | Bedingung: "Keine Bestellung diese Woche" anzeigen, wenn leer. |
 | `{{ duplicate }}` | Wahr, wenn die Bestellung doppelt geliefert wird. | Bedingung: warnen, dass ein Duplikat beigefügt ist. |
-| `{{ signature }}` | Team-Signatur. | E-Mail mit {{ signature }} beenden. |
+| `{{ order_download_link }}` | Schaltfläche zum Herunterladen des Bestellscheins des Erzeugers (xlsx). — erforderlich: wird automatisch wieder eingefügt, falls fehlt | Bestellschein herunterladen: {{ order_download_link }}. |
+| `{{ signature }}` | Team-Signatur. — erforderlich: wird automatisch wieder eingefügt, falls fehlt | E-Mail mit {{ signature }} beenden. |
+
+*Erforderliche Tags: `{{ order_download_link }}`, `{{ signature }}`.*
 
 #### E-Mail an Vorbereitungsteam
 
@@ -504,8 +510,15 @@ E-Mail-Vorlagen werden in **Konfiguration** konfiguriert. Tags zwischen `{{ ... 
 | --- | --- | --- |
 | `{{ permanence_link }}` | Link zur betreffenden Permanenz. | "Vorbereitung für {{ permanence_link }}." |
 | `{{ board_composition }}` | Zusammensetzung des eingetragenen Teams. | "Team: {{ board_composition }}." |
-| `{{ board_composition_and_description }}` | Teamzusammensetzung mit Beschreibungen/Details. | Aufgaben und Vorbereitungsanweisungen anzeigen. |
-| `{{ signature }}` | Team-Signatur. | E-Mail mit {{ signature }} beenden. |
+| `{{ permanence_board_reminder }}` | Erinnerung an Aufgaben/Permanenzen, für die das Mitglied eingetragen ist. — erforderlich: wird automatisch wieder eingefügt, falls fehlt | Automatisch anzeigen "Sie sind für Empfang eingetragen". |
+| `{{ signature }}` | Team-Signatur. — erforderlich: wird automatisch wieder eingefügt, falls fehlt | E-Mail mit {{ signature }} beenden. |
+
+*Erforderliche Tags: `{{ permanence_board_reminder }}`, `{{ signature }}`.*
+
+**Veraltete Aliasse**: `{{ long_basket_name }}` → `{{ name }}`, `{{ short_basket_name }}` → `{{ basket_name }}`, `{{ board_composition_and_description }}` → `{{ board_composition }}`, `{{ long_profile_name }}` → `{{ name }}`. funktionieren weiterhin und werden beim Versand in den kanonischen Tag umgeschrieben
+
+**Entfernte Tags**: `{{ last_balance }}`, `{{ on_hold_movement }}`, `{{ payment_needed }}`. in bestehenden Vorlagen noch akzeptiert, werden aber leer gerendert; im Admin-Vorschaufenster wird eine Warnung angezeigt
+<!-- email-tag-docs:end -->
 
 > **Guter Reflex:** Nach Änderung einer E-Mail-Vorlage mit kleiner Gruppe oder Test-Permanenz testen, bevor Sie wirklich senden.
 

@@ -457,46 +457,52 @@ La chiusura automatica chiude gli ordini a una data/ora prevista, senza interven
 
 I modelli email si configurano in **Configurazione**. I tag tra `{{ ... }}` vengono sostituiti automaticamente da Repanier al momento dell'invio. Potete inserirli nel testo per personalizzare il messaggio. Per casi avanzati, potete anche usare condizioni, ad esempio ` if payment_needed ... endif `.
 
+
+<!-- email-tag-docs:begin -->
 #### Email di apertura ordini
 
 | Tag | Cosa mostra | Esempio d'uso |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Link cliccabile alla permanenza / ordine. | "Gli ordini per {{ permanence_link }} sono aperti." |
-| `{{ offer_producer }}` | Elenco dei produttori presenti nell'offerta. | "Questa settimana: {{ offer_producer }}." |
 | `{{ offer_description }}` | Descrizione/messaggio dell'offerta della permanenza. | Mostrare un messaggio speciale: "Attenzione, distribuzione rinviata." |
 | `{{ offer_detail }}` | Dettaglio dei prodotti offerti. | Aggiungere l'elenco prodotti sotto il messaggio di apertura. |
 | `{{ offer_recent_detail }}` | Nuovi prodotti o elementi recenti. | "Novità: {{ offer_recent_detail }}". |
+| `{{ offer_producer }}` | Elenco dei produttori presenti nell'offerta. | "Questa settimana: {{ offer_producer }}." |
 | `{{ closing_datetime }}` | Data e ora di chiusura automatica, se configurate. | "Ordinate entro {{ closing_datetime }}." |
-| `{{ reminder_link }}` | Link per attivare un promemoria, se la funzione è attiva. | "Serve un promemoria? {{ reminder_link }}". |
-| `{{ permanence_board_reminder }}` | Promemoria dei compiti/permanenze a cui il socio è iscritto. | Mostrare automaticamente "Sei iscritto all'accoglienza". |
-| `{{ signature }}` | Firma team/coordinatore configurata. | Chiudere l'email con {{ signature }}. |
+| `{{ exports_link }}` | Pulsante per accedere agli elenchi di preparazione (xlsx). — obbligatoria: reinserita automaticamente se mancante | Accedi agli elenchi di preparazione: {{ exports_link }}. |
+| `{{ reminder_link }}` | Link per attivare un promemoria, se la funzione è attiva. — obbligatoria: reinserita automaticamente se mancante | "Serve un promemoria? {{ reminder_link }}". |
+| `{{ permanence_board_reminder }}` | Promemoria dei compiti/permanenze a cui il socio è iscritto. — obbligatoria: reinserita automaticamente se mancante | Mostrare automaticamente "Sei iscritto all'accoglienza". |
+| `{{ signature }}` | Firma team/coordinatore configurata. — obbligatoria: reinserita automaticamente se mancante | Chiudere l'email con {{ signature }}. |
+
+*Tag obbligatori: `{{ exports_link }}`, `{{ reminder_link }}`, `{{ permanence_board_reminder }}`, `{{ signature }}`.*
 
 #### Email di ordine / annullamento ordine al socio
 
 | Tag | Cosa mostra | Esempio d'uso |
 | --- | --- | --- |
-| `{{ name }}` o `{{ long_basket_name }}` | Nome del socio / nome lungo paniere. | "Ciao {{ name }}," |
-| `{{ basket_name }}` o `{{ short_basket_name }}` | Nome breve paniere. | "Il tuo paniere {{ basket_name }} è registrato." |
+| `{{ name }}` | Nome del socio / nome lungo paniere. | "Ciao {{ name }}," |
+| `{{ basket_name }}` | Nome breve paniere. | "Il tuo paniere {{ basket_name }} è registrato." |
 | `{{ permanence_link }}` | Link alla permanenza interessata. | "Il tuo ordine per {{ permanence_link }}." |
-| `{{ last_balance }}` | Ultimo saldo noto del socio. | "Il tuo saldo: {{ last_balance }}." |
 | `{{ last_balance_link }}` | Link allo storico/saldo del socio. | "Vedi dettaglio: {{ last_balance_link }}." |
 | `{{ order_amount }}` | Importo dell'ordine. | "Importo ordine: {{ order_amount }}." |
-| `{{ on_hold_movement }}` | Movimento in sospeso, se applicabile. | Mostrare un avviso di pagamento in attesa. |
-| `{{ payment_needed }}` | Messaggio che indica se è necessario un pagamento. | "{{ payment_needed }}" per ricordare un bonifico. |
 | `{{ delivery_point }}` | Punto di consegna, se utilizzato. | "Ritiro: {{ delivery_point }}." |
-| `{{ signature }}` | Firma del team. | Chiudere l'email con {{ signature }}. |
+| `{{ signature }}` | Firma del team. — obbligatoria: reinserita automaticamente se mancante | Chiudere l'email con {{ signature }}. |
+
+*Tag obbligatori: `{{ signature }}`.*
 
 #### Email al produttore
 
 | Tag | Cosa mostra | Esempio d'uso |
 | --- | --- | --- |
 | `{{ name }}` | Nome del produttore. | "Ciao {{ name }}," |
-| `{{ long_profile_name }}` | Nome lungo/profilo del produttore (alias). | Usare il nome completo nel saluto. |
-| `{{ permanence_link }}` | Link cliccabile alla permanenza. | "Ordine per {{ permanence_link }}." |
 | `{{ permanence }}` | Nome della permanenza. | "Per {{ permanence }}..." |
+| `{{ permanence_link }}` | Link cliccabile alla permanenza. | "Ordine per {{ permanence_link }}." |
 | `{{ order_empty }}` | Vero se nessun ordine è stato effettuato per questo produttore. | Condizione: mostrare "Nessun ordine questa settimana" se vuoto. |
 | `{{ duplicate }}` | Vero se l'ordine è fornito in duplicato (due copie). | Condizione: avvisare che è allegato un duplicato. |
-| `{{ signature }}` | Firma del team. | Chiudere l'email con {{ signature }}. |
+| `{{ order_download_link }}` | Pulsante per scaricare il foglio d'ordine del produttore (xlsx). — obbligatoria: reinserita automaticamente se mancante | Scarica il tuo foglio d'ordine: {{ order_download_link }}. |
+| `{{ signature }}` | Firma del team. — obbligatoria: reinserita automaticamente se mancante | Chiudere l'email con {{ signature }}. |
+
+*Tag obbligatori: `{{ order_download_link }}`, `{{ signature }}`.*
 
 #### Email al team di preparazione
 
@@ -504,8 +510,15 @@ I modelli email si configurano in **Configurazione**. I tag tra `{{ ... }}` veng
 | --- | --- | --- |
 | `{{ permanence_link }}` | Link alla permanenza interessata. | "Preparazione per {{ permanence_link }}." |
 | `{{ board_composition }}` | Composizione del team iscritto. | "Team: {{ board_composition }}." |
-| `{{ board_composition_and_description }}` | Composizione del team con descrizioni/dettagli. | Mostrare compiti e istruzioni di preparazione. |
-| `{{ signature }}` | Firma del team. | Chiudere l'email con {{ signature }}. |
+| `{{ permanence_board_reminder }}` | Promemoria dei compiti/permanenze a cui il socio è iscritto. — obbligatoria: reinserita automaticamente se mancante | Mostrare automaticamente "Sei iscritto all'accoglienza". |
+| `{{ signature }}` | Firma del team. — obbligatoria: reinserita automaticamente se mancante | Chiudere l'email con {{ signature }}. |
+
+*Tag obbligatori: `{{ permanence_board_reminder }}`, `{{ signature }}`.*
+
+**Alias deprecati**: `{{ long_basket_name }}` → `{{ name }}`, `{{ short_basket_name }}` → `{{ basket_name }}`, `{{ board_composition_and_description }}` → `{{ board_composition }}`, `{{ long_profile_name }}` → `{{ name }}`. continuano a funzionare e vengono riscritti nel tag canonico all'invio
+
+**Tag rimossi**: `{{ last_balance }}`, `{{ on_hold_movement }}`, `{{ payment_needed }}`. ancora accettate nei modelli esistenti ma rese vuote; un avviso viene mostrato nell'anteprima admin
+<!-- email-tag-docs:end -->
 
 > **Buon riflesso:** dopo aver modificato un modello email, testare con un piccolo gruppo o una permanenza di prova prima di un invio reale.
 

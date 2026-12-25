@@ -8119,3 +8119,183 @@ msgstr "La lista di preparazione non è ancora disponibile"
 
 msgid "(Yourself)"
 msgstr "(Lei stesso)"
+
+msgid "Clickable link to the permanence / order."
+msgstr "Link cliccabile alla permanenza / ordine."
+
+msgid "\"Orders for {{ permanence_link }} are open.\""
+msgstr "\"Gli ordini per {{ permanence_link }} sono aperti.\""
+
+msgid "Offer description/message of the permanence."
+msgstr "Descrizione/messaggio dell'offerta della permanenza."
+
+msgid "Display a special message: \"Attention, distribution postponed.\""
+msgstr "Mostrare un messaggio speciale: \"Attenzione, distribuzione rinviata.\""
+
+msgid "Detail of offered products."
+msgstr "Dettaglio dei prodotti offerti."
+
+msgid "Add the product list under the opening message."
+msgstr "Aggiungere l'elenco prodotti sotto il messaggio di apertura."
+
+msgid "New products or recent items."
+msgstr "Nuovi prodotti o elementi recenti."
+
+msgid "\"New: {{ offer_recent_detail }}\"."
+msgstr "\"Novità: {{ offer_recent_detail }}\"."
+
+msgid "List of producers present in the offer."
+msgstr "Elenco dei produttori presenti nell'offerta."
+
+msgid "\"This week: {{ offer_producer }}.\""
+msgstr "\"Questa settimana: {{ offer_producer }}.\""
+
+msgid "Automatic closing date and time, if configured."
+msgstr "Data e ora di chiusura automatica, se configurate."
+
+msgid "\"Order before {{ closing_datetime }}.\""
+msgstr "\"Ordinate entro {{ closing_datetime }}.\""
+
+msgid "Button to access the preparation lists (xlsx)."
+msgstr "Pulsante per accedere agli elenchi di preparazione (xlsx)."
+
+msgid "Access the preparation lists: {{ exports_link }}."
+msgstr "Accedi agli elenchi di preparazione: {{ exports_link }}."
+
+msgid "Link to activate a reminder, if reminder feature is active."
+msgstr "Link per attivare un promemoria, se la funzione è attiva."
+
+msgid "\"Need a reminder? {{ reminder_link }}\"."
+msgstr "\"Serve un promemoria? {{ reminder_link }}\"."
+
+msgid "Reminder of tasks/permanences the member is registered for."
+msgstr "Promemoria dei compiti/permanenze a cui il socio è iscritto."
+
+msgid "Automatically display \"You are registered for reception\"."
+msgstr "Mostrare automaticamente \"Sei iscritto all'accoglienza\"."
+
+msgid "Configured team/coordinator signature."
+msgstr "Firma team/coordinatore configurata."
+
+msgid "End the mail with {{ signature }}."
+msgstr "Chiudere l'email con {{ signature }}."
+
+msgid "Member name / long basket name."
+msgstr "Nome del socio / nome lungo paniere."
+
+msgid "\"Hello {{ name }},\""
+msgstr "\"Ciao {{ name }},\""
+
+msgid "Short basket name."
+msgstr "Nome breve paniere."
+
+msgid "\"Your basket {{ basket_name }} is recorded.\""
+msgstr "\"Il tuo paniere {{ basket_name }} è registrato.\""
+
+msgid "Link to the concerned permanence."
+msgstr "Link alla permanenza interessata."
+
+msgid "\"Your order for {{ permanence_link }}.\""
+msgstr "\"Il tuo ordine per {{ permanence_link }}.\""
+
+msgid "Link to member history/balance."
+msgstr "Link allo storico/saldo del socio."
+
+msgid "\"See detail: {{ last_balance_link }}.\""
+msgstr "\"Vedi dettaglio: {{ last_balance_link }}.\""
+
+msgid "Order amount."
+msgstr "Importo dell'ordine."
+
+msgid "\"Order amount: {{ order_amount }}.\""
+msgstr "\"Importo ordine: {{ order_amount }}.\""
+
+msgid "Delivery point, if used."
+msgstr "Punto di consegna, se utilizzato."
+
+msgid "\"Pickup: {{ delivery_point }}.\""
+msgstr "\"Ritiro: {{ delivery_point }}.\""
+
+msgid "Team signature."
+msgstr "Firma del team."
+
+msgid "Producer name."
+msgstr "Nome del produttore."
+
+msgid "Permanence name."
+msgstr "Nome della permanenza."
+
+msgid "\"For {{ permanence }}...\""
+msgstr "\"Per {{ permanence }}...\""
+
+msgid "Clickable link to the permanence."
+msgstr "Link cliccabile alla permanenza."
+
+msgid "\"Order for {{ permanence_link }}.\""
+msgstr "\"Ordine per {{ permanence_link }}.\""
+
+msgid "True if no order was placed for this producer."
+msgstr "Vero se nessun ordine è stato effettuato per questo produttore."
+
+msgid "Condition: show \"No order this week\" if empty."
+msgstr "Condizione: mostrare \"Nessun ordine questa settimana\" se vuoto."
+
+msgid "True if the order is provided in duplicate (two copies)."
+msgstr "Vero se l'ordine è fornito in duplicato (due copie)."
+
+msgid "Condition: warn that a duplicate is attached."
+msgstr "Condizione: avvisare che è allegato un duplicato."
+
+msgid "Button to download the producer's order sheet (xlsx)."
+msgstr "Pulsante per scaricare il foglio d'ordine del produttore (xlsx)."
+
+msgid "Download your order sheet: {{ order_download_link }}."
+msgstr "Scarica il tuo foglio d'ordine: {{ order_download_link }}."
+
+msgid "\"Preparation for {{ permanence_link }}.\""
+msgstr "\"Preparazione per {{ permanence_link }}.\""
+
+msgid "Composition of the registered team."
+msgstr "Composizione del team iscritto."
+
+msgid "\"Team: {{ board_composition }}.\""
+msgstr "\"Team: {{ board_composition }}.\""
+
+msgid "Mail to preparation team"
+msgstr "Email al team di preparazione"
+
+msgid "Order opening mail"
+msgstr "Email di apertura ordini"
+
+msgid "Order / order cancellation mail to member"
+msgstr "Email di ordine / annullamento ordine al socio"
+
+msgid "Mail to producer"
+msgstr "Email al produttore"
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid "What it displays"
+msgstr "Cosa mostra"
+
+msgid "Usage example"
+msgstr "Esempio d'uso"
+
+msgid "Deprecated aliases"
+msgstr "Alias deprecati"
+
+msgid "still work and are rewritten to the canonical tag at send time"
+msgstr "continuano a funzionare e vengono riscritti nel tag canonico all'invio"
+
+msgid "Removed tags"
+msgstr "Tag rimossi"
+
+msgid "still accepted in existing templates but rendered empty; a warning is shown in the admin preview"
+msgstr "ancora accettate nei modelli esistenti ma rese vuote; un avviso viene mostrato nell'anteprima admin"
+
+msgid "required: automatically re-inserted if missing"
+msgstr "obbligatoria: reinserita automaticamente se mancante"
+
+msgid "Required tags"
+msgstr "Tag obbligatori"

@@ -3,7 +3,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.template import Context, Template
 from django.utils import translation
-from django.utils.safestring import mark_safe
+from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -127,6 +127,27 @@ def _latest_context(user):
     return ctx
 
 
+# Tags whose value is HTML: it must render as markup in the preview, not be
+# escaped into visible "<p>...</p>" text. Plain-text tags (name, basket_name,
+# permanence, order_amount, delivery_point, closing_datetime, ...) stay
+# escaped on purpose.
+HTML_TAG_VALUES = frozenset(
+    {
+        "permanence_link",
+        "exports_link",
+        "reminder_link",
+        "order_download_link",
+        "last_balance_link",
+        "offer_description",
+        "offer_detail",
+        "offer_recent_detail",
+        "board_composition",
+        "permanence_board_reminder",
+        "signature",
+    }
+)
+
+
 def _context_for(mail_type, mode, user):
     ctx = dict(SAMPLE_CONTEXT)
     if mode == "latest":
@@ -137,6 +158,10 @@ def _context_for(mail_type, mode, user):
     for mt in mail_types:
         for tag in tags_for(mt):
             ctx.setdefault(tag.name, tag.description)
+    for key in HTML_TAG_VALUES:
+        value = ctx.get(key)
+        if value is not None and not isinstance(value, SafeString):
+            ctx[key] = mark_safe(value)
     return ctx
 
 

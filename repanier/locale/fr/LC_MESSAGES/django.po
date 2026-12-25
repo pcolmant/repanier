@@ -8141,3 +8141,183 @@ msgstr "(Vous-même)"
 
 msgid "View my tour sheet"
 msgstr "Voir ma feuille de tournée"
+
+msgid "Clickable link to the permanence / order."
+msgstr "Lien cliquable vers la permanence / commande."
+
+msgid "\"Orders for {{ permanence_link }} are open.\""
+msgstr "\"Les commandes de la {{ permanence_link }} sont ouvertes.\""
+
+msgid "Offer description/message of the permanence."
+msgstr "Description/message d'offre de la permanence."
+
+msgid "Display a special message: \"Attention, distribution postponed.\""
+msgstr "Afficher un message spécial : \"Attention, distribution décalée.\""
+
+msgid "Detail of offered products."
+msgstr "Détail des produits proposés."
+
+msgid "Add the product list under the opening message."
+msgstr "Ajouter la liste des produits sous le message d'ouverture."
+
+msgid "New products or recent items."
+msgstr "Nouveaux produits ou éléments récents."
+
+msgid "\"New: {{ offer_recent_detail }}\"."
+msgstr "\"Nouveautés : {{ offer_recent_detail }}\"."
+
+msgid "List of producers present in the offer."
+msgstr "Liste des producteurs présents dans l'offre."
+
+msgid "\"This week: {{ offer_producer }}.\""
+msgstr "\"Cette semaine : {{ offer_producer }}.\""
+
+msgid "Automatic closing date and time, if configured."
+msgstr "Date et heure de clôture automatique, si configurée."
+
+msgid "\"Order before {{ closing_datetime }}.\""
+msgstr "\"Commandez avant {{ closing_datetime }}.\""
+
+msgid "Button to access the preparation lists (xlsx)."
+msgstr "Bouton d'accès aux listes de préparation (xlsx)."
+
+msgid "Access the preparation lists: {{ exports_link }}."
+msgstr "Accéder aux listes de préparation : {{ exports_link }}."
+
+msgid "Link to activate a reminder, if reminder feature is active."
+msgstr "Lien pour activer un rappel, si la fonction de rappel est active."
+
+msgid "\"Need a reminder? {{ reminder_link }}\"."
+msgstr "\"Besoin d'un rappel ? {{ reminder_link }}\"."
+
+msgid "Reminder of tasks/permanences the member is registered for."
+msgstr "Rappel des tâches/permanences auxquelles le membre est inscrit."
+
+msgid "Automatically display \"You are registered for reception\"."
+msgstr "Afficher automatiquement \"Vous êtes inscrit à l'accueil\"."
+
+msgid "Configured team/coordinator signature."
+msgstr "Signature configurée de l'équipe/coordinateur."
+
+msgid "End the mail with {{ signature }}."
+msgstr "Terminer le mail par {{ signature }}."
+
+msgid "Member name / long basket name."
+msgstr "Nom du membre / nom long du panier."
+
+msgid "\"Hello {{ name }},\""
+msgstr "\"Bonjour {{ name }},\""
+
+msgid "Short basket name."
+msgstr "Nom court du panier."
+
+msgid "\"Your basket {{ basket_name }} is recorded.\""
+msgstr "\"Votre panier {{ basket_name }} est enregistré.\""
+
+msgid "Link to the concerned permanence."
+msgstr "Lien vers la permanence concernée."
+
+msgid "\"Your order for {{ permanence_link }}.\""
+msgstr "\"Votre commande pour {{ permanence_link }}.\""
+
+msgid "Link to member history/balance."
+msgstr "Lien vers l'historique/solde du membre."
+
+msgid "\"See detail: {{ last_balance_link }}.\""
+msgstr "\"Voir le détail : {{ last_balance_link }}.\""
+
+msgid "Order amount."
+msgstr "Montant de la commande."
+
+msgid "\"Order amount: {{ order_amount }}.\""
+msgstr "\"Montant de la commande : {{ order_amount }}.\""
+
+msgid "Delivery point, if used."
+msgstr "Point de livraison, si utilisé."
+
+msgid "\"Pickup: {{ delivery_point }}.\""
+msgstr "\"Retrait : {{ delivery_point }}.\""
+
+msgid "Team signature."
+msgstr "Signature de l'équipe."
+
+msgid "Producer name."
+msgstr "Nom du producteur."
+
+msgid "Permanence name."
+msgstr "Nom de la permanence."
+
+msgid "\"For {{ permanence }}...\""
+msgstr "\"Pour la {{ permanence }}...\""
+
+msgid "Clickable link to the permanence."
+msgstr "Lien cliquable vers la permanence."
+
+msgid "\"Order for {{ permanence_link }}.\""
+msgstr "\"Commande pour {{ permanence_link }}.\""
+
+msgid "True if no order was placed for this producer."
+msgstr "Vrai si aucune commande n'a été passée à ce producteur."
+
+msgid "Condition: show \"No order this week\" if empty."
+msgstr "Condition : afficher \"Aucune commande cette semaine\" si vide."
+
+msgid "True if the order is provided in duplicate (two copies)."
+msgstr "Vrai si la commande est fournie en double (deux exemplaires)."
+
+msgid "Condition: warn that a duplicate is attached."
+msgstr "Condition : prévenir que le duplicata est joint."
+
+msgid "Button to download the producer's order sheet (xlsx)."
+msgstr "Bouton pour télécharger le bon de commande du producteur (xlsx)."
+
+msgid "Download your order sheet: {{ order_download_link }}."
+msgstr "Télécharger votre bon de commande : {{ order_download_link }}."
+
+msgid "\"Preparation for {{ permanence_link }}.\""
+msgstr "\"Préparation pour {{ permanence_link }}.\""
+
+msgid "Composition of the registered team."
+msgstr "Composition de l'équipe inscrite."
+
+msgid "\"Team: {{ board_composition }}.\""
+msgstr "\"Équipe : {{ board_composition }}.\""
+
+msgid "Mail to preparation team"
+msgstr "Mail à l'équipe de préparation"
+
+msgid "Order opening mail"
+msgstr "Mail d'ouverture des commandes"
+
+msgid "Order / order cancellation mail to member"
+msgstr "Mail de commande / annulation de commande au membre"
+
+msgid "Mail to producer"
+msgstr "Mail au producteur"
+
+msgid "Tag"
+msgstr "Balise"
+
+msgid "What it displays"
+msgstr "Ce qu'elle affiche"
+
+msgid "Usage example"
+msgstr "Exemple d'usage"
+
+msgid "Deprecated aliases"
+msgstr "Alias dépréciés"
+
+msgid "still work and are rewritten to the canonical tag at send time"
+msgstr "fonctionnent toujours et sont réécrits vers la balise canonique à l'envoi"
+
+msgid "Removed tags"
+msgstr "Balises retirées"
+
+msgid "still accepted in existing templates but rendered empty; a warning is shown in the admin preview"
+msgstr "toujours acceptées dans les modèles existants mais rendues vides ; un avertissement s'affiche dans l'aperçu admin"
+
+msgid "required: automatically re-inserted if missing"
+msgstr "requise : réinsérée automatiquement si absente"
+
+msgid "Required tags"
+msgstr "Balises requises"

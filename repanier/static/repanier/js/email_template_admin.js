@@ -65,11 +65,23 @@
 
   function checkTemplateIssues(text, allowedVars, requiredVars) {
     var issues = [];
+    // Required tags missing from the template are reported separately: they
+    // are re-inserted automatically at send time anyway.
+    var requiredMissing = [];
     var src = text || '';
+    var missing = [];
     (requiredVars || []).forEach(function (v) {
       var re = new RegExp('\\{\\{\\s*' + v + '\\s*\\}\\}');
-      if (!re.test(src)) issues.push('Variable requise manquante : {{ ' + v + " }} (elle sera ajoutée automatiquement à l'envoi).");
+      if (!re.test(src)) missing.push('{{ ' + v + ' }}');
     });
+    if (missing.length) {
+      var plural = missing.length > 1;
+      requiredMissing.push(
+        (plural ? "Variables requises manquantes : " : "Variable requise manquante : ")
+        + missing.join(", ")
+        + (plural ? " (elles seront ajoutées automatiquement à l'envoi)." : " (elle sera ajoutée automatiquement à l'envoi).")
+      );
+    }
     var ifs = 0;
     var tagRe = /\{%\s*(if\b[^%]*|else|endif)\s*%\}/g;
     var m;
@@ -89,7 +101,7 @@
       if (allowedVars.indexOf(m[1]) === -1 && unknown.indexOf(m[1]) === -1) unknown.push(m[1]);
     }
     if (unknown.length) issues.push('Variable(s) inconnue(s): ' + unknown.join(', '));
-    return issues;
+    return { issues: issues, requiredMissing: requiredMissing };
   }
 
   function enhance(textarea) {
@@ -225,7 +237,9 @@
           textarea.value = data.canonical_body;
         }
         var serverWarnings = (data.warnings || []).map(function (w) { return w.message; });
-        var issues = serverWarnings.length ? serverWarnings : checkTemplateIssues(textarea.value || '', vars, requiredVars);
+        var result = serverWarnings.length ? null : checkTemplateIssues(textarea.value || '', vars, requiredVars);
+        var issues = serverWarnings.length ? serverWarnings : result.issues;
+        renderHelpWarn(result ? result.requiredMissing : []);
         if (issues.length) {
           status.textContent = issues[0];
           status.title = issues.join('\n');
@@ -248,7 +262,14 @@
 
     var help = document.createElement('div');
     help.className = 'repanier-emailtpl-help';
-    help.textContent = vars.length ? ('Variables disponibles : ' + vars.map(function(v){return '{{ ' + v + ' }}';}).join(', ')) : 'Aucune variable dynamique pour ce champ.';
+    var helpWarn = document.createElement('span');
+    helpWarn.className = 'repanier-emailtpl-help-warn';
+    var helpBaseText = vars.length ? ('Variables disponibles : ' + vars.map(function(v){return '{{ ' + v + ' }}';}).join(', ')) : 'Aucune variable dynamique pour ce champ.';
+    help.appendChild(helpWarn);
+    help.appendChild(document.createTextNode(helpBaseText));
+    function renderHelpWarn(requiredMissing) {
+      helpWarn.textContent = (requiredMissing && requiredMissing.length ? requiredMissing.join(' ') + ' - ' : '');
+    }
 
     var body = document.createElement('div');
     body.className = 'repanier-emailtpl-body';
@@ -310,7 +331,9 @@
     });
 
     textarea.addEventListener('input', function () {
-      var issues = checkTemplateIssues(textarea.value || '', vars, requiredVars);
+      var result = checkTemplateIssues(textarea.value || '', vars, requiredVars);
+      renderHelpWarn(result.requiredMissing);
+      var issues = result.issues;
       if (issues.length) { status.textContent = issues[0]; status.className = 'repanier-emailtpl-status warn'; }
       else if (status.className.indexOf('warn') >= 0) { status.textContent = ''; status.className = 'repanier-emailtpl-status'; }
     });

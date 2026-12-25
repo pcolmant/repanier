@@ -31,6 +31,7 @@
   padding: 7px 10px; font-size: 12px; color: #5b6470; background: #fafbfc; border-bottom: 1px solid #e6eaee;
 }
 .repanier-html-help-error { color: #b00020; font-weight: 400; }
+.repanier-html-help-warn { color: #9a5b00; font-weight: 400; }
 .repanier-html-editor, .repanier-html-source {
   width: 100%; min-height: 220px; box-sizing: border-box; padding: 12px 14px;
   font-size: 14px; line-height: 1.5; background: #fff; border-radius: 0 0 8px 8px;

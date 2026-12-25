@@ -36,3 +36,4 @@ repanier/management/commands/*
 !repanier/management/commands/backup_db_report.py
 !repanier/management/commands/check_tasks_tables.py
 !repanier/management/commands/send_opening_mails_now.py
+!repanier/management/commands/generate_email_tag_docs.py

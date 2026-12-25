@@ -459,55 +459,68 @@ El cierre automático cierra los pedidos a una fecha/hora prevista, sin interven
 
 Las plantillas de correo se configuran en **Configuración**. Las etiquetas entre `{{ ... }}` son reemplazadas automáticamente por Repanier en el momento del envío. Puede colocarlas en el texto para personalizar el mensaje. Para casos avanzados, también puede usar condiciones, por ejemplo ` if payment_needed ... endif `.
 
+
+<!-- email-tag-docs:begin -->
 #### Correo de apertura de pedidos
 
-| Etiqueta | Qué muestra | Ejemplo de uso |
+| Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Enlace clicable a la permanencia / pedido. | "Los pedidos para {{ permanence_link }} están abiertos." |
-| `{{ offer_producer }}` | Lista de productores presentes en la oferta. | "Esta semana: {{ offer_producer }}." |
 | `{{ offer_description }}` | Descripción/mensaje de la oferta de la permanencia. | Mostrar un mensaje especial: "Atención, distribución aplazada." |
 | `{{ offer_detail }}` | Detalle de los productos ofrecidos. | Añadir la lista de productos bajo el mensaje de apertura. |
 | `{{ offer_recent_detail }}` | Nuevos productos o elementos recientes. | "Novedades: {{ offer_recent_detail }}". |
+| `{{ offer_producer }}` | Lista de productores presentes en la oferta. | "Esta semana: {{ offer_producer }}." |
 | `{{ closing_datetime }}` | Fecha y hora de cierre automático, si está configurado. | "Pida antes de {{ closing_datetime }}." |
-| `{{ reminder_link }}` | Enlace para activar un recordatorio, si la función está activa. | "¿Necesita un recordatorio? {{ reminder_link }}". |
-| `{{ permanence_board_reminder }}` | Recordatorio de tareas/permanencias en las que el socio está inscrito. | Mostrar automáticamente "Está inscrito en la recepción". |
-| `{{ signature }}` | Firma del equipo/coordinador configurada. | Terminar el correo con {{ signature }}. |
+| `{{ exports_link }}` | Botón de acceso a las listas de preparación (xlsx). — obligatoria: se reinserta automáticamente si falta | Acceder a las listas de preparación: {{ exports_link }}. |
+| `{{ reminder_link }}` | Enlace para activar un recordatorio, si la función está activa. — obligatoria: se reinserta automáticamente si falta | "¿Necesita un recordatorio? {{ reminder_link }}". |
+| `{{ permanence_board_reminder }}` | Recordatorio de tareas/permanencias en las que el socio está inscrito. — obligatoria: se reinserta automáticamente si falta | Mostrar automáticamente "Está inscrito en la recepción". |
+| `{{ signature }}` | Firma del equipo/coordinador configurada. — obligatoria: se reinserta automáticamente si falta | Terminar el correo con {{ signature }}. |
+
+*Etiquetas obligatorias: `{{ exports_link }}`, `{{ reminder_link }}`, `{{ permanence_board_reminder }}`, `{{ signature }}`.*
 
 #### Correo de pedido / anulación de pedido al socio
 
-| Etiqueta | Qué muestra | Ejemplo de uso |
+| Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
-| `{{ name }}` o `{{ long_basket_name }}` | Nombre del socio / nombre largo de cesta. | "Hola {{ name }}," |
-| `{{ basket_name }}` o `{{ short_basket_name }}` | Nombre corto de cesta. | "Su cesta {{ basket_name }} está registrada." |
+| `{{ name }}` | Nombre del socio / nombre largo de cesta. | "Hola {{ name }}," |
+| `{{ basket_name }}` | Nombre corto de cesta. | "Su cesta {{ basket_name }} está registrada." |
 | `{{ permanence_link }}` | Enlace a la permanencia correspondiente. | "Su pedido para {{ permanence_link }}." |
-| `{{ last_balance }}` | Último saldo conocido del socio. | "Su saldo: {{ last_balance }}." |
 | `{{ last_balance_link }}` | Enlace al histórico/saldo del socio. | "Ver detalle: {{ last_balance_link }}." |
 | `{{ order_amount }}` | Importe del pedido. | "Importe del pedido: {{ order_amount }}." |
-| `{{ on_hold_movement }}` | Movimiento en espera, si aplica. | Mostrar una advertencia de pago pendiente. |
-| `{{ payment_needed }}` | Mensaje que indica si se necesita un pago. | "{{ payment_needed }}" para recordar una transferencia. |
 | `{{ delivery_point }}` | Punto de entrega, si se usa. | "Recogida: {{ delivery_point }}." |
-| `{{ signature }}` | Firma del equipo. | Terminar el correo con {{ signature }}. |
+| `{{ signature }}` | Firma del equipo. — obligatoria: se reinserta automáticamente si falta | Terminar el correo con {{ signature }}. |
+
+*Etiquetas obligatorias: `{{ signature }}`.*
 
 #### Correo al productor
 
-| Etiqueta | Qué muestra | Ejemplo de uso |
+| Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ name }}` | Nombre del productor. | "Hola {{ name }}," |
-| `{{ long_profile_name }}` | Nombre largo/perfil del productor (alias). | Usar el nombre completo en el saludo. |
-| `{{ permanence_link }}` | Enlace clicable a la permanencia. | "Pedido para {{ permanence_link }}." |
 | `{{ permanence }}` | Nombre de la permanencia. | "Para {{ permanence }}..." |
+| `{{ permanence_link }}` | Enlace clicable a la permanencia. | "Pedido para {{ permanence_link }}." |
 | `{{ order_empty }}` | Verdadero si no hay pedido para este productor. | Condición: mostrar "Sin pedido esta semana" si está vacío. |
 | `{{ duplicate }}` | Verdadero si el pedido se proporciona por duplicado. | Condición: avisar de que se adjunta un duplicado. |
-| `{{ signature }}` | Firma del equipo. | Terminar el correo con {{ signature }}. |
+| `{{ order_download_link }}` | Botón para descargar la hoja de pedido del productor (xlsx). — obligatoria: se reinserta automáticamente si falta | Descargar su hoja de pedido: {{ order_download_link }}. |
+| `{{ signature }}` | Firma del equipo. — obligatoria: se reinserta automáticamente si falta | Terminar el correo con {{ signature }}. |
+
+*Etiquetas obligatorias: `{{ order_download_link }}`, `{{ signature }}`.*
 
 #### Correo al equipo de preparación
 
-| Etiqueta | Qué muestra | Ejemplo de uso |
+| Balise | Ce qu'elle affiche | Exemple d'usage |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Enlace a la permanencia correspondiente. | "Preparación para {{ permanence_link }}." |
 | `{{ board_composition }}` | Composición del equipo inscrito. | "Equipo: {{ board_composition }}." |
-| `{{ board_composition_and_description }}` | Composición del equipo con descripciones/detalles. | Mostrar tareas e instrucciones de preparación. |
-| `{{ signature }}` | Firma del equipo. | Terminar el correo con {{ signature }}. |
+| `{{ permanence_board_reminder }}` | Recordatorio de tareas/permanencias en las que el socio está inscrito. — obligatoria: se reinserta automáticamente si falta | Mostrar automáticamente "Está inscrito en la recepción". |
+| `{{ signature }}` | Firma del equipo. — obligatoria: se reinserta automáticamente si falta | Terminar el correo con {{ signature }}. |
+
+*Etiquetas obligatorias: `{{ permanence_board_reminder }}`, `{{ signature }}`.*
+
+**Alias obsoletos**: `{{ long_basket_name }}` → `{{ name }}`, `{{ short_basket_name }}` → `{{ basket_name }}`, `{{ board_composition_and_description }}` → `{{ board_composition }}`, `{{ long_profile_name }}` → `{{ name }}`. siguen funcionando y se reescriben a la etiqueta canónica en el envío
+
+**Etiquetas eliminadas**: `{{ last_balance }}`, `{{ on_hold_movement }}`, `{{ payment_needed }}`. aún se aceptan en las plantillas existentes pero se renderizan vacías; se muestra una advertencia en la vista previa de administración
+<!-- email-tag-docs:end -->
 
 > **Buen reflejo:** después de modificar una plantilla de correo, pruebe con un grupo pequeño o una permanencia de prueba antes de un envío real.
 

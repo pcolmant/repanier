@@ -41,7 +41,8 @@ ENSURE_APPEND = "append"
 @dataclass(frozen=True, slots=True)
 class EmailTag:
     name: str  # English, stable, never translated
-    description: str  # gettext_lazy; source text for the guides and the preview fallback
+    description: str  # gettext_lazy; guides + preview fallback
+    example: str = ""  # gettext_lazy; usage example shown in the guides
     required: bool = False
     ensure: str = ENSURE_BEFORE_SIGNATURE  # only meaningful when required=True
     deprecated_alias_of: str = ""  # canonical tag name this one is an alias of
@@ -49,65 +50,40 @@ class EmailTag:
 
 EMAIL_TAGS = {
     OFFER_CUSTOMER_MAIL: [
-        EmailTag("permanence_link", _("Link to the permanence order page.")),
-        EmailTag("offer_description", _("Offer message/description of the permanence.")),
-        EmailTag("offer_detail", _("Detailed list of the products offered.")),
-        EmailTag("offer_recent_detail", _("New products since the previous opening.")),
-        EmailTag("offer_producer", _("List of the producers present in the offer.")),
-        EmailTag("closing_datetime", _("Automatic order closing date and time, if configured.")),
-        EmailTag(
-            "exports_link",
-            _("Button to access the preparation lists (xlsx)."),
-            required=True,
-            ensure=ENSURE_BEFORE_SIGNATURE,
-        ),
-        EmailTag(
-            "reminder_link",
-            _("Reminder activation block, if the reminder feature is enabled."),
-            required=True,
-            ensure=ENSURE_BEFORE_SIGNATURE,
-        ),
-        EmailTag(
-            "permanence_board_reminder",
-            _("Reminder of the tasks the member is registered for on this permanence."),
-            required=True,
-            ensure=ENSURE_PREPEND,
-        ),
-        EmailTag("signature", _("Signature of the coordinating team."), required=True, ensure=ENSURE_APPEND),
+        EmailTag("permanence_link", _("Clickable link to the permanence / order."), _("\"Orders for {{ permanence_link }} are open.\"")),
+        EmailTag("offer_description", _("Offer description/message of the permanence."), _("Display a special message: \"Attention, distribution postponed.\"")),
+        EmailTag("offer_detail", _("Detail of offered products."), _("Add the product list under the opening message.")),
+        EmailTag("offer_recent_detail", _("New products or recent items."), _("\"New: {{ offer_recent_detail }}\".")),
+        EmailTag("offer_producer", _("List of producers present in the offer."), _("\"This week: {{ offer_producer }}.\"")),
+        EmailTag("closing_datetime", _("Automatic closing date and time, if configured."), _("\"Order before {{ closing_datetime }}.\"")),
+        EmailTag("exports_link", _("Button to access the preparation lists (xlsx)."), _("Access the preparation lists: {{ exports_link }}."), required=True, ensure=ENSURE_BEFORE_SIGNATURE),
+        EmailTag("reminder_link", _("Link to activate a reminder, if reminder feature is active."), _("\"Need a reminder? {{ reminder_link }}\"."), required=True, ensure=ENSURE_BEFORE_SIGNATURE),
+        EmailTag("permanence_board_reminder", _("Reminder of tasks/permanences the member is registered for."), _("Automatically display \"You are registered for reception\"."), required=True, ensure=ENSURE_PREPEND),
+        EmailTag("signature", _("Configured team/coordinator signature."), _("End the mail with {{ signature }}."), required=True, ensure=ENSURE_APPEND),
     ],
     ORDER_CUSTOMER_MAIL: [
-        EmailTag("name", _("Long name of the member's basket.")),
-        EmailTag("basket_name", _("Short name of the member's basket.")),
-        EmailTag("permanence_link", _("Link to the permanence order page.")),
-        EmailTag("last_balance_link", _("Link to the member's balance/history page.")),
-        EmailTag("order_amount", _("Amount of the order.")),
-        EmailTag("delivery_point", _("Delivery point, if used.")),
-        EmailTag("signature", _("Signature of the coordinating team."), required=True, ensure=ENSURE_APPEND),
-    ],
-    ORDER_STAFF_MAIL: [
-        EmailTag("permanence_link", _("Link to the permanence order page.")),
-        EmailTag("board_composition", _("Composition of the registered duty team.")),
-        EmailTag(
-            "permanence_board_reminder",
-            _("Task block of the registered duty team, with the preparation-lists button."),
-            required=True,
-            ensure=ENSURE_PREPEND,
-        ),
-        EmailTag("signature", _("Signature of the coordinating team."), required=True, ensure=ENSURE_APPEND),
+        EmailTag("name", _("Member name / long basket name."), _("\"Hello {{ name }},\"")),
+        EmailTag("basket_name", _("Short basket name."), _("\"Your basket {{ basket_name }} is recorded.\"")),
+        EmailTag("permanence_link", _("Link to the concerned permanence."), _("\"Your order for {{ permanence_link }}.\"")),
+        EmailTag("last_balance_link", _("Link to member history/balance."), _("\"See detail: {{ last_balance_link }}.\"")),
+        EmailTag("order_amount", _("Order amount."), _("\"Order amount: {{ order_amount }}.\"")),
+        EmailTag("delivery_point", _("Delivery point, if used."), _("\"Pickup: {{ delivery_point }}.\"")),
+        EmailTag("signature", _("Team signature."), _("End the mail with {{ signature }}."), required=True, ensure=ENSURE_APPEND),
     ],
     ORDER_PRODUCER_MAIL: [
-        EmailTag("name", _("Producer's name.")),
-        EmailTag("permanence", _("Name of the permanence.")),
-        EmailTag("permanence_link", _("Link to the permanence order page.")),
-        EmailTag("order_empty", _("True if no order was placed with this producer.")),
-        EmailTag("duplicate", _("True if the order sheet is provided twice.")),
-        EmailTag(
-            "order_download_link",
-            _("Button to download the producer's order sheet (xlsx)."),
-            required=True,
-            ensure=ENSURE_PREPEND,
-        ),
-        EmailTag("signature", _("Signature of the coordinating team."), required=True, ensure=ENSURE_APPEND),
+        EmailTag("name", _("Producer name."), _("\"Hello {{ name }},\"")),
+        EmailTag("permanence", _("Permanence name."), _("\"For {{ permanence }}...\"")),
+        EmailTag("permanence_link", _("Clickable link to the permanence."), _("\"Order for {{ permanence_link }}.\"")),
+        EmailTag("order_empty", _("True if no order was placed for this producer."), _("Condition: show \"No order this week\" if empty.")),
+        EmailTag("duplicate", _("True if the order is provided in duplicate (two copies)."), _("Condition: warn that a duplicate is attached.")),
+        EmailTag("order_download_link", _("Button to download the producer's order sheet (xlsx)."), _("Download your order sheet: {{ order_download_link }}."), required=True, ensure=ENSURE_PREPEND),
+        EmailTag("signature", _("Team signature."), _("End the mail with {{ signature }}."), required=True, ensure=ENSURE_APPEND),
+    ],
+    ORDER_STAFF_MAIL: [
+        EmailTag("permanence_link", _("Link to the concerned permanence."), _("\"Preparation for {{ permanence_link }}.\"")),
+        EmailTag("board_composition", _("Composition of the registered team."), _("\"Team: {{ board_composition }}.\"")),
+        EmailTag("permanence_board_reminder", _("Reminder of tasks/permanences the member is registered for."), _("Automatically display \"You are registered for reception\"."), required=True, ensure=ENSURE_PREPEND),
+        EmailTag("signature", _("Team signature."), _("End the mail with {{ signature }}."), required=True, ensure=ENSURE_APPEND),
     ],
 }
 

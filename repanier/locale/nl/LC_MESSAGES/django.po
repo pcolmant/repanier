@@ -8162,3 +8162,183 @@ msgstr "Voorbereidingslijst nog niet beschikbaar"
 
 msgid "(Yourself)"
 msgstr "(Uzelf)"
+
+msgid "Clickable link to the permanence / order."
+msgstr "Klikbare link naar de permanence / bestelling."
+
+msgid "\"Orders for {{ permanence_link }} are open.\""
+msgstr "\"Bestellingen voor {{ permanence_link }} zijn open.\""
+
+msgid "Offer description/message of the permanence."
+msgstr "Beschrijving/bericht van de aanbieding."
+
+msgid "Display a special message: \"Attention, distribution postponed.\""
+msgstr "Een speciaal bericht tonen: \"Opgelet, verdeling uitgesteld.\""
+
+msgid "Detail of offered products."
+msgstr "Detail van aangeboden producten."
+
+msgid "Add the product list under the opening message."
+msgstr "De productlijst onder het openingsbericht toevoegen."
+
+msgid "New products or recent items."
+msgstr "Nieuwe producten of recente items."
+
+msgid "\"New: {{ offer_recent_detail }}\"."
+msgstr "\"Nieuw: {{ offer_recent_detail }}\"."
+
+msgid "List of producers present in the offer."
+msgstr "Lijst van producenten in de aanbieding."
+
+msgid "\"This week: {{ offer_producer }}.\""
+msgstr "\"Deze week: {{ offer_producer }}.\""
+
+msgid "Automatic closing date and time, if configured."
+msgstr "Automatische sluitingsdatum en -tijd, indien geconfigureerd."
+
+msgid "\"Order before {{ closing_datetime }}.\""
+msgstr "\"Bestel vóór {{ closing_datetime }}.\""
+
+msgid "Button to access the preparation lists (xlsx)."
+msgstr "Knop voor toegang tot de voorbereidingslijsten (xlsx)."
+
+msgid "Access the preparation lists: {{ exports_link }}."
+msgstr "Ga naar de voorbereidingslijsten: {{ exports_link }}."
+
+msgid "Link to activate a reminder, if reminder feature is active."
+msgstr "Link om een herinnering te activeren, als de herinneringsfunctie actief is."
+
+msgid "\"Need a reminder? {{ reminder_link }}\"."
+msgstr "\"Herinnering nodig? {{ reminder_link }}\"."
+
+msgid "Reminder of tasks/permanences the member is registered for."
+msgstr "Herinnering aan taken/permanences waarvoor het lid ingeschreven is."
+
+msgid "Automatically display \"You are registered for reception\"."
+msgstr "Automatisch tonen \"Je bent ingeschreven voor onthaal\"."
+
+msgid "Configured team/coordinator signature."
+msgstr "Geconfigureerde team-/coördinatorhandtekening."
+
+msgid "End the mail with {{ signature }}."
+msgstr "De mail afsluiten met {{ signature }}."
+
+msgid "Member name / long basket name."
+msgstr "Naam van het lid / lange mandnaam."
+
+msgid "\"Hello {{ name }},\""
+msgstr "\"Hallo {{ name }},\""
+
+msgid "Short basket name."
+msgstr "Korte mandnaam."
+
+msgid "\"Your basket {{ basket_name }} is recorded.\""
+msgstr "\"Je mand {{ basket_name }} is geregistreerd.\""
+
+msgid "Link to the concerned permanence."
+msgstr "Link naar de betrokken permanence."
+
+msgid "\"Your order for {{ permanence_link }}.\""
+msgstr "\"Je bestelling voor {{ permanence_link }}.\""
+
+msgid "Link to member history/balance."
+msgstr "Link naar historiek/saldo van het lid."
+
+msgid "\"See detail: {{ last_balance_link }}.\""
+msgstr "\"Zie detail: {{ last_balance_link }}.\""
+
+msgid "Order amount."
+msgstr "Bestelbedrag."
+
+msgid "\"Order amount: {{ order_amount }}.\""
+msgstr "\"Bestelbedrag: {{ order_amount }}.\""
+
+msgid "Delivery point, if used."
+msgstr "Leveringspunt, indien gebruikt."
+
+msgid "\"Pickup: {{ delivery_point }}.\""
+msgstr "\"Afhaling: {{ delivery_point }}.\""
+
+msgid "Team signature."
+msgstr "Teamhandtekening."
+
+msgid "Producer name."
+msgstr "Naam van de producent."
+
+msgid "Permanence name."
+msgstr "Naam van de permanence."
+
+msgid "\"For {{ permanence }}...\""
+msgstr "\"Voor {{ permanence }}...\""
+
+msgid "Clickable link to the permanence."
+msgstr "Klikbare link naar de permanence."
+
+msgid "\"Order for {{ permanence_link }}.\""
+msgstr "\"Bestelling voor {{ permanence_link }}.\""
+
+msgid "True if no order was placed for this producer."
+msgstr "Waar als er geen bestelling is voor deze producent."
+
+msgid "Condition: show \"No order this week\" if empty."
+msgstr "Voorwaarde: \"Geen bestelling deze week\" tonen als leeg."
+
+msgid "True if the order is provided in duplicate (two copies)."
+msgstr "Waar als de bestelling in tweevoud wordt geleverd."
+
+msgid "Condition: warn that a duplicate is attached."
+msgstr "Voorwaarde: verwittigen dat een duplicaat is toegevoegd."
+
+msgid "Button to download the producer's order sheet (xlsx)."
+msgstr "Knop om het bestelformulier van de producent te downloaden (xlsx)."
+
+msgid "Download your order sheet: {{ order_download_link }}."
+msgstr "Download uw bestelformulier: {{ order_download_link }}."
+
+msgid "\"Preparation for {{ permanence_link }}.\""
+msgstr "\"Voorbereiding voor {{ permanence_link }}.\""
+
+msgid "Composition of the registered team."
+msgstr "Samenstelling van het ingeschreven team."
+
+msgid "\"Team: {{ board_composition }}.\""
+msgstr "\"Team: {{ board_composition }}.\""
+
+msgid "Mail to preparation team"
+msgstr "Mail aan voorbereidingsteam"
+
+msgid "Order opening mail"
+msgstr "Openingsmail van bestellingen"
+
+msgid "Order / order cancellation mail to member"
+msgstr "Bestel- / bestelannulatiemail aan lid"
+
+msgid "Mail to producer"
+msgstr "Mail aan producent"
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid "What it displays"
+msgstr "Wat het toont"
+
+msgid "Usage example"
+msgstr "Gebruiksvoorbeeld"
+
+msgid "Deprecated aliases"
+msgstr "Afgekeurde aliassen"
+
+msgid "still work and are rewritten to the canonical tag at send time"
+msgstr "werken nog steeds en worden bij verzending omgezet naar de canonieke tag"
+
+msgid "Removed tags"
+msgstr "Verwijderde tags"
+
+msgid "still accepted in existing templates but rendered empty; a warning is shown in the admin preview"
+msgstr "nog geaccepteerd in bestaande sjablonen maar leeg weergegeven; er verschijnt een waarschuwing in de admin-voorvertoning"
+
+msgid "required: automatically re-inserted if missing"
+msgstr "vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt"
+
+msgid "Required tags"
+msgstr "Vereiste tags"

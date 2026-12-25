@@ -459,46 +459,52 @@ Automatic closing closes orders at a planned date/time, without manual last-minu
 
 Mail templates are configured in **Configuration**. Tags between `{{ ... }}` are automatically replaced by Repanier at sending time. You can place them in the text to personalise the message. For advanced cases, you can also use conditions, for example ` if payment_needed ... endif `.
 
+
+<!-- email-tag-docs:begin -->
 #### Order opening mail
 
 | Tag | What it displays | Usage example |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Clickable link to the permanence / order. | "Orders for {{ permanence_link }} are open." |
-| `{{ offer_producer }}` | List of producers present in the offer. | "This week: {{ offer_producer }}." |
 | `{{ offer_description }}` | Offer description/message of the permanence. | Display a special message: "Attention, distribution postponed." |
 | `{{ offer_detail }}` | Detail of offered products. | Add the product list under the opening message. |
 | `{{ offer_recent_detail }}` | New products or recent items. | "New: {{ offer_recent_detail }}". |
+| `{{ offer_producer }}` | List of producers present in the offer. | "This week: {{ offer_producer }}." |
 | `{{ closing_datetime }}` | Automatic closing date and time, if configured. | "Order before {{ closing_datetime }}." |
-| `{{ reminder_link }}` | Link to activate a reminder, if reminder feature is active. | "Need a reminder? {{ reminder_link }}". |
-| `{{ permanence_board_reminder }}` | Reminder of tasks/permanences the member is registered for. | Automatically display "You are registered for reception". |
-| `{{ signature }}` | Configured team/coordinator signature. | End the mail with {{ signature }}. |
+| `{{ exports_link }}` | Button to access the preparation lists (xlsx). — required: automatically re-inserted if missing | Access the preparation lists: {{ exports_link }}. |
+| `{{ reminder_link }}` | Link to activate a reminder, if reminder feature is active. — required: automatically re-inserted if missing | "Need a reminder? {{ reminder_link }}". |
+| `{{ permanence_board_reminder }}` | Reminder of tasks/permanences the member is registered for. — required: automatically re-inserted if missing | Automatically display "You are registered for reception". |
+| `{{ signature }}` | Configured team/coordinator signature. — required: automatically re-inserted if missing | End the mail with {{ signature }}. |
+
+*Required tags: `{{ exports_link }}`, `{{ reminder_link }}`, `{{ permanence_board_reminder }}`, `{{ signature }}`.*
 
 #### Order / order cancellation mail to member
 
 | Tag | What it displays | Usage example |
 | --- | --- | --- |
-| `{{ name }}` or `{{ long_basket_name }}` | Member name / long basket name. | "Hello {{ name }}," |
-| `{{ basket_name }}` or `{{ short_basket_name }}` | Short basket name. | "Your basket {{ basket_name }} is recorded." |
+| `{{ name }}` | Member name / long basket name. | "Hello {{ name }}," |
+| `{{ basket_name }}` | Short basket name. | "Your basket {{ basket_name }} is recorded." |
 | `{{ permanence_link }}` | Link to the concerned permanence. | "Your order for {{ permanence_link }}." |
-| `{{ last_balance }}` | Member's last known balance. | "Your balance: {{ last_balance }}." |
 | `{{ last_balance_link }}` | Link to member history/balance. | "See detail: {{ last_balance_link }}." |
 | `{{ order_amount }}` | Order amount. | "Order amount: {{ order_amount }}." |
-| `{{ on_hold_movement }}` | On-hold movement, if applicable. | Display a pending payment warning. |
-| `{{ payment_needed }}` | Message indicating if a payment is needed. | "{{ payment_needed }}" to remind a transfer. |
 | `{{ delivery_point }}` | Delivery point, if used. | "Pickup: {{ delivery_point }}." |
-| `{{ signature }}` | Team signature. | End the mail with {{ signature }}. |
+| `{{ signature }}` | Team signature. — required: automatically re-inserted if missing | End the mail with {{ signature }}. |
+
+*Required tags: `{{ signature }}`.*
 
 #### Mail to producer
 
 | Tag | What it displays | Usage example |
 | --- | --- | --- |
 | `{{ name }}` | Producer name. | "Hello {{ name }}," |
-| `{{ long_profile_name }}` | Long/profile producer name (alias). | Use the full name in greeting. |
-| `{{ permanence_link }}` | Clickable link to the permanence. | "Order for {{ permanence_link }}." |
 | `{{ permanence }}` | Permanence name. | "For {{ permanence }}..." |
+| `{{ permanence_link }}` | Clickable link to the permanence. | "Order for {{ permanence_link }}." |
 | `{{ order_empty }}` | True if no order was placed for this producer. | Condition: show "No order this week" if empty. |
 | `{{ duplicate }}` | True if the order is provided in duplicate (two copies). | Condition: warn that a duplicate is attached. |
-| `{{ signature }}` | Team signature. | End the mail with {{ signature }}. |
+| `{{ order_download_link }}` | Button to download the producer's order sheet (xlsx). — required: automatically re-inserted if missing | Download your order sheet: {{ order_download_link }}. |
+| `{{ signature }}` | Team signature. — required: automatically re-inserted if missing | End the mail with {{ signature }}. |
+
+*Required tags: `{{ order_download_link }}`, `{{ signature }}`.*
 
 #### Mail to preparation team
 
@@ -506,8 +512,15 @@ Mail templates are configured in **Configuration**. Tags between `{{ ... }}` are
 | --- | --- | --- |
 | `{{ permanence_link }}` | Link to the concerned permanence. | "Preparation for {{ permanence_link }}." |
 | `{{ board_composition }}` | Composition of the registered team. | "Team: {{ board_composition }}." |
-| `{{ board_composition_and_description }}` | Team composition with descriptions/details. | Show tasks and preparation instructions. |
-| `{{ signature }}` | Team signature. | End the mail with {{ signature }}. |
+| `{{ permanence_board_reminder }}` | Reminder of tasks/permanences the member is registered for. — required: automatically re-inserted if missing | Automatically display "You are registered for reception". |
+| `{{ signature }}` | Team signature. — required: automatically re-inserted if missing | End the mail with {{ signature }}. |
+
+*Required tags: `{{ permanence_board_reminder }}`, `{{ signature }}`.*
+
+**Deprecated aliases**: `{{ long_basket_name }}` → `{{ name }}`, `{{ short_basket_name }}` → `{{ basket_name }}`, `{{ board_composition_and_description }}` → `{{ board_composition }}`, `{{ long_profile_name }}` → `{{ name }}`. still work and are rewritten to the canonical tag at send time
+
+**Removed tags**: `{{ last_balance }}`, `{{ on_hold_movement }}`, `{{ payment_needed }}`. still accepted in existing templates but rendered empty; a warning is shown in the admin preview
+<!-- email-tag-docs:end -->
 
 > **Good reflex:** after modifying a mail template, test with a small group or test permanence before a real sending.
 
