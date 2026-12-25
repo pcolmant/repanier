@@ -103,11 +103,7 @@ class Product(Item):
         return offer_item
 
     def get_html_admin_is_into_offer(self):
-        return mark_safe(
-            '<div id="is_into_offer_{}">{}</div>'.format(
-                self.id, self.get_html_is_into_offer()
-            )
-        )
+        return self.get_html_is_into_offer()
 
     get_html_admin_is_into_offer.short_description = _("In offer")
     get_html_admin_is_into_offer.admin_order_field = "is_into_offer"
@@ -115,27 +111,19 @@ class Product(Item):
     def get_html_is_into_offer(self):
         from django.contrib.admin.templatetags.admin_list import _boolean_icon
 
-        css_class = ' class = "repanier-a-info"'
-        is_into_offer = self.is_into_offer
+        # HTMX issues the POST (the X-CSRFToken header is added globally by
+        # product_inline_edit.js through htmx:configRequest on the admin
+        # pages) and swaps the returned fragment in place of this div.
         switch_is_into_offer = reverse("repanier:is_into_offer", args=(self.id,))
-        javascript = """
-                (function($) {{
-                    var lien = '{LINK}';
-                    $.ajax({{
-                            url: lien,
-                            cache: false,
-                            async: true,
-                            success: function (result) {{
-                                $('#is_into_offer_{PRODUCT_ID}').html(result)
-                            }}
-                        }});
-                }})(django.jQuery);
-                """.format(
-            LINK=switch_is_into_offer, PRODUCT_ID=self.id
-        )
-        # return false; http://stackoverflow.com/questions/1601933/how-do-i-stop-a-web-page-from-scrolling-to-the-top-when-a-link-is-clicked-that-t
-        link = '<div id="is_into_offer_{}"><a href="#" onclick="{};return false;"{}>{}</a></div>'.format(
-            self.id, javascript, css_class, _boolean_icon(is_into_offer)
+        link = (
+            '<div id="is_into_offer_{id}">'
+            '<a href="#" class="repanier-a-info" '
+            'hx-post="{url}" hx-target="#is_into_offer_{id}" hx-swap="outerHTML">'
+            "{icon}</a></div>"
+        ).format(
+            id=self.id,
+            url=switch_is_into_offer,
+            icon=_boolean_icon(self.is_into_offer),
         )
         return mark_safe(link)
 

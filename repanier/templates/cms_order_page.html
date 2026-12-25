@@ -340,8 +340,13 @@
                             modal.show();
                         }
                     } else {
-                        var lien = '{% url 'repanier:order_ajax' %}?value=' + offer_item_val + "&offer_item=" + offer_item_id + "{% if is_basket %}&is_basket=yes{%  endif %}";
-                        fetch(lien, { cache: 'no-store' })
+                        var body = new URLSearchParams({ value: offer_item_val, offer_item: offer_item_id{% if is_basket %}, is_basket: 'yes'{%  endif %} });
+                        fetch('{% url 'repanier:order_ajax' %}', {
+                            method: 'POST',
+                            cache: 'no-store',
+                            headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                            body: body
+                        })
                             .then(response => response.json())
                             .then(result => {
                                 for (var key in result) {
@@ -410,8 +415,12 @@
                         receive_email.innerHTML = '<span class="bi bi-arrow-repeat gly-spin"></span> ' + '{% translate "Your order is being processed..." %}';
                     }
 
-                    var lien = '{% url 'repanier:btn_confirm_order_ajax' %}?permanence=' + {{ permanence.id|unlocalize }};
-                    fetch(lien, { cache: 'no-store' })
+                    fetch('{% url 'repanier:btn_confirm_order_ajax' %}', {
+                        method: 'POST',
+                        cache: 'no-store',
+                        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                        body: new URLSearchParams({ permanence: '{{ permanence.id|unlocalize }}' })
+                    })
                         .then(response => response.json())
                         .then(result => {
                             for (var key in result) {
@@ -426,8 +435,12 @@
                 }
 
                 function like_ajax(offer_item_id) {
-                    var lien = '{% url 'repanier:like_ajax' %}?offer_item=' + offer_item_id;
-                    fetch(lien, { cache: 'no-store' })
+                    fetch('{% url 'repanier:like_ajax' %}', {
+                        method: 'POST',
+                        cache: 'no-store',
+                        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                        body: new URLSearchParams({ offer_item: offer_item_id })
+                    })
                         .then(response => response.json())
                         .then(result => {
                             for (var key in result) {
@@ -475,6 +488,7 @@
         {# Behaviour and styles of the quantity and delivery point dropdowns: loaded once per page. #}
         {% addtoblock "css" %}{% spaceless %}<link rel="stylesheet" href="{% static 'repanier/css/quantity_dropdown.css' %}">{% endspaceless %}{% endaddtoblock %}
         {% addtoblock "css" %}{% spaceless %}<link rel="stylesheet" href="{% static 'repanier/css/delivery_dropdown.css' %}">{% endspaceless %}{% endaddtoblock %}
+        {% addtoblock "lastjs" %}{% spaceless %}<script src="{% static 'repanier/js/csrf.js' %}" defer></script>{% endspaceless %}{% endaddtoblock %}
         {% addtoblock "lastjs" %}{% spaceless %}<script src="{% static 'repanier/js/quantity_dropdown.js' %}" defer></script>{% endspaceless %}{% endaddtoblock %}
         {% addtoblock "lastjs" %}{% spaceless %}<script src="{% static 'repanier/js/delivery_dropdown.js' %}" defer></script>{% endspaceless %}{% endaddtoblock %}
         {% addtoblock "lastjs" %}{% spaceless %}<script src="{% static 'repanier/js/reservation_countdown.js' %}" defer></script>{% endspaceless %}{% endaddtoblock %}

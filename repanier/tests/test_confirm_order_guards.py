@@ -35,7 +35,7 @@ class BtnConfirmOrderGuardTest(AjaxFixtureMixin, TestCase):
         )
 
     def _get(self):
-        return self.client.get(
+        return self.client.post(
             reverse("repanier:btn_confirm_order_ajax"),
             {"permanence": self.permanence.id},
         )

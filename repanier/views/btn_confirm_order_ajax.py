@@ -1,6 +1,6 @@
 from django.http import Http404, JsonResponse
 from django.utils import translation
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_POST
 
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
@@ -14,9 +14,9 @@ from repanier.tools import (
 )
 
 
-@require_GET
+@require_POST
 def btn_confirm_order_ajax(request):
-    permanence_id = sint(request.GET.get("permanence", 0))
+    permanence_id = sint(request.POST.get("permanence", 0))
     permanence = Permanence.objects.filter(id=permanence_id).first()
     permanence_ok_or_404(permanence)
     if permanence.status != SaleStatus.OPENED:

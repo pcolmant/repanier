@@ -5,7 +5,7 @@ from django.http import Http404, JsonResponse
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_POST
 
 from repanier.const import SaleStatus, EMPTY_STRING
 from repanier.models.customer import Customer
@@ -27,11 +27,11 @@ template_communication_confirm_order = get_repanier_template_name(
 
 
 @never_cache
-@require_GET
+@require_POST
 @login_required
 def delivery_ajax(request):
     user = request.user
-    permanence_id = sint(request.GET.get("permanence", 0))
+    permanence_id = sint(request.POST.get("permanence", 0))
     permanence = (
         Permanence.objects.filter(id=permanence_id).only("id", "status").first()
     )
@@ -48,7 +48,7 @@ def delivery_ajax(request):
     if customer_invoice.status != SaleStatus.OPENED:
         raise Http404
 
-    delivery_id = sint(request.GET.get("delivery", 0))
+    delivery_id = sint(request.POST.get("delivery", 0))
     if AccountingPolicy.use_groups() and customer.group is not None:
         # The customer is member of a group
         qs = DeliveryBoard.objects.filter(
@@ -96,7 +96,7 @@ def delivery_ajax(request):
         )
     )
 
-    is_basket = sboolean(request.GET.get("is_basket", False))
+    is_basket = sboolean(request.POST.get("is_basket", False))
     if customer_invoice.delivery is not None:
         status = customer_invoice.delivery.status
     else:

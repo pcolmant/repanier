@@ -126,7 +126,7 @@ class IsIntoOfferToggleTest(TestCase):
         # The toggle is a pure catalogue flag change: it must stay cheap
         # and never touch the open offer/baskets.
         with CaptureQueriesContext(connection) as queries:
-            response = self.client.get(url)
+            response = self.client.post(url)
         self.assertLessEqual(len(queries), 40)
         self.assertEqual(response.status_code, 200)
         # The product catalogue flag is toggled, but the current offer
@@ -148,7 +148,7 @@ class IsIntoOfferToggleTest(TestCase):
         self.assertEqual(before_customers, final_customers)
         self.assertEqual(before_producers, final_producers)
         # Toggling back restores the catalogue flag, offer item still untouched
-        response = self.client.get(url)
+        response = self.client.post(url)
         self.assertEqual(response.status_code, 200)
         self.product.refresh_from_db()
         self.assertTrue(self.product.is_into_offer)
@@ -186,11 +186,21 @@ class IsIntoOfferToggleWithoutPermanenceTest(TestCase):
         cls.product.is_into_offer = True
         cls.product.save()
 
+    def test_get_is_rejected_the_toggle_is_a_post(self):
+        """The toggle mutates the catalogue: a plain GET must be refused
+        with 405, only POST (protected by CSRF) is accepted."""
+        self.client.force_login(user=self.staff)
+        url = reverse("repanier:is_into_offer", args=[self.product.id])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 405)
+        self.product.refresh_from_db()
+        self.assertTrue(self.product.is_into_offer)
+
     def test_the_toggle_touches_nothing_and_clears_no_cache(self):
         self.client.force_login(user=self.staff)
         url = reverse("repanier:is_into_offer", args=[self.product.id])
         with CaptureQueriesContext(connection) as queries:
-            response = self.client.get(url)
+            response = self.client.post(url)
         self.assertLessEqual(len(queries), 25)
         self.assertEqual(response.status_code, 200)
         self.product.refresh_from_db()

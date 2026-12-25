@@ -3,14 +3,14 @@ from django.db import transaction
 from django.http import Http404
 from django.http import HttpResponse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_POST
 
 from repanier.models.product import Product
 from repanier.tools import sint
 
 
 @never_cache
-@require_GET
+@require_POST
 @transaction.atomic
 @login_required
 def is_into_offer(request, product_id):

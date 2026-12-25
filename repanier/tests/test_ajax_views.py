@@ -120,14 +120,14 @@ class OrderAjaxTest(AjaxFixtureMixin, TestCase):
 
     def _order(self, value):
         self.client.login(username="client@example.com", password="x")
-        return self.client.get(
+        return self.client.post(
             reverse("repanier:order_ajax"),
             {"offer_item": self.offer_item.id, "value": value},
             follow=True,
         )
 
     def test_anonymous_is_redirected_to_login(self):
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_ajax"),
             {"offer_item": self.offer_item.id, "value": 2},
         )
@@ -148,7 +148,7 @@ class OrderAjaxTest(AjaxFixtureMixin, TestCase):
             User.objects.get(username="admin@example.com"),
             backend="repanier.auth_backend.RepanierAuthBackend",
         )
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_ajax"),
             {"offer_item": self.offer_item.id, "value": 2},
             follow=True,
@@ -225,7 +225,7 @@ class QuantityDropdownBasketFlagTest(AjaxFixtureMixin, TestCase):
         data = {"offer_item": self.offer_item.id, "value": value}
         if is_basket is not None:
             data["is_basket"] = is_basket
-        return self.client.get(reverse("repanier:order_ajax"), data, follow=True)
+        return self.client.post(reverse("repanier:order_ajax"), data, follow=True)
 
     def test_dropdown_carries_the_basket_flag_on_basket_pages(self):
         from django.template import Context, Template
@@ -290,3 +290,87 @@ class QuantityDropdownBasketFlagTest(AjaxFixtureMixin, TestCase):
         # Without must-confirm, the box carries the download link which
         # replaced the email-summary button.
         self.assertIn("download-order-confirmation", fragment)
+
+
+# The endpoints that change state (cart, delivery point, order
+# confirmation, reservation, like, in-offer flag): a mutating GET can be
+# triggered by a mere link or <img> (CSRF), so they must answer 405 to
+# GET and accept only POST, which the CSRF middleware protects.
+MUTATING_AJAX_URL_NAMES = (
+    "repanier:order_ajax",
+    "repanier:delivery_ajax",
+    "repanier:btn_confirm_order_ajax",
+    "repanier:like_ajax",
+    "repanier:reservation_status_ajax",
+    "repanier:reservation_extend_ajax",
+)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
+class MutatingAjaxEndpointsRequirePostTest(AjaxFixtureMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from repanier.models.configuration import Configuration
+
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",  # PermanenceName.PERMANENCE
+            bank_account="BE99 9999 9999 9999",
+            currency="100",  # Currency.EUR
+        )
+        cls.build_fixture()
+        from repanier.task import task_order
+
+        cls.permanence.set_status(
+            old_status=SaleStatus.OPENED, new_status=SaleStatus.PLANNED
+        )
+        task_order.open_order(cls.permanence.id, send_mail=False)
+        cls.offer_item = cls.product.offeritem_set.get(permanence=cls.permanence)
+
+    def _urls(self):
+        urls = [reverse(name) for name in MUTATING_AJAX_URL_NAMES]
+        urls.append(reverse("repanier:is_into_offer", args=[self.product.id]))
+        return urls
+
+    def _post_data(self, url):
+        if url == reverse("repanier:order_ajax"):
+            return {"offer_item": self.offer_item.id, "value": 1}
+        if url == reverse("repanier:like_ajax"):
+            return {"offer_item": self.offer_item.id}
+        if url == reverse("repanier:btn_confirm_order_ajax"):
+            return {"permanence": self.permanence.id}
+        if url == reverse("repanier:delivery_ajax"):
+            return {"permanence": self.permanence.id, "delivery": 0}
+        if url in (
+            reverse("repanier:reservation_status_ajax"),
+            reverse("repanier:reservation_extend_ajax"),
+        ):
+            return {"pe": self.permanence.id, "ba": "yes"}
+        return {}
+
+    def test_get_is_refused_with_405_on_every_mutating_endpoint(self):
+        self.client.login(username="client@example.com", password="x")
+        for url in self._urls():
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 405)
+
+    def test_post_is_not_refused_by_the_method_check(self):
+        self.client.login(username="client@example.com", password="x")
+        for url in self._urls():
+            with self.subTest(url=url):
+                response = self.client.post(url, self._post_data(url))
+                self.assertNotEqual(response.status_code, 405)
+
+    def test_post_without_csrf_token_is_rejected(self):
+        # With CSRF checks enforced, a POST that carries no token must be
+        # rejected with 403: the endpoints are only reachable by the
+        # site's own JavaScript, not by a forged cross-site request.
+        from django.test import Client
+
+        client = Client(enforce_csrf_checks=True)
+        client.login(username="client@example.com", password="x")
+        for url in self._urls():
+            with self.subTest(url=url):
+                response = client.post(url, self._post_data(url))
+                self.assertEqual(response.status_code, 403)

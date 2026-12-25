@@ -218,7 +218,7 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         self.assertTrue(invoice.may_extend_reservation)
 
         self.client.login(username="client@example.com", password="x")
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:reservation_extend_ajax"),
             {"pe": self.permanence.id},
             follow=True,
@@ -239,7 +239,7 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         # Once used: never again, even through a new call.
         self.assertFalse(invoice.may_extend_reservation)
         extended_deadline = invoice.reservation_expires_at
-        self.client.get(
+        self.client.post(
             reverse("repanier:reservation_extend_ajax"),
             {"pe": self.permanence.id},
             follow=True,
@@ -252,7 +252,7 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         invoice = self._invoice(self.customer)
         deadline = invoice.reservation_expires_at
         self.client.login(username="client@example.com", password="x")
-        self.client.get(
+        self.client.post(
             reverse("repanier:reservation_extend_ajax"),
             {"pe": self.permanence.id},
             follow=True,
@@ -267,7 +267,7 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         self.client.login(username="client@example.com", password="x")
         # The countdown is still running: nothing was reverted, the
         # screen stays as it is.
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:reservation_status_ajax"),
             {"pe": self.permanence.id, "ba": 1},
             follow=True,
@@ -277,7 +277,7 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         # The countdown ran out: the unconfirmed quantities are gone,
         # the product list of the screen must reload.
         self._expire(invoice)
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:reservation_status_ajax"),
             {"pe": self.permanence.id, "ba": 1},
             follow=True,

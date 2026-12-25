@@ -140,7 +140,7 @@ class DeliveryPointDropdownTest(TestCase):
         board = DeliveryBoard.objects.get(
             permanence=self.permanence, delivery_point=self.market_point
         )
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:delivery_ajax"),
             {
                 "delivery": board.id,
@@ -189,4 +189,8 @@ class DeliveryPointDropdownTest(TestCase):
         # The basket flag propagation must survive in the shared script
         self.assertIn("function selectDelivery", js)
         self.assertIn("dataset.isBasket", js)
-        self.assertIn("is_basket=yes", js)
+        self.assertIn("body.set('is_basket', 'yes')", js)
+        # The endpoint mutates the order: the shared script POSTs with the
+        # CSRF token (audit point 2)
+        self.assertIn("method: 'POST'", js)
+        self.assertIn("X-CSRFToken", js)

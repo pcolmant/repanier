@@ -1,15 +1,15 @@
 from django.http import Http404, JsonResponse
 from django.template.loader import render_to_string
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_POST
 
 from repanier.models.offeritem import OfferItemReadOnly
 from repanier.tools import sint
 
 
-@require_GET
+@require_POST
 def like_ajax(request):
     user_id = request.user.id
-    offer_item_id = sint(request.GET.get("offer_item", 0))
+    offer_item_id = sint(request.POST.get("offer_item", 0))
     offer_item = OfferItemReadOnly.objects.filter(id=offer_item_id).first()
     if offer_item is not None and offer_item.product_id is not None:
         product = offer_item.product

@@ -4,7 +4,7 @@ from django.http import Http404, JsonResponse
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_POST
 
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING, RoundUpTo, SaleStatus
 from repanier.models.customer import Customer
@@ -23,7 +23,7 @@ from repanier.tools import (
 
 
 @never_cache
-@require_GET
+@require_POST
 @login_required
 def order_ajax(request):
     """
@@ -34,8 +34,8 @@ def order_ajax(request):
     customer = Customer.can_place_an_order.filter(user_id=user.id).first()
     if customer is None:
         raise Http404
-    offer_item_id = sint(request.GET.get("offer_item", 0))
-    value_id = sint(request.GET.get("value", 0))
+    offer_item_id = sint(request.POST.get("offer_item", 0))
+    value_id = sint(request.POST.get("value", 0))
     qs = CustomerInvoice.objects.filter(
         permanence__offeritem=offer_item_id,
         customer_id=customer.id,
@@ -122,7 +122,7 @@ def order_ajax(request):
             )
 
             permanence = Permanence.objects.filter(id=offer_item.permanence_id).first()
-            is_basket = sboolean(request.GET.get("is_basket", False))
+            is_basket = sboolean(request.POST.get("is_basket", False))
             delivery_message = customer_invoice.get_html_select_delivery_point(
                 permanence, SaleStatus.OPENED, is_basket=is_basket
             )

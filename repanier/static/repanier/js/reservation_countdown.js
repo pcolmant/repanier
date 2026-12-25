@@ -72,7 +72,13 @@
         if (!url || !window.fetch) {
             return;
         }
-        window.fetch(url, { credentials: "same-origin" })
+        // Both reservation endpoints mutate state (expire / extend):
+        // POST with the CSRF token (audit point 2).
+        window.fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": window.repanierCsrfToken() }
+        })
             .then(function (response) {
                 if (!response.ok) throw new Error("reservation call " + response.status);
                 return response.json();
