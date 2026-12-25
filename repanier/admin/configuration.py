@@ -9,11 +9,6 @@ from repanier.widget.simple_html import SimpleHTMLWidget
 
 
 class ConfigurationDataForm(forms.ModelForm):
-    home_site = forms.URLField(
-        label=_("Home site"),
-        required=False,
-        widget=forms.URLInput(attrs={"style": "width:100% !important"}),
-    )
     group_name = forms.CharField(
         label=_("Name of the group"),
         max_length=50,
@@ -96,7 +91,6 @@ class ConfigurationAdmin(admin.ModelAdmin):
                         "email",
                         "send_test_mail_button",
                         "group_label_v2",
-                        "home_site",
                     ],
                 },
             ),

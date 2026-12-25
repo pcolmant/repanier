@@ -5,7 +5,6 @@ from repanier.middleware import get_query_preserved_filters, get_query_filters
 
 
 def repanier_settings(request):
-    from repanier.apps import REPANIER_SETTINGS_HOME_SITE
 
     user = getattr(request, "user", None)
     if user is not None and user.is_staff:
@@ -18,7 +17,6 @@ def repanier_settings(request):
             "REPANIER_BOOTSTRAP_JS": settings.REPANIER_SETTINGS_BOOTSTRAP_JS_PATH,
             "REPANIER_HTMX_JS": settings.REPANIER_SETTINGS_HTMX_PATH,
             "REPANIER_GROUP_NAME": settings.REPANIER_SETTINGS_GROUP_NAME,
-            "REPANIER_HOME_SITE": REPANIER_SETTINGS_HOME_SITE,
             "REPANIER_DISPLAY_LANGUAGE": settings.DJANGO_SETTINGS_MULTIPLE_LANGUAGE,
             "REPANIER_IS_REPANIER_SITE": settings.REPANIER_SETTINGS_IS_REPANIER_SITE,
             "REPANIER_ACCOUNTING_MODE": AccountingPolicy.accounting_mode(),
@@ -43,7 +41,6 @@ def repanier_settings(request):
             "REPANIER_BOOTSTRAP_JS": settings.REPANIER_SETTINGS_BOOTSTRAP_JS_PATH,
             "REPANIER_HTMX_JS": settings.REPANIER_SETTINGS_HTMX_PATH,
             "REPANIER_GROUP_NAME": settings.REPANIER_SETTINGS_GROUP_NAME,
-            "REPANIER_HOME_SITE": REPANIER_SETTINGS_HOME_SITE,
             "REPANIER_DISPLAY_LANGUAGE": settings.DJANGO_SETTINGS_MULTIPLE_LANGUAGE,
             "REPANIER_IS_REPANIER_SITE": settings.REPANIER_SETTINGS_IS_REPANIER_SITE,
             "REPANIER_ACCOUNTING_MODE": AccountingPolicy.accounting_mode(),

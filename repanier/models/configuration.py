@@ -116,7 +116,6 @@ class Configuration(models.Model):
         null=True,
         blank=True,
     )
-    home_site = models.URLField(_("Home site"), blank=True, default="/")
     permanence_of_last_cancelled_invoice = models.ForeignKey(
         "Permanence", on_delete=models.PROTECT, blank=True, null=True
     )

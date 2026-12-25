@@ -42,6 +42,30 @@ class EmailTemplateWidgetTests(TestCase):
         self.assertEqual(ctx["widget"]["attrs"].get("data-simple-html"), "1")
 
 
+class HomeSiteRemovedTests(TestCase):
+    """The "Home site" configuration field was unused (no template consumed
+    REPANIER_HOME_SITE): the field, the form field and the context variable
+    are gone."""
+
+    def test_home_site_is_gone_from_model_and_admin_form(self):
+        from repanier.admin.configuration import ConfigurationDataForm
+        from repanier.models.configuration import Configuration
+
+        self.assertNotIn(
+            "home_site", [f.name for f in Configuration._meta.get_fields()]
+        )
+        self.assertNotIn("home_site", ConfigurationDataForm.base_fields)
+
+    def test_home_site_is_gone_from_the_context_processors(self):
+        from repanier import apps
+        from repanier.context_processors import repanier_settings
+
+        self.assertFalse(hasattr(apps, "REPANIER_SETTINGS_HOME_SITE"))
+        self.assertNotIn(
+            "REPANIER_HOME_SITE", repanier_settings.__code__.co_consts
+        )
+
+
 # CI runs with SECURE_SSL_REDIRECT=True (common_settings fallback): the test
 # client must not get 301 where the app answers 302/200/400.
 @override_settings(SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
