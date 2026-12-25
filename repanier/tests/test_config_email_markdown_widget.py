@@ -29,8 +29,10 @@ class EmailMarkdownWidgetTests(TestCase):
         self.assertNotIn("offer_producer", vars_)
 
         media = str(w.media)
-        self.assertIn("email_markdown_admin.js", media)
-        self.assertIn("email_markdown_admin.css", media)
+        # ManifestStaticFilesStorage (prod/dev sites) renders hashed names
+        # like email_markdown_admin.b5c501805707.js — assert the base name.
+        self.assertRegex(media, r"email_markdown_admin(\.[0-9a-f]+)?\.js")
+        self.assertRegex(media, r"email_markdown_admin(\.[0-9a-f]+)?\.css")
 
     def test_how_to_register_has_no_variables_removed(self):
         # how_to_register_v2 is now HTML (SimpleHTMLWidget), not a markdown email field.
