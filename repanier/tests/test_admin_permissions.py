@@ -19,6 +19,7 @@ def create_staff_member(
     is_repanier_admin=False,
     is_order_manager=False,
     is_invoice_manager=False,
+    is_product_manager=False,
 ):
     User = get_user_model()
     user = User.objects.create_user(
@@ -35,6 +36,7 @@ def create_staff_member(
         is_repanier_admin=is_repanier_admin,
         is_order_manager=is_order_manager,
         is_invoice_manager=is_invoice_manager,
+        is_product_manager=is_product_manager,
         long_name_v2="Coordination",
     )
     customer.as_staff = staff
@@ -133,6 +135,30 @@ class ProductDuplicateEndpointsPermissionTest(TestCase):
             with self.subTest(url=url):
                 self.assertIn(self.client.get(url).status_code, (200, 302))
 
+    def test_repanier_admin_denied_on_learning_screen(self):
+        # The duplicate review (and the alias screen) is superuser-only,
+        # a feature in development: not even the Repanier administrator.
+        repanier_admin = create_staff_member(
+            "repanieradmin@example.com", is_repanier_admin=True
+        )
+        self.client.force_login(repanier_admin)
+        report_url, merge_url, learning_url = self.urls
+        self.assertEqual(self.client.get(report_url).status_code, 200)
+        self.assertEqual(self.client.get(learning_url).status_code, 403)
+
+    def test_product_manager_may_report_but_not_merge_or_learn(self):
+        # The find-duplicates report is open to every management role so the
+        # catalog can be cleaned up; the merge and the review screen keep
+        # their own, stricter guards.
+        product_manager = create_staff_member(
+            "products@example.com", is_product_manager=True
+        )
+        self.client.force_login(product_manager)
+        report_url, merge_url, learning_url = self.urls
+        self.assertEqual(self.client.get(report_url).status_code, 200)
+        self.assertEqual(self.client.get(merge_url).status_code, 403)
+        self.assertEqual(self.client.get(learning_url).status_code, 403)
+
     def test_anonymous_is_asked_to_login(self):
         for url in self.urls:
             with self.subTest(url=url):
@@ -214,9 +240,11 @@ class ProductAliasAdminPermissionTest(TestCase):
             with self.subTest(manager=manager.username):
                 self.assertEqual(self.client.get(self.changelist_url).status_code, 403)
 
-    def test_repanier_admin_is_allowed(self):
+    def test_repanier_admin_is_denied(self):
+        # The alias screen is superuser-only (feature in development),
+        # not even the Repanier administrator.
         self.client.force_login(self.repanier_admin)
-        self.assertEqual(self.client.get(self.changelist_url).status_code, 200)
+        self.assertEqual(self.client.get(self.changelist_url).status_code, 403)
 
     def test_superuser_is_allowed(self):
         self.client.force_login(self.admin)
@@ -224,28 +252,212 @@ class ProductAliasAdminPermissionTest(TestCase):
 
 
 class RepanierGroupContentTest(TestCase):
-    """The REPANIER group carries every repanier permission plus whatever
-    the installed extensions declare through the permission hook
-    (repanier.extensions.group_permissions). The core never references an
-    extension app by name: with no extension installed, the group is
-    exactly the repanier app permissions."""
+    """The auth groups derived from the staff roles (see
+    Configuration.init_repanier_group):
+    - REPANIER (coordination): every repanier permission except the
+      superuser-only models (product duplicate decisions, product aliases);
+      staff is view-only so the management team stays visible to all;
+    - REPANIER_ADMIN: same exclusions, staff permissions in full;
+    - REPANIER_PRODUCTS (product encoding): the catalog models only,
+      plus view_staff.
+    The installed extensions contribute their permissions to the two
+    management groups through the hook (repanier.extensions.group_permissions);
+    the core never references an extension app by name."""
 
-    def test_group_carries_repanier_permissions_plus_hook_contributions(self):
-        from django.contrib.auth.models import Group, Permission
+    def setUp(self):
+        from repanier.models.configuration import Configuration
 
+        Configuration.init_repanier_group()
+
+    def _group_perms(self, name):
+        from django.contrib.auth.models import Group
+
+        return set(Group.objects.get(name=name).permissions.all())
+
+    def _repanier_perms(self):
+        from django.contrib.auth.models import Permission
+
+        return set(Permission.objects.filter(content_type__app_label="repanier"))
+
+    def test_coordination_group_excludes_sensitive_models(self):
         from repanier import extensions
         from repanier.const import AuthGroup
         from repanier.models.configuration import Configuration
 
+        group_perms = self._group_perms(AuthGroup.REPANIER)
+        superuser_only = Configuration.REPANIER_SUPERUSER_ONLY_MODELS
+        expected = {
+            p
+            for p in self._repanier_perms()
+            if p.content_type.model not in superuser_only
+            and not (p.content_type.model == "staff" and p.codename != "view_staff")
+        } | set(extensions.group_permissions(AuthGroup.REPANIER))
+        self.assertEqual(group_perms, expected)
+        for perm in group_perms:
+            if perm.content_type.model == "staff":
+                self.assertEqual(perm.codename, "view_staff")
+
+    def test_admin_group_has_full_staff_but_not_sensitive_models(self):
+        from repanier import extensions
+        from repanier.const import AuthGroup
+        from repanier.models.configuration import Configuration
+
+        group_perms = self._group_perms(AuthGroup.REPANIER_ADMIN)
+        superuser_only = Configuration.REPANIER_SUPERUSER_ONLY_MODELS
+        expected = {
+            p
+            for p in self._repanier_perms()
+            if p.content_type.model not in superuser_only
+        } | set(extensions.group_permissions(AuthGroup.REPANIER_ADMIN))
+        self.assertEqual(group_perms, expected)
+        staff_codenames = {
+            p.codename
+            for p in group_perms
+            if p.content_type.model == "staff"
+        }
+        self.assertEqual(
+            staff_codenames, {"add_staff", "change_staff", "delete_staff", "view_staff"}
+        )
+
+    def test_products_group_has_catalog_models_only(self):
+        from repanier.const import AuthGroup
+        from repanier.models.configuration import Configuration
+
+        group_perms = self._group_perms(AuthGroup.REPANIER_PRODUCTS)
+        expected_models = Configuration.REPANIER_PRODUCT_MODELS | {"staff"}
+        for perm in group_perms:
+            self.assertIn(perm.content_type.app_label, ("repanier",))
+            self.assertIn(perm.content_type.model, expected_models)
+            if perm.content_type.model == "staff":
+                self.assertEqual(perm.codename, "view_staff")
+        for model in Configuration.REPANIER_PRODUCT_MODELS:
+            self.assertIn(model, {p.content_type.model for p in group_perms})
+
+
+class StaffGroupDerivationTest(TestCase):
+    """The auth groups of a staff user are derived from the role flags,
+    at login (set_staff_right) and immediately on every Staff save
+    (post_save signal) - no need to wait for the next login."""
+
+    def setUp(self):
+        from repanier.models.configuration import Configuration
+
+        Configuration.init_webmaster_group()
         Configuration.init_repanier_group()
-        group = Group.objects.get(name=AuthGroup.REPANIER)
-        expected = set(
-            Permission.objects.filter(content_type__app_label="repanier")
-        ) | set(extensions.group_permissions(AuthGroup.REPANIER))
-        self.assertEqual(set(group.permissions.all()), expected)
-        self.assertIn("repanier", set(
-            group.permissions.values_list("content_type__app_label", flat=True)
-        ))
+
+    def _groups_of(self, user):
+        return set(user.groups.values_list("name", flat=True))
+
+    def test_role_to_group_mapping(self):
+        from repanier.auth_backend import RepanierAuthBackend
+
+        cases = [
+            ({"is_repanier_admin": True}, {"webmaster", "repanier_admin"}),
+            ({"is_order_manager": True}, {"webmaster", "repanier"}),
+            ({"is_invoice_manager": True}, {"webmaster", "repanier"}),
+            ({"is_product_manager": True}, {"webmaster", "repanier_products"}),
+        ]
+        for i, (flags, expected) in enumerate(cases):
+            with self.subTest(flags=flags):
+                user = create_staff_member(
+                    "role{}@example.com".format(i), **flags
+                )
+                RepanierAuthBackend.sync_user_groups(user, user.customer.as_staff)
+                self.assertEqual(self._groups_of(user), expected)
+
+    def test_staff_save_resyncs_groups_immediately(self):
+        from repanier.auth_backend import RepanierAuthBackend
+
+        user = create_staff_member("sig@example.com", is_order_manager=True)
+        # create_staff_member fires the post_save signal while as_staff is
+        # not linked yet: sync once explicitly, as set_staff_right does.
+        RepanierAuthBackend.sync_user_groups(user, user.customer.as_staff)
+        self.assertIn("repanier", self._groups_of(user))
+        staff = user.customer.as_staff
+        staff.is_product_manager = True
+        staff.save()
+        self.assertIn("repanier_products", self._groups_of(user))
+        staff.is_order_manager = False
+        staff.is_product_manager = False
+        staff.save()
+        self.assertEqual(self._groups_of(user), {"webmaster"})
+
+
+class ConfigurationBankAccountTest(TestCase):
+    """The bank account is ini-only: not editable from the admin UI (not
+    even for the superuser), displayed read-only from the ini setting, and
+    the configuration screen is open to the coordination roles."""
+
+    def _admin(self):
+        from django.contrib.admin.sites import AdminSite
+
+        from repanier.admin.configuration import ConfigurationAdmin
+        from repanier.models.configuration import Configuration
+
+        return ConfigurationAdmin(Configuration, AdminSite())
+
+    def _request(self, user):
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/admin/repanier/configuration/1/change/")
+        request.user = user
+        return request
+
+    @staticmethod
+    def _flatten(fieldsets):
+        flat = []
+
+        def walk(fields):
+            for field in fields:
+                if isinstance(field, (tuple, list)):
+                    walk(field)
+                else:
+                    flat.append(field)
+
+        for _title, options in fieldsets:
+            walk(options["fields"])
+        return flat
+
+    def test_bank_account_not_in_form_but_readonly_ini_display(self):
+        admin = get_user_model().objects.create_superuser(
+            username="admin", email="admin@example.com", password="pass"
+        )
+        ma = self._admin()
+        request = self._request(admin)
+        flat = self._flatten(ma.get_fieldsets(request))
+        self.assertNotIn("bank_account", flat)
+        self.assertIn("bank_account_ini", flat)
+        self.assertIn("bank_account_ini", ma.get_readonly_fields(request))
+
+    @override_settings(REPANIER_SETTINGS_BANK_ACCOUNT="BE12 3456 7890 1234")
+    def test_bank_account_display_reads_ini(self):
+        admin = get_user_model().objects.create_superuser(
+            username="admin2", email="admin2@example.com", password="pass"
+        )
+        ma = self._admin()
+        self.assertEqual(ma.bank_account_ini(), "BE12 3456 7890 1234")
+
+    def test_configuration_change_allowed_for_coordination_not_for_product_manager(self):
+        ma = self._admin()
+        for i, (flags, allowed) in enumerate([
+            ({"is_repanier_admin": True}, True),
+            ({"is_order_manager": True}, True),
+            ({"is_invoice_manager": True}, True),
+            ({"is_product_manager": True}, False),
+        ]):
+            with self.subTest(flags=flags):
+                user = create_staff_member("cfg{}@example.com".format(i), **flags)
+                from repanier.auth_backend import RepanierAuthBackend
+
+                RepanierAuthBackend.set_user_right(
+                    user=user,
+                    is_superuser=False,
+                    customer=user.customer,
+                    staff=user.customer.as_staff,
+                )
+                self.assertEqual(
+                    ma.has_change_permission(self._request(user)), allowed
+                )
 
     def test_core_code_has_no_hard_reference_to_an_extension_app(self):
         # The extensions plug in through the declarative hooks only: no
@@ -346,3 +558,60 @@ class StaffRoleFormTest(TestCase):
             cache.delete("repanier_accounting_mode")
             if previous is not None:
                 cache.set("repanier_accounting_mode", previous, None)
+
+    def test_role_field_order(self):
+        from django.contrib import admin as django_admin
+        from django.test import RequestFactory
+
+        from repanier.admin.staff import StaffWithUserDataAdmin
+        from repanier.const import AccountingMode
+
+        previous = cache.get("repanier_accounting_mode")
+        cache.set("repanier_accounting_mode", AccountingMode.INTERNAL_BANK, None)
+        try:
+            model_admin = StaffWithUserDataAdmin(Staff, django_admin.site)
+            request = RequestFactory().get("/admin/repanier/staff/")
+            request.user = create_staff_member(
+                "order@example.com", is_repanier_admin=True
+            )
+            fields = model_admin.get_fields(request)
+            roles = [f for f in fields if f.startswith("is_") or f == "can_be_contacted"]
+            self.assertEqual(
+                roles,
+                [
+                    "is_repanier_admin",
+                    "is_invoice_manager",
+                    "is_order_manager",
+                    "is_product_manager",
+                    "is_other_manager",
+                    "can_be_contacted",
+                    "is_active",
+                ],
+            )
+        finally:
+            cache.delete("repanier_accounting_mode")
+            if previous is not None:
+                cache.set("repanier_accounting_mode", previous, None)
+
+    def test_role_labels_in_french(self):
+        from django.utils.translation import gettext, override
+
+        with override("fr"):
+            self.assertEqual(
+                gettext("Repanier administrator"), "Administrateur/trice de Repanier"
+            )
+            self.assertEqual(
+                gettext("Offers in payment manager"), "Responsable des paiements"
+            )
+            self.assertEqual(
+                gettext("Offers in preparation manager"), "Responsable des offres"
+            )
+            self.assertEqual(
+                gettext("Product encoding manager"),
+                "Responsable du catalogue des produits",
+            )
+            self.assertEqual(gettext("Other responsibility"), "Autre responsabilité")
+            self.assertEqual(
+                gettext("Can be contacted"), "Peut être contacté par les membres"
+            )
+            self.assertEqual(gettext("Active"), "Actif")

@@ -68,11 +68,32 @@ class ConfigurationAdmin(admin.ModelAdmin):
         return False
 
     def has_change_permission(self, request, configuration=None):
-        # Only a repanier_admin has this permission
-        return request.user.is_repanier_admin
+        # The Repanier administrator and the coordination managers may edit
+        # the configuration. The bank account is NOT editable here (see
+        # bank_account_ini): it is ini-only, for everyone including the
+        # superuser.
+        user = request.user
+        return bool(
+            user.is_superuser
+            or getattr(user, "is_repanier_admin", False)
+            or getattr(user, "is_order_manager", False)
+            or getattr(user, "is_invoice_manager", False)
+        )
+
+    def bank_account_ini(self, obj=None):
+        # Read-only display of the live ini value (REPANIER_SETTINGS_BANK_ACCOUNT).
+        value = getattr(settings, "REPANIER_SETTINGS_BANK_ACCOUNT", None)
+        if not value:
+            return _("Not set - define REPANIER_SETTINGS_BANK_ACCOUNT in the site .ini")
+        return value
+
+    bank_account_ini.short_description = _("Bank account (site .ini, read-only)")
 
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))
+        # The bank account is ini-only for everyone, superuser included.
+        if "bank_account_ini" not in fields:
+            fields.append("bank_account_ini")
         if not request.user.is_superuser:
             # Quota-protection settings are reserved to the Django superuser
             fields += [
@@ -133,7 +154,9 @@ class ConfigurationAdmin(admin.ModelAdmin):
                 _("Payments and invoicing"),
                 {
                     "fields": [
-                        "bank_account",
+                        # Read-only ini value (REPANIER_SETTINGS_BANK_ACCOUNT):
+                        # the bank account is never edited from the admin UI.
+                        "bank_account_ini",
                         ("currency", "vat_id"),
                     ],
                 },

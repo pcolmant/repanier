@@ -256,27 +256,50 @@ class RepanierAuthBackend(ModelBackend):
                 )
 
     @classmethod
+    def sync_user_groups(cls, user, as_staff):
+        """Derive the auth groups of ``user`` from the staff role flags.
+
+        Called at staff login (set_staff_right) and on every Staff save
+        (repanier.signals.staff.staff_post_save), so a role change takes
+        effect immediately without waiting for the next login. Tolerates
+        missing groups (fresh or test database). Only touches the m2m
+        groups: no user.save() here.
+
+        Role -> group mapping (see Configuration.init_repanier_group):
+        - webmaster: every member of the management team (CMS access);
+        - repanier_admin: is_repanier_admin (full repanier + staff editing);
+        - repanier: is_order_manager / is_invoice_manager (coordination);
+        - repanier_products: is_product_manager (producer/product catalog).
+        """
+        webmaster_group = Group.objects.filter(name=AuthGroup.WEBMASTER).first()
+        user.groups.clear()
+        # Every member of the management team gets the CMS (webmaster
+        # group): the webmaster role is no longer a separate choice.
+        if webmaster_group is not None:
+            user.groups.add(webmaster_group)
+        if as_staff is None:
+            return
+        if as_staff.is_repanier_admin:
+            group_name = AuthGroup.REPANIER_ADMIN
+        elif as_staff.is_order_manager or as_staff.is_invoice_manager:
+            group_name = AuthGroup.REPANIER
+        else:
+            group_name = None
+        if group_name is not None:
+            group = Group.objects.filter(name=group_name).first()
+            if group is not None:
+                user.groups.add(group)
+        if as_staff.is_product_manager:
+            products_group = Group.objects.filter(name=AuthGroup.REPANIER_PRODUCTS).first()
+            if products_group is not None:
+                user.groups.add(products_group)
+
+    @classmethod
     def set_staff_right(cls, request, user=None, as_staff=None):
         auth_logout(request)
         Customer.objects.filter(user_id=user.id).update(as_staff=as_staff)
         user.is_staff = True
-        user.groups.clear()
-        # Every member of the management team gets the CMS (webmaster
-        # group): the webmaster role is no longer a separate choice.
-        # The groups are created by Configuration.init_webmaster_group /
-        # the REPANIER group init: tolerate a missing group (fresh or
-        # test database) instead of failing the sign in.
-        webmaster_group = Group.objects.filter(name=AuthGroup.WEBMASTER).first()
-        if webmaster_group is not None:
-            user.groups.add(webmaster_group)
-        if (
-            as_staff.is_order_manager
-            or as_staff.is_invoice_manager
-            or as_staff.is_repanier_admin
-        ):
-            repanier_group = Group.objects.filter(name=AuthGroup.REPANIER).first()
-            if repanier_group is not None:
-                user.groups.add(repanier_group)
+        cls.sync_user_groups(user, as_staff)
         user.save()
         auth_login(request, user)
 
@@ -303,6 +326,7 @@ class RepanierAuthBackend(ModelBackend):
             user.is_repanier_admin = True
             user.is_repanier_staff = True
             user.is_webmaster = True
+            user.is_product_manager = True
             user.customer_id = None
             user.staff_id = None
             user.subscribe_to_email = True
@@ -313,6 +337,7 @@ class RepanierAuthBackend(ModelBackend):
                 user.is_repanier_admin = False
                 user.is_repanier_staff = False
                 user.is_webmaster = False
+                user.is_product_manager = False
                 user.customer_id = customer.id
                 user.staff_id = None
                 user.subscribe_to_email = customer.subscribe_to_email
@@ -328,6 +353,9 @@ class RepanierAuthBackend(ModelBackend):
                     user.is_order_manager or user.is_invoice_manager
                 )
                 user.is_webmaster = True  # every staff member, see set_staff_right
+                user.is_product_manager = (
+                    staff.is_product_manager or staff.is_repanier_admin
+                )
                 user.staff_id = staff.id
                 user.subscribe_to_email = True
                 if customer is None:
@@ -366,6 +394,7 @@ class RepanierAuthBackend(ModelBackend):
                 "as_staff__is_order_manager",
                 "as_staff__is_invoice_manager",
                 "as_staff__is_repanier_admin",
+                "as_staff__is_product_manager",
             )
             .first()
         )

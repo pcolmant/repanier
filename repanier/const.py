@@ -10,7 +10,16 @@ from repanier.fields.RepanierMoneyField import RepanierMoney
 
 class AuthGroup(str, Enum):
     WEBMASTER = "webmaster"
+    # Coordination level: every repanier permission except the sensitive
+    # models (staff editing, product duplicate decisions, product aliases);
+    # staff is view-only so the whole management team can see who is
+    # responsible. See Configuration.init_repanier_group.
     REPANIER = "repanier"
+    # Repanier administrator: like REPANIER plus full staff permissions.
+    # The duplicate-review and alias screens stay superuser-only.
+    REPANIER_ADMIN = "repanier_admin"
+    # Product encoding manager: producer/product catalog models only.
+    REPANIER_PRODUCTS = "repanier_products"
 
 
 EMPTY_STRING = ""

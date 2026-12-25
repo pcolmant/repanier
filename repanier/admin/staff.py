@@ -24,6 +24,7 @@ class UserDataForm(forms.ModelForm):
         is_order_manager = self.cleaned_data.get("is_order_manager", False)
         is_invoice_manager = self.cleaned_data.get("is_invoice_manager", False)
         is_other_manager = self.cleaned_data.get("is_other_manager", False)
+        is_product_manager = self.cleaned_data.get("is_product_manager", False)
         if is_repanier_admin:
             # The administrator covers both manager roles: keep the
             # stored flags in sync so the form shows the effective rights.
@@ -36,6 +37,7 @@ class UserDataForm(forms.ModelForm):
             or is_order_manager
             or is_invoice_manager
             or is_other_manager
+            or is_product_manager
         ):
             self.add_error(
                 None,
@@ -97,16 +99,17 @@ class StaffWithUserDataAdmin(LUTAdmin):
         fields = [
             "long_name_v2",
             "customer_responsible",
-            "can_be_contacted",
             "is_repanier_admin",
             "is_order_manager",
+            "is_product_manager",
             "is_other_manager",
+            "can_be_contacted",
             "is_active",
         ]
         # Without accounting tracking there is nothing to invoice: the
         # payment manager role is not offered in SIMPLE_ORDERS.
         if AccountingPolicy.accounting_mode() != AccountingMode.SIMPLE_ORDERS:
-            fields.insert(5, "is_invoice_manager")
+            fields.insert(3, "is_invoice_manager")
         return fields
 
     def save_model(self, request, staff, form, change):

@@ -826,15 +826,17 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
     def find_duplicates(self, request):
         from django.core.exceptions import PermissionDenied
 
-        # Read-only catalog report: the order and invoice managers of the
-        # coordination team may open it (the button lives on the product
-        # list). The destructive merge and the learning screens stay
-        # restricted to the Repanier administrators.
+        # Read-only catalog report: every management role may open it (the
+        # button lives on the product list) - coordination managers and
+        # the product encoding manager included, to clean up the catalog.
+        # The learning screen stays superuser-only; the merge keeps its own
+        # guard in merge_products.
         if not (
             request.user.is_superuser
             or getattr(request.user, "is_repanier_admin", False)
             or getattr(request.user, "is_order_manager", False)
             or getattr(request.user, "is_invoice_manager", False)
+            or getattr(request.user, "is_product_manager", False)
         ):
             raise PermissionDenied
         from repanier.product_matching import find_duplicate_pairs, find_similar_products, _normalize_name, _same_conditioning
@@ -1130,7 +1132,9 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         from django.core.exceptions import PermissionDenied
         from repanier.product_matching import find_duplicate_pairs
 
-        if not (request.user.is_superuser or getattr(request.user, "is_repanier_admin", False)):
+        # The duplicate review (and the alias screen) is a feature in
+        # development: superuser-only, not even the Repanier administrator.
+        if not request.user.is_superuser:
             raise PermissionDenied
 
         producer_id = request.GET.get("producer")

@@ -193,9 +193,9 @@ class RepanierToolbar(BasicToolbar):
         )
         position += 1
 
-        if self.request.user.is_superuser or getattr(
-            self.request.user, "is_repanier_admin", False
-        ):
+        # The duplicate review and the alias screens are superuser-only
+        # (feature in development): not even the Repanier administrator.
+        if self.request.user.is_superuser:
             repanier_menu.add_sideframe_item(
                 _("Product duplicate review"),
                 url=reverse("admin:product-duplicate-learning"),

@@ -68,6 +68,9 @@ class Staff(MPTTModel):
     # (webmaster) access, the flag is kept for the existing rows only.
     is_webmaster = models.BooleanField(_("Webmaster"), default=False)
     is_other_manager = models.BooleanField(_("Other responsibility"), default=False)
+    is_product_manager = models.BooleanField(
+        _("Product encoding manager"), default=False
+    )
     can_be_contacted = models.BooleanField(_("Can be contacted"), default=True)
 
     password_reset_on = models.DateTimeField(

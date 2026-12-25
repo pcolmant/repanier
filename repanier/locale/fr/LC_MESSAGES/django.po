@@ -3794,11 +3794,11 @@ msgstr "Administrateur/trice de Repanier"
 
 #: models/staff.py:63
 msgid "Offers in preparation manager"
-msgstr "Responsable commandes"
+msgstr "Responsable des offres"
 
 #: models/staff.py:66
 msgid "Offers in payment manager"
-msgstr "Responsable paiements"
+msgstr "Responsable des paiements"
 
 #: models/staff.py:68
 msgid "Webmaster"
@@ -3811,6 +3811,10 @@ msgstr "Autre responsabilité"
 #: models/staff.py:70
 msgid "Can be contacted"
 msgstr "Peut être contacté par les membres"
+
+#: models/staff.py:72
+msgid "Product encoding manager"
+msgstr "Responsable du catalogue des produits"
 
 #: models/staff.py:106
 msgid "Coordinator"

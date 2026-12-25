@@ -1,4 +1,5 @@
 import datetime
+import logging
 
 from cms.toolbar_pool import toolbar_pool
 from django.conf import settings
@@ -13,6 +14,8 @@ from repanier.const import (
     Currency,
 )
 from repanier.models import Configuration
+
+logger = logging.getLogger(__name__)
 
 
 
@@ -71,7 +74,21 @@ def configuration_post_save(sender, **kwargs):
             config.display_anonymous_order_form
         )
         settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO = config.display_who_is_who
-        settings.REPANIER_SETTINGS_BANK_ACCOUNT = config.bank_account
+        # The bank account is ini-only (REPANIER_SETTINGS_BANK_ACCOUNT in the
+        # site .ini + restart) and is no longer editable from the admin UI.
+        # The ini value wins; the DB field is a frozen legacy fallback, used
+        # only until the ini defines the setting - with a warning so the ini
+        # gets fixed on every site.
+        if not getattr(settings, "REPANIER_SETTINGS_BANK_ACCOUNT", None) and (
+            config.bank_account
+        ):
+            logger.warning(
+                "Configuration.bank_account is set in the database but "
+                "REPANIER_SETTINGS_BANK_ACCOUNT is not defined in the site "
+                ".ini: the legacy DB value is used as a fallback. Set the ini "
+                "value and restart to make it authoritative."
+            )
+            settings.REPANIER_SETTINGS_BANK_ACCOUNT = config.bank_account
         settings.REPANIER_SETTINGS_VAT_ID = config.vat_id
         settings.REPANIER_SETTINGS_MEMBERSHIP_FEE = config.membership_fee
         settings.REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION = config.membership_fee_duration

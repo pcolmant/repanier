@@ -36,10 +36,11 @@ class ProductAliasAdmin(admin.ModelAdmin):
     search_fields = ("alias_label", "canonical_product__long_name_v2")
 
     # The aliases are an internal tool of the duplicate detection
-    # workflow: only Repanier administrators may browse them, whatever
-    # the model permissions the coordination group grants.
+    # workflow, a feature in development: superuser-only, not even the
+    # Repanier administrator, whatever the model permissions the
+    # coordination groups grant.
     def _may_access(self, user):
-        return user.is_superuser or getattr(user, "is_repanier_admin", False)
+        return user.is_superuser
 
     def has_module_permission(self, request):
         return self._may_access(request.user) and super().has_module_permission(request)

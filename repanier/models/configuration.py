@@ -341,26 +341,76 @@ class Configuration(models.Model):
         permissions += extensions.group_permissions(AuthGroup.WEBMASTER)
         webmaster_group.permissions.set(permissions)
 
+    # Models whose permissions are never granted to the repanier groups:
+    # the duplicate-review and alias screens stay superuser-only (feature
+    # in development). The staff model is view-only in the coordination
+    # group so the whole management team can see who is responsible.
+    REPANIER_SUPERUSER_ONLY_MODELS = frozenset({"productduplicatedecision", "productalias"})
+    # Models of the product catalog, the only ones granted to the product
+    # encoding manager group (REPANIER_PRODUCTS).
+    REPANIER_PRODUCT_MODELS = frozenset(
+        {"producer", "product", "lut_productionmode", "lut_departmentforcustomer"}
+    )
+
     @classmethod
     def init_repanier_group(cls):
-        # Create REPANIER group with correct rights
+        # Create the REPANIER groups with the rights of each role:
+        # - REPANIER (coordination): every repanier permission except the
+        #   superuser-only models; staff is view-only;
+        # - REPANIER_ADMIN: same minus the superuser-only models, staff full;
+        # - REPANIER_PRODUCTS (product encoding): the catalog models only.
+        # The extensions contribute their own permissions to the two
+        # management groups (fail-soft hook, see
+        # repanier.extensions.group_permissions): the core stays ignorant
+        # of the installed extensions.
         from django.contrib.auth.models import Group, Permission
-        from django.contrib.contenttypes.models import ContentType
 
-        repanier_group = (
-            Group.objects.filter(name=AuthGroup.REPANIER).only("id").first()
+        def get_or_create_group(name):
+            group = Group.objects.filter(name=name).only("id").first()
+            if group is None:
+                group = Group.objects.create(name=name)
+            return group
+
+        repanier_perms = list(
+            Permission.objects.filter(content_type__app_label="repanier")
+            .select_related("content_type")
+            .only("id", "codename", "content_type__model")
         )
-        if repanier_group is None:
-            repanier_group = Group.objects.create(name=AuthGroup.REPANIER)
-        content_types = ContentType.objects.filter(app_label="repanier").only("id")
-        permissions = list(
-            Permission.objects.filter(content_type__in=content_types).only("id")
+
+        def perms_for(models=None, exclude_models=frozenset(), staff_view_only=False):
+            selected = []
+            for permission in repanier_perms:
+                model = permission.content_type.model
+                if models is not None and model not in models:
+                    continue
+                if model in exclude_models:
+                    continue
+                if staff_view_only and model == "staff" and permission.codename != "view_staff":
+                    continue
+                selected.append(permission)
+            return selected
+
+        coordination = get_or_create_group(AuthGroup.REPANIER)
+        coordination.permissions.set(
+            perms_for(
+                exclude_models=cls.REPANIER_SUPERUSER_ONLY_MODELS, staff_view_only=True
+            )
+            + extensions.group_permissions(AuthGroup.REPANIER)
         )
-        # The extensions contribute their own permissions (fail-soft hook,
-        # see repanier.extensions.group_permissions): the core stays
-        # ignorant of the installed extensions.
-        permissions += extensions.group_permissions(AuthGroup.REPANIER)
-        repanier_group.permissions.set(permissions)
+
+        repanier_admin = get_or_create_group(AuthGroup.REPANIER_ADMIN)
+        repanier_admin.permissions.set(
+            perms_for(exclude_models=cls.REPANIER_SUPERUSER_ONLY_MODELS)
+            + extensions.group_permissions(AuthGroup.REPANIER_ADMIN)
+        )
+
+        products = get_or_create_group(AuthGroup.REPANIER_PRODUCTS)
+        # view_staff as well: the "Management team" menu stays visible to
+        # every staff member (read-only), only the Repanier admin edits it.
+        products.permissions.set(
+            perms_for(models=cls.REPANIER_PRODUCT_MODELS)
+            + perms_for(models=frozenset({"staff"}), staff_view_only=True)
+        )
 
     @classmethod
     def init_firsts_users(cls):
