@@ -1,4 +1,3 @@
-import datetime as dt_module
 from datetime import datetime, timedelta
 import logging
 
@@ -24,7 +23,6 @@ from repanier.const import (
     REPANIER_MONEY_ZERO, RoundUpTo, SaleStatus
 )
 from repanier.fields.RepanierMoneyField import RepanierMoney
-from repanier.middleware import add_filter
 from repanier.models.bankaccount import BankAccount
 from repanier.models.customer import Customer
 from repanier.models.deliveryboard import DeliveryBoard
@@ -1205,26 +1203,6 @@ class Permanence(models.Model):
                 permanence_id=self.id, membership_fee_valid_until_save__isnull=False
         ):
             customer_invoice.restore_membership_fee_extension()
-
-    # def get_or_create_group_invoice(self, customer_buyinggroup, payment_date, status):
-    #     customer_invoice_buyinggroup = CustomerInvoice.objects.filter(
-    #         customer_id=customer_buyinggroup.id, permanence_id=self.id
-    #     ).first()
-    #     if customer_invoice_buyinggroup is None:
-    #         customer_invoice_buyinggroup = CustomerInvoice.objects.create(
-    #             permanence_id=self.id,
-    #             customer_id=customer_buyinggroup.id,
-    #             status=status,
-    #             date_previous_balance=customer_buyinggroup.date_balance,
-    #             previous_balance=customer_buyinggroup.balance,
-    #             date_balance=payment_date,
-    #             balance=customer_buyinggroup.balance,
-    #             customer_charged_id=customer_buyinggroup.id,
-    #             transport=DECIMAL_ZERO,
-    #             min_transport=DECIMAL_ZERO,
-    #             price_list_multiplier=DECIMAL_ONE,
-    #         )
-    #     return customer_invoice_buyinggroup
 
     @transaction.atomic
     def cancel_invoice(self, last_bank_account_total=None):

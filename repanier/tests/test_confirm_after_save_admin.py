@@ -10,7 +10,7 @@ from decimal import Decimal as D
 from django.contrib import admin as django_admin
 from django.test import RequestFactory, TestCase, override_settings
 
-from repanier.admin.purchase import PurchaseAdmin, PurchaseForm
+from repanier.admin.purchase import PurchaseForm
 from repanier.const import OrderConfirmedBy, SaleStatus
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer

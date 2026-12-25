@@ -141,25 +141,6 @@ class OfferItem(Item):
             )
         return "{}".format(self.long_name_v2)
 
-    # def get_qty_display(self):
-        # if self.use_order_unit_converted:
-        #     # The only conversion done in permanence concerns OrderUnit.PC_KG
-        #     # so we are sure that self.order_unit == OrderUnit.PC_KG
-        #     qty_display = self.get_display(
-        #         qty=1,
-        #         order_unit=OrderUnit.KG,
-        #         with_qty_display=False,
-        #         with_price_display=False,
-        #     )
-        # else:
-        # qty_display = self.get_display(
-        #     qty=1,
-        #     order_unit=self.order_unit,
-        #     with_qty_display=False,
-        #     with_price_display=False,
-        # )
-        # return qty_display
-
     def __str__(self):
         return self.get_long_name_with_producer_price()
 

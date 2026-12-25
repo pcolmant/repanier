@@ -176,7 +176,6 @@ class GroupAccountNotProposedInAutocompletesTest(TestCase):
         cls.other_producer = Producer.objects.create(short_profile_name="Ferme Bob")
 
     def _qs(self, view_class):
-        from repanier.admin.bankaccount import CustomerAutocomplete, ProducerAutocomplete
 
         request = RequestFactory().get("/")
         request.user = self.staff

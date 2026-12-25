@@ -13,7 +13,6 @@ task" criterion, participation counters and task summaries return
 neutral values (0 / "" / empty lists).
 """
 import logging
-from decimal import Decimal
 
 from django.http import Http404
 

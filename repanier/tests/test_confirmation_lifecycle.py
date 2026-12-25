@@ -26,11 +26,9 @@ from decimal import Decimal as D
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
 
 from repanier.const import OrderConfirmedBy, SaleStatus
 from repanier.models.configuration import Configuration
-from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.order_confirmation import OrderConfirmation
 from repanier.models.permanence import Permanence

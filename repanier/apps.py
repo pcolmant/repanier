@@ -96,8 +96,7 @@ class RepanierConfig(AppConfig):
             try:
                 db_started = connection.cursor() is not None
             except Exception:
-                logger.info("Waiting for database connection")
-                print("---- repanier:apps.py - ready : Waiting for database connection")
+                logger.info("repanier:apps.py - ready : Waiting for database connection")
                 time.sleep(1)
 
         try:
@@ -117,7 +116,7 @@ class RepanierConfig(AppConfig):
             if not settings.DEBUG and settings.REPANIER_SETTINGS_SEND_AN_EMAIL_ON_START_UP:
                 from repanier.email.email import RepanierEmail
                 RepanierEmail.send_startup_email(sys.argv[0])
-                print("---- repanier:apps.py - ready : Start-up email sent")
+                logger.info("repanier:apps.py - ready : Start-up email sent")
 
         except Exception as error_str:
             logger.error("##################################")

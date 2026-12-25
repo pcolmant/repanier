@@ -7,12 +7,10 @@ from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 
-from repanier.admin.inline_foreign_key_cache_mixin import InlineForeignKeyCacheMixin
 from repanier.const import EMPTY_STRING, SaleStatus
 from repanier.middleware import get_query_filters
 from repanier.services.tasks import get_task_service
 from repanier.models import (
-    Customer,
     DeliveryBoard,
     Permanence,
     LUT_DeliveryPoint,

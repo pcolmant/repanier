@@ -14,7 +14,6 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from django.conf import settings
 
 from repanier.const import AccountingMode, BankMovement, SaleStatus
 from repanier.management.commands.audit_accounting import (
@@ -518,12 +517,8 @@ class AuditMarginTest(AuditAccountingTestCaseMixin, TestCase):
         # The federated order sites: Repanier manages no money there -
         # the A, B, E and F identities would fire on every account.
         stdout = io.StringIO()
-        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
-        try:
+        with override_settings(REPANIER_SETTINGS_ACCOUNTING_MODE=AccountingMode.SIMPLE_ORDERS):
             call_command("audit_accounting", stdout=stdout)
-        finally:
-            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
         output = stdout.getvalue()
         self.assertIn("C. Book totals", output)
         self.assertIn("D. Round totals", output)

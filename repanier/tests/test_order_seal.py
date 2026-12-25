@@ -3,13 +3,12 @@ confirm_order, kept as the floor reference by cancel_confirm_order,
 re-signed by the reopen flows and the admin paths, and enforced by the
 member download view.
 """
-import datetime
 from decimal import Decimal as D
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from repanier.const import OrderConfirmedBy, SaleStatus, Vat
+from repanier.const import OrderConfirmedBy, SaleStatus
 from repanier.models.configuration import Configuration
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.purchase import PurchaseWoReceiver

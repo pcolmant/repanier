@@ -3,10 +3,9 @@ from io import BytesIO
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.translation import gettext as _
-from django.conf import settings
 from openpyxl import load_workbook
 
 from repanier.const import AccountingMode, OrderUnit, SaleStatus, Vat
@@ -29,19 +28,28 @@ from repanier.xlsx.xlsx_accounting_exports import (
 
 
 class AccountingExportsTest(TestCase):
+    def _restore_cache_key(self, key, value):
+        if value is None:
+            cache.delete(key)
+        else:
+            cache.set(key, value, None)
+
+    def _override_cache_key(self, key, value):
+        previous = cache.get(key)
+        cache.set(key, value, None)
+        self.addCleanup(self._restore_cache_key, key, previous)
+
     def setUp(self):
-        self.previous_mode = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
-        self.previous_groups = settings.REPANIER_SETTINGS_USE_GROUPS
-        self.previous_deposits = settings.REPANIER_SETTINGS_USE_DEPOSITS
-        self.previous_cache_mode = cache.get("repanier_accounting_mode")
-        self.previous_cache_groups = cache.get("repanier_use_groups")
-        self.previous_cache_deposits = cache.get("repanier_use_deposits")
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.INTERNAL_BANK
-        settings.REPANIER_SETTINGS_USE_GROUPS = True
-        settings.REPANIER_SETTINGS_USE_DEPOSITS = True
-        cache.set("repanier_accounting_mode", AccountingMode.INTERNAL_BANK, None)
-        cache.set("repanier_use_groups", True, None)
-        cache.set("repanier_use_deposits", True, None)
+        settings_override = override_settings(
+            REPANIER_SETTINGS_ACCOUNTING_MODE=AccountingMode.INTERNAL_BANK,
+            REPANIER_SETTINGS_USE_GROUPS=True,
+            REPANIER_SETTINGS_USE_DEPOSITS=True,
+        )
+        settings_override.enable()
+        self.addCleanup(settings_override.disable)
+        self._override_cache_key("repanier_accounting_mode", AccountingMode.INTERNAL_BANK)
+        self._override_cache_key("repanier_use_groups", True)
+        self._override_cache_key("repanier_use_deposits", True)
 
         producer_user = User.objects.create_user(
             username="export-producer",
@@ -71,20 +79,6 @@ class AccountingExportsTest(TestCase):
             to_be_paid=True,
             invoice_reference="EXPORT-1",
         )
-
-    def tearDown(self):
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = self.previous_mode
-        settings.REPANIER_SETTINGS_USE_GROUPS = self.previous_groups
-        settings.REPANIER_SETTINGS_USE_DEPOSITS = self.previous_deposits
-        for key, value in (
-            ("repanier_accounting_mode", self.previous_cache_mode),
-            ("repanier_use_groups", self.previous_cache_groups),
-            ("repanier_use_deposits", self.previous_cache_deposits),
-        ):
-            if value is None:
-                cache.delete(key)
-            else:
-                cache.set(key, value, None)
 
     def test_filter_form_accepts_combined_filters(self):
         form = AccountingExportFilterForm(
@@ -147,44 +141,26 @@ class AccountingExportsTest(TestCase):
         self.assertIn(str(_("In progress (not accounted)")), workbook.sheetnames)
 
     def test_simple_orders_disables_exports(self):
-        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
-        previous_cache = cache.get("repanier_accounting_mode")
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
-        cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
-        try:
+        self._override_cache_key("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS)
+        with override_settings(REPANIER_SETTINGS_ACCOUNTING_MODE=AccountingMode.SIMPLE_ORDERS):
             self.assertIsNone(export_producer_closures())
             self.assertIsNone(export_member_accounts())
-        finally:
-            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
-            if previous_cache is None:
-                cache.delete("repanier_accounting_mode")
-            else:
-                cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_producer_seller_disables_member_bank_sheet(self):
-        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
-        previous_cache = cache.get("repanier_accounting_mode")
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.PRODUCER_SELLER
-        cache.set("repanier_accounting_mode", AccountingMode.PRODUCER_SELLER, None)
-        try:
+        self._override_cache_key("repanier_accounting_mode", AccountingMode.PRODUCER_SELLER)
+        with override_settings(REPANIER_SETTINGS_ACCOUNTING_MODE=AccountingMode.PRODUCER_SELLER):
             filters = AccountingExportFilters({"customer": str(self.member.pk)})
             wb = export_member_accounts(filters)
             if wb is not None:
                 self.assertNotIn("Member movements", wb.sheetnames)
-        finally:
-            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
-            if previous_cache is None:
-                cache.delete("repanier_accounting_mode")
-            else:
-                cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_groups_disabled_filters_out_group_memberships(self):
-        settings.REPANIER_SETTINGS_USE_GROUPS = False
-        cache.set("repanier_use_groups", False, None)
-        filters = AccountingExportFilters({"group": "1"})
-        customers = filters.member_accounts()
-        self.assertEqual(customers.count(), 1)
-        self.assertIsNone(customers.first().group)
+        self._override_cache_key("repanier_use_groups", False)
+        with override_settings(REPANIER_SETTINGS_USE_GROUPS=False):
+            filters = AccountingExportFilters({"group": "1"})
+            customers = filters.member_accounts()
+            self.assertEqual(customers.count(), 1)
+            self.assertIsNone(customers.first().group)
 
     def test_offer_filter_is_accepted(self):
         product = Product.objects.create(

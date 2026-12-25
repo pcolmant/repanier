@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from repanier.const import BankMovement, DECIMAL_ZERO, SaleStatus
+from repanier.const import BankMovement, SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.bankaccount import BankAccount
 from repanier.models.configuration import Configuration

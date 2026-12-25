@@ -15,15 +15,6 @@ from repanier.const import (
 from repanier.models import Configuration
 
 
-# @receiver(post_init, sender=Configuration)
-# def configuration_post_init(sender, **kwargs):
-#     config = kwargs["instance"]
-#     if config.id is not None:
-#         config.previous_email_host_password = config.email_host_password
-#     else:
-#         config.previous_email_host_password = EMPTY_STRING
-#     config.email_host_password = EMPTY_STRING
-
 
 # @receiver(pre_save, sender=Configuration)
 # def configuration_pre_save(sender, **kwargs):

@@ -20,7 +20,6 @@ from repanier.const import (
     EMPTY_STRING,
     LUT_BANK_NOTE,
     OrderConfirmedBy,
-    RoundUpTo,
     SaleStatus,
 )
 from repanier.fields.RepanierMoneyField import ModelRepanierMoneyField

@@ -4,10 +4,8 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.conf import settings
 
 from repanier.accounting_closing import ClosingBalance
-from repanier.admin.rule_of_3_per_product import OfferItemSendForm
 from repanier.const import DECIMAL_ZERO, OrderUnit, SaleStatus, Vat
 from repanier.models.customer import Customer
 from repanier.models.invoice import (
@@ -215,11 +213,14 @@ class ClosingSasTest(TestCase):
         from django.core.cache import cache
         from repanier.const import AccountingMode
 
-        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
         previous_cache = cache.get("repanier_accounting_mode")
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
         cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
-        try:
+        self.addCleanup(
+            lambda: cache.delete("repanier_accounting_mode")
+            if previous_cache is None
+            else cache.set("repanier_accounting_mode", previous_cache, None)
+        )
+        with override_settings(REPANIER_SETTINGS_ACCOUNTING_MODE=AccountingMode.SIMPLE_ORDERS):
             balance = ClosingBalance(self.permanence).check()
             audit_codes = [
                 item["code"]
@@ -227,12 +228,6 @@ class ClosingSasTest(TestCase):
                 if item["code"].startswith("AUDIT_")
             ]
             self.assertEqual(audit_codes, [])
-        finally:
-            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
-            if previous_cache is None:
-                cache.delete("repanier_accounting_mode")
-            else:
-                cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_adjustment_rejected_when_accounting_disabled(self):
         from django.core.cache import cache
@@ -240,11 +235,14 @@ class ClosingSasTest(TestCase):
         from repanier.accounting_closing import create_accounting_adjustment
         from repanier.const import AccountingMode
 
-        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
         previous_cache = cache.get("repanier_accounting_mode")
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
         cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
-        try:
+        self.addCleanup(
+            lambda: cache.delete("repanier_accounting_mode")
+            if previous_cache is None
+            else cache.set("repanier_accounting_mode", previous_cache, None)
+        )
+        with override_settings(REPANIER_SETTINGS_ACCOUNTING_MODE=AccountingMode.SIMPLE_ORDERS):
             with self.assertRaises(ValidationError):
                 create_accounting_adjustment(
                     permanence=self.permanence,
@@ -252,12 +250,6 @@ class ClosingSasTest(TestCase):
                     offer_item=self.offer_item,
                     quantity=D("1"),
                 )
-        finally:
-            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
-            if previous_cache is None:
-                cache.delete("repanier_accounting_mode")
-            else:
-                cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_adjustment_customers_exclude_inactive_anonymized_and_cannot_order(self):
         inactive_user = User.objects.create_user(

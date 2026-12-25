@@ -13,7 +13,6 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.conf import settings
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.deliveryboard import DeliveryBoard
@@ -70,11 +69,14 @@ class DeliveryPointDropdownTest(TestCase):
         self.client.login(username="client@example.com", password="x")
 
     def test_groups_disabled_uses_only_unassigned_delivery_points(self):
-        previous = settings.REPANIER_SETTINGS_USE_GROUPS
         previous_cache = cache.get("repanier_use_groups")
-        settings.REPANIER_SETTINGS_USE_GROUPS = False
         cache.set("repanier_use_groups", False, None)
-        try:
+        self.addCleanup(
+            lambda: cache.delete("repanier_use_groups")
+            if previous_cache is None
+            else cache.set("repanier_use_groups", previous_cache, None)
+        )
+        with override_settings(REPANIER_SETTINGS_USE_GROUPS=False):
             self._login()
             response = self.client.get(
                 reverse("repanier:delivery_select_ajax"),
@@ -82,12 +84,6 @@ class DeliveryPointDropdownTest(TestCase):
                 follow=True,
             )
             self.assertEqual(response.status_code, 200)
-        finally:
-            settings.REPANIER_SETTINGS_USE_GROUPS = previous
-            if previous_cache is None:
-                cache.delete("repanier_use_groups")
-            else:
-                cache.set("repanier_use_groups", previous_cache, None)
 
     def test_order_init_renders_a_bootstrap_dropdown(self):
         self._login()

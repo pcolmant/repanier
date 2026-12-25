@@ -1,5 +1,4 @@
 import logging
-from decimal import Decimal
 
 from dal import autocomplete, forward
 from django import forms
@@ -614,10 +613,8 @@ class PermanenceDoneAdmin(PerPageAdminMixin, SaleAdmin):
     def closing_adjust_deposit(self, request, permanence_id, permanence=None, product_id=None):
         if not self.has_change_permission(request, permanence) or not AccountingPolicy.manage_permanence_accounting():
             raise PermissionDenied
-        from django.db.models import Exists, OuterRef, Q
         from repanier.models.customer import Customer
         from repanier.models.offeritem import OfferItem
-        from repanier.models.producer import Producer
         from repanier.models.product import Product
         from repanier.models.purchase import Purchase
 
@@ -782,7 +779,6 @@ class PermanenceDoneAdmin(PerPageAdminMixin, SaleAdmin):
         )
 
     def _get_producer_closing_counts(self, permanence, producer):
-        from django.db.models import Count
         from repanier.models.purchase import Purchase
 
         deposit_count = Purchase.objects.filter(

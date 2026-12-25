@@ -7,7 +7,6 @@ from django.db.models import Count, Q
 from django.forms import Textarea, TextInput, EmailInput
 from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse, reverse_lazy
-from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from import_export import resources, fields
@@ -228,23 +227,6 @@ class ProducerAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
             return HttpResponseRedirect(self.get_redirect_to_change_list_url())
 
     export_product_prices.short_description = _("Export the customer tariff")
-
-    # def export_stock(self, request):
-    #     wb = export_producer_stock(
-    #         producers=Producer.objects.all().order_by("short_profile_name"),
-    #         wb=None,
-    #     )
-    #     if wb is not None:
-    #         response = HttpResponse(
-    #             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    #         )
-    #         response["Content-Disposition"] = "attachment; filename={0}.xlsx".format(
-    #             _("Maximum quantity")
-    #         )
-    #         wb.save(response)
-    #         return response
-    #     else:
-    #         return HttpResponseRedirect(self.get_redirect_to_change_list_url())
 
     # @check_cancel_in_post
     # def import_stock(self, request):

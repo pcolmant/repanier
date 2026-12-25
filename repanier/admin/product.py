@@ -869,7 +869,6 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
                     continue
                 left, right = focus_product, c["product"]
                 # ensure dates present for ordering
-                from django.db.models import Subquery, OuterRef
                 from repanier.models.offeritem import OfferItemReadOnly
                 for p in (left, right):
                     if getattr(p, "last_offer_date", None) is None:
@@ -939,8 +938,6 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         )
 
     def merge_products(self, request):
-        from django.db import transaction
-        from django.db.models import ProtectedError
         from repanier.models.offeritem import OfferItem, OfferItemReadOnly
         from repanier.models.product_alias import ProductAlias
         from repanier.models.product_duplicate_decision import ProductDuplicateDecision
@@ -1238,7 +1235,6 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
 
     def order_preview(self, request, product_id=None):
         from django.http import HttpResponse, HttpResponseBadRequest
-        from django.template.loader import render_to_string
 
         if request.method != "POST":
             return HttpResponseBadRequest("POST required")
@@ -1575,7 +1571,6 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
     get_htmx_stock.admin_order_field = "stock"
 
     def inline_update(self, request, product_id, product=None):
-        from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
         from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 
         if request.method != "POST":

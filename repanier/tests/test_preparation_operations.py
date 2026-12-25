@@ -2,11 +2,9 @@ import datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
 
-from repanier import apps
 from repanier.const import OrderUnit, PreparationOrigin, PreparationStatus, SaleStatus, Vat
 from repanier.models.customer import Customer
 from repanier.models.invoice import (

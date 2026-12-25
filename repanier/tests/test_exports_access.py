@@ -1,7 +1,6 @@
 import datetime
 import os
 import tempfile
-import uuid
 from decimal import Decimal
 
 from django.contrib.auth.models import User

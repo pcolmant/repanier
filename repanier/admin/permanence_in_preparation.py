@@ -43,7 +43,6 @@ from repanier.middleware import add_filter
 from repanier.models import Permanence, PermanenceInPreparation
 from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.invoice import CustomerInvoice
-from repanier.models.producer import Producer
 from repanier.services.tasks import get_task_service
 from repanier.models.product import Product
 from repanier.models.purchase import Purchase
@@ -57,7 +56,7 @@ from repanier.opening_slots import (
 from repanier.task import task_order
 from repanier.task.task_order import open_order, close_order
 from repanier.permanence_merge import PermanenceMergeError, merge_permanence
-from repanier.tools import get_recurrence_dates, get_repanier_template_name, get_repanier_static_name
+from repanier.tools import get_recurrence_dates, get_repanier_template_name
 
 
 logger = logging.getLogger(__name__)

@@ -1,9 +1,7 @@
 import datetime
 
-from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
-from repanier.accounting_policy import AccountingPolicy
 from repanier.const import AccountingMode, SaleStatus
 from repanier.models.configuration import Configuration
 from repanier.models.permanence import Permanence

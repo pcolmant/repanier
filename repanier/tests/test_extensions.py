@@ -479,7 +479,6 @@ class TaskItemSlotTest(TestCase):
         from django.template import Context, Template
         from django.test import RequestFactory
 
-        from repanier.const import EMPTY_STRING
 
         def tour_button(request, context):
             role = context.get("role_name")
@@ -849,7 +848,6 @@ class ParseExtensionAppsShortNameTest(TestCase):
         import sys
         import types
 
-        from django.apps import AppConfig
 
         module = types.ModuleType(name)
         apps_module = types.ModuleType(name + ".apps")

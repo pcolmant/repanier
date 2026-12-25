@@ -16,12 +16,3 @@ class ButtonTestMailConfigWidget(Widget):
     class Media:
         js = ("admin/js/jquery.init.js",)
 
-    # class Media:
-    #     js = (
-    #         'js/button_test_mail_config_script.js',
-    #     )
-    #     css = {
-    #         'all': (
-    #             'css/button_test_mail_config_widget.css',
-    #         )
-    #     }

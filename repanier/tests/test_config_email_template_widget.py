@@ -48,17 +48,13 @@ class ConfirmOrderConfigTests(TestCase):
     consumed by the order flow."""
 
     def setUp(self):
-        from django.conf import settings
 
-        self._must_confirm = settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
-        self._grace = settings.REPANIER_ORDER_CONFIRMATION_GRACE
-        self.addCleanup(self._restore)
-
-    def _restore(self):
-        from django.conf import settings
-
-        settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER = self._must_confirm
-        settings.REPANIER_ORDER_CONFIRMATION_GRACE = self._grace
+        # An empty override_settings swaps the wrapped settings object, so the
+        # configuration_post_save signal writes below are discarded on cleanup
+        # instead of leaking into the other tests.
+        settings_override = override_settings()
+        settings_override.enable()
+        self.addCleanup(settings_override.disable)
 
     def test_fields_on_model_and_admin_form(self):
         from repanier.admin.configuration import ConfigurationDataForm

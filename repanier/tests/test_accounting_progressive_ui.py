@@ -1,8 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
-from django.test import RequestFactory, TestCase
-from django.conf import settings
+from django.test import RequestFactory, TestCase, override_settings
 
 from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.bankaccount import BankAccountAdmin
@@ -19,14 +18,6 @@ from repanier.models.producer import Producer
 class AccountingProgressiveUiTest(TestCase):
     def setUp(self):
         self.factory = RequestFactory()
-        self.previous_mode = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
-        self.previous_groups = settings.REPANIER_SETTINGS_USE_GROUPS
-        self.previous_invoice_basket = settings.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET
-        self.previous_deposits = settings.REPANIER_SETTINGS_USE_DEPOSITS
-        self.previous_cache_mode = cache.get("repanier_accounting_mode")
-        self.previous_cache_groups = cache.get("repanier_use_groups")
-        self.previous_cache_invoice_basket = cache.get("repanier_use_invoice_by_basket")
-        self.previous_cache_deposits = cache.get("repanier_use_deposits")
 
     def _restore_cache(self, key, value):
         if value is None:
@@ -34,26 +25,28 @@ class AccountingProgressiveUiTest(TestCase):
         else:
             cache.set(key, value, None)
 
-    def tearDown(self):
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = self.previous_mode
-        settings.REPANIER_SETTINGS_USE_GROUPS = self.previous_groups
-        settings.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET = self.previous_invoice_basket
-        settings.REPANIER_SETTINGS_USE_DEPOSITS = self.previous_deposits
-        self._restore_cache("repanier_accounting_mode", self.previous_cache_mode)
-        self._restore_cache("repanier_use_groups", self.previous_cache_groups)
-        self._restore_cache("repanier_use_invoice_by_basket", self.previous_cache_invoice_basket)
-        self._restore_cache("repanier_use_deposits", self.previous_cache_deposits)
+    def _override_cache(self, key, value):
+        previous = cache.get(key)
+        if value is None:
+            cache.delete(key)
+        else:
+            cache.set(key, value, None)
+        self.addCleanup(self._restore_cache, key, previous)
 
     def configure(self, mode=None, groups=True, invoice_basket=True, deposits=True):
         mode = mode or AccountingMode.INTERNAL_BANK
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = mode
-        settings.REPANIER_SETTINGS_USE_GROUPS = groups
-        settings.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET = invoice_basket
-        settings.REPANIER_SETTINGS_USE_DEPOSITS = deposits
-        cache.set("repanier_accounting_mode", mode, None)
-        cache.set("repanier_use_groups", bool(groups), None)
-        cache.set("repanier_use_invoice_by_basket", bool(invoice_basket), None)
-        cache.set("repanier_use_deposits", bool(deposits), None)
+        settings_override = override_settings(
+            REPANIER_SETTINGS_ACCOUNTING_MODE=mode,
+            REPANIER_SETTINGS_USE_GROUPS=groups,
+            REPANIER_SETTINGS_USE_INVOICE_BY_BASKET=invoice_basket,
+            REPANIER_SETTINGS_USE_DEPOSITS=deposits,
+        )
+        settings_override.enable()
+        self.addCleanup(settings_override.disable)
+        self._override_cache("repanier_accounting_mode", mode)
+        self._override_cache("repanier_use_groups", bool(groups))
+        self._override_cache("repanier_use_invoice_by_basket", bool(invoice_basket))
+        self._override_cache("repanier_use_deposits", bool(deposits))
 
     def request(self):
         request = self.factory.get("/")
@@ -61,15 +54,19 @@ class AccountingProgressiveUiTest(TestCase):
         return request
 
     def test_internal_bank_defaults_are_fallback_safe(self):
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = None
-        settings.REPANIER_SETTINGS_USE_GROUPS = True
-        settings.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET = True
-        settings.REPANIER_SETTINGS_USE_DEPOSITS = True
-        cache.delete("repanier_accounting_mode")
-        cache.set("repanier_use_groups", True, None)
-        cache.set("repanier_use_invoice_by_basket", True, None)
-        cache.set("repanier_use_deposits", True, None)
+        with override_settings(
+            REPANIER_SETTINGS_ACCOUNTING_MODE=None,
+            REPANIER_SETTINGS_USE_GROUPS=True,
+            REPANIER_SETTINGS_USE_INVOICE_BY_BASKET=True,
+            REPANIER_SETTINGS_USE_DEPOSITS=True,
+        ):
+            self._override_cache("repanier_accounting_mode", None)
+            self._override_cache("repanier_use_groups", True)
+            self._override_cache("repanier_use_invoice_by_basket", True)
+            self._override_cache("repanier_use_deposits", True)
+            self._assert_internal_bank_fallback()
 
+    def _assert_internal_bank_fallback(self):
         self.assertEqual(AccountingPolicy.accounting_mode(), AccountingMode.INTERNAL_BANK)
         self.assertTrue(AccountingPolicy.use_groups())
         self.assertTrue(AccountingPolicy.use_invoice_by_basket())

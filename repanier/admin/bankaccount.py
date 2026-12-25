@@ -162,13 +162,6 @@ class BankAccountResource(resources.ModelResource):
                     operation_date=instance.operation_date,
                 ).exists():
                     raise ValueError(_("This movement already exists."))
-                # if BankAccount.objects.filter(
-                #     producer=instance.producer,
-                #     bank_amount_in=instance.bank_amount_in,
-                #     bank_amount_out=instance.bank_amount_out,
-                #     operation_comment=instance.operation_comment,
-                # ).exists():
-                #     raise ValueError(_("This movement already exists."))
             if instance.customer is not None:
                 if BankAccount.objects.filter(
                     customer=instance.customer,
@@ -177,13 +170,6 @@ class BankAccountResource(resources.ModelResource):
                     operation_date=instance.operation_date,
                 ).exists():
                     raise ValueError(_("This movement already exists."))
-                # if BankAccount.objects.filter(
-                #     customer=instance.customer,
-                #     bank_amount_in=instance.bank_amount_in,
-                #     bank_amount_out=instance.bank_amount_out,
-                #     operation_comment=instance.operation_comment,
-                # ).exists():
-                #     raise ValueError(_("This movement already exists."))
 
     def skip_row(self, instance, original, row, import_validation_errors=None):
         if instance.id is not None:

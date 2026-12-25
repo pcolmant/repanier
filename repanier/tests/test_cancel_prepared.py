@@ -19,7 +19,6 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
-from django.conf import settings
 from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.permanence_done import PermanenceDoneAdmin
 from repanier.admin.permanence_in_preparation import (
@@ -611,10 +610,14 @@ class ArchiveFromPreparationScreenTest(TestCase):
     def build_and_login(self):
         from django.core.cache import cache
 
-        self._prev_accounting_mode = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
+        settings_override = override_settings(
+            REPANIER_SETTINGS_ACCOUNTING_MODE=AccountingMode.SIMPLE_ORDERS
+        )
+        settings_override.enable()
+        self.addCleanup(settings_override.disable)
         self._prev_accounting_mode_cache = cache.get("repanier_accounting_mode")
-        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
         cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
+        self.addCleanup(self._restore_accounting_mode_cache)
         Configuration.objects.create(
             group_name="Test Group",
             name="100",
@@ -636,16 +639,13 @@ class ArchiveFromPreparationScreenTest(TestCase):
             + quote(self.back, safe="")
         )
 
-    def tearDown(self):
+    def _restore_accounting_mode_cache(self):
         from django.core.cache import cache
 
-        if hasattr(self, "_prev_accounting_mode"):
-            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = self._prev_accounting_mode
-            if self._prev_accounting_mode_cache is None:
-                cache.delete("repanier_accounting_mode")
-            else:
-                cache.set("repanier_accounting_mode", self._prev_accounting_mode_cache, None)
-        super().tearDown()
+        if getattr(self, "_prev_accounting_mode_cache", None) is None:
+            cache.delete("repanier_accounting_mode")
+        else:
+            cache.set("repanier_accounting_mode", self._prev_accounting_mode_cache, None)
 
     def test_applying_returns_to_the_preparation_list(self):
         self.build_and_login()

@@ -14,7 +14,6 @@ from repanier.services.tasks import get_task_service
 from repanier.xlsx.export_file import (
     EXPORT_AVAILABLE_STATUSES,
     export_available,
-    make_producer_order_token,
     permanence_export_download_url,
     resolve_export_token,
     resolve_producer_order_token,

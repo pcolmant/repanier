@@ -13,7 +13,6 @@ from django.utils.translation import gettext, override
 
 from unittest.mock import patch
 
-from repanier.const import DECIMAL_ONE
 from repanier.models.customer import Customer
 from repanier.models.configuration import Configuration
 

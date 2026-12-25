@@ -4,18 +4,15 @@ from decimal import Decimal
 from django.db.models import Sum, Min
 
 from django.conf import settings
-from django.contrib.admin.views.decorators import staff_member_required
-from django.db.models import Q
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.cache import never_cache
 
 
 from repanier.accounting_policy import AccountingPolicy
-from repanier.const import SaleStatus, EMPTY_STRING, BankMovement
+from repanier.const import SaleStatus
 from repanier.models.bankaccount import BankAccount
 from repanier.models.customer import Customer
 from repanier.models.permanence import Permanence

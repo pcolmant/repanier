@@ -9,11 +9,8 @@ target.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import F, Sum
-from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
 
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING, SaleStatus

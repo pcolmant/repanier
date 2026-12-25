@@ -401,7 +401,6 @@ class ClosingTaskMemberMailTest(TestCase):
 
                 from openpyxl import Workbook
 
-                from repanier import apps
                 from repanier.email import email_order
                 from tasks.models_task import LUT_PermanenceRole
                 from tasks.models_task import PermanenceBoard
@@ -474,7 +473,6 @@ class ClosingTaskMemberMailTest(TestCase):
 
                 from openpyxl import Workbook
 
-                from repanier import apps
                 from repanier.email import email_order
                 from tasks.models_task import LUT_PermanenceRole
                 from tasks.models_task import PermanenceBoard

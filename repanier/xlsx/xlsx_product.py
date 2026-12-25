@@ -9,7 +9,6 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from openpyxl.styles.numbers import FORMAT_TEXT
 
-from repanier.const import EMPTY_STRING
 from repanier.models.product import Product
 from repanier.tools import next_row
 from repanier.xlsx.export_tools import new_landscape_a4_sheet, worksheet_set_header

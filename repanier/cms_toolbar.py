@@ -62,25 +62,6 @@ class RepanierToolbar(BasicToolbar):
             url += f'?{urlencode({"language": language})}'
             current_page_menu.add_sideframe_item(_("Aliases"), url=url, position=1)
 
-            # if isinstance(obj, AliasContent) and hasattr(obj, "alias_id"):
-            #     current_page_menu.add_sideframe_item(
-            #         _('Change alias settings'),
-            #         url=admin_reverse(
-            #             'djangocms_alias_alias_change',
-            #             args=[obj.alias_id],
-            #         ),
-            #         disabled=not can_change,
-            #         position=2
-            #     )
-            #     current_page_menu.add_sideframe_item(
-            #         _('View usage'),
-            #         url=admin_reverse(
-            #             USAGE_ALIAS_URL_NAME,
-            #             args=[obj.alias_id],
-            #         ),
-            #         position=3
-            #     )
-
 
         repanier_menu = self.toolbar.get_or_create_menu(REPANIER_MENU_IDENTIFIER, _("Manage"), position=0)
         # self.toolbar.add_item(admin_menu, position=0)

@@ -11,16 +11,6 @@ def staff_pre_save(sender, **kwargs):
     staff.login_attempt_counter = DECIMAL_ZERO
 
 
-# @receiver(post_save, sender=Staff)
-# def staff_post_save(sender, **kwargs):
-#     staff = kwargs["instance"]
-#     if staff.id is not None:
-#         user = staff.user
-#         user.groups.clear()
-#         if staff.is_webmaster:
-#             group_id = Group.objects.filter(name=AuthGroup.WEBMASTER_GROUP).first()
-#             user.groups.add(group_id)
-
 # @receiver(post_delete, sender=Staff)
 # def staff_post_delete(sender, **kwargs):
 #     staff = kwargs["instance"]
