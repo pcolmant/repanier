@@ -41,9 +41,13 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function checkTemplateIssues(text, allowedVars) {
+  function checkTemplateIssues(text, allowedVars, requiredVars) {
     var issues = [];
     var src = text || "";
+    (requiredVars || []).forEach(function (v) {
+      var re = new RegExp("\\{\\{\\s*" + v + "\\s*\\}\\}");
+      if (!re.test(src)) issues.push("Variable requise manquante : {{ " + v + " }} (elle sera ajoutée automatiquement à l'envoi).");
+    });
     var ifs = 0;
     var tagRe = /\{%\s*(if\b[^%]*|else|endif)\s*%\}/g;
     var m;
@@ -220,7 +224,10 @@
 
     let vars = [];
     try { vars = JSON.parse(textarea.getAttribute("data-variables") || "[]"); } catch (e) { vars = []; }
+    let requiredVars = [];
+    try { requiredVars = JSON.parse(textarea.getAttribute("data-required-variables") || "[]"); } catch (e) { requiredVars = []; }
     const previewUrl = textarea.getAttribute("data-preview-url") || "";
+    const fieldName = textarea.getAttribute("data-field-name") || "";
 
     const wrap = document.createElement("div");
     wrap.className = "repanier-html-wrap";
@@ -446,16 +453,32 @@
         const body = new URLSearchParams();
         body.set("body", textarea.value || "");
         body.set("context_mode", (modeSel && modeSel.value) || "sample");
+        body.set("field", fieldName);
         const resp = await fetch(previewUrl, { method:"POST", headers: {"X-CSRFToken": (document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)||[])[1] || "", "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}, body: body.toString() });
         const data = await resp.json();
         if (!resp.ok || !data.ok) { previewPane.innerHTML = '<div class="error">' + escapeHtml(data && data.error || "Erreur de rendu") + '</div>'; statusEl.textContent = "Erreur"; return; }
         previewPane.innerHTML = data.html || "";
-        const issues = checkTemplateIssues(textarea.value || "", vars);
+        // Deprecated aliases are canonicalized server-side: reflect the
+        // canonical template back into the editor, the source view and the
+        // underlying textarea.
+        if (data.canonical_body && data.canonical_body !== (textarea.value || "")) {
+          textarea.value = data.canonical_body;
+          source.value = data.canonical_body;
+          editor.innerHTML = data.canonical_body;
+        }
+        const serverWarnings = (data.warnings || []).map(w => w.message);
+        const issues = serverWarnings.length ? serverWarnings : checkTemplateIssues(textarea.value || "", vars, requiredVars);
         renderHelp(issues);
         if (statusEl) {
-          statusEl.textContent = (modeSel && modeSel.value === "latest") ? "Aperçu réel OK" : "Aperçu OK";
-          statusEl.title = "";
-          statusEl.className = "repanier-html-status";
+          if (issues.length) {
+            statusEl.textContent = issues[0];
+            statusEl.title = issues.join("\n");
+            statusEl.className = "repanier-html-status warn";
+          } else {
+            statusEl.textContent = (modeSel && modeSel.value === "latest") ? "Aperçu réel OK" : "Aperçu OK";
+            statusEl.title = "";
+            statusEl.className = "repanier-html-status";
+          }
         }
       } catch (e) {
         previewPane.innerHTML = '<div class="error">' + escapeHtml(String(e && e.message || e)) + '</div>';
@@ -496,7 +519,7 @@
 
     function updateIssues() {
       if (!vars.length) return;
-      const issues = checkTemplateIssues(textarea.value || "", vars);
+      const issues = checkTemplateIssues(textarea.value || "", vars, requiredVars);
       renderHelp(issues);
     }
     editor.addEventListener("input", function(){ syncToTextarea(); updateIssues(); });

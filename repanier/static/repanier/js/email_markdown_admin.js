@@ -63,8 +63,13 @@
     return s.trim() + (s.trim() ? '\n' : '');
   }
 
-  function checkTemplateIssues(text, allowedVars) {
+  function checkTemplateIssues(text, allowedVars, requiredVars) {
     var issues = [];
+    var src = text || '';
+    (requiredVars || []).forEach(function (v) {
+      var re = new RegExp('\\{\\{\\s*' + v + '\\s*\\}\\}');
+      if (!re.test(src)) issues.push('Variable requise manquante : {{ ' + v + " }} (elle sera ajoutée automatiquement à l'envoi).");
+    });
     var ifs = 0;
     var tagRe = /\{%\s*(if\b[^%]*|else|endif)\s*%\}/g;
     var m;
@@ -80,7 +85,7 @@
     if (ifs > 0) issues.push(ifs + ' `{% if %}` sans `{% endif %}`.');
     var unknown = [];
     var varRe = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
-    while ((m = varRe.exec(text || '')) !== null) {
+    while ((m = varRe.exec(src)) !== null) {
       if (allowedVars.indexOf(m[1]) === -1 && unknown.indexOf(m[1]) === -1) unknown.push(m[1]);
     }
     if (unknown.length) issues.push('Variable(s) inconnue(s): ' + unknown.join(', '));
@@ -93,6 +98,8 @@
 
     var vars = [];
     try { vars = JSON.parse(textarea.getAttribute('data-variables') || '[]'); } catch (e) { vars = []; }
+    var requiredVars = [];
+    try { requiredVars = JSON.parse(textarea.getAttribute('data-required-variables') || '[]'); } catch (e) { requiredVars = []; }
     var previewUrl = textarea.getAttribute('data-preview-url') || '';
     var fieldName = textarea.getAttribute('data-field-name') || '';
 
@@ -218,7 +225,7 @@
           textarea.value = data.canonical_body;
         }
         var serverWarnings = (data.warnings || []).map(function (w) { return w.message; });
-        var issues = serverWarnings.length ? serverWarnings : checkTemplateIssues(textarea.value || '', vars);
+        var issues = serverWarnings.length ? serverWarnings : checkTemplateIssues(textarea.value || '', vars, requiredVars);
         if (issues.length) {
           status.textContent = issues[0];
           status.title = issues.join('\n');
@@ -303,7 +310,7 @@
     });
 
     textarea.addEventListener('input', function () {
-      var issues = checkTemplateIssues(textarea.value || '', vars);
+      var issues = checkTemplateIssues(textarea.value || '', vars, requiredVars);
       if (issues.length) { status.textContent = issues[0]; status.className = 'repanier-emailmd-status warn'; }
       else if (status.className.indexOf('warn') >= 0) { status.textContent = ''; status.className = 'repanier-emailmd-status'; }
     });

@@ -3,40 +3,19 @@ import json
 from django.forms import Textarea
 from django.urls import NoReverseMatch, reverse
 
+from repanier.email.tags import EMAIL_TAGS, required_tags, variable_names
 
-EMAIL_FIELD_VARIABLES = {
-    "offer_customer_mail_v2": [
-        "permanence_link",
-        "offer_description",
-        "offer_detail",
-        "offer_recent_detail",
-        "offer_producer",
-        "signature",
-    ],
-    "order_customer_mail_v2": [
-        "name",
-        "long_basket_name",
-        "short_basket_name",
-        "permanence_link",
-        "last_balance",
-        "order_amount",
-        "on_hold_movement",
-        "payment_needed",
-        "signature",
-    ],
-    "order_staff_mail_v2": [
-        "permanence_link",
-        "board_composition",
-        "board_composition_and_description",
-        "signature",
-    ],
-    "order_producer_mail_v2": [
-        "name",
-        "long_profile_name",
-        "permanence_link",
-        "signature",
-    ],
-}
+
+def variables_for(field):
+    """Insertable variable names for an e-mail field, from the tag registry
+    (canonical names first, then deprecated aliases)."""
+    return variable_names(field) if field in EMAIL_TAGS else []
+
+
+def required_variables_for(field):
+    """Required tags of an e-mail field: the widget marks them as
+    non-removable (they are re-inserted automatically at send time)."""
+    return [t.name for t in required_tags(field)] if field in EMAIL_TAGS else []
 
 
 class EmailMarkdownWidget(Textarea):
@@ -59,7 +38,11 @@ class EmailMarkdownWidget(Textarea):
         except NoReverseMatch:
             preview_url = ""
         attrs["data-preview-url"] = preview_url
-        attrs["data-field-name"] = self.field_name or name
-        attrs["data-variables"] = json.dumps(EMAIL_FIELD_VARIABLES.get(self.field_name or name, []), ensure_ascii=False)
+        field = self.field_name or name
+        attrs["data-field-name"] = field
+        attrs["data-variables"] = json.dumps(variables_for(field), ensure_ascii=False)
+        attrs["data-required-variables"] = json.dumps(
+            required_variables_for(field), ensure_ascii=False
+        )
         context = super().get_context(name, value, attrs)
         return context
