@@ -212,14 +212,17 @@ class ProducerClosingMailLinkTest(TestCase):
     """The producer closing mail carries no xlsx attachment anymore: the
     order sheet lives behind the signed, login-free download button."""
 
-    def _send_closing_mail(self, producer_mail_template=None):
+    def _send_closing_mail(self, producer_mail_template=None, producer_updates=None):
         with tempfile.TemporaryDirectory() as media:
             with override_settings(MEDIA_ROOT=media):
                 customer, producer, permanence, offer_item, product = (
                     build_journey_to_send()
                 )
                 producer.email = "ferme@example.org"
-                producer.save(update_fields=["email"])
+                if producer_updates:
+                    for field, value in producer_updates.items():
+                        setattr(producer, field, value)
+                producer.save(update_fields=["email", *(producer_updates or {})])
                 create_or_update_one_cart_item(
                     customer=customer,
                     offer_item_id=offer_item.id,
@@ -314,6 +317,29 @@ class ProducerClosingMailLinkTest(TestCase):
         self.assertEqual(html.count("Télécharger votre bon de commande"), 1)
         # Rendered at the placeholder, not prepended on top.
         self.assertGreater(html.find("producer-order/"), html.find("Cher/Chère"))
+
+    def test_template_without_the_placeholder_still_gets_the_button(self):
+        # A template without {{ order_download_link }} (old "pièce jointe"
+        # wording): the required tag is re-inserted at the top of the mail
+        # by ensure_required_placeholders(), exactly once.
+        template = "Cher/Chère {{ name }},<br>{{ signature }}"
+        producer = self._send_closing_mail(producer_mail_template=template)
+        html = self._producer_mail(producer)
+        self.assertEqual(html.count("producer-order/{}/".format(producer.id)), 1)
+        self.assertEqual(html.count("Télécharger votre bon de commande"), 1)
+        self.assertLess(html.find("producer-order/"), html.find("Cher/Chère"))
+
+    def test_deprecated_alias_long_profile_name_still_renders(self):
+        # {{ long_profile_name }} is a deprecated alias of {{ name }}:
+        # it is rewritten to the canonical tag before rendering.
+        template = "Cher/Chère {{ long_profile_name }},<br>{{ order_download_link }}<br>{{ signature }}"
+        producer = self._send_closing_mail(
+            producer_mail_template=template,
+            producer_updates={"long_profile_name": "Ferme du Verger"},
+        )
+        html = self._producer_mail(producer)
+        self.assertIn("Cher/Chère Ferme du Verger,", html)
+
     def test_closing_mail_has_link_not_attachment_and_export_is_saved(self):
         with tempfile.TemporaryDirectory() as media:
             with override_settings(MEDIA_ROOT=media):

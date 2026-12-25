@@ -1,4 +1,3 @@
-import re
 from io import BytesIO
 
 from django.template import Template, Context as TemplateContext
@@ -8,6 +7,13 @@ from django.utils import translation
 from repanier.const import EMPTY_STRING
 from repanier.const import EmailNature
 from repanier.email.email import RepanierEmail
+from repanier.email.tags import (
+    ORDER_CUSTOMER_MAIL,
+    ORDER_PRODUCER_MAIL,
+    ORDER_STAFF_MAIL,
+    canonicalize_source,
+    ensure_required_placeholders,
+)
 from repanier.models import Producer
 from repanier.models.deliveryboard import DeliveryBoard
 from repanier.models.permanence import Permanence
@@ -74,8 +80,13 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                 _("Access the preparation lists"),
                 tone="amber",
             )
-            # At least one order
-            order_staff_mail = config.order_staff_mail_v2
+            # At least one order. Deprecated aliases are rewritten to their
+            # canonical tag and the required tags (board block prepended,
+            # signature appended) are re-inserted when missing.
+            order_staff_mail = ensure_required_placeholders(
+                canonicalize_source(config.order_staff_mail_v2, ORDER_STAFF_MAIL),
+                ORDER_STAFF_MAIL,
+            )
             order_staff_mail_subject = "{} - {}".format(
                 settings.REPANIER_SETTINGS_GROUP_NAME, permanence
             )
@@ -93,7 +104,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             base_context = {
                 "permanence_link": permanence_link,
                 "board_composition": board_composition,
-                "board_composition_and_description": board_composition,
                 "signature": order_responsible["html_signature"],
             }
             context = TemplateContext(base_context)
@@ -108,14 +118,9 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
             )
 
             roles_by_customer = _get_roles_by_customer(permanence.id)
-            # Any spacing inside {{ ... }} resolves the same variable in
-            # Django templates: detect the placeholder with a regex.
-            has_custom_board_placeholder = re.search(
-                r"\{\{\s*permanence_board_reminder\s*\}\}", order_staff_mail
-            )
-            # The template is rendered as configured: the block is only
-            # prepended when the group did not place the placeholder
-            # itself (otherwise it would appear twice).
+            # The {{ permanence_board_reminder }} placeholder is guaranteed
+            # present in the template (ensure_required_placeholders), so the
+            # block below always renders through it, exactly once.
             task_template = Template(order_staff_mail)
             seen_customer_ids = set()
             board_member_emails = set()
@@ -137,8 +142,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                     }
                 )
                 html_body = task_template.render(task_context)
-                if board_notice_html and not has_custom_board_placeholder:
-                    html_body = f"{board_notice_html}{html_body}"
                 RepanierEmail(
                     email_nature=EmailNature.ORDER,
                     permanence=permanence,
@@ -175,8 +178,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                     }
                 )
                 html_body = template.render(manager_context)
-                if not has_custom_board_placeholder:
-                    html_body = f"{manager_notice_html}{html_body}"
                 email = RepanierEmail(
                     email_nature=EmailNature.ORDER,
                     permanence=permanence,
@@ -200,7 +201,14 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
         )
         wb = generate_producer_xlsx(permanence=permanence, producer=producer, wb=None)
 
-        order_producer_mail = config.order_producer_mail_v2
+        # Deprecated aliases are rewritten to their canonical tag and the
+        # required tags ({{ order_download_link }} prepended, signature
+        # appended) are re-inserted when the configured template lacks them,
+        # so the producer always sees the download button.
+        order_producer_mail = ensure_required_placeholders(
+            canonicalize_source(config.order_producer_mail_v2, ORDER_PRODUCER_MAIL),
+            ORDER_PRODUCER_MAIL,
+        )
         order_producer_mail_subject = "{} - {}".format(
             settings.REPANIER_SETTINGS_GROUP_NAME, permanence
         )
@@ -213,7 +221,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
         context = TemplateContext(
             {
                 "name": long_profile_name,
-                "long_profile_name": long_profile_name,
                 "order_empty": wb is None,
                 "duplicate": wb is not None,
                 "permanence_link": mark_safe(
@@ -228,13 +235,6 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
         )
         # The mail template held in the configuration may contain
         # {% translate %} segments: render it in the producer's language.
-        # Groups still running the old "pièce jointe" wording have no
-        # {{ order_download_link }} placeholder: the button is prepended
-        # so the producer always sees it (same mechanism as the task
-        # block of the staff mail).
-        has_download_placeholder = re.search(
-            r"\{\{\s*order_download_link\s*\}\}", order_producer_mail
-        )
         with translation.override(producer.language):
             if wb is not None:
                 from repanier.xlsx.export_file import producer_order_button_html
@@ -245,12 +245,9 @@ def email_order(permanence_id, everything : bool=True, deliveries_id=()):
                     f"https://{settings.ALLOWED_HOSTS[0]}",
                     _("Download your order sheet (xlsx)"),
                 )
+            else:
+                context["order_download_link"] = EMPTY_STRING
             html_body = template.render(context)
-            if wb is not None and not has_download_placeholder:
-                download_paragraph = "<p>{}</p>".format(
-                    context["order_download_link"]
-                )
-                html_body = "{}{}".format(download_paragraph, html_body)
 
         # Use prefetched invoices to avoid N+1 query
         producer_invoice = next(
@@ -333,7 +330,10 @@ def export_order_2_1_group(
     )[0]
     if wb is not None:
 
-        order_customer_mail = config.order_customer_mail_v2
+        order_customer_mail = ensure_required_placeholders(
+            canonicalize_source(config.order_customer_mail_v2, ORDER_CUSTOMER_MAIL),
+            ORDER_CUSTOMER_MAIL,
+        )
         order_customer_mail_subject = "{} - {}".format(
             settings.REPANIER_SETTINGS_GROUP_NAME, permanence
         )
@@ -344,9 +344,7 @@ def export_order_2_1_group(
         context = TemplateContext(
             {
                 "name": long_basket_name,
-                "long_basket_name": long_basket_name,  # deprecated
                 "basket_name": str(group),
-                "short_basket_name": str(group),  # deprecated
                 "permanence_link": mark_safe(
                     '<a href="https://{}{}">{}</a>'.format(
                         settings.ALLOWED_HOSTS[0],

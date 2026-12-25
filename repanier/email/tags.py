@@ -56,14 +56,14 @@ EMAIL_TAGS = {
         EmailTag("offer_producer", _("List of the producers present in the offer.")),
         EmailTag("closing_datetime", _("Automatic order closing date and time, if configured.")),
         EmailTag(
-            "reminder_link",
-            _("Reminder activation block, if the reminder feature is enabled."),
+            "exports_link",
+            _("Button to access the preparation lists (xlsx)."),
             required=True,
             ensure=ENSURE_BEFORE_SIGNATURE,
         ),
         EmailTag(
-            "exports_link",
-            _("Button to access the preparation lists (xlsx)."),
+            "reminder_link",
+            _("Reminder activation block, if the reminder feature is enabled."),
             required=True,
             ensure=ENSURE_BEFORE_SIGNATURE,
         ),
@@ -198,3 +198,14 @@ def canonical_name(name, mail_type):
     if target in {t.name for t in tags_for(mail_type)}:
         return target
     return None
+
+
+def canonicalize_source(source, mail_type):
+    """Rewrite deprecated alias placeholders to their canonical tag, so context
+    builders only need to provide canonical names."""
+    def repl(match):
+        name = match.group(1)
+        canon = canonical_name(name, mail_type)
+        return "{{ %s }}" % (canon if canon else name)
+
+    return _TAG_RE.sub(repl, source or "")

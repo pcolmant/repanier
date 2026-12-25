@@ -14,6 +14,11 @@ from django.utils.translation import gettext as _
 from repanier import apps
 from repanier.const import EmailDeliveryStatus, EmailNature, OrderUnit
 from repanier.email.email import RepanierEmail
+from repanier.email.tags import (
+    OFFER_CUSTOMER_MAIL,
+    canonicalize_source,
+    ensure_required_placeholders,
+)
 from repanier.models.customer import Customer
 from repanier.models.emaillog import EmailLog
 from repanier.models.offeritem import OfferItemReadOnly
@@ -86,20 +91,6 @@ def _filter_reader_customers(customers, roles_by_customer, config, permanence_id
         ):
             kept.append(customer)
     return kept
-
-
-def _ensure_placeholder(src, name):
-    # Placeholders (tags) are optional: if a placeholder is missing from the
-    # template, the corresponding block is placed by default before the
-    # signature (or at the end of the template if there is no signature).
-    # A group can move a block by putting its placeholder elsewhere.
-    if ("{{ %s }}" % name) in src or ("{{%s}}" % name) in src:
-        return src
-    if "{{ signature }}" in src:
-        return src.replace("{{ signature }}", "{{ %s }}\n{{ signature }}" % name)
-    if "{{signature}}" in src:
-        return src.replace("{{signature}}", "{{%s}}\n{{signature}}" % name)
-    return src + "\n{{ %s }}" % name
 
 
 def _permanence_offer_context(permanence, base_url):
@@ -186,7 +177,6 @@ def _render_permanence_block(
     permanence,
     offer,
     template,
-    has_custom_board_placeholder,
     customer,
     roles,
     order_responsible,
@@ -258,10 +248,10 @@ def _render_permanence_block(
             "signature": order_responsible["html_signature"] if with_signature else "",
         }
     )
-    html_body = template.render(context)
-    if board_notice_html and not has_custom_board_placeholder:
-        html_body = f"{board_notice_html}{html_body}"
-    return html_body
+    # The board block is rendered through its {{ permanence_board_reminder }}
+    # placeholder, guaranteed present in the template by
+    # ensure_required_placeholders() at send time.
+    return template.render(context)
 
 
 def send_open_order(permanence_id):
@@ -337,16 +327,16 @@ def send_open_orders(permanence_ids):
             len(excluded),
         )
 
-    offer_customer_mail = config.offer_customer_mail_v2
-    # Default order: order button, then reminder block, then signature.
-    offer_customer_mail = _ensure_placeholder(offer_customer_mail, "exports_link")
-    offer_customer_mail = _ensure_placeholder(offer_customer_mail, "reminder_link")
-    offer_customer_mail = _ensure_placeholder(offer_customer_mail, "signature")
-    template = Template(offer_customer_mail)
-    has_custom_board_placeholder = (
-        "{{ permanence_board_reminder }}" in offer_customer_mail
-        or "{{permanence_board_reminder}}" in offer_customer_mail
+    # Deprecated aliases are rewritten to their canonical tag, and the
+    # required tags (board block prepended, exports/reminder buttons before
+    # the signature, signature appended) are re-inserted at their documented
+    # position when the configured template lacks them, so the rendered mail
+    # can never lose a structural element.
+    offer_customer_mail = ensure_required_placeholders(
+        canonicalize_source(config.offer_customer_mail_v2, OFFER_CUSTOMER_MAIL),
+        OFFER_CUSTOMER_MAIL,
     )
+    template = Template(offer_customer_mail)
     offers = {p.id: _permanence_offer_context(p, base_url) for p in permanences}
 
     for customer in customers:
@@ -368,7 +358,6 @@ def send_open_orders(permanence_ids):
                     permanence,
                     offers[permanence.id],
                     template,
-                    has_custom_board_placeholder,
                     customer,
                     roles,
                     order_responsible,
