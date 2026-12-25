@@ -20,7 +20,7 @@ from repanier.const import (
 )
 from repanier.const import EmailNature
 from repanier.email.email import RepanierEmail
-from repanier.models import Customer, Staff, Configuration
+from repanier.models import Customer, Configuration
 from repanier.tools import get_repanier_template_name
 
 UserModel = get_user_model()
@@ -38,8 +38,6 @@ LOGIN_LOCK_MINUTES = 15
 
 
 class RepanierAuthBackend(ModelBackend):
-    user = None
-
     def __init__(self, *args, **kwargs):
         super().__init__()
 
@@ -167,8 +165,7 @@ class RepanierAuthBackend(ModelBackend):
             # out trapped the customers in a login loop, with no code
             # path left to lift the lock.
             self._reset_attempts(customer, is_superuser)
-            self.user = self.get_user(user.id)
-            return self.user
+            return self.get_user(user.id)
 
     def _reset_attempts(self, customer, is_superuser):
         if customer is not None and (
@@ -339,57 +336,48 @@ class RepanierAuthBackend(ModelBackend):
                     user.customer_id = customer.id
 
     def get_user(self, user_id):
-        if self.user is not None and self.user.id == user_id:
-            # Test "hasattr(self.user, 'is_order_manager')" to detect user without new attributes
-            return self.user
-        user_or_none = (
+        # No instance cache: django.contrib.auth.load_backend keeps one
+        # backend instance per process, so a cached user would go stale when
+        # the staff rights change (and leak across tests). The user, its
+        # customer and the staff profile are fetched fresh on every call,
+        # in two queries thanks to select_related.
+        user = (
             UserModel.objects.filter(pk=user_id)
             .only("id", "password", "is_staff", "is_superuser")
             .first()
         )
-        if user_or_none is not None:
-            if not user_or_none.is_superuser:
-                customer = (
-                    Customer.objects.filter(user_id=user_or_none.id)
-                    .only("id", "is_active", "as_staff", "subscribe_to_email")
-                    .first()
-                )
-                if customer is not None:
-                    if not customer.is_active:
-                        user_or_none = None
-                    elif customer.as_staff is not None:
-                        staff = (
-                            Staff.objects.filter(id=customer.as_staff_id)
-                            .only(
-                                "id",
-                                "is_active",
-                                "is_order_manager",
-                                "is_invoice_manager",
-                                "is_repanier_admin",
-                            )
-                            .first()
-                        )
-                        if staff is not None and staff.is_active:
-                            RepanierAuthBackend.set_user_right(
-                                user=user_or_none,
-                                is_superuser=False,
-                                staff=staff,
-                                customer=customer,
-                            )
-                        else:
-                            user_or_none = None
-                    else:
-                        RepanierAuthBackend.set_user_right(
-                            user=user_or_none,
-                            is_superuser=False,
-                            staff=None,
-                            customer=customer,
-                        )
-                else:
-                    user_or_none = None
-            else:
-                RepanierAuthBackend.set_user_right(
-                    user=user_or_none, is_superuser=True, staff=None, customer=None
-                )
-        self.user = user_or_none
-        return user_or_none
+        if user is None:
+            return None
+        if user.is_superuser:
+            RepanierAuthBackend.set_user_right(
+                user=user, is_superuser=True, staff=None, customer=None
+            )
+            return user
+        customer = (
+            Customer.objects.filter(user_id=user.id)
+            .select_related("as_staff")
+            .only(
+                "id",
+                "is_active",
+                "as_staff",
+                "subscribe_to_email",
+                "as_staff__id",
+                "as_staff__is_active",
+                "as_staff__is_order_manager",
+                "as_staff__is_invoice_manager",
+                "as_staff__is_repanier_admin",
+            )
+            .first()
+        )
+        if customer is None or not customer.is_active:
+            return None
+        staff = customer.as_staff  # joined by select_related, no extra query
+        if customer.as_staff_id is not None and (staff is None or not staff.is_active):
+            return None
+        RepanierAuthBackend.set_user_right(
+            user=user,
+            is_superuser=False,
+            staff=staff,
+            customer=customer,
+        )
+        return user
