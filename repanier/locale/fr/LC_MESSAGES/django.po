@@ -8321,3 +8321,18 @@ msgstr "requise : réinsérée automatiquement si absente"
 
 msgid "Required tags"
 msgstr "Balises requises"
+
+msgid "Customer must confirm the order"
+msgstr "Le client doit confirmer sa commande"
+
+msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
+msgstr "Les membres doivent confirmer explicitement leur commande ; une commande non confirmée ne réserve le stock que pendant le délai de grâce ci-dessous."
+
+msgid "Order confirmation grace (in minutes)"
+msgstr "Délai de grâce de confirmation de commande (en minutes)"
+
+msgid "0 means: no countdown, the reservation expires immediately."
+msgstr "0 signifie : pas de compte à rebours, la réservation expire immédiatement."
+
+msgid "Minimum: 30 minutes."
+msgstr "Minimum : 30 minutes."

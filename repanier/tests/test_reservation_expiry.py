@@ -13,7 +13,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from repanier.const import ORDER_CONFIRMATION_GRACE, OrderConfirmedBy, SaleStatus
+from repanier.const import OrderConfirmedBy, SaleStatus, order_confirmation_grace
 from repanier.models.configuration import Configuration
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
@@ -39,6 +39,7 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
             name="100",
             bank_account="BE99 9999 9999 9999",
             currency="100",
+            customer_must_confirm_order=True,
         )
         cls.build_fixture()
         other_user = cls._create_user("other@example.com")
@@ -228,11 +229,11 @@ class ReservationExpiryTest(AjaxFixtureMixin, TestCase):
         # equals the initial delay, whatever the moment of the call.
         self.assertGreaterEqual(
             invoice.reservation_expires_at,
-            timezone.now() + ORDER_CONFIRMATION_GRACE - datetime.timedelta(seconds=5),
+            timezone.now() + order_confirmation_grace() - datetime.timedelta(seconds=5),
         )
         self.assertLessEqual(
             invoice.reservation_expires_at,
-            timezone.now() + ORDER_CONFIRMATION_GRACE + datetime.timedelta(seconds=5),
+            timezone.now() + order_confirmation_grace() + datetime.timedelta(seconds=5),
         )
         self.assertIsNotNone(invoice.reservation_extended_at)
         # Once used: never again, even through a new call.
@@ -327,6 +328,7 @@ class OrderInitWithoutAtomicRequestTest(TransactionTestCase):
             name="100",
             bank_account="BE99 9999 9999 9999",
             currency="100",
+            customer_must_confirm_order=True,
         )
         user = User.objects.create_user(
             username="atomic@example.com", email="atomic@example.com", password="x"

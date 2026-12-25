@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from repanier.const import EMPTY_STRING, ORDER_CONFIRMATION_GRACE
+from repanier.const import EMPTY_STRING, order_confirmation_grace
 from repanier.models.customer import Customer
 from repanier.models.invoice import CustomerInvoice
 from repanier.models.permanence import Permanence
@@ -104,7 +104,7 @@ def reservation_extend_ajax(request):
         # new delay equals the initial delay - it does not disarm the
         # expiry.
         customer_invoice.reservation_expires_at = (
-            timezone.now() + ORDER_CONFIRMATION_GRACE
+            timezone.now() + order_confirmation_grace()
         )
         customer_invoice.reservation_extended_at = timezone.now()
         customer_invoice.save(

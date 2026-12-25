@@ -8342,3 +8342,18 @@ msgstr "vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt"
 
 msgid "Required tags"
 msgstr "Vereiste tags"
+
+msgid "Customer must confirm the order"
+msgstr "De klant moet de bestelling bevestigen"
+
+msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
+msgstr "Leden moeten hun bestelling nadrukkelijk bevestigen; een onbevestigde bestelling reserveert de voorraad alleen voor de hieronder vermelde respijttermijn."
+
+msgid "Order confirmation grace (in minutes)"
+msgstr "Respijttermijn voor orderbevestiging (in minuten)"
+
+msgid "0 means: no countdown, the reservation expires immediately."
+msgstr "0 betekent: geen aftellen, de reservering verloopt onmiddellijk."
+
+msgid "Minimum: 30 minutes."
+msgstr "Minimum: 30 minuten."

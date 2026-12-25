@@ -8297,3 +8297,18 @@ msgstr "obligatoria: se reinserta automáticamente si falta"
 
 msgid "Required tags"
 msgstr "Etiquetas obligatorias"
+
+msgid "Customer must confirm the order"
+msgstr "El cliente debe confirmar el pedido"
+
+msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
+msgstr "Los socios deben confirmar explícitamente su pedido; un pedido no confirmado reserva el stock solo durante el período de gracia indicado abajo."
+
+msgid "Order confirmation grace (in minutes)"
+msgstr "Plazo de gracia de confirmación del pedido (en minutos)"
+
+msgid "0 means: no countdown, the reservation expires immediately."
+msgstr "0 significa: sin cuenta atrás, la reserva caduca inmediatamente."
+
+msgid "Minimum: 30 minutes."
+msgstr "Mínimo: 30 minutos."

@@ -99,4 +99,4 @@ def start_reservation_deadline(customer_invoice_id):
         id=customer_invoice_id,
         is_order_confirm_send=False,
         reservation_expires_at__isnull=True,
-    ).update(reservation_expires_at=timezone.now() + const.ORDER_CONFIRMATION_GRACE)
+    ).update(reservation_expires_at=timezone.now() + const.order_confirmation_grace())

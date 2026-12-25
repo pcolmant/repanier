@@ -42,6 +42,70 @@ class EmailTemplateWidgetTests(TestCase):
         self.assertEqual(ctx["widget"]["attrs"].get("data-simple-html"), "1")
 
 
+class ConfirmOrderConfigTests(TestCase):
+    """customer_must_confirm_order / order_confirmation_grace_minutes are
+    editable in the configuration screen and synced to the django settings
+    consumed by the order flow."""
+
+    def setUp(self):
+        from django.conf import settings
+
+        self._must_confirm = settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER
+        self._grace = settings.REPANIER_ORDER_CONFIRMATION_GRACE
+        self.addCleanup(self._restore)
+
+    def _restore(self):
+        from django.conf import settings
+
+        settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER = self._must_confirm
+        settings.REPANIER_ORDER_CONFIRMATION_GRACE = self._grace
+
+    def test_fields_on_model_and_admin_form(self):
+        from repanier.admin.configuration import ConfigurationDataForm
+        from repanier.models.configuration import Configuration
+
+        field_names = [f.name for f in Configuration._meta.get_fields()]
+        self.assertIn("customer_must_confirm_order", field_names)
+        self.assertIn("order_confirmation_grace_minutes", field_names)
+        self.assertIn("customer_must_confirm_order", ConfigurationDataForm.base_fields)
+        self.assertIn(
+            "order_confirmation_grace_minutes", ConfigurationDataForm.base_fields
+        )
+
+    def test_save_syncs_django_settings(self):
+        import datetime
+
+        from django.conf import settings
+
+        from repanier.const import order_confirmation_grace
+        from repanier.models.configuration import Configuration
+
+        config = Configuration.objects.create(
+            group_name="Test", name="100",
+            customer_must_confirm_order=True,
+            order_confirmation_grace_minutes=45,
+        )
+        config.refresh_from_db()
+        self.assertTrue(settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER)
+        self.assertEqual(
+            settings.REPANIER_ORDER_CONFIRMATION_GRACE, datetime.timedelta(minutes=45)
+        )
+        self.assertEqual(order_confirmation_grace(), datetime.timedelta(minutes=45))
+
+    def test_grace_below_30_minutes_is_rejected(self):
+        from django.core.exceptions import ValidationError
+
+        from repanier.models.configuration import Configuration
+
+        config = Configuration(
+            group_name="Test", name="100", order_confirmation_grace_minutes=29
+        )
+        with self.assertRaises(ValidationError):
+            config.full_clean()
+        config.order_confirmation_grace_minutes = 30
+        config.full_clean()  # 30 is allowed
+
+
 class HomeSiteRemovedTests(TestCase):
     """The "Home site" configuration field was unused (no template consumed
     REPANIER_HOME_SITE): the field, the form field and the context variable

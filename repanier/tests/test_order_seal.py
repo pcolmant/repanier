@@ -143,6 +143,7 @@ class DownloadOrderConfirmationTest(AjaxFixtureMixin, TestCase):
             name="100",
             bank_account="BE99 9999 9999 9999",
             currency="100",
+            customer_must_confirm_order=True,
         )
         cls.build_fixture()
         create_or_update_one_cart_item(

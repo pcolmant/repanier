@@ -8381,3 +8381,18 @@ msgstr "erforderlich: wird automatisch wieder eingefügt, falls fehlt"
 
 msgid "Required tags"
 msgstr "Erforderliche Tags"
+
+msgid "Customer must confirm the order"
+msgstr "Kunde muss die Bestellung bestätigen"
+
+msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
+msgstr "Mitglieder müssen ihre Bestellung ausdrücklich bestätigen; eine unbestätigte Bestellung reserviert den Bestand nur für die unten angegebene Gnadenfrist."
+
+msgid "Order confirmation grace (in minutes)"
+msgstr "Gnadenfrist für die Bestellbestätigung (in Minuten)"
+
+msgid "0 means: no countdown, the reservation expires immediately."
+msgstr "0 bedeutet: kein Countdown, die Reservierung läuft sofort ab."
+
+msgid "Minimum: 30 minutes."
+msgstr "Mindestens: 30 Minuten."

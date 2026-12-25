@@ -1,4 +1,7 @@
+import datetime
+
 from cms.toolbar_pool import toolbar_pool
+from django.conf import settings
 from django.core.cache import cache
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -42,6 +45,15 @@ def configuration_post_save(sender, **kwargs):
             config.reminder_hours_before_closing
         )
         apps.REPANIER_SETTINGS_REMINDER_ONLY_FOR_CALLBACK = config.reminder_only_for_callback
+        # DB-backed overrides of the per-site ini values, so that the many
+        # settings.REPANIER_SETTINGS_* consumers (and the tests using
+        # override_settings) keep working unchanged.
+        settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER = (
+            config.customer_must_confirm_order
+        )
+        settings.REPANIER_ORDER_CONFIRMATION_GRACE = datetime.timedelta(
+            minutes=config.order_confirmation_grace_minutes
+        )
         if config.name == PermanenceName.PERMANENCE:
             apps.REPANIER_SETTINGS_PERMANENCES_NAME = _("Permanences")
             apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Permanence of ")

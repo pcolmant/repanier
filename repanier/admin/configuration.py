@@ -115,6 +115,7 @@ class ConfigurationAdmin(admin.ModelAdmin):
                         "max_week_wo_participation",
                         ("automatic_closing_time", "reminder_hours_before_closing"),
                         "reminder_only_for_callback",
+                        ("customer_must_confirm_order", "order_confirmation_grace_minutes"),
                         "how_to_register_v2",
                     ],
                 },

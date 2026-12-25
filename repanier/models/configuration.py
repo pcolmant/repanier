@@ -90,6 +90,20 @@ class Configuration(models.Model):
         _("Send the pre-closing reminder only to members who clicked 'Remind me'"),
         default=True,
     )
+    customer_must_confirm_order = models.BooleanField(
+        _("Customer must confirm the order"),
+        help_text=_(
+            "Members must explicitly confirm their order; an unconfirmed order "
+            "reserves the stock only for the grace period below."
+        ),
+        default=False,
+    )
+    order_confirmation_grace_minutes = models.PositiveSmallIntegerField(
+        _("Order confirmation grace (in minutes)"),
+        help_text=_("Minimum: 30 minutes."),
+        default=60,
+        validators=[MinValueValidator(30)],
+    )
     bank_account = models.CharField(
         _("Bank account"), max_length=100, blank=True, default=EMPTY_STRING
     )

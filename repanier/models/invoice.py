@@ -19,7 +19,6 @@ from repanier.const import (
     DECIMAL_ZERO,
     EMPTY_STRING,
     LUT_BANK_NOTE,
-    ORDER_CONFIRMATION_GRACE,
     OrderConfirmedBy,
     RoundUpTo,
     SaleStatus,

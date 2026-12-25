@@ -24,11 +24,15 @@ REPANIER_MONEY_ZERO = RepanierMoney()
 # the order screen mirrors it; the expiry releases the unconfirmed
 # delta for the other members without any scheduled job. Overridable
 # per site: REPANIER_ORDER_CONFIRMATION_GRACE in the settings.
-ORDER_CONFIRMATION_GRACE = getattr(
-    settings,
-    "REPANIER_ORDER_CONFIRMATION_GRACE",
-    datetime.timedelta(hours=1),
-)
+def order_confirmation_grace():
+    """Grace period of an unconfirmed-order reservation, read live from the
+    settings: the Configuration record overrides the per-site ini value at
+    every save (see repanier.signals.configuration)."""
+    return getattr(
+        settings,
+        "REPANIER_ORDER_CONFIRMATION_GRACE",
+        datetime.timedelta(hours=1),
+    )
 # Version of the preparation PWA assets cached by the service worker
 # (sw.js derives its cache name from it via the ?v= registration url).
 # Bump it on every release that touches sw.js, preparation.css or
