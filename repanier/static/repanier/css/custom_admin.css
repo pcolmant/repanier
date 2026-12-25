@@ -530,3 +530,14 @@ body.change-form #content-main .submit-row {
     border-top: 1px solid var(--hairline-color, #ddd);
     box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06);
 }
+
+/* On the configuration form these fields are "required", which makes the
+   admin CSS render their label bold; the bold carries no meaning here. */
+#configuration_form label[for="id_max_week_wo_participation"],
+#configuration_form label[for="id_reminder_hours_before_closing"],
+#configuration_form label[for="id_order_confirmation_grace_minutes"],
+#configuration_form label[for="id_membership_fee"],
+#configuration_form label[for="id_membership_fee_duration"],
+#configuration_form label[for="id_currency"] {
+    font-weight: normal;
+}
