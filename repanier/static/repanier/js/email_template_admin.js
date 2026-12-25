@@ -93,8 +93,8 @@
   }
 
   function enhance(textarea) {
-    if (textarea.dataset.emailmdReady === '1') return;
-    textarea.dataset.emailmdReady = '1';
+    if (textarea.dataset.emailtplReady === '1') return;
+    textarea.dataset.emailtplReady = '1';
 
     var vars = [];
     try { vars = JSON.parse(textarea.getAttribute('data-variables') || '[]'); } catch (e) { vars = []; }
@@ -104,14 +104,14 @@
     var fieldName = textarea.getAttribute('data-field-name') || '';
 
     var wrap = document.createElement('div');
-    wrap.className = 'repanier-emailmd-wrap';
+    wrap.className = 'repanier-emailtpl-wrap';
     var toolbar = document.createElement('div');
-    toolbar.className = 'repanier-emailmd-toolbar';
+    toolbar.className = 'repanier-emailtpl-toolbar';
 
     function btn(label, title, onClick, cls) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'repanier-emailmd-btn' + (cls ? ' ' + cls : '');
+      b.className = 'repanier-emailtpl-btn' + (cls ? ' ' + cls : '');
       b.textContent = label;
       b.title = title || label;
       b.addEventListener('click', function (e) { e.preventDefault(); onClick(); });
@@ -143,7 +143,7 @@
     gFmt.appendChild(btn('---', 'Ligne horizontale', function () { insertAtCursor(textarea, (textarea.value && !textarea.value.endsWith('\n') ? '\n\n' : '') + '---\n\n'); }));
 
     var emojiSel = document.createElement('select');
-    emojiSel.className = 'repanier-emailmd-select';
+    emojiSel.className = 'repanier-emailtpl-select';
     var emoji0 = document.createElement('option');
     emoji0.value = ''; emoji0.textContent = 'Emoji…';
     emojiSel.appendChild(emoji0);
@@ -160,7 +160,7 @@
 
     var gVar = document.createElement('div'); gVar.className = 'group';
     var sel = document.createElement('select');
-    sel.className = 'repanier-emailmd-select';
+    sel.className = 'repanier-emailtpl-select';
     var opt0 = document.createElement('option');
     opt0.value = ''; opt0.textContent = 'Insérer une variable…';
     sel.appendChild(opt0);
@@ -184,10 +184,10 @@
     toolbar.appendChild(gIf);
 
     var status = document.createElement('span');
-    status.className = 'repanier-emailmd-status';
+    status.className = 'repanier-emailtpl-status';
 
     var modeSel = document.createElement('select');
-    modeSel.className = 'repanier-emailmd-select';
+    modeSel.className = 'repanier-emailtpl-select';
     [['sample','Aperçu: exemple'],['latest','Aperçu: réel (dernier)']].forEach(function (it) {
       var o = document.createElement('option'); o.value = it[0]; o.textContent = it[1]; modeSel.appendChild(o);
     });
@@ -195,7 +195,7 @@
     async function refreshPreview() {
       wrap.classList.add('preview-open');
       status.textContent = 'Chargement…';
-      status.className = 'repanier-emailmd-status';
+      status.className = 'repanier-emailtpl-status';
       preview.innerHTML = '';
       try {
         var body = new URLSearchParams();
@@ -214,7 +214,7 @@
         if (!resp.ok || !data.ok) {
           preview.innerHTML = '<div class="error">' + (data && data.error ? data.error : 'Erreur de rendu') + '</div>';
           status.textContent = 'Erreur de rendu';
-          status.className = 'repanier-emailmd-status error';
+          status.className = 'repanier-emailtpl-status error';
           return;
         }
         preview.innerHTML = data.html || '';
@@ -229,16 +229,16 @@
         if (issues.length) {
           status.textContent = issues[0];
           status.title = issues.join('\n');
-          status.className = 'repanier-emailmd-status warn';
+          status.className = 'repanier-emailtpl-status warn';
         } else {
           status.textContent = (modeSel.value === 'latest' ? 'Aperçu réel OK' : 'Aperçu OK');
           status.title = '';
-          status.className = 'repanier-emailmd-status ok';
+          status.className = 'repanier-emailtpl-status ok';
         }
       } catch (e) {
         preview.innerHTML = '<div class="error">' + String(e && e.message || e) + '</div>';
         status.textContent = 'Erreur';
-        status.className = 'repanier-emailmd-status error';
+        status.className = 'repanier-emailtpl-status error';
       }
     }
 
@@ -247,13 +247,13 @@
     toolbar.appendChild(status);
 
     var help = document.createElement('div');
-    help.className = 'repanier-emailmd-help';
+    help.className = 'repanier-emailtpl-help';
     help.textContent = vars.length ? ('Variables disponibles : ' + vars.map(function(v){return '{{ ' + v + ' }}';}).join(', ')) : 'Aucune variable dynamique pour ce champ.';
 
     var body = document.createElement('div');
-    body.className = 'repanier-emailmd-body';
+    body.className = 'repanier-emailtpl-body';
     var preview = document.createElement('div');
-    preview.className = 'repanier-emailmd-preview';
+    preview.className = 'repanier-emailtpl-preview';
 
     textarea.parentNode.insertBefore(wrap, textarea);
     wrap.appendChild(toolbar);
@@ -311,13 +311,13 @@
 
     textarea.addEventListener('input', function () {
       var issues = checkTemplateIssues(textarea.value || '', vars, requiredVars);
-      if (issues.length) { status.textContent = issues[0]; status.className = 'repanier-emailmd-status warn'; }
-      else if (status.className.indexOf('warn') >= 0) { status.textContent = ''; status.className = 'repanier-emailmd-status'; }
+      if (issues.length) { status.textContent = issues[0]; status.className = 'repanier-emailtpl-status warn'; }
+      else if (status.className.indexOf('warn') >= 0) { status.textContent = ''; status.className = 'repanier-emailtpl-status'; }
     });
   }
 
   function init() {
-    document.querySelectorAll('textarea.repanier-email-md').forEach(enhance);
+    document.querySelectorAll('textarea.repanier-email-tpl').forEach(enhance);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -18,14 +18,14 @@ def required_variables_for(field):
     return [t.name for t in required_tags(field)] if field in EMAIL_TAGS else []
 
 
-class EmailMarkdownWidget(Textarea):
+class EmailTemplateWidget(Textarea):
     class Media:
-        css = {"all": ("repanier/css/email_markdown_admin.css",)}
-        js = ("repanier/js/email_markdown_admin.js",)
+        css = {"all": ("repanier/css/email_template_admin.css",)}
+        js = ("repanier/js/email_template_admin.js",)
 
     def __init__(self, *args, field_name="", **kwargs):
         attrs = kwargs.setdefault("attrs", {})
-        attrs.setdefault("class", "vLargeTextField repanier-email-md")
+        attrs.setdefault("class", "vLargeTextField repanier-email-tpl")
         attrs.setdefault("rows", 18)
         attrs.setdefault("spellcheck", "false")
         self.field_name = field_name

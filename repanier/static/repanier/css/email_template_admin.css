@@ -1,4 +1,4 @@
-.repanier-emailmd-wrap {
+.repanier-emailtpl-wrap {
   border: 1px solid #d7dbe0;
   border-radius: 8px;
   background: #fff;
@@ -6,7 +6,7 @@
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(0,0,0,.04);
 }
-.repanier-emailmd-toolbar {
+.repanier-emailtpl-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -15,13 +15,13 @@
   border-bottom: 1px solid #d7dbe0;
   background: linear-gradient(#fbfcfd, #f3f5f7);
 }
-.repanier-emailmd-toolbar .group {
+.repanier-emailtpl-toolbar .group {
   display: inline-flex;
   gap: 6px;
   align-items: center;
 }
-.repanier-emailmd-btn,
-.repanier-emailmd-select {
+.repanier-emailtpl-btn,
+.repanier-emailtpl-select {
   font-size: 12px;
   line-height: 1.2;
   border-radius: 6px;
@@ -32,65 +32,65 @@
   min-height: 30px;
   box-sizing: border-box;
 }
-.repanier-emailmd-btn {
+.repanier-emailtpl-btn {
   cursor: pointer;
   font-weight: 500;
   transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
   box-shadow: 0 1px 0 rgba(0,0,0,.02);
 }
-.repanier-emailmd-btn:hover {
+.repanier-emailtpl-btn:hover {
   background: #f5f8fb;
   border-color: #aeb9c5;
 }
-.repanier-emailmd-btn:active { background: #edf2f7; }
-.repanier-emailmd-btn:focus,
-.repanier-emailmd-select:focus {
+.repanier-emailtpl-btn:active { background: #edf2f7; }
+.repanier-emailtpl-btn:focus,
+.repanier-emailtpl-select:focus {
   outline: 2px solid #cfe3ff;
   outline-offset: 1px;
   border-color: #7aa7d9;
 }
-.repanier-emailmd-btn.strong { font-weight: 700; }
-.repanier-emailmd-btn.em { font-style: italic; }
-.repanier-emailmd-btn.primary {
+.repanier-emailtpl-btn.strong { font-weight: 700; }
+.repanier-emailtpl-btn.em { font-style: italic; }
+.repanier-emailtpl-btn.primary {
   background: #2f6f4e;
   color: #fff;
   border-color: #2f6f4e;
 }
-.repanier-emailmd-btn.primary:hover { background: #275d42; border-color: #275d42; }
-.repanier-emailmd-btn.accent {
+.repanier-emailtpl-btn.primary:hover { background: #275d42; border-color: #275d42; }
+.repanier-emailtpl-btn.accent {
   background: #eef5ff;
   border-color: #bfd4f2;
   color: #1f4f86;
 }
-.repanier-emailmd-btn.accent:hover { background: #e3efff; }
-.repanier-emailmd-select {
+.repanier-emailtpl-btn.accent:hover { background: #e3efff; }
+.repanier-emailtpl-select {
   padding: 5px 8px;
   background-color: #fff;
 }
-.repanier-emailmd-status {
+.repanier-emailtpl-status {
   margin-left: auto;
   font-size: 12px;
   color: #5c6672;
   padding: 4px 0;
 }
-.repanier-emailmd-status.ok { color: #1f7a45; }
-.repanier-emailmd-status.warn { color: #9a5b00; }
-.repanier-emailmd-status.error { color: #b00020; }
-.repanier-emailmd-help {
+.repanier-emailtpl-status.ok { color: #1f7a45; }
+.repanier-emailtpl-status.warn { color: #9a5b00; }
+.repanier-emailtpl-status.error { color: #b00020; }
+.repanier-emailtpl-help {
   padding: 7px 10px;
   font-size: 12px;
   color: #5b6470;
   background: #fafbfc;
   border-bottom: 1px solid #e6eaee;
 }
-.repanier-emailmd-body {
+.repanier-emailtpl-body {
   display: grid;
   grid-template-columns: 1fr;
 }
-.repanier-emailmd-wrap.preview-open .repanier-emailmd-body {
+.repanier-emailtpl-wrap.preview-open .repanier-emailtpl-body {
   grid-template-columns: 1fr 1fr;
 }
-.repanier-emailmd-wrap textarea.repanier-email-md {
+.repanier-emailtpl-wrap textarea.repanier-email-tpl {
   width: 100% !important;
   min-height: 240px;
   border: 0 !important;
@@ -103,7 +103,7 @@
   resize: vertical;
   box-sizing: border-box;
 }
-.repanier-emailmd-preview {
+.repanier-emailtpl-preview {
   display: none;
   border-left: 1px solid #d7dbe0;
   padding: 12px 14px;
@@ -111,11 +111,11 @@
   overflow: auto;
   min-height: 240px;
 }
-.repanier-emailmd-wrap.preview-open .repanier-emailmd-preview { display: block; }
-.repanier-emailmd-preview .error { color: #b00020; white-space: pre-wrap; }
-.repanier-emailmd-preview p { margin: 0 0 0.9em; }
-.repanier-emailmd-preview ul, .repanier-emailmd-preview ol { margin: 0 0 0.9em 1.4em; }
+.repanier-emailtpl-wrap.preview-open .repanier-emailtpl-preview { display: block; }
+.repanier-emailtpl-preview .error { color: #b00020; white-space: pre-wrap; }
+.repanier-emailtpl-preview p { margin: 0 0 0.9em; }
+.repanier-emailtpl-preview ul, .repanier-emailtpl-preview ol { margin: 0 0 0.9em 1.4em; }
 @media (max-width: 1100px) {
-  .repanier-emailmd-wrap.preview-open .repanier-emailmd-body { grid-template-columns: 1fr; }
-  .repanier-emailmd-preview { border-left: 0; border-top: 1px solid #d7dbe0; }
+  .repanier-emailtpl-wrap.preview-open .repanier-emailtpl-body { grid-template-columns: 1fr; }
+  .repanier-emailtpl-preview { border-left: 0; border-top: 1px solid #d7dbe0; }
 }

@@ -38,7 +38,7 @@ class ConfigurationDataForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["group_name"].widget.attrs["readonly"] = True
         self.fields["email"].widget.attrs["readonly"] = True
-        from repanier.widget.email_markdown import required_variables_for, variables_for
+        from repanier.widget.email_template import required_variables_for, variables_for
         for name in [
             "offer_customer_mail_v2",
             "order_customer_mail_v2",

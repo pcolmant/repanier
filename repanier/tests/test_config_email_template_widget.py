@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 
-from repanier.widget.email_markdown import EmailMarkdownWidget
+from repanier.widget.email_template import EmailTemplateWidget
 
 
 def _rev(name):
@@ -16,9 +16,9 @@ def _rev(name):
     raise NoReverseMatch(name)
 
 
-class EmailMarkdownWidgetTests(TestCase):
+class EmailTemplateWidgetTests(TestCase):
     def test_widget_attrs_media_and_variables(self):
-        w = EmailMarkdownWidget(field_name="order_customer_mail_v2")
+        w = EmailTemplateWidget(field_name="order_customer_mail_v2")
         ctx = w.get_context("order_customer_mail_v2", "hello", {})
         attrs = ctx["widget"]["attrs"]
         self.assertEqual(attrs["data-field-name"], "order_customer_mail_v2")
@@ -30,9 +30,9 @@ class EmailMarkdownWidgetTests(TestCase):
 
         media = str(w.media)
         # ManifestStaticFilesStorage (prod/dev sites) renders hashed names
-        # like email_markdown_admin.b5c501805707.js — assert the base name.
-        self.assertRegex(media, r"email_markdown_admin(\.[0-9a-f]+)?\.js")
-        self.assertRegex(media, r"email_markdown_admin(\.[0-9a-f]+)?\.css")
+        # like email_template_admin.b5c501805707.js — assert the base name.
+        self.assertRegex(media, r"email_template_admin(\.[0-9a-f]+)?\.js")
+        self.assertRegex(media, r"email_template_admin(\.[0-9a-f]+)?\.css")
 
     def test_how_to_register_has_no_variables_removed(self):
         # how_to_register_v2 is now HTML (SimpleHTMLWidget), not a markdown email field.
