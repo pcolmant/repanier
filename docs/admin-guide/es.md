@@ -22,16 +22,21 @@ Repanier ayuda a un grupo de compra a gestionar su funcionamiento: catálogo de 
 
 ## Acceso y roles
 
-Las acciones visibles dependen de los derechos del usuario conectado. Roles habituales:
+Las acciones visibles dependen del rol del usuario conectado (casillas en Gestionar > Equipo de gestión). Los roles son combinables en una misma persona.
 
-| Rol | Uso típico | Ejemplo |
-| --- | --- | --- |
-| Coordinador / superusuario | Configura el grupo y gestiona todas las operaciones. | Modificar la configuración, crear una permanencia, facturar. |
-| Gestor de pedidos | Prepara ofertas, sigue pedidos, usa la caja. | Añadir un producto imprevisto o marcar un producto como no entregado. |
-| Gestor de facturación | Comprueba y valida facturas, consulta exportaciones contables. | Verificar totales antes de facturar una permanencia. |
+| Rol | Acceso |
+| --- | --- |
+| **Administrador/a de Repanier** | Toda la administración de Repanier, incluido el equipo de gestión y la configuración — salvo la revisión de duplicados de productos y los alias de productos (solo superusuario de Django) y la cuenta bancaria (ver más abajo). |
+| **Responsable de pagos** | Facturación, caja, movimientos bancarios, exportaciones contables, configuración (salvo cuenta bancaria). |
+| **Responsable de ofertas** | Preparación de ofertas, seguimiento de pedidos, caja, informe de duplicados, configuración (salvo cuenta bancaria). |
+| **Responsable del catálogo de productos** | Solo productores, productos y sus etiquetas (modo de producción, departamento), además del informe de duplicados. |
 
-Todos los miembros del equipo de gestión tienen además acceso al CMS (páginas, menús y contenidos del sitio): no hace falta un rol webmaster separado. Los roles gestor de pedidos y gestor de facturación son combinables en una misma persona; el coordinador los engloba todos y puede además gestionar el equipo de gestión y la configuración del sitio.
+Notas:
 
+- Equipo de gestión: la lista sigue siendo visible en lectura para todo el equipo de gestión; solo el administrador/a de Repanier puede editarla.
+- Revisión de duplicados de productos y alias de productos: solo superusuario de Django (en desarrollo). El informe «buscar duplicados» sigue abierto a todos los roles anteriores.
+- Cuenta bancaria: se muestra en solo lectura en la pantalla de configuración; solo se configura mediante REPANIER_SETTINGS_BANK_ACCOUNT en el archivo .ini del sitio y reinicio del servidor.
+- Todos los miembros del equipo de gestión tienen además acceso al CMS (páginas, menús y contenidos del sitio): no hace falta un rol webmaster separado. El superusuario de Django tiene acceso a todo.
 ## Panel de control
 
 El panel de control ofrece una vista rápida del grupo: alertas prioritarias, finanzas, socios y dinámica del grupo. Cada tarjeta enlaza a una lista o pantalla específica.
@@ -91,7 +96,7 @@ Menú: **Gestionar > Parámetros...**. Estas listas estructuran el funcionamient
 
 ## Equipo de gestión
 
-Menú: **Gestionar > Equipo de gestión**. Cree cuentas de coordinadores, asigne derechos e indique quién puede ser contactado.
+Menú: **Gestionar > Equipo de gestión**. Cree cuentas de coordinadores, asigne derechos (administrador/a de Repanier, responsable de pagos, responsable de ofertas, responsable del catálogo de productos, otra responsabilidad) e indique quién puede ser contactado. La edición de esta lista está reservada al administrador/a de Repanier.
 
 > **Ejemplo:** crear una cuenta "Caja martes" con acceso a la gestión de pedidos para la persona que recibe a los socios y registra las devoluciones de envases.
 

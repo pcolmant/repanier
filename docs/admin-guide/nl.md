@@ -22,16 +22,21 @@ Repanier helpt een aankoopgroep bij het beheren van zijn werking: producentencat
 
 ## Toegang en rollen
 
-De zichtbare acties hangen af van de rechten van de ingelogde gebruiker. Veelvoorkomende rollen:
+De zichtbare acties hangen af van de rol van de ingelogde gebruiker (vinkjes in Beheren > Beheerteam). Rollen zijn op één persoon combineerbaar.
 
-| Rol | Typisch gebruik | Voorbeeld |
-| --- | --- | --- |
-| Coördinator / supergebruiker | Configureert de groep en beheert alle bewerkingen. | Configuratie wijzigen, een permanence aanmaken, factureren. |
-| Bestelbeheerder | Bereidt aanbiedingen voor, volgt bestellingen op, gebruikt de kassa. | Een onverwacht product toevoegen of een product als niet geleverd markeren. |
-| Facturatiebeheerder | Controleert en valideert facturen, raadpleegt boekhoudkundige exports. | Totalen controleren vóór facturatie van een permanence. |
+| Rol | Toegang |
+| --- | --- |
+| **Repanier-beheerder** | De hele Repanier-beheer, inclusief het beheerteam en de configuratie — behalve de duplicaatcontrole van producten en productaliassen (alleen Django-supergebruiker) en de bankrekening (zie hieronder). |
+| **Betalingsbeheerder** | Facturatie, kassa, bankbewegingen, boekhoudexport, configuratie (behalve bankrekening). |
+| **Aanbiedingsbeheerder** | Aanbiedingen voorbereiden, bestellingen opvolgen, kassa, duplicaatrapport, configuratie (behalve bankrekening). |
+| **Productcatalogusbeheerder** | Alleen producenten, producten en hun labels (productiemodus, afdeling), plus het duplicaatrapport. |
 
-Alle leden van het beheersteam hebben bovendien toegang tot het CMS (pagina's, menu's en inhoud van de site): een aparte webmasterrol is niet nodig. De rollen bestelbeheerder en facturatiebeheerder zijn op één persoon combineerbaar; de coördinator omvat ze alle en beheert daarenboven het beheersteam en de siteconfiguratie.
+Notities:
 
+- Beheerteam: de lijst blijft leesbaar voor het hele beheerteam; alleen de Repanier-beheerder mag deze bewerken.
+- Duplicaatcontrole van producten en productaliassen: alleen Django-supergebruiker (in ontwikkeling). Het rapport «duplicaten zoeken» blijft open voor alle bovenstaande rollen.
+- Bankrekening: wordt alleen-lezen weergegeven in het configuratiescherm; in te stellen via REPANIER_SETTINGS_BANK_ACCOUNT in het .ini-bestand van de site, daarna herstart van de server.
+- Alle leden van het beheerteam hebben außerdem toegang tot het CMS (pagina's, menu's en inhoud van de site): geen aparte webmasterrol nodig. De Django-supergebruiker heeft overal toegang toe.
 ## Dashboard
 
 Het dashboard geeft een snel overzicht van de groep: prioritaire waarschuwingen, financiën, leden en groepsdynamiek. Elke kaart linkt naar een gerichte lijst of scherm.
@@ -91,7 +96,7 @@ Menu: **Beheren > Parameters...**. Deze lijsten structureren de dagelijkse werki
 
 ## Beheerteam
 
-Menu: **Beheren > Beheerteam**. Maak coördinatoraccounts aan, wijs rechten toe en geef aan wie contacteerbaar is.
+Menu: **Beheren > Beheerteam**. Maak coördinatoraccounts aan, wijs rechten toe (Repanier-beheerder, betalingsbeheerder, offeringsbeheerder, productcatalogusbeheerder, andere verantwoordelijkheid) en geef aan wie contacteerbaar is. Het bewerken van deze lijst is voorbehouden aan de Repanier-beheerder.
 
 > **Voorbeeld:** maak een account "Kassa dinsdag" met toegangsrechten voor bestelbeheer voor de persoon die leden ontvangt en statiegeldretouren encodeert.
 

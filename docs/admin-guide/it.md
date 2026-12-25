@@ -22,16 +22,21 @@ Repanier aiuta un gruppo d'acquisto a gestire il proprio funzionamento: catalogo
 
 ## Accesso e ruoli
 
-Le azioni visibili dipendono dai diritti dell'utente connesso. Ruoli comuni:
+Le azioni visibili dipendono dal ruolo dell'utente connesso (caselle in Gestione > Team di gestione). I ruoli sono combinabili sulla stessa persona.
 
-| Ruolo | Uso tipico | Esempio |
-| --- | --- | --- |
-| Coordinatore / superutente | Configura il gruppo e gestisce tutte le operazioni. | Modificare la configurazione, creare una permanenza, fatturare. |
-| Gestore ordini | Prepara le offerte, segue gli ordini, usa la cassa. | Aggiungere un prodotto imprevisto o segnare un prodotto come non consegnato. |
-| Gestore fatturazione | Controlla e valida le fatture, consulta le esportazioni contabili. | Verificare i totali prima di fatturare una permanenza. |
+| Ruolo | Accesso |
+| --- | --- |
+| **Amministratore di Repanier** | Tutta l'amministrazione Repanier, incluso il team di gestione e la configurazione — tranne la revisione dei duplicati di prodotto e gli alias di prodotto (solo superutente Django) e il conto bancario (vedi sotto). |
+| **Responsabile dei pagamenti** | Fatturazione, cassa, movimenti bancari, esportazioni contabili, configurazione (tranne conto bancario). |
+| **Responsabile delle offerte** | Preparazione delle offerte, seguimiento degli ordini, cassa, report duplicati, configurazione (tranne conto bancario). |
+| **Responsabile del catalogo prodotti** | Solo produttori, prodotti e relative etichette (modalità di produzione, reparto), più il report duplicati. |
 
-Tutti i membri del team di gestione hanno inoltre accesso al CMS (pagine, menu e contenuti del sito): non serve un ruolo webmaster separato. I ruoli gestore degli ordini e gestore della fatturazione sono combinabili sulla stessa persona; il coordinatore li comprende tutti e può inoltre gestire il team di gestione e la configurazione del sito.
+Note:
 
+- Team di gestione: l'elenco resta leggibile da tutto il team di gestione; solo l'amministratore di Repanier può modificarlo.
+- Revisione duplicati di prodotto e alias di prodotto: solo superutente Django (funzionalità in sviluppo). Il report «trova duplicati» resta aperto a tutti i ruoli sopra.
+- Conto bancario: mostrato in sola lettura nella schermata di configurazione; si imposta solo tramite REPANIER_SETTINGS_BANK_ACCOUNT nel file .ini del sito, poi riavvio del server.
+- Tutti i membri del team di gestione hanno inoltre accesso al CMS (pagine, menu e contenuti del sito): non serve un ruolo webmaster separato. Il superutente Django ha accesso a tutto.
 ## Dashboard
 
 La dashboard offre una panoramica rapida del gruppo: avvisi prioritari, finanze, soci e dinamica del gruppo. Ogni scheda rimanda a un elenco o a una schermata mirata.
@@ -89,7 +94,7 @@ Menu: **Gestione > Parametri...**. Questi elenchi strutturano il funzionamento q
 
 ## Team di gestione
 
-Menu: **Gestione > Team di gestione**. Create gli account dei coordinatori, assegnate i diritti e indicate chi può essere contattato.
+Menu: **Gestione > Team di gestione**. Create gli account dei coordinatori, assegnate i diritti (amministratore di Repanier, responsabile dei pagamenti, responsabile delle offerte, responsabile del catalogo prodotti, altra responsabilità) e indicate chi può essere contattato. La modifica di questo elenco è riservata all'amministratore di Repanier.
 
 > **Esempio:** creare un account "Cassa martedì" con accesso alla gestione ordini per la persona che accoglie i soci e registra i resi dei vuoti a rendere.
 

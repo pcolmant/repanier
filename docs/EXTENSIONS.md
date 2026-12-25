@@ -118,12 +118,12 @@ class MyExtensionConfig(AppConfig):
 
     repanier_permission_apps = ("my_extension",)
     # Coarse declaration: every permission of the app is contributed to
-    # each core-managed auth group ("repanier" / "webmaster"). For
-    # fine-grained control, expose a callable instead:
+    # the webmaster, repanier and repanier_admin groups (never to
+    # repanier_products). For fine-grained control, expose a callable:
     #
     # def repanier_group_permissions(self, group_name):
     #     from django.contrib.auth.models import Permission
-    #     if group_name == "repanier":
+    #     if group_name in ("repanier", "repanier_admin"):
     #         return Permission.objects.filter(
     #             content_type__app_label="my_extension")
     #     return None  # this group does not concern the extension
@@ -256,12 +256,16 @@ Visibility matrix (which role sees which cell of the grid):
 
 ### Granting Django permissions to the core groups
 
-The core manages two auth groups: **webmaster** (CMS access, every
-permission except a small blacklist of core/admin apps) and **repanier**
-(the management team, every permission of the `repanier` app). An
-extension whose models live in their own app label must be able to add
-their permissions to these groups **without the core knowing the
-extension by name** — the core never hardcodes an extension app label.
+The core manages the **webmaster** group (CMS access, every permission
+except a small blacklist of core/admin apps) and three role-derived
+management groups: **repanier** (coordination managers), **repanier_admin**
+(Repanier administrators) and **repanier_products** (product encoding
+managers — catalog models only). An extension whose models live in their
+own app label must be able to add their permissions to these groups
+**without the core knowing the extension by name** — the core never
+hardcodes an extension app label. Extension permissions are contributed
+to **webmaster**, **repanier** and **repanier_admin** — never to
+**repanier_products**.
 
 That is the `repanier_group_permissions` / `repanier_permission_apps`
 hook, consumed by `Configuration.init_repanier_group()` /
@@ -269,8 +273,8 @@ hook, consumed by `Configuration.init_repanier_group()` /
 `repanier.extensions.group_permissions(group_name)`:
 
 - `repanier_permission_apps = ("my_extension",)` — coarse: every
-  `Permission` of the listed apps is contributed to each core-managed
-  group.
+  `Permission` of the listed apps is contributed to the webmaster,
+  repanier and repanier_admin groups.
 - `def repanier_group_permissions(self, group_name)` — fine-grained: a
   callable returning a `QuerySet` or iterable of `Permission`, or `None`
   when the group does not concern the extension.

@@ -97,16 +97,22 @@
 
       <section id="acces" class="mb-5">
         <h2>Access and roles</h2>
-        <p>Visible actions depend on the connected user's rights. Common roles are:</p>
+        <p>Visible actions depend on the connected user's role (checkboxes in <strong>Manage &gt; Management team</strong>). Roles can be combined on the same person.</p>
         <table class="table table-sm table-bordered">
-          <thead><tr><th>Role</th><th>Typical use</th><th>Example</th></tr></thead>
+          <thead><tr><th>Role</th><th>Access</th></tr></thead>
           <tbody>
-            <tr><td>Coordinator / superuser</td><td>Configures the group and manages all operations.</td><td>Change configuration, create a permanence, invoice.</td></tr>
-            <tr><td>Order manager</td><td>Prepares offers, follows orders, uses the cash desk.</td><td>Add an unforeseen product or mark a product as not delivered.</td></tr>
-            <tr><td>Invoice manager</td><td>Checks and validates invoices, consults accounting exports.</td><td>Check totals before invoicing a permanence.</td></tr>
-            <tr><td>Webmaster / CMS editor</td><td>Manages site pages, menus and content.</td><td>Update the home page or an information document.</td></tr>
+            <tr><td><strong>Repanier administrator</strong></td><td>The whole Repanier admin, including the management team and the configuration — except the product duplicate review and the product aliases (Django superuser only) and the bank account (see below).</td></tr>
+            <tr><td><strong>Payment manager</strong></td><td>Invoicing, cash desk, bank movements, accounting exports, configuration (except bank account).</td></tr>
+            <tr><td><strong>Offer manager</strong></td><td>Preparing offers, order tracking, cash desk, duplicate report, configuration (except bank account).</td></tr>
+            <tr><td><strong>Product catalog manager</strong></td><td>Producers, products and their labels (production mode, department) only, plus the duplicate report.</td></tr>
           </tbody>
         </table>
+        <ul>
+          <li><strong>Management team</strong>: the list stays readable by the whole management team; only the Repanier administrator can edit it.</li>
+          <li><strong>Product duplicate review</strong> and <strong>product aliases</strong>: Django superuser only (feature under development). The "find duplicates" report stays open to all the roles above.</li>
+          <li><strong>Bank account</strong>: shown read-only in the configuration screen; set only via <code>REPANIER_SETTINGS_BANK_ACCOUNT</code> in the site <code>.ini</code> file, then restart the server.</li>
+          <li>All management team members also have CMS access (site pages, menus and content): no separate webmaster role is needed. The Django superuser has access to everything.</li>
+        </ul>
       </section>
 
       <section id="dashboard" class="mb-5">
@@ -194,7 +200,7 @@
 
       <section id="equipe" class="mb-5">
         <h2>Management team</h2>
-        <p>Menu: <strong>Manage &gt; Management team</strong>. Create coordinator accounts, assign rights and indicate who can be contacted.</p>
+                <p>Menu: <strong>Manage &gt; Management team</strong>. Create coordinator accounts, assign rights (Repanier administrator, payment manager, offer manager, product catalog manager, other responsibility) and indicate who can be contacted. Editing this list is restricted to the Repanier administrator.</p>
         <div class="alert alert-info"><strong>Example:</strong> create a "Tuesday cash desk" account with order management access for the person who welcomes members and records deposit returns.</div>
       </section>
 

@@ -96,13 +96,22 @@
 
       <section id="acces" class="mb-5">
         <h2>Accesso e ruoli</h2>
-        <p>Le azioni visibili dipendono dai diritti dell'utente connesso. Ruoli comuni:</p>
-        <table class="table table-sm table-bordered"><thead><tr><th>Ruolo</th><th>Uso tipico</th><th>Esempio</th></tr></thead><tbody>
-          <tr><td>Coordinatore / superutente</td><td>Configura il gruppo e gestisce tutte le operazioni.</td><td>Modificare la configurazione, creare una permanenza, fatturare.</td></tr>
-          <tr><td>Gestore ordini</td><td>Prepara le offerte, segue gli ordini, usa la cassa.</td><td>Aggiungere un prodotto imprevisto o segnare un prodotto come non consegnato.</td></tr>
-          <tr><td>Gestore fatturazione</td><td>Controlla e valida le fatture, consulta le esportazioni contabili.</td><td>Verificare i totali prima di fatturare una permanenza.</td></tr>
-          <tr><td>Webmaster / redattore CMS</td><td>Gestisce pagine, menu e contenuti del sito.</td><td>Aggiornare la home page o un documento informativo.</td></tr>
-        </tbody></table>
+        <p>Le azioni visibili dipendono dal ruolo dell'utente connesso (caselle in <strong>Gestione &gt; Team di gestione</strong>). I ruoli sono combinabili sulla stessa persona.</p>
+        <table class="table table-sm table-bordered">
+          <thead><tr><th>Ruolo</th><th>Accesso</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Amministratore di Repanier</strong></td><td>Tutta l'amministrazione Repanier, incluso il team di gestione e la configurazione — tranne la revisione dei duplicati di prodotto e gli alias di prodotto (solo superutente Django) e il conto bancario (vedi sotto).</td></tr>
+            <tr><td><strong>Responsabile dei pagamenti</strong></td><td>Fatturazione, cassa, movimenti bancari, esportazioni contabili, configurazione (tranne conto bancario).</td></tr>
+            <tr><td><strong>Responsabile delle offerte</strong></td><td>Preparazione delle offerte, seguimiento degli ordini, cassa, report duplicati, configurazione (tranne conto bancario).</td></tr>
+            <tr><td><strong>Responsabile del catalogo prodotti</strong></td><td>Solo produttori, prodotti e relative etichette (modalità di produzione, reparto), più il report duplicati.</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li><strong>Team di gestione</strong>: l'elenco resta leggibile da tutto il team di gestione; solo l'amministratore di Repanier può modificarlo.</li>
+          <li><strong>Revisione duplicati di prodotto</strong> e <strong>alias di prodotto</strong>: solo superutente Django (funzionalità in sviluppo). Il report «trova duplicati» resta aperto a tutti i ruoli sopra.</li>
+          <li><strong>Conto bancario</strong>: mostrato in sola lettura nella schermata di configurazione; si imposta solo tramite <code>REPANIER_SETTINGS_BANK_ACCOUNT</code> nel file <code>.ini</code> del sito, poi riavvio del server.</li>
+          <li>Tutti i membri del team di gestione hanno inoltre accesso al CMS (pagine, menu e contenuti del sito): non serve un ruolo webmaster separato. Il superutente Django ha accesso a tutto.</li>
+        </ul>
       </section>
 
       <section id="dashboard" class="mb-5">
@@ -174,7 +183,7 @@
 
       <section id="equipe" class="mb-5">
         <h2>Team di gestione</h2>
-        <p>Menu: <strong>Gestione &gt; Team di gestione</strong>. Create gli account dei coordinatori, assegnate i diritti e indicate chi può essere contattato.</p>
+                <p>Menu: <strong>Gestione &gt; Team di gestione</strong>. Create gli account dei coordinatori, assegnate i diritti (amministratore di Repanier, responsabile dei pagamenti, responsabile delle offerte, responsabile del catalogo prodotti, altra responsabilità) e indicate chi può essere contattato. La modifica di questo elenco è riservata all'amministratore di Repanier.</p>
         <div class="alert alert-info"><strong>Esempio:</strong> creare un account "Cassa martedì" con accesso alla gestione ordini per la persona che accoglie i soci e registra i resi dei vuoti a rendere.</div>
       </section>
 

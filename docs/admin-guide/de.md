@@ -22,16 +22,21 @@ Repanier unterstützt eine Einkaufsgruppe bei der Organisation: Erzeugerkatalog,
 
 ## Zugang und Rollen
 
-Die sichtbaren Aktionen hängen von den Rechten des angemeldeten Benutzers ab. Häufige Rollen:
+Die sichtbaren Aktionen hängen von der Rolle des angemeldeten Benutzers ab (Kontrollkästchen in Verwalten > Verwaltungsteam). Rollen sind auf einer Person kombinierbar.
 
-| Rolle | Typische Nutzung | Beispiel |
-| --- | --- | --- |
-| Koordinator / Superuser | Konfiguriert die Gruppe und verwaltet alle Vorgänge. | Konfiguration ändern, Permanenz erstellen, abrechnen. |
-| Bestellverwalter | Bereitet Angebote vor, verfolgt Bestellungen, nutzt die Kasse. | Unvorhergesehenes Produkt hinzufügen oder Produkt als nicht geliefert markieren. |
-| Abrechnungsverwalter | Prüft und validiert Rechnungen, konsultiert Buchhaltungsexporte. | Summen vor der Abrechnung einer Permanenz prüfen. |
+| Rolle | Zugriff |
+| --- | --- |
+| **Repanier-Administrator** | Die gesamte Repanier-Administration, einschließlich Verwaltungsteam und Konfiguration — außer Duplikatprüfung und Produkt-Aliase (nur Django-Superuser) und Bankkonto (siehe unten). |
+| **Zahlungsverwalter** | Abrechnung, Kasse, Bankbewegungen, Buchhaltungsexporte, Konfiguration (außer Bankkonto). |
+| **Angebotsverwalter** | Angebotvorbereitung, Bestellverfolgung, Kasse, Duplikatbericht, Konfiguration (außer Bankkonto). |
+| **Produktkatalog-Verwalter** | Nur Produzenten, Produkte und deren Bezeichnungen (Produktionsmodus, Abteilung), plus Duplikatbericht. |
 
-Alle Mitglieder des Verwaltungsteams haben außerdem CMS-Zugang (Seiten, Menüs und Inhalte der Website): eine separate Webmaster-Rolle ist nicht nötig. Die Rollen Bestellverwalter und Abrechnungsverwalter sind kombinierbar; der Koordinator umfasst alle und verwaltet zusätzlich das Verwaltungsteam und die Konfiguration.
+Hinweise:
 
+- Verwaltungsteam: Die Liste bleibt für das gesamte Verwaltungsteam lesbar; nur der Repanier-Administrator darf sie bearbeiten.
+- Duplikatprüfung und Produkt-Aliase: nur Django-Superuser (in Entwicklung). Der Bericht „Duplikate suchen" bleibt für alle obigen Rollen offen.
+- Bankkonto: wird in der Konfiguration schreibgeschützt angezeigt; wird nur über REPANIER_SETTINGS_BANK_ACCOUNT in der .ini-Datei des Standorts gesetzt, dann Neustart des Servers.
+- Alle Mitglieder des Verwaltungsteams haben außerdem CMS-Zugang (Seiten, Menüs, Inhalte): keine separate Webmaster-Rolle nötig. Der Django-Superuser hat Zugriff auf alles.
 ## Dashboard
 
 Das Dashboard gibt einen schnellen Überblick über die Gruppe: Prioritätswarnungen, Finanzen, Mitglieder und Gruppendynamik. Jede Karte verlinkt zu einer gezielten Liste oder Ansicht.
@@ -89,7 +94,7 @@ Menü: **Verwalten > Parameter...**. Diese Listen strukturieren den Alltag.
 
 ## Verwaltungsteam
 
-Menü: **Verwalten > Verwaltungsteam**. Koordinatorenkonten anlegen, Rechte zuweisen und angeben, wer kontaktierbar ist.
+Menü: **Verwalten > Verwaltungsteam**. Erstellen Sie Koordinator-Konten, weisen Sie Rechte zu (Repanier-Administrator, Zahlungsverwalter, Angebotsverwalter, Produktkatalog-Verwalter, sonstige Verantwortung) und geben Sie an, wer kontaktiert werden kann. Das Bearbeiten dieser Liste ist dem Repanier-Administrator vorbehalten.
 
 > **Beispiel:** Konto "Kasse Dienstag" mit Bestellverwaltungszugang für die Person anlegen, die Mitglieder empfängt und Pfandrückgaben erfasst.
 

@@ -97,16 +97,22 @@
 
       <section id="acces" class="mb-5">
         <h2>Acceso y roles</h2>
-        <p>Las acciones visibles dependen de los derechos del usuario conectado. Roles habituales:</p>
+        <p>Las acciones visibles dependen del rol del usuario conectado (casillas en <strong>Gestionar &gt; Equipo de gestión</strong>). Los roles son combinables en una misma persona.</p>
         <table class="table table-sm table-bordered">
-          <thead><tr><th>Rol</th><th>Uso típico</th><th>Ejemplo</th></tr></thead>
+          <thead><tr><th>Rol</th><th>Acceso</th></tr></thead>
           <tbody>
-            <tr><td>Coordinador / superusuario</td><td>Configura el grupo y gestiona todas las operaciones.</td><td>Modificar la configuración, crear una permanencia, facturar.</td></tr>
-            <tr><td>Gestor de pedidos</td><td>Prepara ofertas, sigue pedidos, usa la caja.</td><td>Añadir un producto imprevisto o marcar un producto como no entregado.</td></tr>
-            <tr><td>Gestor de facturación</td><td>Comprueba y valida facturas, consulta exportaciones contables.</td><td>Verificar totales antes de facturar una permanencia.</td></tr>
-            <tr><td>Webmaster / editor CMS</td><td>Gestiona páginas, menús y contenidos del sitio.</td><td>Actualizar la página de inicio o un documento informativo.</td></tr>
+            <tr><td><strong>Administrador/a de Repanier</strong></td><td>Toda la administración de Repanier, incluido el equipo de gestión y la configuración — salvo la revisión de duplicados de productos y los alias de productos (solo superusuario de Django) y la cuenta bancaria (ver más abajo).</td></tr>
+            <tr><td><strong>Responsable de pagos</strong></td><td>Facturación, caja, movimientos bancarios, exportaciones contables, configuración (salvo cuenta bancaria).</td></tr>
+            <tr><td><strong>Responsable de ofertas</strong></td><td>Preparación de ofertas, seguimiento de pedidos, caja, informe de duplicados, configuración (salvo cuenta bancaria).</td></tr>
+            <tr><td><strong>Responsable del catálogo de productos</strong></td><td>Solo productores, productos y sus etiquetas (modo de producción, departamento), además del informe de duplicados.</td></tr>
           </tbody>
         </table>
+        <ul>
+          <li><strong>Equipo de gestión</strong>: la lista sigue siendo visible en lectura para todo el equipo de gestión; solo el administrador/a de Repanier puede editarla.</li>
+          <li><strong>Revisión de duplicados de productos</strong> y <strong>alias de productos</strong>: solo superusuario de Django (en desarrollo). El informe «buscar duplicados» sigue abierto a todos los roles anteriores.</li>
+          <li><strong>Cuenta bancaria</strong>: se muestra en solo lectura en la pantalla de configuración; solo se configura mediante <code>REPANIER_SETTINGS_BANK_ACCOUNT</code> en el archivo <code>.ini</code> del sitio y reinicio del servidor.</li>
+          <li>Todos los miembros del equipo de gestión tienen además acceso al CMS (páginas, menús y contenidos del sitio): no hace falta un rol webmaster separado. El superusuario de Django tiene acceso a todo.</li>
+        </ul>
       </section>
 
       <section id="dashboard" class="mb-5">
@@ -194,7 +200,7 @@
 
       <section id="equipe" class="mb-5">
         <h2>Equipo de gestión</h2>
-        <p>Menú: <strong>Gestionar &gt; Equipo de gestión</strong>. Cree cuentas de coordinadores, asigne derechos e indique quién puede ser contactado.</p>
+                <p>Menú: <strong>Gestionar &gt; Equipo de gestión</strong>. Cree cuentas de coordinadores, asigne derechos (administrador/a de Repanier, responsable de pagos, responsable de ofertas, responsable del catálogo de productos, otra responsabilidad) e indique quién puede ser contactado. La edición de esta lista está reservada al administrador/a de Repanier.</p>
         <div class="alert alert-info"><strong>Ejemplo:</strong> crear una cuenta "Caja martes" con acceso a la gestión de pedidos para la persona que recibe a los socios y registra las devoluciones de envases.</div>
       </section>
 

@@ -100,16 +100,22 @@
 
       <section id="acces" class="mb-5">
         <h2>Accès et rôles</h2>
-        <p>Les actions visibles dépendent des droits de la personne connectée. Les rôles courants sont :</p>
+        <p>Les actions visibles dépendent du rôle de la personne connectée (cases à cocher dans <strong>Gérer &gt; Équipe de gestion</strong>). Les rôles sont cumulables sur une même personne.</p>
         <table class="table table-sm table-bordered">
-          <thead><tr><th>Rôle</th><th>Usage typique</th><th>Exemple</th></tr></thead>
+          <thead><tr><th>Rôle</th><th>Accès</th></tr></thead>
           <tbody>
-            <tr><td>Coordinateur / superutilisateur</td><td>Configure le groupe et gère l'ensemble des opérations.</td><td>Modifier la configuration, créer une permanence, facturer.</td></tr>
-            <tr><td>Gestionnaire de commandes</td><td>Prépare les offres, suit les commandes, utilise la caisse.</td><td>Ajouter un produit imprévu ou marquer un produit non livré.</td></tr>
-            <tr><td>Gestionnaire de facturation</td><td>Vérifie et valide les factures, consulte les exports comptables.</td><td>Contrôler les totaux avant de facturer une permanence.</td></tr>
-            <tr><td>Webmaster / éditeur CMS</td><td>Gère les pages, menus et contenus du site.</td><td>Mettre à jour la page d'accueil ou un document d'information.</td></tr>
+            <tr><td><strong>Administrateur/trice de Repanier</strong></td><td>Tout l'admin Repanier, y compris l'équipe de gestion et la configuration — sauf la révision des doublons de produits et les alias de produits (superutilisateur Django uniquement) et le compte bancaire (voir ci-dessous).</td></tr>
+            <tr><td><strong>Responsable des paiements</strong></td><td>Facturation, caisse, mouvements bancaires, exports comptables, configuration (sauf compte bancaire).</td></tr>
+            <tr><td><strong>Responsable des offres</strong></td><td>Préparation des offres, suivi des commandes, caisse, rapport de recherche de doublons, configuration (sauf compte bancaire).</td></tr>
+            <tr><td><strong>Responsable du catalogue des produits</strong></td><td>Uniquement producteurs, produits et leurs libellés (mode de production, rayon), plus le rapport de recherche de doublons.</td></tr>
           </tbody>
         </table>
+        <ul>
+          <li><strong>Équipe de gestion</strong> : la liste reste visible en lecture par toute l'équipe de gestion ; seules les modifications sont réservées à l'administrateur/trice de Repanier.</li>
+          <li><strong>Révision des doublons de produits</strong> et <strong>alias de produits</strong> : superutilisateur Django uniquement (fonctionnalité en cours de développement). Le rapport « recherche de doublons » reste ouvert à tous les rôles ci-dessus.</li>
+          <li><strong>Compte bancaire</strong> : affiché en lecture seule dans l'écran de configuration ; il se règle uniquement via <code>REPANIER_SETTINGS_BANK_ACCOUNT</code> dans le fichier <code>.ini</code> du site, puis redémarrage du serveur.</li>
+          <li>Tous les membres de l'équipe de gestion disposent de l'accès au CMS (pages, menus et contenus du site) : aucun rôle « webmaster » séparé n'est nécessaire. Le superutilisateur Django a accès à tout.</li>
+        </ul>
       </section>
 
       <section id="dashboard" class="mb-5">
@@ -192,7 +198,7 @@
 
       <section id="equipe" class="mb-5">
         <h2>Équipe de gestion</h2>
-        <p>Menu : <strong>Gérer &gt; Équipe de gestion</strong>. Créez les comptes des coordinateurs, attribuez les droits et indiquez qui peut être contacté.</p>
+                <p>Menu : <strong>Gérer &gt; Équipe de gestion</strong>. Créez les comptes des coordinateurs, attribuez les droits (administrateur/trice de Repanier, responsable des paiements, responsable des offres, responsable du catalogue des produits, autre responsabilité) et indiquez qui peut être contacté. La modification de cette liste est réservée à l'administrateur/trice de Repanier.</p>
         <div class="alert alert-info">
           <strong>Exemple :</strong> créer un compte "Caisse mardi" avec accès à la gestion des commandes pour la personne qui accueille les membres et encode les retours de consignes.
         </div>
