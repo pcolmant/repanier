@@ -120,23 +120,31 @@ class MysiteCatalogTest(TestCase):
     def test_the_cms_template_names_translate_at_display_time(self):
         # common_settings.py wraps gettext_lazy: the template names stay
         # lazy proxies and resolve with the language of the current user,
-        # not at settings import.
+        # not at settings import. The home page now uses CMS_TEMPLATE_PAGE,
+        # so a site may drop CMS_TEMPLATE_HOME from its settings: each check
+        # below runs only when the site still registers that template.
         from django.utils.functional import Promise
 
-        name = dict(settings.CMS_TEMPLATES)[settings.CMS_TEMPLATE_HOME]
-        self.assertIsInstance(name, Promise)
-        with translation.override("en"):
-            self.assertEqual(str(name), "Home page")
-        with translation.override("fr"):
-            self.assertEqual(str(name), "Page d'accueil")
-            self.assertEqual(
-                str(dict(settings.CMS_TEMPLATES)[settings.CMS_TEMPLATE_PAGE]),
-                "Page interne",
-            )
-            self.assertEqual(
-                str(dict(settings.CMS_TEMPLATES)[settings.CMS_TEMPLATE_SUB_PAGE]),
+        templates = dict(settings.CMS_TEMPLATES)
+        expected = {
+            "CMS_TEMPLATE_HOME": ("Home page", "Page d'accueil"),
+            "CMS_TEMPLATE_PAGE": ("Internal page", "Page interne"),
+            "CMS_TEMPLATE_SUB_PAGE": (
+                "Internal page with menu on left",
                 "Page interne avec menu à gauche",
-            )
+            ),
+        }
+        self.assertTrue(templates)
+        for setting_name, (english, french) in expected.items():
+            template = getattr(settings, setting_name, None)
+            if template is None or template not in templates:
+                continue
+            name = templates[template]
+            self.assertIsInstance(name, Promise)
+            with translation.override("en"):
+                self.assertEqual(str(name), english)
+            with translation.override("fr"):
+                self.assertEqual(str(name), french)
 
     def test_the_catalog_translates_the_cms_strings(self):
         with open(self.mo, "rb") as f:

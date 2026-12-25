@@ -397,10 +397,15 @@ class Configuration(models.Model):
 
         page = Page.objects.filter(is_home=True).first()
         if page is None:
+            # The home page uses the plain page template (CMS_TEMPLATE_PAGE,
+            # slot "subpage_content"); the historical CMS_TEMPLATE_HOME layout
+            # (cms_home.html with home-hero/home-col-* slots) is not used for
+            # new installs anymore. cms_home.html stays shipped because
+            # existing sites still have a home page pointing at it.
             page = api.create_page(
                 title="{}".format(_("Home")),
                 soft_root=False,
-                template=settings.CMS_TEMPLATE_HOME,
+                template=settings.CMS_TEMPLATE_PAGE,
                 language=settings.LANGUAGE_CODE,
                 parent=None,
                 xframe_options=X_FRAME_OPTIONS_DENY,
@@ -408,34 +413,14 @@ class Configuration(models.Model):
             )
             page.set_as_homepage()
         placeholders = page.get_placeholders(settings.LANGUAGE_CODE)
-        placeholder = placeholders.filter(slot="home-hero").first()
-        api.add_plugin(
-            placeholder=placeholder,
-            plugin_type="TextPlugin",
-            language=settings.LANGUAGE_CODE,
-            body=settings.CMS_TEMPLATE_HOME_HERO,
-        )
-        placeholder = placeholders.filter(slot="home-col-1").first()
-        api.add_plugin(
-            placeholder=placeholder,
-            plugin_type="TextPlugin",
-            language=settings.LANGUAGE_CODE,
-            body=settings.CMS_TEMPLATE_HOME_COL_1,
-        )
-        placeholder = placeholders.filter(slot="home-col-2").first()
-        api.add_plugin(
-            placeholder=placeholder,
-            plugin_type="TextPlugin",
-            language=settings.LANGUAGE_CODE,
-            body=settings.CMS_TEMPLATE_HOME_COL_2,
-        )
-        placeholder = placeholders.filter(slot="home-col-3").first()
-        api.add_plugin(
-            placeholder=placeholder,
-            plugin_type="TextPlugin",
-            language=settings.LANGUAGE_CODE,
-            body=settings.CMS_TEMPLATE_HOME_COL_3,
-        )
+        placeholder = placeholders.filter(slot="subpage_content").first()
+        if placeholder is not None:
+            api.add_plugin(
+                placeholder=placeholder,
+                plugin_type="TextPlugin",
+                language=settings.LANGUAGE_CODE,
+                body=getattr(settings, "CMS_TEMPLATE_BODY", EMPTY_STRING),
+            )
         # django CMS >= 4: no more StaticPlaceholder model; the footer is a
         # static alias ({% static_alias "footer" %} in base.html).
         category = Category.objects.filter(
