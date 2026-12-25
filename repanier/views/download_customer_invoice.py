@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from repanier.auth_backend import may_manage_invoices
 from repanier.models.invoice import CustomerInvoice
 from repanier.xlsx.xlsx_invoice import export_invoice
 
@@ -14,7 +15,7 @@ from repanier.xlsx.xlsx_invoice import export_invoice
 def download_customer_invoice(request, customer_invoice_id):
     user = request.user
     if user.is_authenticated:
-        if user.is_repanier_staff:
+        if may_manage_invoices(user):
             customer_invoice = CustomerInvoice.objects.filter(
                 id=customer_invoice_id,
                 # invoice_sort_order__isnull=False,

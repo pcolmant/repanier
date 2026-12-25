@@ -1,6 +1,7 @@
 from django.http import Http404
 from django.views.generic import DetailView
 from repanier.accounting_policy import AccountingPolicy
+from repanier.auth_backend import may_manage_invoices
 from repanier.const import DECIMAL_ZERO, SaleStatus
 from repanier.models.bankaccount import BankAccount
 from repanier.models.invoice import ProducerInvoice
@@ -83,7 +84,7 @@ class ProducerInvoiceView(DetailView):
             if next_producer_invoice is not None:
                 context["next_producer_invoice_id"] = next_producer_invoice.id
             context["producer"] = producer_invoice.producer
-        if self.request.user.is_staff:
+        if may_manage_invoices(self.request.user):
             from django.urls import reverse
             context["admin_back_url"] = reverse("admin:repanier_producer_changelist")
         return context
@@ -91,7 +92,7 @@ class ProducerInvoiceView(DetailView):
     def get_queryset(self):
         if not AccountingPolicy.manage_member_balances():
             raise Http404
-        if self.request.user.is_staff:
+        if may_manage_invoices(self.request.user):
             producer_id = self.kwargs.get("producer_id", 0)
         else:
             raise Http404

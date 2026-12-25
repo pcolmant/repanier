@@ -40,7 +40,9 @@ def _can_view_dashboard(user):
 
 
 def _can_view_finance(user):
-    return bool(user.is_superuser or getattr(user, "is_invoice_manager", False))
+    from repanier.auth_backend import may_manage_invoices
+
+    return may_manage_invoices(user)
 
 
 def _customer_admin_url(params=None):

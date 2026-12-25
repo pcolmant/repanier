@@ -11,6 +11,8 @@ from django.urls import reverse, reverse_lazy
 from django.utils.datastructures import MultiValueDict
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
+
+from repanier.auth_backend import may_manage_invoices
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import AccountingMode, SaleStatus
 from repanier.models.customer import Customer
@@ -54,6 +56,12 @@ def _may_access_exports(user):
             or user.is_superuser
         )
     )
+
+
+# Downloads exposing financial data (member/producer accounts, bank and
+# invoice reports): reserved to the invoice manager, unlike the screen
+# itself which the order manager may also open.
+FINANCIAL_EXPORT_DOWNLOADS = frozenset({"member", "producer", "accounting_report"})
 
 
 class AccountingExportAutocompletePermanence(autocomplete.Select2QuerySetView):
@@ -909,7 +917,10 @@ def accounting_exports(request):
         _catalogue_section(customer_tariffs_qs, stats),
         _orders_section(request, selected_permanence, stats),
     ]
-    if AccountingPolicy.accounting_mode() == AccountingMode.INTERNAL_BANK:
+    if (
+        AccountingPolicy.accounting_mode() == AccountingMode.INTERNAL_BANK
+        and may_manage_invoices(user)
+    ):
         export_sections.append(
             _invoicing_section(form, filters, valid, member_qs, show_member_accounts, show_producer_closures, stats)
         )
@@ -919,6 +930,12 @@ def accounting_exports(request):
 
     download = request.GET.get("download")
     if download:
+        # Financial downloads (member/producer accounts, accounting report)
+        # are invoice-manager only, even though the screen is open to the
+        # order manager: the role check is on the download type, not only
+        # on the screen.
+        if download in FINANCIAL_EXPORT_DOWNLOADS and not may_manage_invoices(user):
+            raise Http404
         response = _handle_download(request, download, valid, form, filters, selected_permanence, stats)
         if response is not None:
             return response

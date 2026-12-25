@@ -3,6 +3,7 @@ from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
 from repanier.accounting_policy import AccountingPolicy
+from repanier.auth_backend import may_manage_invoices
 from repanier.const import SaleStatus
 from repanier.models import Customer
 from repanier.models.bankaccount import BankAccount
@@ -170,7 +171,7 @@ class CustomerInvoiceView(DetailView):
             raise Http404
         invoice_id = self.kwargs.get("invoice_id", 0)
         user = self.request.user
-        if user.is_repanier_staff:
+        if may_manage_invoices(user):
             if invoice_id == 0:
                 customer_id = self.kwargs.get("customer_id", user.customer_id)
             else:

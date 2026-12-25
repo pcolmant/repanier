@@ -410,3 +410,15 @@ class RepanierAuthBackend(ModelBackend):
             customer=customer,
         )
         return user
+
+
+def may_manage_invoices(user):
+    """Invoice-manager level access.
+
+    The financial screens (member/producer invoices, member balances, bank
+    movements, accounting exports and their downloads) are reserved to the
+    invoice manager. The Repanier administrator flag implies the invoice
+    manager flag (see RepanierAuthBackend.set_user_right); the Django
+    superuser has every right.
+    """
+    return bool(user.is_superuser or getattr(user, "is_invoice_manager", False))

@@ -615,3 +615,182 @@ class StaffRoleFormTest(TestCase):
                 gettext("Can be contacted"), "Peut être contacté par les membres"
             )
             self.assertEqual(gettext("Active"), "Actif")
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
+class FinancialRoleSeparationTest(TestCase):
+    """Security audit point 1: the financial screens and downloads are
+    reserved to the invoice manager (the Repanier administrator implies it,
+    plus the superuser). An order manager alone must not reach member or
+    producer invoices, balances, or the accounting exports."""
+
+    def setUp(self):
+        cache.clear()
+        from django.utils import timezone
+
+        from repanier.const import SaleStatus
+        from repanier.models.invoice import CustomerInvoice, ProducerInvoice
+        from repanier.models.permanence import Permanence
+        from repanier.models.producer import Producer
+
+        self.superuser = get_user_model().objects.create_superuser(
+            username="root", email="root@example.com", password="pass"
+        )
+        self.order_manager = create_staff_member(
+            "orders@example.com", is_order_manager=True
+        )
+        self.invoice_manager = create_staff_member(
+            "invoices@example.com", is_invoice_manager=True
+        )
+        self.repanier_admin = create_staff_member(
+            "radm@example.com", is_repanier_admin=True
+        )
+        self.member = create_member("member@example.com")
+        self.member_customer = Customer.objects.get(user=self.member)
+        self.permanence = Permanence.objects.create(
+            permanence_date=timezone.localdate(), status=SaleStatus.CLOSED
+        )
+        self.invoice = CustomerInvoice.objects.create(
+            customer=self.member_customer,
+            permanence=self.permanence,
+            status=SaleStatus.INVOICED,
+        )
+        self.producer = Producer.objects.create(short_profile_name="Ferme")
+        self.producer_invoice = ProducerInvoice.objects.create(
+            producer=self.producer,
+            permanence=self.permanence,
+            status=SaleStatus.INVOICED,
+        )
+
+    def test_may_manage_invoices_per_role(self):
+        from repanier.auth_backend import RepanierAuthBackend, may_manage_invoices
+
+        for user, expected in [
+            (self.superuser, True),
+            (self.order_manager, False),
+            (self.invoice_manager, True),
+            (self.repanier_admin, True),
+            (self.member, False),
+        ]:
+            with self.subTest(user=user.username):
+                customer = Customer.objects.filter(user=user).first()
+                RepanierAuthBackend.set_user_right(
+                    user=user,
+                    is_superuser=user.is_superuser,
+                    customer=customer,
+                    staff=customer.as_staff if customer else None,
+                )
+                self.assertEqual(may_manage_invoices(user), expected)
+
+    def test_exports_screen_open_to_order_manager_but_finance_section_hidden(self):
+        self.client.force_login(self.order_manager)
+        response = self.client.get(reverse("repanier:accounting_exports"))
+        self.assertEqual(response.status_code, 200)
+        sections = [s["id"] for s in response.context["export_sections"]]
+        self.assertNotIn("finance", sections)
+
+        self.client.force_login(self.invoice_manager)
+        response = self.client.get(reverse("repanier:accounting_exports"))
+        self.assertEqual(response.status_code, 200)
+        sections = [s["id"] for s in response.context["export_sections"]]
+        self.assertIn("finance", sections)
+
+    def test_financial_download_denied_for_order_manager(self):
+        from django.utils import timezone
+
+        year = str(timezone.localdate().year)
+        self.client.force_login(self.order_manager)
+        for download in ("member", "producer", "accounting_report"):
+            with self.subTest(download=download):
+                response = self.client.get(
+                    reverse("repanier:accounting_exports"),
+                    {"download": download, "year": year},
+                )
+                self.assertEqual(response.status_code, 404)
+        # a non-financial download passes the role guard (the page renders)
+        response = self.client.get(
+            reverse("repanier:accounting_exports"),
+            {"download": "customer_purchases", "year": year},
+        )
+        self.assertEqual(response.status_code, 200)
+        # the invoice manager passes the guard on financial downloads too
+        self.client.force_login(self.invoice_manager)
+        response = self.client.get(
+            reverse("repanier:accounting_exports"),
+            {"download": "accounting_report", "year": year},
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_download_customer_invoice_role_separation(self):
+        from unittest.mock import patch
+
+        from openpyxl import Workbook
+
+        url = reverse("repanier:download_customer_invoice", args=[self.invoice.id])
+        with patch(
+            "repanier.views.download_customer_invoice.export_invoice",
+            return_value=Workbook(),
+        ):
+            self.client.force_login(self.order_manager)
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.client.force_login(self.invoice_manager)
+            self.assertEqual(self.client.get(url).status_code, 200)
+            # the member still downloads its own invoice
+            self.client.force_login(self.member)
+            self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_customer_invoice_view_shows_own_data_to_order_manager(self):
+        from unittest.mock import patch
+
+        url = reverse(
+            "repanier:customer_invoice_view", args=[self.invoice.id, self.member_customer.id]
+        )
+        with patch(
+            "repanier.views.customer_invoice_class.AccountingPolicy.manage_member_balances",
+            return_value=True,
+        ):
+            self.client.force_login(self.order_manager)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            # the order manager falls back to its own customer: no leak
+            self.assertTrue(response.context["my_invoices"])
+            self.client.force_login(self.invoice_manager)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(response.context["my_invoices"])
+
+    def test_customer_history_view_shows_own_data_to_order_manager(self):
+        from unittest.mock import patch
+
+        url = reverse("repanier:customer_history_view", args=[self.member_customer.id])
+        with patch(
+            "repanier.views.customer_history_class.AccountingPolicy.manage_member_balances",
+            return_value=True,
+        ):
+            self.client.force_login(self.order_manager)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.context["my_invoices"])
+            self.client.force_login(self.invoice_manager)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(response.context["my_invoices"])
+
+    def test_producer_invoice_view_denied_for_order_manager(self):
+        from unittest.mock import patch
+
+        url = reverse(
+            "repanier:producer_invoice_view", args=[self.producer_invoice.id, self.producer.id]
+        )
+        with patch(
+            "repanier.views.producer_invoice_class.AccountingPolicy.manage_member_balances",
+            return_value=True,
+        ):
+            self.client.force_login(self.order_manager)
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.client.force_login(self.invoice_manager)
+            self.assertEqual(self.client.get(url).status_code, 200)
