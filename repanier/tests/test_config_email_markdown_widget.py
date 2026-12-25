@@ -73,7 +73,10 @@ class ConfigEmailPreviewViewTests(TestCase):
         self.client.force_login(self.staff)
         resp = self.client.post(
             _rev("config_email_preview"),
-            {"body": "<p>Bonjour {{ long_basket_name }}</p><p><strong>gras</strong></p>{% if order_empty %}vide{% else %}ok{% endif %}"},
+            {
+                "body": "<p>Bonjour {{ long_basket_name }}</p><p><strong>gras</strong></p>{% if order_empty %}vide{% else %}ok{% endif %}",
+                "field": "order_customer_mail_v2",
+            },
         )
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
@@ -82,6 +85,75 @@ class ConfigEmailPreviewViewTests(TestCase):
         self.assertIn("<strong>gras</strong>", data["html"])
         self.assertIn("ok", data["html"])
         self.assertNotIn("vide", data["html"])
+        # The deprecated alias is canonicalized and handed back to the editor.
+        self.assertIn("{{ name }}", data["canonical_body"])
+        self.assertNotIn("long_basket_name", data["canonical_body"])
+
+    def test_preview_persists_canonical_aliases_in_config(self):
+        # A stored template still using {{ long_profile_name }} is rewritten
+        # permanently (deprecated alias -> canonical tag) at preview time.
+        from repanier.models.configuration import Configuration
+
+        config = Configuration.objects.create(
+            group_name="Test",
+            name="100",
+            order_producer_mail_v2="Cher {{ long_profile_name }},<br>{{ signature }}",
+        )
+        self.client.force_login(self.staff)
+        resp = self.client.post(
+            _rev("config_email_preview"),
+            {
+                "body": "Cher {{ long_profile_name }},<br>{{ signature }}",
+                "field": "order_producer_mail_v2",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["canonical_body"], "Cher {{ name }},<br>{{ signature }}")
+        config.refresh_from_db()
+        self.assertEqual(
+            config.order_producer_mail_v2, "Cher {{ name }},<br>{{ signature }}"
+        )
+
+    def test_preview_warns_removed_and_unknown_tags(self):
+        self.client.force_login(self.staff)
+        resp = self.client.post(
+            _rev("config_email_preview"),
+            {
+                "body": "Solde: {{ last_balance }} Mystère: {{ foobar }}",
+                "field": "order_customer_mail_v2",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertTrue(data["ok"])
+        kinds = {w["kind"]: w["tag"] for w in data["warnings"]}
+        self.assertEqual(kinds.get("removed"), "last_balance")
+        self.assertEqual(kinds.get("unknown"), "foobar")
+        # Removed / unknown tags render empty, never as a literal tag.
+        self.assertNotIn("{{", data["html"])
+
+    def test_legacy_template_with_old_tags_still_renders(self):
+        # Compatibility lock: a template full of abandoned/aliased tags must
+        # keep rendering (aliases canonicalized, removed tags empty).
+        self.client.force_login(self.staff)
+        resp = self.client.post(
+            _rev("config_email_preview"),
+            {
+                "body": (
+                    "Bonjour {{ long_basket_name }} ({{ short_basket_name }}),"
+                    "{{ last_balance }}{{ on_hold_movement }}{{ payment_needed }}"
+                    "{{ signature }}"
+                ),
+                "field": "order_customer_mail_v2",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertTrue(data["ok"])
+        self.assertIn("Dupont Marie", data["html"])
+        self.assertIn("Marie", data["html"])
 
     def test_preview_returns_error_for_invalid_template(self):
         self.client.force_login(self.staff)
@@ -92,12 +164,26 @@ class ConfigEmailPreviewViewTests(TestCase):
         self.assertIn("error", data)
 
     def test_preview_accepts_latest_context_mode(self):
+        from django.utils import timezone
+
+        from repanier.models.permanence import Permanence
+
+        permanence = Permanence.objects.create(
+            permanence_date=timezone.now().date()
+        )
         self.client.force_login(self.staff)
         resp = self.client.post(
             _rev("config_email_preview"),
-            {"body": "Bonjour {{ long_basket_name }}", "context_mode": "latest"},
+            {
+                "body": "{{ permanence }} — Bonjour {{ name }}",
+                "context_mode": "latest",
+                "field": "order_customer_mail_v2",
+            },
         )
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
         self.assertTrue(data["ok"])
         self.assertEqual(data.get("context_mode"), "latest")
+        # Latest mode reuses the real permanence and the staff member's data.
+        self.assertIn(str(permanence), data["html"])
+        self.assertIn("Staff Preview", data["html"])

@@ -94,6 +94,7 @@
     var vars = [];
     try { vars = JSON.parse(textarea.getAttribute('data-variables') || '[]'); } catch (e) { vars = []; }
     var previewUrl = textarea.getAttribute('data-preview-url') || '';
+    var fieldName = textarea.getAttribute('data-field-name') || '';
 
     var wrap = document.createElement('div');
     wrap.className = 'repanier-emailmd-wrap';
@@ -193,6 +194,7 @@
         var body = new URLSearchParams();
         body.set('body', textarea.value || '');
         body.set('context_mode', modeSel.value || 'sample');
+        body.set('field', fieldName);
         var resp = await fetch(previewUrl, {
           method: 'POST',
           headers: {
@@ -209,12 +211,21 @@
           return;
         }
         preview.innerHTML = data.html || '';
-        var issues = checkTemplateIssues(textarea.value || '', vars);
+        // Deprecated aliases are canonicalized server-side: reflect the
+        // canonical template back into the textarea (and it is persisted
+        // in the configuration when the form is saved).
+        if (data.canonical_body && data.canonical_body !== (textarea.value || '')) {
+          textarea.value = data.canonical_body;
+        }
+        var serverWarnings = (data.warnings || []).map(function (w) { return w.message; });
+        var issues = serverWarnings.length ? serverWarnings : checkTemplateIssues(textarea.value || '', vars);
         if (issues.length) {
           status.textContent = issues[0];
+          status.title = issues.join('\n');
           status.className = 'repanier-emailmd-status warn';
         } else {
           status.textContent = (modeSel.value === 'latest' ? 'Aperçu réel OK' : 'Aperçu OK');
+          status.title = '';
           status.className = 'repanier-emailmd-status ok';
         }
       } catch (e) {
