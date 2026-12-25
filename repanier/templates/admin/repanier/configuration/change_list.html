@@ -1,0 +1,25 @@
+{% extends "admin/change_list.html" %}
+
+{% block extrahead %}{{ block.super }}
+    <script>
+        // After a successful save, Django redirects to this changelist (still
+        // inside the CMS sideframe): close the overlay so the user sees the
+        // frontend site with the CMS toolbar, no overlay.
+        (function () {
+            function closeSideframeOnSuccess() {
+                if (!document.querySelector('.messagelist li.success')) return;
+                try {
+                    if (window.parent !== window && window.parent.CMS &&
+                        window.parent.CMS.API && window.parent.CMS.API.Sideframe) {
+                        window.parent.CMS.API.Sideframe.close();
+                    }
+                } catch (e) { /* not inside a sideframe: nothing to do */ }
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', closeSideframeOnSuccess);
+            } else {
+                closeSideframeOnSuccess();
+            }
+        })();
+    </script>
+{% endblock %}

@@ -106,6 +106,34 @@ class ConfirmOrderConfigTests(TestCase):
         config.full_clean()  # 30 is allowed
 
 
+@override_settings(SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
+class ConfigurationSideframeCloseTests(TestCase):
+    """The configuration admin (usually opened in the CMS sideframe) closes
+    the overlay after a successful save."""
+
+    def test_change_form_and_changelist_carry_the_sideframe_close_script(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+
+        from repanier.models.configuration import Configuration
+        from repanier.tests.test_admin_permissions import create_staff_member
+
+        config = Configuration.objects.create(group_name="Test", name="100")
+        create_staff_member("cfg-admin@example.com", is_repanier_admin=True)
+        self.client.force_login(
+            get_user_model().objects.get(username="cfg-admin@example.com")
+        )
+        # Do not hardcode pk=1: the sqlite sequence is not reset between
+        # tests, an earlier test class may already have consumed id 1.
+        change_url = reverse("admin:repanier_configuration_change", args=[config.pk])
+        changelist_url = reverse("admin:repanier_configuration_changelist")
+        for url in (change_url, changelist_url):
+            with self.subTest(url=url):
+                resp = self.client.get(url)
+                self.assertEqual(resp.status_code, 200)
+                self.assertIn("CMS.API.Sideframe.close()", resp.content.decode())
+
+
 class HomeSiteRemovedTests(TestCase):
     """The "Home site" configuration field was unused (no template consumed
     REPANIER_HOME_SITE): the field, the form field and the context variable
