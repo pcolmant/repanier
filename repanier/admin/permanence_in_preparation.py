@@ -17,7 +17,6 @@ from django.utils.safestring import mark_safe
 from dal import autocomplete
 from django.utils.translation import gettext_lazy as _
 
-import repanier.apps
 from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.admin_filter import AdminFilterPermanenceInPreparationStatus
 from repanier.admin.background import start_background_task
@@ -139,8 +138,8 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
         if "automatic_closing_date" in form.base_fields:
             from datetime import datetime, timedelta
 
-            closing_time = repanier.apps.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME
-            reminder_hours = repanier.apps.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING
+            closing_time = settings.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME
+            reminder_hours = settings.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING
             if closing_time is not None:
                 closing_str = closing_time.strftime("%H:%M")
                 if reminder_hours > 0:
@@ -300,7 +299,7 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
             order_responsible = Staff.get_or_create_order_responsible()
 
             template = Template(
-                repanier.apps.REPANIER_SETTINGS_CONFIG.offer_customer_mail_v2
+                settings.REPANIER_SETTINGS_CONFIG.offer_customer_mail_v2
             )
             offer_description = permanence.offer_description_v2
             offer_producer = ", ".join(
@@ -463,7 +462,7 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
 
             if order_customer_email_will_be_sent:
                 template = Template(
-                    repanier.apps.REPANIER_SETTINGS_CONFIG.order_customer_mail_v2
+                    settings.REPANIER_SETTINGS_CONFIG.order_customer_mail_v2
                 )
 
                 customer_last_balance = _(
@@ -479,7 +478,7 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
                     "other_order": RepanierMoney(123.45),
                 }
 
-                bank_account_number = repanier.apps.REPANIER_SETTINGS_BANK_ACCOUNT
+                bank_account_number = settings.REPANIER_SETTINGS_BANK_ACCOUNT
                 if bank_account_number is not None:
                     group_name = settings.REPANIER_SETTINGS_GROUP_NAME
 
@@ -526,7 +525,7 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
 
             if order_producer_email_will_be_sent:
                 template = Template(
-                    repanier.apps.REPANIER_SETTINGS_CONFIG.order_producer_mail_v2
+                    settings.REPANIER_SETTINGS_CONFIG.order_producer_mail_v2
                 )
                 context = TemplateContext(
                     {
@@ -546,7 +545,7 @@ class PermanenceInPreparationAdmin(PerPageAdminMixin, SaleAdmin):
             if order_board_email_will_be_sent:
                 board_composition = permanence.get_html_board_composition()
                 template = Template(
-                    repanier.apps.REPANIER_SETTINGS_CONFIG.order_staff_mail_v2
+                    settings.REPANIER_SETTINGS_CONFIG.order_staff_mail_v2
                 )
                 context = TemplateContext(
                     {

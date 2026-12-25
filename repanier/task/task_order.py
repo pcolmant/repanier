@@ -4,7 +4,7 @@ from typing import Any
 
 from django.db import transaction
 from django.utils import timezone
-from repanier import apps
+from django.conf import settings
 from repanier.const import SaleStatus
 from repanier.email import email_offer
 from repanier.email import email_order
@@ -146,11 +146,11 @@ def back_to_scheduled(permanence):
 
 def automatically_closed():
     now = timezone.now()
-    reminder_hours = apps.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING
+    reminder_hours = settings.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING
     something_done = False
 
     # Send reminders during the configured window before closing.
-    if apps.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME is not None and reminder_hours > 0:
+    if settings.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME is not None and reminder_hours > 0:
         reminder_delta = timedelta(hours=reminder_hours)
         for permanence in Permanence.objects.filter(
             status=SaleStatus.OPENED,

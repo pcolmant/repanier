@@ -6,9 +6,9 @@ from django.core.cache import cache
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.conf import settings
 from openpyxl import load_workbook
 
-from repanier import apps
 from repanier.const import AccountingMode, OrderUnit, SaleStatus, Vat
 from repanier.models.customer import Customer
 from repanier.models.invoice import ProducerInvoice
@@ -30,15 +30,15 @@ from repanier.xlsx.xlsx_accounting_exports import (
 
 class AccountingExportsTest(TestCase):
     def setUp(self):
-        self.previous_mode = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
-        self.previous_groups = apps.REPANIER_SETTINGS_USE_GROUPS
-        self.previous_deposits = apps.REPANIER_SETTINGS_USE_DEPOSITS
+        self.previous_mode = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
+        self.previous_groups = settings.REPANIER_SETTINGS_USE_GROUPS
+        self.previous_deposits = settings.REPANIER_SETTINGS_USE_DEPOSITS
         self.previous_cache_mode = cache.get("repanier_accounting_mode")
         self.previous_cache_groups = cache.get("repanier_use_groups")
         self.previous_cache_deposits = cache.get("repanier_use_deposits")
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.INTERNAL_BANK
-        apps.REPANIER_SETTINGS_USE_GROUPS = True
-        apps.REPANIER_SETTINGS_USE_DEPOSITS = True
+        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.INTERNAL_BANK
+        settings.REPANIER_SETTINGS_USE_GROUPS = True
+        settings.REPANIER_SETTINGS_USE_DEPOSITS = True
         cache.set("repanier_accounting_mode", AccountingMode.INTERNAL_BANK, None)
         cache.set("repanier_use_groups", True, None)
         cache.set("repanier_use_deposits", True, None)
@@ -73,9 +73,9 @@ class AccountingExportsTest(TestCase):
         )
 
     def tearDown(self):
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = self.previous_mode
-        apps.REPANIER_SETTINGS_USE_GROUPS = self.previous_groups
-        apps.REPANIER_SETTINGS_USE_DEPOSITS = self.previous_deposits
+        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = self.previous_mode
+        settings.REPANIER_SETTINGS_USE_GROUPS = self.previous_groups
+        settings.REPANIER_SETTINGS_USE_DEPOSITS = self.previous_deposits
         for key, value in (
             ("repanier_accounting_mode", self.previous_cache_mode),
             ("repanier_use_groups", self.previous_cache_groups),
@@ -147,24 +147,24 @@ class AccountingExportsTest(TestCase):
         self.assertIn(str(_("In progress (not accounted)")), workbook.sheetnames)
 
     def test_simple_orders_disables_exports(self):
-        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
         previous_cache = cache.get("repanier_accounting_mode")
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
         cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
         try:
             self.assertIsNone(export_producer_closures())
             self.assertIsNone(export_member_accounts())
         finally:
-            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
             if previous_cache is None:
                 cache.delete("repanier_accounting_mode")
             else:
                 cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_producer_seller_disables_member_bank_sheet(self):
-        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
         previous_cache = cache.get("repanier_accounting_mode")
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.PRODUCER_SELLER
+        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.PRODUCER_SELLER
         cache.set("repanier_accounting_mode", AccountingMode.PRODUCER_SELLER, None)
         try:
             filters = AccountingExportFilters({"customer": str(self.member.pk)})
@@ -172,14 +172,14 @@ class AccountingExportsTest(TestCase):
             if wb is not None:
                 self.assertNotIn("Member movements", wb.sheetnames)
         finally:
-            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
             if previous_cache is None:
                 cache.delete("repanier_accounting_mode")
             else:
                 cache.set("repanier_accounting_mode", previous_cache, None)
 
     def test_groups_disabled_filters_out_group_memberships(self):
-        apps.REPANIER_SETTINGS_USE_GROUPS = False
+        settings.REPANIER_SETTINGS_USE_GROUPS = False
         cache.set("repanier_use_groups", False, None)
         filters = AccountingExportFilters({"group": "1"})
         customers = filters.member_accounts()

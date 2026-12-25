@@ -3,11 +3,11 @@ Export Excel des données d'achat pour vérification comptable.
 """
 
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment
 from openpyxl.styles.numbers import FORMAT_TEXT, FORMAT_DATE_DMYSLASH
 from openpyxl.utils import get_column_letter
-from repanier.apps import REPANIER_SETTINGS_CURRENCY_XLSX
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING, OrderUnit, RoundUpTo, SaleStatus
 from repanier.models.producer import Producer
 from repanier.models.purchase import Purchase
@@ -221,14 +221,14 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
                                     )
 
                                 cell = ws.cell(row=current_row, column=8, value=unit_price)
-                                cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                                cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                                 cell = ws.cell(row=current_row, column=9, value=deposit)
-                                cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                                cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                                 cell = ws.cell(row=current_row, column=10)
                                 cell.value = f"=ROUND(G{current_row}*(H{current_row}+I{current_row}),2)"
-                                cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                                cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                                 if year is None:
                                     calculated_price = (current_purchase.quantity_invoiced * price_with_deposit).quantize(RoundUpTo.TWO_DECIMALS)
@@ -245,7 +245,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
 
                                 cell = ws.cell(row=current_row, column=11)
                                 cell.value = f"=G{current_row}*{customer_vat}"
-                                cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                                cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                                 ws.cell(row=current_row, column=12, value=EMPTY_STRING)
                                 ws.cell(row=current_row, column=13, value=cap(current_purchase.comment, 100)).number_format = FORMAT_TEXT
@@ -265,7 +265,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
                             current_row -= 1
                             cell = ws.cell(row=current_row, column=12)
                             cell.value = f"=SUM(J{customer_start_row}:J{current_row})"
-                            cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                            cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                             cell.font = FONT_BLUE
                             ws.conditional_formatting.add(
                                 f"{get_column_letter(12)}{current_row}",
@@ -359,10 +359,10 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
                         else:
                             cell.value = f"=H{offer_item_start_row}"
 
-                        cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                        cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                         cell = ws.cell(row=current_row, column=9, value=deposit)
-                        cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                        cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                         if count_offer_item == 0:
                             cell = ws.cell(row=current_row, column=10)
@@ -370,7 +370,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
                         else:
                             cell = ws.cell(row=current_row, column=10)
                             cell.value = f"=ROUND(G{current_row}*(H{offer_item_start_row}+I{current_row}),2)"
-                        cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                        cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                         if year is None:
                             item_price = (current_purchase.quantity_invoiced * price_with_deposit).quantize(RoundUpTo.TWO_DECIMALS)
@@ -389,7 +389,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
 
                         cell = ws.cell(row=current_row, column=11)
                         cell.value = f"=G{current_row}*{customer_vat}"
-                        cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                        cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                         ws.cell(row=current_row, column=12, value=EMPTY_STRING)
                         ws.cell(row=current_row, column=13, value=cap(current_purchase.comment, 100)).number_format = FORMAT_TEXT
@@ -411,7 +411,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
                             current_row -= 1
                             cell = ws.cell(row=current_row, column=12)
                             cell.value = f"=SUM(J{offer_item_start_row}:J{current_row})"
-                            cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                            cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                             cell.font = FONT_BLUE
                             ws.conditional_formatting.add(
                                 f"{get_column_letter(12)}{current_row}",
@@ -444,7 +444,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
 
                 cell = ws.cell(row=current_row, column=10)
                 cell.value = f"={price_formula}"
-                cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                 cell.font = FONT_BOLD
 
                 if year is None:
@@ -459,7 +459,7 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
 
                 cell = ws.cell(row=current_row, column=11)
                 cell.value = f"={tax_formula}"
-                cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+                cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
                 current_row += 1
                 for col in range(14):
@@ -477,12 +477,12 @@ def export_purchase(permanence=None, year=None, producer=None, customer=None, wb
 
         cell = ws.cell(row=current_row, column=10)
         cell.value = f"={'+'.join(purchase_price_all_purchase)}"
-        cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+        cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
         cell.font = FONT_BOLD
 
         cell = ws.cell(row=current_row, column=11)
         cell.value = f"={'+'.join(tax_all_purchase)}"
-        cell.number_format = REPANIER_SETTINGS_CURRENCY_XLSX
+        cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
         current_row += 1
         for col in range(14):

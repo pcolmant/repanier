@@ -1,6 +1,7 @@
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import render
+from django.conf import settings
 
 from repanier.models.customer import Customer
 from repanier.tools import get_repanier_template_name
@@ -10,9 +11,8 @@ from repanier.tools import get_repanier_template_name
 
 
 def who_is_who_view(request):
-    from repanier.apps import REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
 
-    if not REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO:
+    if not settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO:
         raise Http404
     q = request.POST.get("q", None)
     customer_list = Customer.objects.filter(

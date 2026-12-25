@@ -35,16 +35,15 @@ from repanier.models import Configuration
 @receiver(post_save, sender=Configuration)
 def configuration_post_save(sender, **kwargs):
     import repanier.cms_toolbar
-    from repanier import apps
 
     config = kwargs["instance"]
     if config.id is not None:
-        apps.REPANIER_SETTINGS_CONFIG = config
-        apps.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME = config.automatic_closing_time
-        apps.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING = (
+        settings.REPANIER_SETTINGS_CONFIG = config
+        settings.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME = config.automatic_closing_time
+        settings.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING = (
             config.reminder_hours_before_closing
         )
-        apps.REPANIER_SETTINGS_REMINDER_ONLY_FOR_CALLBACK = config.reminder_only_for_callback
+        settings.REPANIER_SETTINGS_REMINDER_ONLY_FOR_CALLBACK = config.reminder_only_for_callback
         # DB-backed overrides of the per-site ini values, so that the many
         # settings.REPANIER_SETTINGS_* consumers (and the tests using
         # override_settings) keep working unchanged.
@@ -55,62 +54,62 @@ def configuration_post_save(sender, **kwargs):
             minutes=config.order_confirmation_grace_minutes
         )
         if config.name == PermanenceName.PERMANENCE:
-            apps.REPANIER_SETTINGS_PERMANENCES_NAME = _("Permanences")
-            apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Permanence of ")
+            settings.REPANIER_SETTINGS_PERMANENCES_NAME = _("Permanences")
+            settings.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Permanence of ")
         elif config.name == PermanenceName.CLOSURE:
-            apps.REPANIER_SETTINGS_PERMANENCES_NAME = _("Closures")
-            apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Closure of ")
+            settings.REPANIER_SETTINGS_PERMANENCES_NAME = _("Closures")
+            settings.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Closure of ")
         elif config.name == PermanenceName.DELIVERY:
-            apps.REPANIER_SETTINGS_PERMANENCES_NAME = _("Deliveries")
-            apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Delivery of ")
+            settings.REPANIER_SETTINGS_PERMANENCES_NAME = _("Deliveries")
+            settings.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Delivery of ")
         elif config.name == PermanenceName.ORDER:
-            apps.REPANIER_SETTINGS_PERMANENCES_NAME = _("Orders")
-            apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Order of ")
+            settings.REPANIER_SETTINGS_PERMANENCES_NAME = _("Orders")
+            settings.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Order of ")
         elif config.name == PermanenceName.OPENING:
-            apps.REPANIER_SETTINGS_PERMANENCES_NAME = _("Openings")
-            apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Opening of ")
+            settings.REPANIER_SETTINGS_PERMANENCES_NAME = _("Openings")
+            settings.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Opening of ")
         else:
-            apps.REPANIER_SETTINGS_PERMANENCES_NAME = _("Distributions")
-            apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Distribution of ")
-        apps.REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION = (
+            settings.REPANIER_SETTINGS_PERMANENCES_NAME = _("Distributions")
+            settings.REPANIER_SETTINGS_PERMANENCE_ON_NAME = _("Distribution of ")
+        settings.REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION = (
             config.max_week_wo_participation
         )
         # Board/task closing mail is always sent (setting removed from UI).
-        apps.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = True
-        apps.REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM = (
+        settings.REPANIER_SETTINGS_SEND_ORDER_MAIL_TO_BOARD = True
+        settings.REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM = (
             config.display_anonymous_order_form
         )
-        apps.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO = config.display_who_is_who
-        apps.REPANIER_SETTINGS_BANK_ACCOUNT = config.bank_account
-        apps.REPANIER_SETTINGS_VAT_ID = config.vat_id
-        apps.REPANIER_SETTINGS_MEMBERSHIP_FEE = config.membership_fee
-        apps.REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION = config.membership_fee_duration
-        apps.REPANIER_SETTINGS_MEMBERSHIP_FEE_FORCED_ON = config.membership_fee_forced_on
+        settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO = config.display_who_is_who
+        settings.REPANIER_SETTINGS_BANK_ACCOUNT = config.bank_account
+        settings.REPANIER_SETTINGS_VAT_ID = config.vat_id
+        settings.REPANIER_SETTINGS_MEMBERSHIP_FEE = config.membership_fee
+        settings.REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION = config.membership_fee_duration
+        settings.REPANIER_SETTINGS_MEMBERSHIP_FEE_FORCED_ON = config.membership_fee_forced_on
 
         if config.currency == Currency.EUR:
             currency_display = Currency.EUR.label
-            apps.REPANIER_SETTINGS_AFTER_AMOUNT = True
+            settings.REPANIER_SETTINGS_AFTER_AMOUNT = True
         elif config.currency == Currency.LOC:
             currency_display = Currency.LOC.label
-            apps.REPANIER_SETTINGS_AFTER_AMOUNT = True
+            settings.REPANIER_SETTINGS_AFTER_AMOUNT = True
         else:
             currency_display = Currency.CHF.label
-            apps.REPANIER_SETTINGS_AFTER_AMOUNT = False
+            settings.REPANIER_SETTINGS_AFTER_AMOUNT = False
 
-        apps.REPANIER_SETTINGS_CURRENCY_DISPLAY = currency_display
+        settings.REPANIER_SETTINGS_CURRENCY_DISPLAY = currency_display
         # SyntaxWarning: invalid escape sequence '\.'
         # Utilisation d'une chaîne brute (recommandé)
         currency_display_xlsx = currency_display.replace(".", r"\.")
-        if apps.REPANIER_SETTINGS_AFTER_AMOUNT:
-            apps.REPANIER_SETTINGS_CURRENCY_XLSX = f'_ #,##0.00 {currency_display_xlsx} _ ;_ -#,##0.00 {currency_display_xlsx} _ ;_ "-"?? {currency_display_xlsx} _ ;_ @_ '
+        if settings.REPANIER_SETTINGS_AFTER_AMOUNT:
+            settings.REPANIER_SETTINGS_CURRENCY_XLSX = f'_ #,##0.00 {currency_display_xlsx} _ ;_ -#,##0.00 {currency_display_xlsx} _ ;_ "-"?? {currency_display_xlsx} _ ;_ @_ '
         else:
-            apps.REPANIER_SETTINGS_CURRENCY_XLSX = f'_ {currency_display_xlsx} * #,##0.00_ ;_ {currency_display_xlsx} * -#,##0.00_ ;_ {currency_display_xlsx} * "-"?? _ ;_ @_ '
+            settings.REPANIER_SETTINGS_CURRENCY_XLSX = f'_ {currency_display_xlsx} * #,##0.00_ ;_ {currency_display_xlsx} * -#,##0.00_ ;_ {currency_display_xlsx} * "-"?? _ ;_ @_ '
 
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = config.accounting_mode
-        apps.REPANIER_SETTINGS_USE_GROUPS = config.use_groups
-        apps.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET = config.use_invoice_by_basket
-        apps.REPANIER_SETTINGS_USE_DEPOSITS = config.use_deposits
-        apps.REPANIER_SETTINGS_USE_MOBILE_PREPARATION = config.use_mobile_preparation
+        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = config.accounting_mode
+        settings.REPANIER_SETTINGS_USE_GROUPS = config.use_groups
+        settings.REPANIER_SETTINGS_USE_INVOICE_BY_BASKET = config.use_invoice_by_basket
+        settings.REPANIER_SETTINGS_USE_DEPOSITS = config.use_deposits
+        settings.REPANIER_SETTINGS_USE_MOBILE_PREPARATION = config.use_mobile_preparation
 
         menu_pool.clear()
         toolbar_pool.unregister(repanier.cms_toolbar.RepanierToolbar)

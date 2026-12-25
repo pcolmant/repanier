@@ -284,10 +284,10 @@ class UserMenuTest(TestCase):
 
     def test_who_is_who_entry_follows_the_setting(self):
         request = self.request_for(self.user, customer_id=self.customer.id)
-        with patch("repanier.apps.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO", True):
+        with patch("django.conf.settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO", True):
             html = render_user_menu(request)
             self.assertIn(reverse("repanier:who_is_who_view"), html)
-        with patch("repanier.apps.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO", False):
+        with patch("django.conf.settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO", False):
             html = render_user_menu(request)
             self.assertNotIn(reverse("repanier:who_is_who_view"), html)
 

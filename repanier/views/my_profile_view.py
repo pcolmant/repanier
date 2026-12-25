@@ -88,12 +88,8 @@ def my_profile_view(request):
     customer = Customer.objects.filter(user_id=user.id).first()
     if customer is None:
         raise Http404
-    from repanier.apps import (
-        REPANIER_SETTINGS_MEMBERSHIP_FEE,
-        REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
-    )
 
-    if REPANIER_SETTINGS_MEMBERSHIP_FEE > DECIMAL_ZERO:
+    if settings.REPANIER_SETTINGS_MEMBERSHIP_FEE > DECIMAL_ZERO:
         membership_fee_valid_until = customer.membership_fee_valid_until
     else:
         membership_fee_valid_until = None
@@ -125,7 +121,7 @@ def my_profile_view(request):
                 {
                     "form": form,
                     "membership_fee_valid_until": membership_fee_valid_until,
-                    "display_who_is_who": REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
+                    "display_who_is_who": settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
                     "update": True,
                 },
             )
@@ -135,7 +131,7 @@ def my_profile_view(request):
             {
                 "form": form,
                 "membership_fee_valid_until": membership_fee_valid_until,
-                "display_who_is_who": REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
+                "display_who_is_who": settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
                 "update": False,
             },
         )
@@ -170,7 +166,7 @@ def my_profile_view(request):
         {
             "form": form,
             "membership_fee_valid_until": membership_fee_valid_until,
-            "display_who_is_who": REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
+            "display_who_is_who": settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
             "update": None,
         },
     )

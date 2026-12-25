@@ -19,7 +19,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
-from repanier import apps
+from django.conf import settings
 from repanier.accounting_policy import AccountingPolicy
 from repanier.admin.permanence_done import PermanenceDoneAdmin
 from repanier.admin.permanence_in_preparation import (
@@ -611,9 +611,9 @@ class ArchiveFromPreparationScreenTest(TestCase):
     def build_and_login(self):
         from django.core.cache import cache
 
-        self._prev_accounting_mode = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        self._prev_accounting_mode = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
         self._prev_accounting_mode_cache = cache.get("repanier_accounting_mode")
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
         cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
         Configuration.objects.create(
             group_name="Test Group",
@@ -640,7 +640,7 @@ class ArchiveFromPreparationScreenTest(TestCase):
         from django.core.cache import cache
 
         if hasattr(self, "_prev_accounting_mode"):
-            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = self._prev_accounting_mode
+            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = self._prev_accounting_mode
             if self._prev_accounting_mode_cache is None:
                 cache.delete("repanier_accounting_mode")
             else:

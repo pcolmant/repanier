@@ -13,6 +13,7 @@ from django.shortcuts import render
 from django.urls import reverse_lazy, reverse, path
 from django.utils.html import format_html, mark_safe
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 from import_export import resources, fields
 from import_export.admin import ImportExportMixin
 from djangocms_text_ckeditor.fields import HTMLField
@@ -1443,7 +1444,6 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         from decimal import Decimal, ROUND_HALF_UP
         from django.utils.formats import date_format
         from django.utils.html import escape
-        import repanier.apps as repanier_apps
 
         self._attach_last_offer_price(product)
 
@@ -1451,11 +1451,11 @@ class ProductAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
         if product.order_unit == OrderUnit.DEPOSIT:
             amount = abs(amount)
         value = display_value if display_value is not None else amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        currency_after = repanier_apps.REPANIER_SETTINGS_AFTER_AMOUNT
-        if repanier_apps.REPANIER_SETTINGS_CURRENCY_DISPLAY == "?":
+        currency_after = settings.REPANIER_SETTINGS_AFTER_AMOUNT
+        if settings.REPANIER_SETTINGS_CURRENCY_DISPLAY == "?":
             currency_icon = mark_safe('<i class="fas fa-euro-sign"></i>')
         else:
-            currency_icon = escape(repanier_apps.REPANIER_SETTINGS_CURRENCY_DISPLAY)
+            currency_icon = escape(settings.REPANIER_SETTINGS_CURRENCY_DISPLAY)
         prefix = "" if currency_after else format_html('<span class="repanier-money-input-icon">{}</span>', currency_icon)
         suffix = format_html('<span class="repanier-money-input-icon">{}</span>', currency_icon) if currency_after else ""
         error_html = (

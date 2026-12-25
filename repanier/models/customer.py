@@ -178,10 +178,9 @@ class Customer(models.Model):
         least to today."""
         from dateutil.relativedelta import relativedelta
 
-        from repanier.apps import REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION
 
         valid_until = previous_valid_until + relativedelta(
-            months=int(REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION)
+            months=int(settings.REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION)
         )
         today = timezone.now().date()
         if valid_until < today:

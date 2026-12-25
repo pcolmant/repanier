@@ -5,7 +5,7 @@ from django.db import transaction
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from repanier import apps
+from django.conf import settings
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.permanence import Permanence
@@ -40,7 +40,7 @@ def reminder_view(request, token):
         )
 
     closing_dt = permanence.get_automatic_closing_datetime()
-    reminder_hours = apps.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING
+    reminder_hours = settings.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING
     if closing_dt is None or reminder_hours <= 0:
         return render(request, template_name, context={"status": "invalid"})
 

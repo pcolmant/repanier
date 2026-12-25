@@ -31,10 +31,9 @@ logger = logging.getLogger(__name__)
 
 # @debug_parameters
 def email_order(permanence_id, everything : bool=True, deliveries_id=()):
-    from repanier.apps import REPANIER_SETTINGS_CONFIG
 
     permanence = Permanence.objects.get(id=permanence_id)
-    config = REPANIER_SETTINGS_CONFIG
+    config = settings.REPANIER_SETTINGS_CONFIG
     filename = "{}-{}.xlsx".format(_("Order"), permanence)
     order_responsible = Staff.get_or_create_order_responsible()
 

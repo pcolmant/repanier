@@ -1,6 +1,6 @@
+from django.conf import settings
 from django.core.cache import cache
 
-from repanier import apps
 from repanier.const import AccountingMode, DECIMAL_ONE
 
 
@@ -10,7 +10,7 @@ class AccountingPolicy:
         cached = cache.get("repanier_accounting_mode")
         if cached is not None:
             return cached
-        value = getattr(apps, "REPANIER_SETTINGS_ACCOUNTING_MODE", None)
+        value = getattr(settings, "REPANIER_SETTINGS_ACCOUNTING_MODE", None)
         if value is None:
             try:
                 from repanier.models.configuration import Configuration
@@ -32,7 +32,7 @@ class AccountingPolicy:
         cached = cache.get(cache_key)
         if cached is not None:
             return bool(cached)
-        value = getattr(apps, app_attr, None)
+        value = getattr(settings, app_attr, None)
         if value is None:
             try:
                 from repanier.models.configuration import Configuration

@@ -4,7 +4,6 @@ from django.utils import formats, timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
 
-from repanier import apps
 from repanier.const import EmailNature, OrderUnit, SaleStatus
 from repanier.email.email import RepanierEmail
 from repanier.email.email_offer import (
@@ -92,7 +91,7 @@ def send_closing_reminders(permanence):
         subscribe_to_email=True,
     ).select_related("user")
 
-    only_for_callback = apps.REPANIER_SETTINGS_REMINDER_ONLY_FOR_CALLBACK
+    only_for_callback = settings.REPANIER_SETTINGS_REMINDER_ONLY_FOR_CALLBACK
     requests = PermanenceReminder.objects.filter(
         permanence_id=permanence.id,
         customer_id=OuterRef("id"),

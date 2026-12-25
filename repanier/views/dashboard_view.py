@@ -13,7 +13,6 @@ from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 
-import repanier.apps
 
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import SaleStatus, EMPTY_STRING, BankMovement
@@ -28,8 +27,8 @@ from repanier.tools import get_repanier_template_name
 
 def _format_amount(amount):
     formatted = number_format(amount, decimal_pos=2)
-    currency = repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY or "€"
-    if repanier.apps.REPANIER_SETTINGS_AFTER_AMOUNT:
+    currency = settings.REPANIER_SETTINGS_CURRENCY_DISPLAY or "€"
+    if settings.REPANIER_SETTINGS_AFTER_AMOUNT:
         return f"{formatted} {currency}"
     return f"{currency} {formatted}"
 
@@ -149,7 +148,6 @@ def _producer_download_heatmap(days=90, max_items=6):
     fetch their order sheet", to decide where to move the closing.
     Each cell carries the list of the producers concerned, shown in
     the hover bubble (capped at `max_items`)."""
-    import repanier.apps
     from repanier.models.producer_download import ProducerDownloadEvent
     from django.utils import formats
 
@@ -180,7 +178,7 @@ def _producer_download_heatmap(days=90, max_items=6):
                     permanence_label = short_name
                 else:
                     permanence_label = "{}{}".format(
-                        repanier.apps.REPANIER_SETTINGS_PERMANENCE_ON_NAME,
+                        settings.REPANIER_SETTINGS_PERMANENCE_ON_NAME,
                         event["permanence__permanence_date"].strftime(
                             settings.DJANGO_SETTINGS_DATE
                         ),

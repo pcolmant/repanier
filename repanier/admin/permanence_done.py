@@ -750,13 +750,12 @@ class PermanenceDoneAdmin(PerPageAdminMixin, SaleAdmin):
         return render(request, "repanier/admin/closing_adjust_deposit_partial.html", context)
 
     def _get_currency_context(self):
-        from repanier.apps import REPANIER_SETTINGS_AFTER_AMOUNT, REPANIER_SETTINGS_CURRENCY_DISPLAY
         return {
-            "repanier_currency_after": REPANIER_SETTINGS_AFTER_AMOUNT,
+            "repanier_currency_after": settings.REPANIER_SETTINGS_AFTER_AMOUNT,
             "repanier_currency_str": (
                 '<i class="fas fa-euro-sign"></i>'
-                if REPANIER_SETTINGS_CURRENCY_DISPLAY == "€"
-                else REPANIER_SETTINGS_CURRENCY_DISPLAY
+                if settings.REPANIER_SETTINGS_CURRENCY_DISPLAY == "€"
+                else settings.REPANIER_SETTINGS_CURRENCY_DISPLAY
             ),
         }
 

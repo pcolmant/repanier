@@ -13,7 +13,7 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from repanier import apps
+from django.conf import settings
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
 from repanier.models.deliveryboard import DeliveryBoard
@@ -70,9 +70,9 @@ class DeliveryPointDropdownTest(TestCase):
         self.client.login(username="client@example.com", password="x")
 
     def test_groups_disabled_uses_only_unassigned_delivery_points(self):
-        previous = apps.REPANIER_SETTINGS_USE_GROUPS
+        previous = settings.REPANIER_SETTINGS_USE_GROUPS
         previous_cache = cache.get("repanier_use_groups")
-        apps.REPANIER_SETTINGS_USE_GROUPS = False
+        settings.REPANIER_SETTINGS_USE_GROUPS = False
         cache.set("repanier_use_groups", False, None)
         try:
             self._login()
@@ -83,7 +83,7 @@ class DeliveryPointDropdownTest(TestCase):
             )
             self.assertEqual(response.status_code, 200)
         finally:
-            apps.REPANIER_SETTINGS_USE_GROUPS = previous
+            settings.REPANIER_SETTINGS_USE_GROUPS = previous
             if previous_cache is None:
                 cache.delete("repanier_use_groups")
             else:

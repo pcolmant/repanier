@@ -109,14 +109,14 @@ class OrderScreenQueriesTest(TestCase):
 
     def test_the_order_screen_renders_without_a_boot_seeded_notification(self):
         # CI boots the process against a not-yet-migrated database:
-        # ready() cannot seed the Notification and the global stays
+        # ready() cannot seed the Notification and the setting stays
         # None until a Notification is saved. The order screen must
         # render anyway, like with a blank notification.
         small, _ = self._open_permanence_with_products(["Navets"])
         self.client.force_login(self.user)
         url = reverse("repanier:order_view", args=[small.id])
         with mock.patch(
-            "repanier.apps.REPANIER_SETTINGS_NOTIFICATION", None
+            "django.conf.settings.REPANIER_SETTINGS_NOTIFICATION", None
         ):
             response = self.client.get(url, HTTP_HX_REQUEST="true")
         self.assertEqual(response.status_code, 200)

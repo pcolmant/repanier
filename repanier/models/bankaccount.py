@@ -444,17 +444,16 @@ class BankAccount(models.Model):
         else:
             if self.producer is None:
                 # This is a total, show it
-                from repanier.apps import REPANIER_SETTINGS_BANK_ACCOUNT
 
                 if self.operation_status == BankMovement.LATEST_TOTAL:
 
-                    if REPANIER_SETTINGS_BANK_ACCOUNT is not None:
-                        return format_html("<b>{}</b>", REPANIER_SETTINGS_BANK_ACCOUNT)
+                    if settings.REPANIER_SETTINGS_BANK_ACCOUNT is not None:
+                        return format_html("<b>{}</b>", settings.REPANIER_SETTINGS_BANK_ACCOUNT)
                     else:
                         return format_html("<b>{}</b>", "==============")
                 else:
-                    if REPANIER_SETTINGS_BANK_ACCOUNT is not None:
-                        return format_html("<b>{}</b>", REPANIER_SETTINGS_BANK_ACCOUNT)
+                    if settings.REPANIER_SETTINGS_BANK_ACCOUNT is not None:
+                        return format_html("<b>{}</b>", settings.REPANIER_SETTINGS_BANK_ACCOUNT)
                     else:
                         return format_html("<b>{}</b>", "--------------")
             return EMPTY_STRING

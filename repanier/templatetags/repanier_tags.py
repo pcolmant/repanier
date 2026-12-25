@@ -64,7 +64,6 @@ def repanier_basket_url(context, permanence_id=0):
 
 @register.simple_tag(takes_context=True)
 def repanier_user(context, *args, **kwargs):
-    from repanier.apps import REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO
 
     request = context["request"]
     user = request.user
@@ -127,7 +126,7 @@ def repanier_user(context, *args, **kwargs):
             "basket_html": basket_html,
             "basket_visible": basket_visible,
             "history_url": history_url,
-            "display_who_is_who": REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
+            "display_who_is_who": settings.REPANIER_SETTINGS_DISPLAY_WHO_IS_WHO,
             # Same query as before: only customers see their balance in the menu
             "my_balance": (
                 history_label(request)
@@ -309,7 +308,6 @@ def repanier_custom_quantity_dropdown(context, offer_item):
 
 
 def _get_permanence_items(request):
-    from repanier.apps import REPANIER_SETTINGS_PERMANENCES_NAME
     is_anonymous = request.user.is_anonymous
     items = []
 
@@ -346,7 +344,7 @@ def _get_permanence_items(request):
             'is_separator': False,
         })
 
-    return items, REPANIER_SETTINGS_PERMANENCES_NAME
+    return items, settings.REPANIER_SETTINGS_PERMANENCES_NAME
 
 
 @register.inclusion_tag('menu/navbar_permanence_desktop.html', takes_context=True)

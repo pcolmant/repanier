@@ -2,9 +2,9 @@
 Export Excel du tableau de bord des mouvements bancaires pour une permanence.
 """
 
-import repanier.apps
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 from openpyxl.styles.numbers import FORMAT_TEXT
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING
 from repanier.models import CustomerInvoice
@@ -68,11 +68,11 @@ def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):
 
         row = [
             (_("Name"), 40, customer.long_basket_name, FORMAT_TEXT),
-            (_("Previous balance"), 15, balance_before, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
-            (_("Cash in"), 10, bank_amount_in, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
-            (_("Cash out"), 10, bank_amount_out, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
-            (_("Prepared"), 10, prepared, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
-            (_("Final balance"), 15, balance_after, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Previous balance"), 15, balance_before, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Cash in"), 10, bank_amount_in, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Cash out"), 10, bank_amount_out, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Prepared"), 10, prepared, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Final balance"), 15, balance_after, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
             (_("Name"), 20, customer.short_basket_name, FORMAT_TEXT),
         ]
 
@@ -123,11 +123,11 @@ def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):
 
         row = [
             (_("Name"), 40, producer.long_profile_name, FORMAT_TEXT),
-            (_("Previous balance"), 15, balance_before, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
-            (_("Cash in"), 10, bank_amount_in, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
-            (_("Cash out"), 10, bank_amount_out, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
-            (_("Prepared"), 10, prepared, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
-            (_("Final balance"), 15, balance_after, repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Previous balance"), 15, balance_before, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Cash in"), 10, bank_amount_in, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Cash out"), 10, bank_amount_out, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Prepared"), 10, prepared, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
+            (_("Final balance"), 15, balance_after, settings.REPANIER_SETTINGS_CURRENCY_XLSX),
             (_("Name"), 20, producer.short_profile_name, FORMAT_TEXT),
         ]
 
@@ -157,26 +157,26 @@ def export_bank(permanence, wb=None, sheet_name=EMPTY_STRING):
     current_row = row_num + 1
     c = ws.cell(row=current_row, column=2)
     set_cell_value(c, initial_bank_amount)
-    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
     row_num += 1
     current_row = row_num + 1
     c = ws.cell(row=current_row, column=5)
     formula = "B{}+SUM(C{}:C{})-SUM(D{}:D{})".format(current_row, 2, current_row - 1, 2, current_row - 1)
     c.value = "=" + formula
-    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
     row_num += 1
     current_row = row_num + 1
     c = ws.cell(row=current_row, column=5)
     formula = "SUM(F{}:F{})-SUM(F{}:F{})".format(2, row_break, row_break + 2, current_row - 2)
     c.value = "=" + formula
-    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
     row_num += 1
     current_row = row_num + 1
     c = ws.cell(row=current_row, column=5)
     set_cell_value(c, final_bank_amount)
-    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
 
     return wb

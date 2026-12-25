@@ -1,7 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 
 
-import repanier.apps
 from django.conf import settings
 from django.db import models
 from django.db.models.expressions import BaseExpression, Expression
@@ -27,8 +26,8 @@ class RepanierMoney(object):
 
         # Suffix currency
         if with_currency:
-            if repanier.apps.REPANIER_SETTINGS_AFTER_AMOUNT:
-                build(" {}".format(repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY))
+            if settings.REPANIER_SETTINGS_AFTER_AMOUNT:
+                build(" {}".format(settings.REPANIER_SETTINGS_CURRENCY_DISPLAY))
 
         # Decimals
         for i in range(self.decimal_places):  # noqa
@@ -56,8 +55,8 @@ class RepanierMoney(object):
 
         # Prefix currency
         if with_currency:
-            if not repanier.apps.REPANIER_SETTINGS_AFTER_AMOUNT:
-                build("{}".format(repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY))
+            if not settings.REPANIER_SETTINGS_AFTER_AMOUNT:
+                build("{}".format(settings.REPANIER_SETTINGS_CURRENCY_DISPLAY))
         return "".join(reversed(result))
 
     def __float__(self):

@@ -13,7 +13,6 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
-from repanier import apps
 from repanier import const
 
 logger = logging.getLogger(__name__)
@@ -159,7 +158,7 @@ def get_base_unit(order_unit, qty=0):
 def payment_message(customer, permanence, customer_invoice):
     from repanier.accounting_policy import AccountingPolicy
 
-    bank_account_number = apps.REPANIER_SETTINGS_BANK_ACCOUNT
+    bank_account_number = settings.REPANIER_SETTINGS_BANK_ACCOUNT
 
     html_customer_last_balance = const.EMPTY_STRING
     html_customer_payment_needed = const.EMPTY_STRING
@@ -659,7 +658,7 @@ def get_html_basket_message(customer, permanence, status, customer_invoice):
     ) = payment_message(customer, permanence, customer_invoice)
     if AccountingPolicy.manage_accounting() and customer_last_balance:
         detail_msgs.append(customer_last_balance)
-    if apps.REPANIER_SETTINGS_BANK_ACCOUNT is not None and customer_payment_needed:
+    if settings.REPANIER_SETTINGS_BANK_ACCOUNT is not None and customer_payment_needed:
         detail_msgs.append(customer_payment_needed)
 
     if status != const.SaleStatus.OPENED:

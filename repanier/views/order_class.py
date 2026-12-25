@@ -2,6 +2,7 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.generic import ListView
+from django.conf import settings
 
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING
 from repanier.models.customer import Customer
@@ -46,9 +47,8 @@ class OrderView(ListView):
         return [get_repanier_template_name("order_form.html")]
 
     def get(self, request, *args, **kwargs):
-        from repanier.apps import REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM
 
-        if not REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM:
+        if not settings.REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM:
             if not request.user.is_authenticated:
                 return HttpResponseRedirect(
                     "{}?{}".format(reverse('repanier:login_form'), urlencode({'next': request.get_full_path()})))
@@ -117,23 +117,19 @@ class OrderView(ListView):
         return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
-        from repanier.apps import (
-            REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM,
-            REPANIER_SETTINGS_NOTIFICATION,
-        )
         context = super().get_context_data(**kwargs)
 
         context["first_page"] = self.first_page
         context["permanence"] = self.permanence
         context["permanence_id"] = self.permanence.id
-        # The notification global stays None when the process boots
+        # The notification setting stays None when the process boots
         # against a not-yet-migrated database (CI): the order screen
         # must render anyway, like with a blank notification.
         context[
             "notification"
         ] = (
-            REPANIER_SETTINGS_NOTIFICATION.get_notification_display()
-            if REPANIER_SETTINGS_NOTIFICATION
+            settings.REPANIER_SETTINGS_NOTIFICATION.get_notification_display()
+            if settings.REPANIER_SETTINGS_NOTIFICATION
             else EMPTY_STRING
         )
         if self.first_page:
@@ -176,14 +172,13 @@ class OrderView(ListView):
             )["#basket_view_dot"]
         context[
             "display_anonymous_order_form"
-        ] = REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM
+        ] = settings.REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM
         return context
 
     def get_queryset(self):
-        from repanier.apps import REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM
 
         if self.customer is None and (
-            not REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM
+            not settings.REPANIER_SETTINGS_DISPLAY_ANONYMOUS_ORDER_FORM
             or self.is_basket
             or self.is_like
         ):

@@ -18,7 +18,6 @@ from django.utils.translation import gettext_lazy as _
 from djangocms_text_ckeditor.fields import HTMLField
 from menus.menu_pool import menu_pool
 
-from repanier import apps
 from repanier.accounting_policy import AccountingPolicy
 from repanier.const import (
     BankAccountBusinessReason, BankMovement, DECIMAL_ZERO, EMPTY_STRING, OrderUnit,
@@ -644,11 +643,6 @@ class Permanence(models.Model):
 
     @transaction.atomic
     def close_order(self, everything, deliveries_id=(), send_mail=True):
-        from repanier.apps import (
-            REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION,
-            REPANIER_SETTINGS_MEMBERSHIP_FEE,
-            REPANIER_SETTINGS_MEMBERSHIP_FEE_FORCED_ON,
-        )
 
         if settings.REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
             # Cancel unconfirmed purchases whichever the producer is
@@ -664,19 +658,19 @@ class Permanence(models.Model):
         if everything:
             # Add membership fee
             if (
-                    REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION > 0
-                    and REPANIER_SETTINGS_MEMBERSHIP_FEE > 0
+                    settings.REPANIER_SETTINGS_MEMBERSHIP_FEE_DURATION > 0
+                    and settings.REPANIER_SETTINGS_MEMBERSHIP_FEE > 0
             ):
                 membership_fee_product = Product.objects.filter(
                     order_unit=OrderUnit.MEMBERSHIP_FEE, is_active=True
                 ).first()
                 membership_fee_product.producer_unit_price = (
-                    REPANIER_SETTINGS_MEMBERSHIP_FEE
+                    settings.REPANIER_SETTINGS_MEMBERSHIP_FEE
                 )
                 # Update the prices
                 membership_fee_product.save()
 
-                forced_on = REPANIER_SETTINGS_MEMBERSHIP_FEE_FORCED_ON
+                forced_on = settings.REPANIER_SETTINGS_MEMBERSHIP_FEE_FORCED_ON
                 forced_membership_fee = (
                     forced_on is not None and self.permanence_date >= forced_on
                 )
@@ -1913,10 +1907,9 @@ class Permanence(models.Model):
         if short_name:
             permanence_display = "{}".format(short_name)
         else:
-            from repanier.apps import REPANIER_SETTINGS_PERMANENCE_ON_NAME
 
             permanence_display = "{}{}".format(
-                REPANIER_SETTINGS_PERMANENCE_ON_NAME,
+                settings.REPANIER_SETTINGS_PERMANENCE_ON_NAME,
                 self.permanence_date.strftime(settings.DJANGO_SETTINGS_DATE),
             )
         return permanence_display
@@ -1942,7 +1935,7 @@ class Permanence(models.Model):
         return get_task_service().board_composition_html(self)
 
     def get_automatic_closing_datetime(self):
-        closing_time = apps.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME
+        closing_time = settings.REPANIER_SETTINGS_AUTOMATIC_CLOSING_TIME
         if self.automatic_closing_date is None or closing_time is None:
             return None
         naive_dt = datetime.combine(self.automatic_closing_date, closing_time)

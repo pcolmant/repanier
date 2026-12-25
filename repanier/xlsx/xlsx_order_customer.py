@@ -2,7 +2,6 @@
 Génération des exports Excel liés aux clients, résumés, étiquettes et listes de préparation.
 """
 
-import repanier.apps
 from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -122,7 +121,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                             set_cell_value(c, row[col_num])
                             if col_num == 4:
                                 c.number_format = (
-                                    repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                                    settings.REPANIER_SETTINGS_CURRENCY_XLSX
                                 )
                             else:
                                 c.number_format = FORMAT_TEXT
@@ -186,7 +185,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                         set_cell_value(c, row[col_num])
                         if col_num == 4:
                             c.number_format = (
-                                repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                                settings.REPANIER_SETTINGS_CURRENCY_XLSX
                             )
                         else:
                             c.number_format = FORMAT_TEXT
@@ -349,7 +348,7 @@ def export_abstract(permanence, deliveries_id=(), group=False, wb=None):
                     c = ws.cell(row=current_row, column=current_col)
                     set_cell_value(c, row[col_num])
                     if col_num == 4:
-                        c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                        c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     else:
                         c.number_format = FORMAT_TEXT
                         c.alignment = ALIGN_LEFT_NOWRAP
@@ -687,7 +686,7 @@ def export_preparation_for_a_delivery(
                                     c = ws.cell(row=current_row, column=current_col)
                                     if purchase.offer_item.wrapped:
                                         set_cell_value(c, "{} :".format(
-                                            repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
+                                            settings.REPANIER_SETTINGS_CURRENCY_DISPLAY
                                         ))
                                     else:
                                         set_cell_value(c, "{}".format(_("kg :")))
@@ -697,7 +696,7 @@ def export_preparation_for_a_delivery(
                                         current_col += 1
                                         c = ws.cell(row=current_row, column=current_col)
                                         set_cell_value(c, "{} :".format(
-                                            repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
+                                            settings.REPANIER_SETTINGS_CURRENCY_DISPLAY
                                         ))
                                         c.number_format = FORMAT_TEXT
                                 purchases_price += (
@@ -723,7 +722,7 @@ def export_preparation_for_a_delivery(
                         c.value = "={}".format("+".join(purchases_price_formula))
                     else:
                         set_cell_value(c, DECIMAL_ZERO)
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.font = FONT_RED
                     ws.conditional_formatting.add(
                         f"{get_column_letter(11)}{row_num}",
@@ -859,7 +858,7 @@ def export_preparation_for_a_delivery(
                                         c = ws.cell(row=current_row, column=current_col)
                                         if offer_item_save.wrapped:
                                             set_cell_value(c, "{} :".format(
-                                                repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
+                                                settings.REPANIER_SETTINGS_CURRENCY_DISPLAY
                                             ))
                                         else:
                                             set_cell_value(c, "{}".format(_("kg :")))
@@ -869,7 +868,7 @@ def export_preparation_for_a_delivery(
                                             current_col += 1
                                             c = ws.cell(row=current_row, column=current_col)
                                             set_cell_value(c, "{} :".format(
-                                                repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
+                                                settings.REPANIER_SETTINGS_CURRENCY_DISPLAY
                                             ))
                                             c.number_format = FORMAT_TEXT
                                     purchases_quantity += qty
@@ -989,7 +988,6 @@ def export_customer_for_a_delivery(
     xlsx_formula,
 ):
     """Génère le contrôle panier pour un point de livraison."""
-    from repanier.apps import REPANIER_SETTINGS_CONFIG
 
     language_code = translation.get_language()
     if customer_invoice is not None:
@@ -1069,7 +1067,7 @@ def export_customer_for_a_delivery(
     purchases = purchase_set.iterator()
     purchase = next_purchase(purchases)
     if purchase is not None:
-        config = REPANIER_SETTINGS_CONFIG
+        config = settings.REPANIER_SETTINGS_CONFIG
         group_label = config.group_label_v2
         if deposit:
             wb, ws = new_portrait_a4_sheet(
@@ -1197,12 +1195,12 @@ def export_customer_for_a_delivery(
                         c = ws.cell(row=row_num + 1, column=7 + 1)
                         customer_unit_price = purchase.get_customer_unit_price()
                         set_cell_value(c, customer_unit_price)
-                        c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                        c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         c = ws.cell(row=row_num + 1, column=8 + 1)
                         unit_deposit = offer_item_save.unit_deposit.amount
                         set_cell_value(c, unit_deposit)
-                        c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                        c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         c = ws.cell(row=row_num + 1, column=9 + 1)
                         if offer_item_save.order_unit == OrderUnit.PC_KG:
@@ -1224,7 +1222,7 @@ def export_customer_for_a_delivery(
                         if not xlsx_formula:
                             set_cell_value(c, purchases_price)
                             total_price += purchases_price
-                        c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                        c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         if xlsx_formula:
                             ws.conditional_formatting.add(
@@ -1267,7 +1265,7 @@ def export_customer_for_a_delivery(
                     c.number_format = FORMAT_TEXT
                     c = ws.cell(row=row_num + 1, column=9 + 1)
                     set_cell_value(c, delta_transport)
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                 c = ws.cell(row=row_num + 1, column=8 + 1)
                 set_cell_value(c, "{}".format(permanence))
                 c.number_format = FORMAT_TEXT
@@ -1290,7 +1288,7 @@ def export_customer_for_a_delivery(
                     c.value = "=SUM(J{}:J{})".format(row_start_customer, row_num)
                 else:
                     set_cell_value(c, total_price)
-                c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                 c.font = FONT_BOLD
                 row_num += 1
                 for col_num in range(11):

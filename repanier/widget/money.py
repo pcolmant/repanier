@@ -1,5 +1,5 @@
-import repanier.apps
 from django.forms import NumberInput
+from django.conf import settings
 from repanier.tools import get_repanier_template_name, get_repanier_static_name
 
 
@@ -13,11 +13,11 @@ class RepanierMoneyWidget(NumberInput):
         context = super().get_context(name, value, attrs)
         context[
             "repanier_currency_after"
-        ] = repanier.apps.REPANIER_SETTINGS_AFTER_AMOUNT
+        ] = settings.REPANIER_SETTINGS_AFTER_AMOUNT
         context["repanier_currency_str"] = (
             '<i class="fas fa-euro-sign"></i>'
-            if repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY == "€"
-            else repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY
+            if settings.REPANIER_SETTINGS_CURRENCY_DISPLAY == "€"
+            else settings.REPANIER_SETTINGS_CURRENCY_DISPLAY
         )
         return context
 

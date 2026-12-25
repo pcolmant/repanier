@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.conf import settings
 
 from repanier.accounting_closing import ClosingBalance
 from repanier.admin.rule_of_3_per_product import OfferItemSendForm
@@ -212,12 +213,11 @@ class ClosingSasTest(TestCase):
 
     def test_simple_orders_disables_blocking_accounting_audit(self):
         from django.core.cache import cache
-        from repanier import apps
         from repanier.const import AccountingMode
 
-        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
         previous_cache = cache.get("repanier_accounting_mode")
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
         cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
         try:
             balance = ClosingBalance(self.permanence).check()
@@ -228,7 +228,7 @@ class ClosingSasTest(TestCase):
             ]
             self.assertEqual(audit_codes, [])
         finally:
-            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
             if previous_cache is None:
                 cache.delete("repanier_accounting_mode")
             else:
@@ -237,13 +237,12 @@ class ClosingSasTest(TestCase):
     def test_adjustment_rejected_when_accounting_disabled(self):
         from django.core.cache import cache
         from django.core.exceptions import ValidationError
-        from repanier import apps
         from repanier.accounting_closing import create_accounting_adjustment
         from repanier.const import AccountingMode
 
-        previous = apps.REPANIER_SETTINGS_ACCOUNTING_MODE
+        previous = settings.REPANIER_SETTINGS_ACCOUNTING_MODE
         previous_cache = cache.get("repanier_accounting_mode")
-        apps.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
+        settings.REPANIER_SETTINGS_ACCOUNTING_MODE = AccountingMode.SIMPLE_ORDERS
         cache.set("repanier_accounting_mode", AccountingMode.SIMPLE_ORDERS, None)
         try:
             with self.assertRaises(ValidationError):
@@ -254,7 +253,7 @@ class ClosingSasTest(TestCase):
                     quantity=D("1"),
                 )
         finally:
-            apps.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
+            settings.REPANIER_SETTINGS_ACCOUNTING_MODE = previous
             if previous_cache is None:
                 cache.delete("repanier_accounting_mode")
             else:

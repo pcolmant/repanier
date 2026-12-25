@@ -11,7 +11,6 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
-from repanier import apps
 from repanier.const import EmailDeliveryStatus, EmailNature, OrderUnit
 from repanier.email.email import RepanierEmail
 from repanier.email.tags import (
@@ -187,7 +186,7 @@ def _render_permanence_block(
     closing_dt = offer["closing_dt"]
     has_reminder_feature = (
         closing_dt is not None
-        and apps.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING > 0
+        and settings.REPANIER_SETTINGS_REMINDER_HOURS_BEFORE_CLOSING > 0
     )
     if has_reminder_feature:
         # The reminder link carries a per-customer token.
@@ -280,7 +279,7 @@ def send_open_orders(permanence_ids):
     if not permanences:
         logger.warning("send_open_orders: no permanence for ids %s", permanence_ids)
         return
-    config = apps.REPANIER_SETTINGS_CONFIG
+    config = settings.REPANIER_SETTINGS_CONFIG
     order_responsible = Staff.get_or_create_order_responsible()
     base_url = "https://{}".format(settings.ALLOWED_HOSTS[0])
 

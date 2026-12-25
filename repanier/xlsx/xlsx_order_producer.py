@@ -4,7 +4,6 @@ Uses the centralized style repository (xlsx_styles.py) while strictly maintainin
 the original business logic and structure.
 """
 
-import repanier.apps
 from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -169,13 +168,13 @@ def export_producer_by_product(permanence, producer, wb=None):
                             else:
                                 unit_price = customer_unit_price
                             set_cell_value(c, unit_price)
-                            c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                            c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                             c.border = BORDER_BOTTOM_THIN
                             current_col += 1
                             c = ws.cell(row=current_row, column=current_col)
                             unit_deposit = offer_item.unit_deposit.amount
                             set_cell_value(c, unit_deposit)
-                            c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                            c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                             c.border = BORDER_BOTTOM_THIN
                             current_col += 1
                             c = ws.cell(row=current_row, column=current_col)
@@ -195,7 +194,7 @@ def export_producer_by_product(permanence, producer, wb=None):
                             purchase_price = (
                                 price_qty * (unit_price + unit_deposit)
                             ).quantize(RoundUpTo.TWO_DECIMALS)
-                            c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                            c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                             c.border = BORDER_BOTTOM_THIN
                             department_purchases_price += purchase_price
                             ws.conditional_formatting.add(
@@ -264,13 +263,13 @@ def export_producer_by_product(permanence, producer, wb=None):
                         else:
                             unit_price = customer_unit_price
                         set_cell_value(c, unit_price)
-                        c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                        c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         current_col += 1
                         c = ws.cell(row=current_row, column=current_col)
                         unit_deposit = offer_item.unit_deposit.amount
                         set_cell_value(c, unit_deposit)
-                        c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                        c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         current_col += 1
                         c = ws.cell(row=current_row, column=current_col)
@@ -290,7 +289,7 @@ def export_producer_by_product(permanence, producer, wb=None):
                         purchase_price = (
                             price_qty * (unit_price + unit_deposit)
                         ).quantize(RoundUpTo.TWO_DECIMALS)
-                        c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                        c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                         c.border = BORDER_BOTTOM_THIN
                         department_purchases_price += purchase_price
                         ws.conditional_formatting.add(
@@ -330,7 +329,7 @@ def export_producer_by_product(permanence, producer, wb=None):
                 if col_num == 7:
                     formula = "SUM(H{}:H{})".format(row_start_department, row_num)
                     c.value = "=" + formula
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.font = FONT_BOLD
                     producer_purchases_price += department_purchases_price
                     ws.conditional_formatting.add(
@@ -365,7 +364,7 @@ def export_producer_by_product(permanence, producer, wb=None):
                 c.number_format = FORMAT_TEXT
             if col_num == 7:
                 c.value = "=" + "+".join(formula_main_total)
-                c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                 c.font = FONT_BOLD
                 ws.conditional_formatting.add(
                     f"{get_column_letter(8)}{current_row}",
@@ -485,12 +484,12 @@ def export_producer_by_customer(permanence, producer, wb=None):
                     else:
                         unit_price = customer_unit_price
                     set_cell_value(c, unit_price)
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.border = BORDER_BOTTOM_THIN
                     current_col += 1
                     c = ws.cell(row=current_row, column=current_col)
                     set_cell_value(c, offer_item_save.unit_deposit.amount)
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.border = BORDER_BOTTOM_THIN
                     current_col += 1
                     c = ws.cell(row=current_row, column=current_col)
@@ -505,7 +504,7 @@ def export_producer_by_customer(permanence, producer, wb=None):
                         c.value = "=ROUND(A{}*(E{}+F{}),2)".format(
                             current_row, current_row, current_row
                         )
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.border = BORDER_BOTTOM_THIN
                     row_num += 1
                 purchase = next_row(purchases)
@@ -531,7 +530,7 @@ def export_producer_by_customer(permanence, producer, wb=None):
                 if col_num == 6:
                     formula = "SUM(G{}:G{})".format(row_start_customer, row_num)
                     c.value = "=" + formula
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.font = FONT_BOLD
                     formula_main_total.append(formula)
                 current_col += 1
@@ -557,7 +556,7 @@ def export_producer_by_customer(permanence, producer, wb=None):
                 c.number_format = FORMAT_TEXT
             if col_num == 6:
                 c.value = "=" + "+".join(formula_main_total)
-                c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                 c.font = FONT_BOLD
             current_col += 1
         if hide_column_unit_deposit:

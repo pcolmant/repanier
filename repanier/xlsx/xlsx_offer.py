@@ -6,8 +6,8 @@ Handles export of product offers for permanences in PLANNED or OPENED status.
 import logging
 from typing import Optional, TYPE_CHECKING
 
-import repanier.apps
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 from openpyxl.styles.numbers import FORMAT_TEXT
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
@@ -147,19 +147,19 @@ def export_offer_row(item: Product | OfferItem, current_row: int, ws: Worksheet)
                 item.producer_unit_price.amount
                 if item.producer_unit_price < item.customer_unit_price
                 else DECIMAL_ZERO,
-                repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                settings.REPANIER_SETTINGS_CURRENCY_XLSX,
             ),
             (
                 _("Customer unit price"),
                 10,
                 item.customer_unit_price.amount,
-                repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                settings.REPANIER_SETTINGS_CURRENCY_XLSX,
             ),
             (
                 _("Deposit"),
                 10,
                 item.unit_deposit.amount,
-                repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                settings.REPANIER_SETTINGS_CURRENCY_XLSX,
             ),
         ]
 

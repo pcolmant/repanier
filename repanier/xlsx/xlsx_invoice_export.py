@@ -2,8 +2,8 @@
 Export Excel détaillé des factures et achats préparés.
 """
 
-import repanier.apps
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 from openpyxl.styles.numbers import FORMAT_TEXT
 from openpyxl.utils import get_column_letter
 from repanier.const import (
@@ -37,7 +37,6 @@ def export_invoice(
     Exporte le détail des achats préparés pour facturation (filtrable par permanence, année, client ou producteur).
     """
 
-    from repanier.apps import REPANIER_SETTINGS_CONFIG
 
     hide_producer_prices = producer is None
     hide_customer_prices = customer is None
@@ -149,7 +148,7 @@ def export_invoice(
                     _("Deposit"),
                     10,
                     purchase.offer_item.unit_deposit.amount,
-                    repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                    settings.REPANIER_SETTINGS_CURRENCY_XLSX,
                     False,
                 ),
             ]
@@ -165,21 +164,21 @@ def export_invoice(
                         _("Producer unit price"),
                         10,
                         purchase.get_producer_unit_price(),
-                        repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                        settings.REPANIER_SETTINGS_CURRENCY_XLSX,
                         False,
                     ),
                     (
                         _("Purchase price"),
                         10,
                         purchase.purchase_price.amount,
-                        repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                        settings.REPANIER_SETTINGS_CURRENCY_XLSX,
                         False,
                     ),
                     (
                         _("VAT"),
                         10,
                         purchase.producer_vat.amount,
-                        repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                        settings.REPANIER_SETTINGS_CURRENCY_XLSX,
                         False,
                     ),
                 ]
@@ -196,21 +195,21 @@ def export_invoice(
                         _("Customer unit price"),
                         10,
                         purchase.get_customer_unit_price(),
-                        repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                        settings.REPANIER_SETTINGS_CURRENCY_XLSX,
                         False,
                     ),
                     (
                         _("Selling price"),
                         10,
                         purchase.selling_price.amount,
-                        repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                        settings.REPANIER_SETTINGS_CURRENCY_XLSX,
                         False,
                     ),
                     (
                         _("VAT"),
                         10,
                         purchase.customer_vat.amount,
-                        repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX,
+                        settings.REPANIER_SETTINGS_CURRENCY_XLSX,
                         False,
                     ),
                 ]
@@ -311,27 +310,27 @@ def export_invoice(
                 if col_num == 9:
                     formula = "SUM(J{}:J{})".format(2, row_num)
                     c.value = "=" + formula
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.font = FONT_BOLD
                 if col_num == 10:
                     formula = "SUM(K{}:K{})".format(2, row_num)
                     c.value = "=" + formula
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.font = FONT_BOLD
                 if col_num == 12:
                     formula = "SUM(M{}:M{})".format(2, row_num)
                     c.value = "=" + formula
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.font = FONT_BOLD
                 if col_num == 13:
                     formula = "SUM(N{}:N{})".format(2, row_num)
                     c.value = "=" + formula
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     c.font = FONT_BOLD
                 current_col += 1
 
             if customer is not None:
-                config = REPANIER_SETTINGS_CONFIG
+                config = settings.REPANIER_SETTINGS_CONFIG
                 group_label = config.group_label_v2
                 if group_label:
                     row_num += 1
@@ -371,7 +370,7 @@ def shipping_cost_row(customer, permanence_id_save, row, row_num, ws):
                     c.font = FONT_BOLD
                 if col_num == 12:
                     set_cell_value(c, delta_transport)
-                    c.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    c.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                 current_col += 1
             row_num += 1
     return row_num

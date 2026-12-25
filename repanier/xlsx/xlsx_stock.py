@@ -8,8 +8,8 @@ This module generates an Excel sheet detailing:
 - Totals per producer and grand total
 """
 
-import repanier.apps
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment
 from openpyxl.styles.numbers import FORMAT_TEXT
@@ -65,11 +65,11 @@ def export_permanence_stock(
         (_("Asked"), 10),                              # Col G - Requested quantity
         (_("Quantity ordered"), 10),                   # Col H - Ordered quantity (calculated)
         (_("Initial stock"), 10),                      # Col I - Initial stock
-        (repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY, 15),  # Col J - Initial stock value
+        (settings.REPANIER_SETTINGS_CURRENCY_DISPLAY, 15),  # Col J - Initial stock value
         (_("Stock used"), 10),                         # Col K - Used stock
         (_("Additional"), 10),                         # Col L - Additional
         (_("Remaining stock"), 10),                    # Col M - Remaining stock
-        (repanier.apps.REPANIER_SETTINGS_CURRENCY_DISPLAY, 15),  # Col N - Remaining stock value
+        (settings.REPANIER_SETTINGS_CURRENCY_DISPLAY, 15),  # Col N - Remaining stock value
     ]
 
     offer_items = (
@@ -160,11 +160,11 @@ def export_permanence_stock(
                     cell.border = BORDER_BOTTOM_THIN
 
                     cell = ws.cell(row=current_row, column=5, value=unit_price)
-                    cell.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     cell.border = BORDER_BOTTOM_THIN
 
                     cell = ws.cell(row=current_row, column=6, value=unit_deposit)
-                    cell.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     cell.border = BORDER_BOTTOM_THIN
 
                     cell = ws.cell(row=current_row, column=7)
@@ -211,7 +211,7 @@ def export_permanence_stock(
                         column=10,
                         value=f"=ROUND(I{current_row}*{price_with_deposit},2)"
                     )
-                    cell.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     cell.border = BORDER_BOTTOM_THIN
 
                     cell = ws.cell(
@@ -240,7 +240,7 @@ def export_permanence_stock(
                         column=14,
                         value=f"=ROUND(M{current_row}*{price_with_deposit},2)"
                     )
-                    cell.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+                    cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
                     cell.border = BORDER_BOTTOM_THIN
 
                     current_row += 1
@@ -255,13 +255,13 @@ def export_permanence_stock(
 
         formula_j = f"SUM(J{producer_start_row}:J{current_row - 1})"
         cell = ws.cell(row=current_row, column=10, value=f"={formula_j}")
-        cell.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+        cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
         cell.font = FONT_BOLD
         formula_main_total_a.append(formula_j)
 
         formula_n = f"SUM(N{producer_start_row}:N{current_row - 1})"
         cell = ws.cell(row=current_row, column=14, value=f"={formula_n}")
-        cell.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+        cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
         cell.font = FONT_BOLD
         formula_main_total_b.append(formula_n)
 
@@ -282,7 +282,7 @@ def export_permanence_stock(
         column=10,
         value=f"={'+'.join(formula_main_total_a)}"
     )
-    cell.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+    cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
     cell.font = FONT_BOLD
 
     cell = ws.cell(
@@ -290,7 +290,7 @@ def export_permanence_stock(
         column=14,
         value=f"={'+'.join(formula_main_total_b)}"
     )
-    cell.number_format = repanier.apps.REPANIER_SETTINGS_CURRENCY_XLSX
+    cell.number_format = settings.REPANIER_SETTINGS_CURRENCY_XLSX
     cell.font = FONT_BOLD
 
     current_row += 1

@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
+from django.conf import settings
 from repanier.const import (
     DECIMAL_ZERO,
     EMPTY_STRING,
@@ -179,10 +180,9 @@ def get_html_communication_message(customer):
     now = timezone.now()
     task_service = get_task_service()
     permanence_boards = task_service.upcoming_boards(customer.id)
-    from repanier.apps import REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION
 
     if (
-        REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION > DECIMAL_ZERO
+        settings.REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION > DECIMAL_ZERO
         or len(permanence_boards) > 0
     ):
         if len(permanence_boards) == 0:
@@ -190,7 +190,7 @@ def get_html_communication_message(customer):
                 customer.id,
                 now
                 - datetime.timedelta(
-                    days=float(REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION or 0) * 7
+                    days=float(settings.REPANIER_SETTINGS_MAX_WEEK_WO_PARTICIPATION or 0) * 7
                 ),
             )
         else:

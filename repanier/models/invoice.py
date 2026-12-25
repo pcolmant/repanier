@@ -777,7 +777,6 @@ class CustomerInvoice(Invoice):
         producer, product names): excluded from the seal, it feeds the
         journal and the "download the last confirmation" workbook.
         """
-        from repanier.apps import REPANIER_SETTINGS_CURRENCY_XLSX
         from repanier.models.purchase import PurchaseWoReceiver
 
         lines = []
@@ -831,7 +830,7 @@ class CustomerInvoice(Invoice):
             "delivery_id": self.delivery_id,
             "pickup_slot_id": self.pickup_slot_id,
             "price_list_multiplier": str(self.price_list_multiplier),
-            "currency": str(REPANIER_SETTINGS_CURRENCY_XLSX or ""),
+            "currency": str(settings.REPANIER_SETTINGS_CURRENCY_XLSX or ""),
         }
         canonical = dict(header, lines=lines)
         display = dict(
