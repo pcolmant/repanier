@@ -5,7 +5,7 @@
 # djangocms-snippet==3.1.1, linked to https://github.com/django-cms/djangocms-static-ace
 # djangocms-text-ckeditor will be replaced by https://github.com/django-cms/djangocms-text
 # et-xmlfile
-Django~=5.2.18 						# from django-cms==4.1.3 ** https://github.com/django/django/blob/main/pyproject.toml - dependencies
+Django~=5.2.20 						# from django-cms==4.1.3 ** https://github.com/django/django/blob/main/pyproject.toml - dependencies
 Genshi==0.7.9 						# extra from html5lib
 asgiref==3.13.0 						# from Django
 chardet==7.7.0						# extra from html5lib
