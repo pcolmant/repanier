@@ -23,11 +23,11 @@ from repanier.passport_login import (
 )
 
 FAMILY_HOSTS = ["gasath.repanier.be", "courtcircuit.repanier.be"]
-ARRIVE = "http://courtcircuit.repanier.be/fr/passport/arrive/"
+ARRIVE = "https://courtcircuit.repanier.be/fr/passport/arrive/"
 EMPTY_PHONE = ""
 
 FAMILY_HOSTS = ["gasath.repanier.be", "courtcircuit.repanier.be"]
-ARRIVE = "http://courtcircuit.repanier.be/fr/passport/arrive/"
+ARRIVE = "https://courtcircuit.repanier.be/fr/passport/arrive/"
 
 MOCK_PROFILE = {
     "email": "louis@example.com",
@@ -130,6 +130,21 @@ class PassportLoginJourneyTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "/fr/repanier/go_repanier/")
         self.assertFalse(self.client.session.keys())
+
+    def test_an_http_or_nonstandard_port_return_goes_nowhere(self):
+        # The vouching token travels in the query string: an http
+        # return or a non-443 port would leak it - both are refused.
+        for bad_next in (
+            "http://courtcircuit.repanier.be/fr/passport/arrive/",
+            "https://courtcircuit.repanier.be:8443/fr/passport/arrive/",
+        ):
+            with self.subTest(next_url=bad_next):
+                response = self._sign_in_on_the_home_site(
+                    "le-beau-mot-de-passe-de-hugo", next_url=bad_next
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(response["Location"], "/fr/repanier/go_repanier/")
+                self.assertFalse(self.client.session.keys())
 
     def test_the_same_session_vouches_without_a_password(self):
         # The member still owns his session on his home site.
@@ -284,6 +299,7 @@ class PassportLoginJourneyTest(TestCase):
             "/fr/passport/request/",
             {"email": "louis@example.com", "home": "gasath"},
             HTTP_HOST="courtcircuit.repanier.be",
+            secure=True,
         )
         self.assertEqual(response.status_code, 302)
         location = urlsplit(response["Location"])
@@ -294,7 +310,7 @@ class PassportLoginJourneyTest(TestCase):
         self.assertEqual(query["email"], ["louis@example.com"])
         self.assertEqual(
             query["next"],
-            ["http://courtcircuit.repanier.be/fr/passport/arrive/"],
+            ["https://courtcircuit.repanier.be/fr/passport/arrive/"],
         )
 
     def test_a_home_out_of_the_list_leads_nowhere(self):

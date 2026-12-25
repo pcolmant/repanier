@@ -25,7 +25,10 @@ from repanier.middleware import PASSPORT_DOMAIN
 
 PASSPORT_LOGIN_SALT = "repanier/1905/passport-login"
 PASSPORT_LOGIN_MAX_AGE = 60  # seconds, one jump through the browser
-PASSPORT_LOGIN_SCHEMES = ["https", "http"]
+# The vouching token travels in the query string of the return URL:
+# only https on the standard port, never http - an http return would
+# leak the token to every proxy and log on the way.
+PASSPORT_LOGIN_SCHEMES = ["https"]
 
 
 def get_login_signer():
@@ -83,24 +86,14 @@ def family_return_url(value):
         return None
     if parts.scheme not in PASSPORT_LOGIN_SCHEMES:
         return None
+    if parts.port not in (None, 443):
+        return None
     host = (parts.hostname or EMPTY_STRING).lower()
     if not host.endswith(PASSPORT_DOMAIN):
         return None
     if not parts.path.startswith("/"):
         return None
-    return urlunsplit(
-        (
-            parts.scheme,
-            "{}{}{}".format(
-                host,
-                ":{}".format(parts.port) if parts.port else EMPTY_STRING,
-                EMPTY_STRING,
-            ),
-            parts.path,
-            parts.query,
-            EMPTY_STRING,
-        )
-    )
+    return urlunsplit((parts.scheme, host, parts.path, parts.query, EMPTY_STRING))
 
 
 def append_query_parameter(url, name, value):

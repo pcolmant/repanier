@@ -140,7 +140,7 @@ from django.core import signing
 from django.utils import timezone
 
 from repanier.const import DECIMAL_ZERO, EMPTY_STRING
-from repanier.passport_network import fetch_passport_profile
+from repanier.passport_network import SUBDOMAIN_PATTERN, fetch_passport_profile
 
 passport_logger = logging.getLogger("repanier.passport")
 
@@ -225,6 +225,20 @@ def _passport_origin(request):
     if not host.endswith(PASSPORT_DOMAIN):
         return EMPTY_STRING
     return host[: -len(PASSPORT_DOMAIN)]
+
+
+def local_passport_subdomain():
+    """The subdomain this site lives on, read from ALLOWED_HOSTS: the
+    cron routines have no request to ask. It is the caller a
+    server-to-server passport call asserts about itself, so the home
+    site logs a truthful trail."""
+    for host in getattr(django_settings, "ALLOWED_HOSTS", []) or []:
+        host = (host or EMPTY_STRING).split(":", 1)[0].strip().lower()
+        if host.endswith(PASSPORT_DOMAIN):
+            subdomain = host[: -len(PASSPORT_DOMAIN)]
+            if SUBDOMAIN_PATTERN.match(subdomain):
+                return subdomain
+    return EMPTY_STRING
 
 
 def _passport_home(request, user):
@@ -412,7 +426,9 @@ def _enrol_passport_member(request, email, origin):
         if mirror_group is None:
             return None
         profile = fetch_passport_profile(
-            mirror_group.short_basket_name.strip().lower(), email
+            mirror_group.short_basket_name.strip().lower(),
+            email,
+            caller=_passport_origin(request),
         )
         if profile is None:
             return None

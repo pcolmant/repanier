@@ -42,21 +42,25 @@ def get_network_signer():
     return signing.TimestampSigner(key=key, salt=PASSPORT_NETWORK_SALT)
 
 
-def fetch_passport_profile(subdomain, email):
+def fetch_passport_profile(subdomain, email, caller=EMPTY_STRING):
     """Ask the home site of a member for the profile the target site
     needs to register him. The request and the answer are both signed
     with the family key: the home site knows the caller holds the
     key, and the target site knows the profile really comes from a
-    family site. Any problem - network, signature, delay, wrong
-    account - returns None and the arrival falls back on the
-    classical sign in of the target site."""
+    family site. The caller segment names the calling site itself, so
+    the home site logs a truthful trail. Any problem - network,
+    signature, delay, wrong account - returns None and the arrival
+    falls back on the classical sign in of the target site."""
     subdomain = (subdomain or EMPTY_STRING).strip().lower()
     email = (email or EMPTY_STRING).strip().lower()
+    caller = (caller or EMPTY_STRING).strip().lower()
     signer = get_network_signer()
     if signer is None or not SUBDOMAIN_PATTERN.match(subdomain) or not email:
         return None
+    if not caller or not SUBDOMAIN_PATTERN.match(caller):
+        return None
     url = PASSPORT_PROFILE_URL.format(subdomain)
-    token = signer.sign("{}|passport-enrolment".format(email))
+    token = signer.sign("{}|{}".format(email, caller))
     try:
         http_request = urllib_request.Request(
             url,
@@ -94,7 +98,7 @@ def fetch_passport_profile(subdomain, email):
         return None
 
 
-def verify_passport_member(subdomain, email):
+def verify_passport_member(subdomain, email, caller=EMPTY_STRING):
     """Ask a home site of the family whether this e-mail still
     belongs to one of its active members - the routine heart of the
     passport audit. The answer has three states, and the distinction
@@ -110,14 +114,18 @@ def verify_passport_member(subdomain, email):
 
     The question and the answer travel signed with the family key:
     only a site holding it may ask, and the answer can only come
-    from a family site."""
+    from a family site. The caller segment names the calling site
+    itself, so the home site logs a truthful trail."""
     subdomain = (subdomain or EMPTY_STRING).strip().lower()
     email = (email or EMPTY_STRING).strip().lower()
+    caller = (caller or EMPTY_STRING).strip().lower()
     signer = get_network_signer()
     if signer is None or not SUBDOMAIN_PATTERN.match(subdomain) or not email:
         return None
+    if not caller or not SUBDOMAIN_PATTERN.match(caller):
+        return None
     url = PASSPORT_VERIFY_URL.format(subdomain)
-    token = signer.sign("{}|passport-audit".format(email))
+    token = signer.sign("{}|{}".format(email, caller))
     try:
         http_request = urllib_request.Request(
             url,

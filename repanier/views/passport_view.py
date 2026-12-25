@@ -18,6 +18,7 @@ from repanier.const import EMPTY_STRING
 from repanier.middleware import _passport_user
 from repanier.passport_network import (
     PASSPORT_NETWORK_MAX_AGE,
+    SUBDOMAIN_PATTERN,
     get_network_signer,
 )
 
@@ -63,11 +64,14 @@ def passport_profile_view(request):
         return _profile_not_found()
     email, _separator, caller = value.partition("|")
     email = email.strip().lower()
-    # The caller segment of the token is information, not
-    # authentication: the family key is the authority. But personal
-    # data leaving the site deserves a trail - who asked for whose
-    # profile, and when.
-    caller = caller.strip() or "unknown"
+    # The caller segment of the token is self-asserted by the key
+    # holder (the family key is the authority - per-site credentials
+    # are the follow-up hardening), but it must name a site of the
+    # family, not a free-form label: personal data leaving the site
+    # deserves a truthful trail - who asked for whose profile, when.
+    caller = caller.strip().lower()
+    if not caller or not SUBDOMAIN_PATTERN.match(caller):
+        return _profile_not_found()
     user = _passport_user(email)
     if user is None:
         # The account does not exist, or the passport may not open it
@@ -107,9 +111,14 @@ def passport_verify_view(request):
         value = get_network_signer().unsign(token, max_age=PASSPORT_NETWORK_MAX_AGE)
     except signing.BadSignature:
         return _profile_not_found()
-    email, _separator, _caller = value.partition("|")
+    email, _separator, caller = value.partition("|")
     email = email.strip().lower()
+    caller = caller.strip().lower()
     if not email:
+        return _profile_not_found()
+    # Same rule as the profile endpoint: the caller must name a site
+    # of the family.
+    if not caller or not SUBDOMAIN_PATTERN.match(caller):
         return _profile_not_found()
     user = _passport_user(email)
     answer = json.dumps({"member": user is not None})

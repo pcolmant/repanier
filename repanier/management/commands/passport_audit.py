@@ -25,6 +25,7 @@ from django.core.management.base import BaseCommand
 
 from repanier.const import EmailNature
 from repanier.email.email import RepanierEmail
+from repanier.middleware import local_passport_subdomain
 from repanier.models.customer import Customer
 from repanier.passport_network import verify_passport_member
 
@@ -67,7 +68,9 @@ class Command(BaseCommand):
             home = (member.group.short_basket_name or "").strip().lower()
             if not email or not home or "|" in email:
                 continue
-            answer = verify_passport_member(home, email)
+            answer = verify_passport_member(
+                home, email, caller=local_passport_subdomain()
+            )
             if answer is True:
                 still_home.append((home, member.short_basket_name, email))
             elif answer is False:

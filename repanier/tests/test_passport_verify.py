@@ -77,6 +77,69 @@ class PassportVerifyEndpointTest(TestCase):
             )
             self.assertEqual(response.status_code, 404)
 
+    def test_a_caller_which_is_not_a_family_subdomain_is_refused(self):
+        # The caller segment must name a site of the family, not a
+        # free-form label: the home site logs a truthful trail.
+        for bad_caller in ("", "not a subdomain!", "a.b"):
+            token = get_network_signer().sign(
+                "melanie@example.com|{}".format(bad_caller)
+            )
+            body = json.dumps({"token": token})
+            response = self.client.post(
+                "/fr/passport/verify/", data=body, content_type="application/json"
+            )
+            self.assertEqual(response.status_code, 404, bad_caller)
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+    ALLOWED_HOSTS=FAMILY_HOSTS + ["testserver"],
+    REPANIER_SETTINGS_PASSPORT_SIGNING_KEY="shared-family-key",
+)
+class PassportProfileEndpointTest(TestCase):
+    """The profile endpoint applies the same caller rule as the
+    verify endpoint: the caller segment of the token must name a
+    site of the family."""
+
+    @classmethod
+    def setUpTestData(cls):
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",
+            bank_account="BE99 9999 9999 9999",
+            currency="100",
+        )
+        cls.user = User.objects.create_user(
+            username="melanie@example.com", email="melanie@example.com", password="x"
+        )
+        Customer.objects.create(user=cls.user, short_basket_name="Mélanie")
+
+    def _ask(self, caller):
+        token = get_network_signer().sign(
+            "melanie@example.com|{}".format(caller)
+        )
+        body = json.dumps({"token": token})
+        return self.client.post(
+            "/fr/passport/profile/", data=body, content_type="application/json"
+        )
+
+    def test_a_family_caller_gets_the_signed_profile(self):
+        response = self._ask("courtcircuit")
+        self.assertEqual(response.status_code, 200)
+        payload = json.loads(response.content.decode("utf-8"))
+        profile = json.loads(
+            get_network_signer().unsign(payload["passport_profile"], max_age=60)
+        )
+        self.assertEqual(profile["email"], "melanie@example.com")
+
+    def test_a_caller_which_is_not_a_family_subdomain_gets_no_profile(self):
+        for bad_caller in ("", "not a subdomain!", "a.b"):
+            with self.subTest(caller=bad_caller):
+                response = self._ask(bad_caller)
+                self.assertEqual(response.status_code, 404)
+
 
 @override_settings(
     REPANIER_SETTINGS_PASSPORT_SIGNING_KEY="shared-family-key",
@@ -113,13 +176,13 @@ class VerifyPassportMemberTest(TestCase):
     def test_a_member_at_home_answers_true(self):
         with self._answer(self._payload(HAPPY_MEMBER)):
             self.assertIs(
-                verify_passport_member("gasath", "melanie@example.com"), True
+                verify_passport_member("gasath", "melanie@example.com", caller="courtcircuit"), True
             )
 
     def test_a_gone_member_answers_false(self):
         with self._answer(self._payload(GONE_MEMBER)):
             self.assertIs(
-                verify_passport_member("gasath", "melanie@example.com"), False
+                verify_passport_member("gasath", "melanie@example.com", caller="courtcircuit"), False
             )
 
     def test_silence_answers_none(self):
@@ -130,14 +193,14 @@ class VerifyPassportMemberTest(TestCase):
             side_effect=HTTPError("url", 500, "boom", {}, None),
         ):
             self.assertIsNone(
-                verify_passport_member("gasath", "melanie@example.com")
+                verify_passport_member("gasath", "melanie@example.com", caller="courtcircuit")
             )
         with patch(
             "repanier.passport_network.urllib_request.urlopen",
             side_effect=Exception("network down"),
         ):
             self.assertIsNone(
-                verify_passport_member("gasath", "melanie@example.com")
+                verify_passport_member("gasath", "melanie@example.com", caller="courtcircuit")
             )
 
     def test_an_answer_off_key_answers_none(self):
@@ -149,14 +212,24 @@ class VerifyPassportMemberTest(TestCase):
         payload = json.dumps({"passport_member": stranger.sign(GONE_MEMBER)})
         with self._answer(payload):
             self.assertIsNone(
-                verify_passport_member("gasath", "melanie@example.com")
+                verify_passport_member("gasath", "melanie@example.com", caller="courtcircuit")
             )
 
     def test_a_subdomain_out_of_the_family_never_reaches_the_network(self):
         with self._answer("{}") as urlopen:
             for bad_subdomain in ("Bad_Sub", "a.b", ""):
                 self.assertIsNone(
-                    verify_passport_member(bad_subdomain, "member@example.com")
+                    verify_passport_member(bad_subdomain, "member@example.com", caller="courtcircuit")
+                )
+            urlopen.assert_not_called()
+
+    def test_a_caller_out_of_the_family_never_reaches_the_network(self):
+        with self._answer("{}") as urlopen:
+            for bad_caller in ("", "not a subdomain!", "a.b"):
+                self.assertIsNone(
+                    verify_passport_member(
+                        "gasath", "member@example.com", caller=bad_caller
+                    )
                 )
             urlopen.assert_not_called()
 
@@ -203,7 +276,7 @@ class PassportAuditCommandTest(TestCase):
     def _audit(self, answers):
         # The network answers per e-mail: Damien stays at home,
         # Carine left, Mélanie's home site stays silent.
-        def fake_verify(subdomain, email):
+        def fake_verify(subdomain, email, caller=None):
             return answers.get(email)
 
         from io import StringIO
