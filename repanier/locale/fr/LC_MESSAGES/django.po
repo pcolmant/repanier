@@ -8323,7 +8323,7 @@ msgid "Required tags"
 msgstr "Balises requises"
 
 msgid "Customer must confirm the order"
-msgstr "Le client doit confirmer sa commande"
+msgstr "Les commandes doivent être confirmées"
 
 msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
 msgstr "Les membres doivent confirmer explicitement leur commande ; une commande non confirmée ne réserve le stock que pendant le délai de grâce ci-dessous."
