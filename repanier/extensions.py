@@ -108,6 +108,15 @@ class Card:
     full interactive html (forms, selectors, export buttons).
     ``order`` sorts the cards of a category (default 100, ties broken
     by ``id``).
+
+    ``permission`` is an optional ``callable(request) -> bool``: when
+    it returns False for the current request, the core skips the card
+    entirely (it is not rendered, not even an empty frame). A broken
+    permission callable fails closed: the card is skipped. Use it
+    whenever the renderer shows data the current user must not see;
+    the renderer itself must still scope its own queries - the hook
+    decides whether the card exists, the renderer decides what it
+    shows.
     """
 
     id: str
@@ -116,6 +125,7 @@ class Card:
     renderer: object
     order: int = 100
     screen: str = SCREEN_DASHBOARD
+    permission: object = None
 
 
 def _validate_card(entry, extension_name):
@@ -167,6 +177,13 @@ def _validate_card(entry, extension_name):
     if not callable(entry.renderer) and not isinstance(entry.renderer, str):
         logger.error(
             "The card %r of the extension %s has a renderer that is neither a template name nor a callable, skipped",
+            entry.id,
+            extension_name,
+        )
+        return None
+    if entry.permission is not None and not callable(entry.permission):
+        logger.error(
+            "The card %r of the extension %s has a permission that is not a callable, skipped",
             entry.id,
             extension_name,
         )

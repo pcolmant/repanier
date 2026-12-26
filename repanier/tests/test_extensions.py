@@ -173,7 +173,7 @@ class CardHookTest(TestCase):
     def _extension(self, name, **kwargs):
         return StubAppConfig(name=name, repanier_ready=lambda: None, **kwargs)
 
-    def _card(self, id="card", kind="memo", category="alerts", renderer=None, order=100, screen="dashboard"):
+    def _card(self, id="card", kind="memo", category="alerts", renderer=None, order=100, screen="dashboard", permission=None):
         from repanier.extensions import Card
 
         return Card(
@@ -183,6 +183,7 @@ class CardHookTest(TestCase):
             renderer=renderer if renderer is not None else "my_extension/card.html",
             order=order,
             screen=screen,
+            permission=permission,
         )
 
     def test_cards_are_collected_per_category_in_order(self):
@@ -395,6 +396,108 @@ class CardHookTest(TestCase):
         self.assertIn("TEMPLATE CARD", out)
         render.assert_called_once()
         self.assertEqual(render.call_args[0][0], "my_extension/card.html")
+
+    def test_a_card_with_a_refusing_permission_is_not_rendered(self):
+        from types import SimpleNamespace
+
+        from django.template import Context, Template
+
+        def hidden(request, context):
+            return "<div>HIDDEN</div>"
+
+        def shown(request, context):
+            return "<div>SHOWN</div>"
+
+        extension = self._extension(
+            "perm_extension",
+            repanier_cards=[
+                self._card(id="hidden", renderer=hidden, permission=lambda request: False),
+                self._card(id="shown", renderer=shown, permission=lambda request: True),
+            ],
+        )
+        request = SimpleNamespace(user=SimpleNamespace(is_staff=False))
+        with self._patch_registry(extension):
+            out = Template(
+                "{% load extension_tags %}[{% extension_cards 'alerts' %}]"
+            ).render(Context({"request": request}))
+        self.assertIn("SHOWN", out)
+        self.assertNotIn("HIDDEN", out)
+        # When every card of the category is refused, nothing is
+        # rendered at all - no empty container.
+        with self._patch_registry(
+            self._extension(
+                "perm_extension",
+                repanier_cards=[
+                    self._card(id="hidden", renderer=hidden, permission=lambda request: False)
+                ],
+            )
+        ):
+            out = Template(
+                "{% load extension_tags %}[{% extension_cards 'alerts' %}]"
+            ).render(Context({"request": request}))
+        self.assertEqual(out, "[]")
+
+    def test_the_permission_hook_receives_the_request(self):
+        from types import SimpleNamespace
+
+        from django.template import Context, Template
+
+        def memo(request, context):
+            return "<div>MEMO</div>"
+
+        # The hook decides per request: the same card is visible for
+        # the staff, hidden for the ordinary member.
+        permission = lambda request: bool(request.user.is_staff)
+        extension = self._extension(
+            "perm_extension",
+            repanier_cards=[self._card(id="m", renderer=memo, permission=permission)],
+        )
+        template = Template("{% load extension_tags %}[{% extension_cards 'alerts' %}]")
+        with self._patch_registry(extension):
+            staff_out = template.render(
+                Context({"request": SimpleNamespace(user=SimpleNamespace(is_staff=True))})
+            )
+            member_out = template.render(
+                Context({"request": SimpleNamespace(user=SimpleNamespace(is_staff=False))})
+            )
+        self.assertIn("MEMO", staff_out)
+        self.assertEqual(member_out, "[]")
+
+    def test_a_broken_permission_hook_fails_closed(self):
+        from types import SimpleNamespace
+
+        from django.template import Context, Template
+
+        def memo(request, context):
+            return "<div>MEMO</div>"
+
+        def broken_permission(request):
+            raise RuntimeError("boom")
+
+        extension = self._extension(
+            "perm_extension",
+            repanier_cards=[
+                self._card(id="m", renderer=memo, permission=broken_permission)
+            ],
+        )
+        with self._patch_registry(extension):
+            with self.assertLogs("repanier.templatetags.extension_tags", level="ERROR"):
+                out = Template(
+                    "{% load extension_tags %}[{% extension_cards 'alerts' %}]"
+                ).render(Context({"request": SimpleNamespace(user=None)}))
+        self.assertEqual(out, "[]")
+
+    def test_a_non_callable_permission_is_logged_and_skipped(self):
+        from repanier import extensions
+
+        extension = self._extension(
+            "bad_perm_extension",
+            repanier_cards=[self._card(id="m", permission="not-a-callable")],
+        )
+        with self._patch_registry(extension):
+            with self.assertLogs("repanier.extensions", level="ERROR"):
+                cards = extensions.cards("dashboard", "alerts")
+        self.assertEqual(cards, [])
 
 
 class IniActivationTest(TestCase):

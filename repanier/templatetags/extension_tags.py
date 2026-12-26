@@ -61,6 +61,30 @@ def _card_frame(screen):
     return '<div class="dashboard-card level-info">', "</div>"
 
 
+def _card_allowed(card, request):
+    """The card's permission hook: no permission declared means the
+    card is for every viewer of the screen; a declared permission
+    that refuses - or raises - hides the card entirely (fail closed)."""
+    permission = card.permission
+    if permission is None:
+        return True
+    try:
+        return bool(permission(request))
+    except Exception:
+        logger.exception(
+            "The permission hook of the repanier card %r failed, the card is skipped",
+            card.id,
+        )
+        return False
+
+
+def _allowed_cards(cards, request):
+    """The cards of a category the current request may see: a card
+    whose permission hook refuses - or raises - is dropped here, so a
+    fully refused category renders nothing at all (no empty marker)."""
+    return [card for card in cards if _card_allowed(card, request)]
+
+
 def _render_cards(cards, request, context, screen, category, grid_class):
     """The html of the cards of one category on one screen: the
     ``feature`` cards full width, then the ``memo`` cards in a grid,
@@ -104,7 +128,7 @@ def extension_cards(context, category, screen=extensions.SCREEN_DASHBOARD, grid_
     meant to be placed inside the matching core section. Returns an
     empty string when no valid card is contributed, so no empty
     container is ever rendered."""
-    cards = extensions.cards(screen, category)
+    cards = _allowed_cards(extensions.cards(screen, category), context.get("request"))
     if not cards:
         return ""
     return mark_safe(
@@ -124,7 +148,7 @@ def extension_card_section(
     Used where the core screen has no matching section of its own (the
     reports screen groups its extension cards by category with this
     tag). Returns an empty string when no valid card is contributed."""
-    cards = extensions.cards(screen, category)
+    cards = _allowed_cards(extensions.cards(screen, category), context.get("request"))
     if not cards:
         return ""
     title = CATEGORY_TITLES.get(category, lambda: category)()
