@@ -115,7 +115,7 @@
                         {% else %}
                             {% if user.is_authenticated %}
                         <li class="nav-item"><span class="nav-link">{{ user.email }}</span></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'repanier:logout' %}">{% translate "Logout" %}</a></li>
+                        <li class="nav-item"><form method="post" action="{% url 'repanier:logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="nav-link btn btn-link">{% translate "Logout" %}</button></form></li>
                             {% else %}
                         <li class="nav-item"><a class="nav-link" href="{% url 'repanier:login_form' %}">{% translate "Sign in" %}</a></li>
                             {% endif %}
@@ -188,7 +188,7 @@
                         {% else %}
                             {% if user.is_authenticated %}
                         <li class="nav-item mb-2"><span class="nav-link">{{ user.email }}</span></li>
-                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'repanier:logout' %}">{% translate "Logout" %}</a></li>
+                        <li class="nav-item mb-2"><form method="post" action="{% url 'repanier:logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="nav-link btn btn-link">{% translate "Logout" %}</button></form></li>
                             {% else %}
                         <li class="nav-item mb-2"><a class="nav-link" href="{% url 'repanier:login_form' %}">{% translate "Sign in" %}</a></li>
                             {% endif %}

@@ -12,10 +12,27 @@
             {% if resubscribed %}
               <p>{% translate "You receive the mails of the group again." %}</p>
               <a href="/" class="btn btn-outline-secondary">{% translate "Home" %}</a>
+            {% elif unsubscribed %}
+              <p>{% translate "You no longer receive the general mails of the group. Your order confirmations keep arriving: they follow your orders." %}</p>
+              <form method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="resubscribe">
+                <button type="submit" class="btn btn-success text-white">{% translate "Receive the mails again" %}</button>
+              </form>
+              <a href="/" class="btn btn-outline-secondary">{% translate "Home" %}</a>
+            {% elif subscribed %}
+              <p>{% translate "You currently receive the general mails of the group. Your order confirmations follow your orders in both states." %}</p>
+              <form method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="unsubscribe">
+                <button type="submit" class="btn btn-outline-danger">{% translate "Unsubscribe" %}</button>
+              </form>
+              <a href="/" class="btn btn-outline-secondary">{% translate "Cancel" %}</a>
             {% else %}
               <p>{% translate "You no longer receive the general mails of the group. Your order confirmations keep arriving: they follow your orders." %}</p>
               <form method="post" class="d-inline">
                 {% csrf_token %}
+                <input type="hidden" name="action" value="resubscribe">
                 <button type="submit" class="btn btn-success text-white">{% translate "Receive the mails again" %}</button>
               </form>
               <a href="/" class="btn btn-outline-secondary">{% translate "Home" %}</a>

@@ -7,13 +7,22 @@
     <div class="col-lg-7 col-md-9">
       <div class="card shadow-sm border-0">
         <div class="card-body p-4 p-md-5">
-          {% if status == "ok" %}
+          {% if status == "ok" or status == "confirm" %}
+            {% if status == "ok" %}
             <div class="alert alert-success mb-4" role="alert">
               <strong>{% trans "Reminder scheduled" %}</strong> —
               {% blocktrans trimmed with name=customer_label %}
                 Hello {{ name }}, your reminder request has been registered.
               {% endblocktrans %}
             </div>
+            {% else %}
+            <div class="alert alert-info mb-4" role="alert">
+              <strong>{% trans "Confirm the reminder" %}</strong> —
+              {% blocktrans trimmed with name=customer_label %}
+                Hello {{ name }}, please confirm that you want a reminder for this order.
+              {% endblocktrans %}
+            </div>
+            {% endif %}
 
             <p class="mb-3">
               {% blocktrans trimmed with perm=permanence %}
@@ -41,6 +50,14 @@
             {% endif %}
 
             <div class="d-flex flex-wrap gap-2">
+              {% if status == "confirm" %}
+              <form method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                  {% trans "Confirm the reminder" %}
+                </button>
+              </form>
+              {% endif %}
               <a href="{{ permanence.get_order_url }}" class="btn btn-success">
                 {% trans "Order now" %}
               </a>

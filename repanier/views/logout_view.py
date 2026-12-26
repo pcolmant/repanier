@@ -6,12 +6,17 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_POST
 
 from repanier.auth_backend import RepanierAuthBackend
 from repanier.middleware import PASSPORT_COOKIE, PASSPORT_DOMAIN
 
 
+# require_POST: logging out is a state change - a plain GET link can be
+# followed by mail scanners, link previewers or a prefetching browser and
+# would silently end the session. The templates post a small form instead.
 @login_required()
+@require_POST
 @csrf_protect
 @never_cache
 def logout_view(request):

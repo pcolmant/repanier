@@ -63,11 +63,19 @@ class ThrottledAdminEmailHandler(AdminEmailHandler):
         try:
             os.makedirs(self.throttle_dir, exist_ok=True)
             if mtime:
-                os.utime(marker, None)
+                # follow_symlinks=False: never touch the target of a planted symlink
+                os.utime(marker, None, follow_symlinks=False)
             else:
-                with open(marker, "w") as f:
+                # O_NOFOLLOW: the throttle dir is shared (www-data + repaad),
+                # a planted symlink must not redirect this write elsewhere.
+                fd = os.open(
+                    marker,
+                    os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW,
+                    0o600,
+                )
+                with os.fdopen(fd, "w") as f:
                     f.write(str(now))
-        except OSError:
+        except (OSError, NotImplementedError):
             # If the marker cannot be written, fail open (send the mail):
             # never block error reporting because of a throttle-dir issue.
             pass

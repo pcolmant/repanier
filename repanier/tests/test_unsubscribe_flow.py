@@ -1,10 +1,11 @@
 """The unsubscribe flow.
 
-The mail footer link must stop the general mails without login - the
-token signs the click - and the landing page must let the customer
-change his mind alone: the announcement mails are the only ones
-carrying the link. Order confirmations are transactional, they keep
-arriving in both states.
+The mail footer link is a plain GET, so it only shows a confirmation
+page (mail scanners follow links): the token signs the POST that
+really stops the general mails without login. The landing page must
+also let the customer change his mind alone: the announcement mails
+are the only ones carrying the link. Order confirmations are
+transactional, they keep arriving in both states.
 """
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
@@ -38,23 +39,36 @@ class UnsubscribeFlowTest(TestCase):
     def _refresh(self):
         self.customer.refresh_from_db()
 
-    def test_the_link_stops_the_mails(self):
+    def test_the_link_alone_does_not_stop_the_mails(self):
+        # A GET (mail scanner, link previewer) must not change anything:
+        # it only renders the confirmation page.
         self.assertTrue(self.customer.subscribe_to_email)
         response = self.client.get(self._unsubscribe_url(), follow=True)
         self.assertEqual(response.status_code, 200)
         self._refresh()
-        self.assertFalse(self.customer.subscribe_to_email)
+        self.assertTrue(self.customer.subscribe_to_email)
 
-    def test_the_landing_page_offers_the_way_back(self):
-        response = self.client.get(self._unsubscribe_url(), follow=True)
-        # The re-subscribe action is a post form on the landing page.
-        self.assertContains(response, 'method="post"')
-
-    def test_the_way_back_restarts_the_mails(self):
-        self.client.get(self._unsubscribe_url(), follow=True)
+    def test_the_confirmed_post_stops_the_mails(self):
+        response = self.client.post(
+            self._unsubscribe_url(), {"action": "unsubscribe"}, follow=True
+        )
+        self.assertEqual(response.status_code, 200)
         self._refresh()
         self.assertFalse(self.customer.subscribe_to_email)
-        response = self.client.post(self._unsubscribe_url(), follow=True)
+
+    def test_the_landing_page_offers_the_confirmation_form(self):
+        response = self.client.get(self._unsubscribe_url(), follow=True)
+        # The unsubscribe action is a post form on the landing page.
+        self.assertContains(response, 'method="post"')
+        self.assertContains(response, 'value="unsubscribe"')
+
+    def test_the_way_back_restarts_the_mails(self):
+        self.client.post(self._unsubscribe_url(), {"action": "unsubscribe"}, follow=True)
+        self._refresh()
+        self.assertFalse(self.customer.subscribe_to_email)
+        response = self.client.post(
+            self._unsubscribe_url(), {"action": "resubscribe"}, follow=True
+        )
         self.assertEqual(response.status_code, 200)
         self._refresh()
         self.assertTrue(self.customer.subscribe_to_email)

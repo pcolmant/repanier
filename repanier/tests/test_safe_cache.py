@@ -69,6 +69,21 @@ class SafeFileBasedCacheTest(TestCase):
         self.addCleanup(shutil.rmtree, other._dir, ignore_errors=True)
         self.assertNotEqual(self.cache._marker, other._marker)
 
+    def test_a_symlinked_marker_is_not_followed(self):
+        # The throttle dir is shared (www-data + repaad): a planted
+        # symlink must not redirect the marker write to another file.
+        with override_settings(REPANIER_ERROR_THROTTLE_DIR=self.throttle_dir):
+            target = os.path.join(self.throttle_dir, "target.txt")
+            with open(target, "w") as f:
+                f.write("untouched")
+            os.symlink(target, self.marker())
+            os.chmod(self.dir, 0)
+            self.addCleanup(os.chmod, self.dir, 0o700)
+            self.cache.set("k", "v")  # triggers the degradation marker write
+            with open(target) as f:
+                self.assertEqual(f.read(), "untouched")
+            self.assertTrue(os.path.islink(self.marker()))
+
     def test_cache_logger_is_wired_to_the_throttled_admin_mail(self):
         cache_logger = logging.getLogger("repanier.cache")
         handlers = [

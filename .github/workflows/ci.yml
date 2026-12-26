@@ -47,6 +47,9 @@ jobs:
           python -m pip install --disable-pip-version-check -r req-ci.txt
       - name: Prepare CI-only settings
         run: |
+          # mysite/mysite.ini is gitignored (it holds the real per-site secrets):
+          # CI works on a copy of the tracked placeholder example.
+          cp mysite/mysite.ini.example mysite/mysite.ini
           cat > mysite/settings.py <<'EOF'
           # CI-only settings module (gitignored). Read first by mysite/common_settings.py,
           # which derives everything else from mysite/mysite.ini.

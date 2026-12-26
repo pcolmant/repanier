@@ -82,7 +82,7 @@
                                 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
                                     {% if staff_responsibilities %}
                                         <a href="{{ next }}" class="btn btn-success text-white">{% translate "Continue as a customer." %}</a>
-                                        <a href="{% url "repanier:logout" %}" class="btn btn-outline-secondary">{% translate "Logout" %}</a>
+                                        <form method="post" action="{% url "repanier:logout" %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-secondary">{% translate "Logout" %}</button></form>
                                     {% else %}
                                         <button class="btn btn-success text-white" type="submit">{% translate "Sign in" %}</button>
                                         <a href="{% url "repanier:password_reset" %}"

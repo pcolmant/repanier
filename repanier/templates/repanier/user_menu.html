@@ -16,7 +16,7 @@
                 <li><a class="dropdown-item" href="{{ history_url }}">{% translate "Basket history" %}</a></li>
                 <li><hr class="dropdown-divider"></li>
             {% endif %}
-            <li><a class="dropdown-item" href="{% url 'repanier:logout' %}">{% translate "Logout" %}</a></li>
+            <li><form method="post" action="{% url 'repanier:logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="dropdown-item">{% translate "Logout" %}</button></form></li>
         </ul>
     </li>
 {% else %}

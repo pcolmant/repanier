@@ -67,3 +67,16 @@ class ThrottledAdminEmailHandlerTest(TestCase):
     def test_marker_file_written(self):
         self.emit("/fr/repanier/order/136/")
         self.assertEqual(len(os.listdir(self.tmp)), 1)
+
+    def test_a_symlinked_marker_is_not_followed(self):
+        # The throttle dir is shared (www-data + repaad): a planted
+        # symlink must not redirect the marker write to another file.
+        target = os.path.join(self.tmp, "target.txt")
+        with open(target, "w") as f:
+            f.write("untouched")
+        signature = self.handler._signature(make_record()[0])
+        os.symlink(target, os.path.join(self.tmp, signature))
+        self.emit("/fr/repanier/order/136/")
+        with open(target) as f:
+            self.assertEqual(f.read(), "untouched")
+        self.assertTrue(os.path.islink(os.path.join(self.tmp, signature)))

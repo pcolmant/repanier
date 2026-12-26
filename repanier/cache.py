@@ -63,7 +63,14 @@ class SafeFileBasedCache(FileBasedCache):
             # Fail open: reporting must never break the request.
             try:
                 os.makedirs(os.path.dirname(self._marker), exist_ok=True)
-                with open(self._marker, "w") as f:
+                # O_NOFOLLOW: the throttle dir is shared (www-data + repaad),
+                # a planted symlink must not redirect this write elsewhere.
+                fd = os.open(
+                    self._marker,
+                    os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW,
+                    0o600,
+                )
+                with os.fdopen(fd, "w") as f:
                     f.write("%s %s %s\n" % (time.time(), op, exc))
             except OSError:
                 pass

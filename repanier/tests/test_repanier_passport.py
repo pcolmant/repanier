@@ -428,7 +428,12 @@ class RepanierPassportTest(TestCase):
         self.client.cookies[PASSPORT_COOKIE] = get_passport_signer().sign(
             "carine@example.com"
         )
+        # A plain GET must not log out (mail scanners follow links): 405.
         response = self.client.get(
+            "/fr/repanier/leave_repanier/", HTTP_HOST="gasath.repanier.be"
+        )
+        self.assertEqual(response.status_code, 405)
+        response = self.client.post(
             "/fr/repanier/leave_repanier/", HTTP_HOST="gasath.repanier.be"
         )
         # ... the response schedules the deletion of the family cookie

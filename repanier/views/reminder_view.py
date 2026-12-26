@@ -5,6 +5,7 @@ from django.db import transaction
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_protect
 from django.conf import settings
 from repanier.const import SaleStatus
 from repanier.models.customer import Customer
@@ -13,7 +14,12 @@ from repanier.models.permanence_reminder import PermanenceReminder
 from repanier.tools import get_repanier_template_name
 
 
+# The reminder link travels in a mail: a plain GET is followed by mail
+# scanners and link previewers, so the GET only renders a confirmation
+# page and the POST registers the reminder. The token still signs the
+# request: no login is needed.
 @never_cache
+@csrf_protect
 @transaction.atomic
 def reminder_view(request, token):
     template_name = get_repanier_template_name("reminder_confirmed.html")
@@ -52,26 +58,27 @@ def reminder_view(request, token):
             context={"status": "reminder_unavailable", "permanence": permanence},
         )
 
-    PermanenceReminder.objects.get_or_create(
-        permanence=permanence,
-        customer=customer,
-    )
     customer_label = (
         getattr(customer, "long_basket_name", None)
         or getattr(customer, "short_basket_name", None)
         or str(customer)
     )
 
-    return render(
-        request,
-        template_name,
-        context={
-            "status": "ok",
-            "permanence": permanence,
-            "customer": customer,
-            "customer_label": customer_label,
-            "closing_dt": closing_dt,
-            "reminder_dt": reminder_dt,
-            "reminder_hours": reminder_hours,
-        },
-    )
+    context = {
+        "permanence": permanence,
+        "customer": customer,
+        "customer_label": customer_label,
+        "closing_dt": closing_dt,
+        "reminder_dt": reminder_dt,
+        "reminder_hours": reminder_hours,
+    }
+    if request.method == "POST":
+        PermanenceReminder.objects.get_or_create(
+            permanence=permanence,
+            customer=customer,
+        )
+        context["status"] = "ok"
+    else:
+        # Confirmation page: nothing is registered yet.
+        context["status"] = "confirm"
+    return render(request, template_name, context=context)
