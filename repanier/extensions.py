@@ -18,6 +18,23 @@ two optional attributes:
     never shadow the core. Give the extension its own namespace with
     ``include((...), namespace=...)`` when it needs reverse() names.
 
+``repanier_root_urlpatterns`` / ``repanier_i18n_urlpatterns``
+    ``path()`` entries appended to the UNPREFIXED root urlconf
+    (``mysite/urls.py`` - e.g. a ``.well-known`` document) and to the
+    language-prefixed block (``i18n_patterns``, before the CMS
+    catch-all), respectively.
+
+``repanier_middleware``
+    A dotted path (or iterable of dotted paths) to middleware classes
+    (``MiddlewareMixin`` style). They are chained by the generic
+    ``repanier.middleware.extension_middleware``, one entry of the
+    core ``MIDDLEWARE`` setting.
+
+``repanier_login_context``
+    A callable ``(request) -> dict`` merged into the context of the
+    core sign-in screen; the core template renders the generic
+    ``login_extra_links`` list.
+
 ``repanier_cards``
     A sequence of ``repanier.extensions.Card`` entries contributed to
     the core screens. The core owns the placement: cards are grouped by
@@ -65,6 +82,10 @@ logger = logging.getLogger(__name__)
 
 EXTENSION_READY_ATTR = "repanier_ready"
 EXTENSION_URLS_ATTR = "repanier_urlpatterns"
+EXTENSION_ROOT_URLS_ATTR = "repanier_root_urlpatterns"
+EXTENSION_I18N_URLS_ATTR = "repanier_i18n_urlpatterns"
+EXTENSION_MIDDLEWARE_ATTR = "repanier_middleware"
+EXTENSION_LOGIN_CONTEXT_ATTR = "repanier_login_context"
 EXTENSION_CARDS_ATTR = "repanier_cards"
 EXTENSION_PANELS_ATTR = "repanier_panels"  # per-task-card hook only (task_item slot)
 EXTENSION_MENU_ATTR = "repanier_menu"
@@ -496,6 +517,91 @@ def collect_urlpatterns():
     for config in iter_extensions():
         patterns.extend(getattr(config, EXTENSION_URLS_ATTR, ()) or ())
     return patterns
+
+
+def collect_root_urlpatterns():
+    """The url patterns contributed by the extensions to the UNPREFIXED
+    root urlconf (``mysite/urls.py``), e.g. a ``.well-known`` document.
+    Concatenated in INSTALLED_APPS order; a root pattern of an extension
+    can only match a path no core route claims."""
+    patterns = []
+    for config in iter_extensions():
+        patterns.extend(getattr(config, EXTENSION_ROOT_URLS_ATTR, ()) or ())
+    return patterns
+
+
+def collect_i18n_urlpatterns():
+    """The url patterns contributed by the extensions to the
+    language-prefixed side of the root urlconf (the ``i18n_patterns``
+    block of ``mysite/urls.py``), appended BEFORE the CMS catch-all
+    so an extension route is reachable at ``/<lang>/<path>``."""
+    patterns = []
+    for config in iter_extensions():
+        patterns.extend(getattr(config, EXTENSION_I18N_URLS_ATTR, ()) or ())
+    return patterns
+
+
+def extension_middlewares():
+    """The middleware CLASSES contributed by the extensions
+    (``repanier_middleware``: a dotted path or an iterable of dotted
+    paths, ``MiddlewareMixin`` style - ``__init__(get_response)`` then
+    ``__call__(request)``). They are chained by
+    ``repanier.middleware.extension_middleware`` in INSTALLED_APPS
+    order. Fail-soft: a path that does not import is logged and skipped."""
+    from django.utils.module_loading import import_string
+
+    classes = []
+    for config in iter_extensions():
+        declared = getattr(config, EXTENSION_MIDDLEWARE_ATTR, None) or ()
+        if isinstance(declared, str):
+            declared = (declared,)
+        for dotted in declared:
+            try:
+                middleware_class = import_string(dotted)
+            except Exception:
+                logger.exception(
+                    "The middleware %r of the extension %s could not be imported, skipped",
+                    dotted,
+                    config.name,
+                )
+                continue
+            if callable(middleware_class):
+                classes.append(middleware_class)
+            else:
+                logger.error(
+                    "The extension %s contributed %r to repanier_middleware: not a class, skipped",
+                    config.name,
+                    dotted,
+                )
+    return classes
+
+
+def login_context(request):
+    """The extra context entries contributed by the extensions to the
+    sign-in screen (``repanier_login_context(request) -> dict``), merged
+    in INSTALLED_APPS order. The core template renders the generic
+    ``login_extra_links`` list (``label``/``url`` dicts); an extension
+    owns entirely when its entries appear. Fail-soft, like every hook."""
+    context = {}
+    for config in iter_extensions():
+        hook = getattr(config, EXTENSION_LOGIN_CONTEXT_ATTR, None)
+        if not callable(hook):
+            continue
+        try:
+            contributed = hook(request) or {}
+            if isinstance(contributed, dict):
+                context.update(contributed)
+            else:
+                logger.error(
+                    "The login context hook of the extension %s returned %r: not a dict, skipped",
+                    config.name,
+                    contributed,
+                )
+        except Exception:
+            logger.exception(
+                "The login context hook of the extension %s failed", config.name
+            )
+    return context
 
 
 def group_permissions(group_name):

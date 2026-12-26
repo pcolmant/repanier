@@ -232,13 +232,14 @@ class LoginTemporaryLockTest(LoginCacheIsolationMixin, TestCase):
         )
 
     def _lock_message(self):
+        # One single generic message for every failed sign in - a
+        # distinct "locked" wording would tell an attacker that the
+        # account exists (audit follow-up). The lock warning mail
+        # informs the owner instead.
+        from repanier.auth_backend import LOGIN_FAILURE_MESSAGE
+
         with override("fr"):
-            return escape(
-                gettext(
-                    "Your account is locked after too many failed attempts: try "
-                    "again in %(minutes)d minutes, or ask for a new password right now."
-                ).replace("%(minutes)d", "15")
-            )
+            return escape(str(LOGIN_FAILURE_MESSAGE))
 
     def _mail_to(self, email):
         return next(mail for mail in mail.outbox if mail.to == [email])
@@ -643,25 +644,28 @@ class LoginLockoutHardeningTest(LoginCacheIsolationMixin, TestCase):
         self._post_login("pierre", "right-password")
         self.assertIn("_auth_user_id", self.client.session)
 
-    def test_a_locked_private_door_unlocks_only_on_a_restart(self):
+    def test_a_locked_private_door_unlocks_after_its_timeout(self):
+        # A private door (superuser) locks for 24 hours, not until the
+        # next restart: a permanent lock on the admin account would be
+        # a trivial denial of service (audit follow-up).
         for attempt in ("wrong-1", "wrong-2", "wrong-3"):
             self._post_login("pi", attempt)
-        # Even the correct password bounces, with the restart
-        # guidance - no timer is mentioned
+        # Even the correct password bounces while the lock stands, with
+        # the same generic message as every other failed sign in.
+        from repanier.auth_backend import LOGIN_FAILURE_MESSAGE
+
         response = self._post_login("pi", "right-password")
         self.assertNotIn("_auth_user_id", self.client.session)
         with override("fr"):
-            restart_message = escape(
-                gettext(
-                    "Your account is locked: the administrator must "
-                    "restart the application to reopen it."
-                )
-            )
-        self.assertContains(response, restart_message)
-        # A restart (a new boot id) makes the old lock key
-        # unreachable: the door reopens, without any timer.
-        with patch("repanier.auth_backend._BOOT_ID", "a-new-boot-id"):
-            self._post_login("pi", "right-password")
+            self.assertContains(response, escape(str(LOGIN_FAILURE_MESSAGE)))
+        # After the 24-hour timeout the lock is gone: the door opens.
+        _attempts_key, lock_key = _login_account_cache_keys("pi")
+        cache.set(
+            lock_key,
+            timezone.now() - timezone.timedelta(hours=25),
+            timeout=60,
+        )
+        self._post_login("pi", "right-password")
         self.assertIn("_auth_user_id", self.client.session)
 
     def test_every_invalid_sign_in_costs_the_random_delay(self):

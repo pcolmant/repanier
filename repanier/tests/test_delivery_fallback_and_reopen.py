@@ -112,7 +112,7 @@ class DeliveryFallbackAndReopenTest(TestCase):
         )
 
         self._login()
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_init_ajax"),
             {"pe": permanence.id},
             follow=True,
@@ -142,7 +142,7 @@ class DeliveryFallbackAndReopenTest(TestCase):
         )
 
         self._login()
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_init_ajax"),
             {"pe": permanence.id},  # not a basket page
             follow=True,

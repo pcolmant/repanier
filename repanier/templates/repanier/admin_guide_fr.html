@@ -34,7 +34,7 @@
           <li><a href="#fusion">Fusion de permanences</a></li>
           <li><a href="#banque">Mouvements bancaires</a></li>
           <li><a href="#parametres">Paramètres</a></li>
-          <li><a href="#passeport">Passeport Repanier</a></li>
+          <li><a href="#arrivals">Arrivées d'un autre site</a></li>
           <li><a href="#permanences">Permanences / offres</a></li>
           <li class="ms-3"><a href="#confirmation-commande">Confirmation de commande</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Listes de commande (xlsx)</a></li>
@@ -247,51 +247,11 @@
         </div>
       </section>
 
-      <section id="passeport" class="mb-5">
-        <h2>Passeport Repanier</h2>
-        <p>Le <strong>Passeport Repanier</strong> permet à un membre de la famille de sites Repanier de se connecter plus facilement sur un autre site de la même famille, sans devoir tout recréer. C'est utile lorsqu'un membre participe à plusieurs groupements utilisant Repanier.</p>
-
-        <h3>À quoi ça sert ?</h3>
-        <ul>
-          <li><strong>Simplifier l'accès :</strong> un membre déjà connu sur son site d'origine peut utiliser son passeport pour accéder à un autre site de la famille.</li>
-          <li><strong>Éviter les doubles encodages :</strong> le site d'accueil peut transmettre les informations de profil nécessaires, selon les règles du passeport.</li>
-          <li><strong>Faciliter l'accueil de membres d'un autre groupe :</strong> un groupement peut accepter les membres arrivant par passeport.</li>
-        </ul>
-
-        <h3>Le choix "Accepte les membres arrivant par le passeport Repanier"</h3>
-        <p>Ce réglage se trouve sur la fiche <strong>Groupe</strong>. Il détermine si un groupe accepte les membres qui arrivent via le passeport Repanier depuis un autre site de la famille.</p>
-        <table class="table table-sm table-bordered">
-          <thead><tr><th>Choix</th><th>Effet</th><th>Exemple</th></tr></thead>
-          <tbody>
-            <tr><td>Option activée</td><td>Le groupe accepte les membres arrivant par passeport. Un membre reconnu par le passeport peut être placé dans ce groupe selon la configuration du site d'origine/groupe miroir.</td><td>Le groupe "Membres GasAth" accepte les membres venant d'un autre site Repanier de la famille.</td></tr>
-            <tr><td>Option désactivée</td><td>Le groupe n'accepte pas automatiquement ces arrivées par passeport.</td><td>Un groupe interne ou temporaire ne souhaite pas recevoir des membres via le passeport.</td></tr>
-          </tbody>
-        </table>
-
-        <h3>Impact à prévoir</h3>
-        <ul>
-          <li><strong>Accueil des membres :</strong> activer l'option permet à un groupe d'être une porte d'entrée pour des membres venant d'un autre site Repanier.</li>
-          <li><strong>Organisation interne :</strong> vérifiez que le groupe choisi correspond bien au public attendu (ex. groupe "Membres externes", "Visiteurs", ou groupe local adapté).</li>
-          <li><strong>Suivi administratif :</strong> comme pour tout nouveau membre, vérifiez ensuite ses coordonnées, son droit de commander et son affectation au bon groupe/point de livraison.</li>
-        </ul>
-
-        <h3>Comment configurer</h3>
-        <ol>
-          <li>Allez dans <strong>Gérer &gt; Groupes</strong> (si les groupes sont activés).</li>
-          <li>Ouvrez le groupe qui doit accueillir les membres arrivant par passeport.</li>
-          <li>Cochez <strong>Accepte les membres arrivant par le passeport Repanier</strong>.</li>
-          <li>Enregistrez.</li>
-          <li>Testez avec un membre concerné : la connexion via passeport doit l'orienter vers le site/groupe prévu.</li>
-        </ol>
-
-        <div class="alert alert-info">
-          <strong>Exemple :</strong> un membre de "Site A" participe ponctuellement à "Site B". Si "Site B" a un groupe miroir configuré pour accepter les membres par passeport, le membre peut se connecter plus simplement et être rattaché au groupe prévu, sans recréer manuellement tout son dossier.
-        </div>
-
-        <div class="alert alert-warning">
-          <strong>Bon réflexe :</strong> n'activez cette option que sur les groupes destinés à recevoir ces membres. Vérifiez ensuite les droits de commande et les informations de contact du membre lors de sa première arrivée.
-        </div>
+      <section id="arrivals" class="mb-5">
+        <h2>Arrivées d'un autre site</h2>
+        <p>La case <strong>Arrivées externes</strong> du formulaire <strong>Groupe</strong> indique si ce groupe accepte des membres arrivant d'un autre site de la famille. Le mécanisme de connexion fédérée lui-même est une extension privée de Repanier (hors cœur open source) : c'est cette case qu'il consulte.</p>
       </section>
+
 
       <section id="producteurs" class="mb-5">
         <h2>Producteurs</h2>

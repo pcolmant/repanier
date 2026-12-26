@@ -298,6 +298,7 @@ class QuantityDropdownBasketFlagTest(AjaxFixtureMixin, TestCase):
 # GET and accept only POST, which the CSRF middleware protects.
 MUTATING_AJAX_URL_NAMES = (
     "repanier:order_ajax",
+    "repanier:order_init_ajax",
     "repanier:delivery_ajax",
     "repanier:btn_confirm_order_ajax",
     "repanier:like_ajax",
@@ -335,6 +336,8 @@ class MutatingAjaxEndpointsRequirePostTest(AjaxFixtureMixin, TestCase):
     def _post_data(self, url):
         if url == reverse("repanier:order_ajax"):
             return {"offer_item": self.offer_item.id, "value": 1}
+        if url == reverse("repanier:order_init_ajax"):
+            return {"pe": self.permanence.id}
         if url == reverse("repanier:like_ajax"):
             return {"offer_item": self.offer_item.id}
         if url == reverse("repanier:btn_confirm_order_ajax"):

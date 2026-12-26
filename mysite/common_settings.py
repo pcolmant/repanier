@@ -120,13 +120,9 @@ REPANIER_SETTINGS_COORDINATOR_PHONE = config.get(
 REPANIER_SETTINGS_COUNTRY = config.get(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_COUNTRY", fallback="be"
 )
-# The signing key of the Repanier passport: the same value in the ini
-# of every site of the repanier.be family lets a sign in on one site
-# open the member sessions on the others. Empty falls back on the
-# SECRET_KEY: the site keeps working, the passport stays local.
-REPANIER_SETTINGS_PASSPORT_SIGNING_KEY = config.get(
-    "REPANIER_SETTINGS", "REPANIER_SETTINGS_PASSPORT_SIGNING_KEY", fallback=EMPTY_STRING
-)
+# NOTE: the federated sign-in between sites is a PRIVATE extension; it
+# reads its own keys from the site .ini directly, the core seeds nothing
+# for it here.
 REPANIER_SETTINGS_BREVO_WEBHOOK_TOKEN = config.get(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_BREVO_WEBHOOK_TOKEN", fallback=EMPTY_STRING
 )
@@ -434,7 +430,14 @@ MIDDLEWARE = (
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "{}.middleware.repanier_passport_middleware".format(REPANIER_SETTINGS_VERSION),
+    # The generic extension middleware dispatcher: the installed
+    # extensions chain their own middleware here (repanier_middleware).
+    # The language middleware runs OUTSIDE the extension dispatcher:
+    # it must see the not-yet-authenticated request before an extension
+    # middleware opens a session, so the fresh-login language cookie
+    # is planted on the way back.
+    "{}.middleware.repanier_language_middleware".format(REPANIER_SETTINGS_VERSION),
+    "{}.middleware.extension_middleware".format(REPANIER_SETTINGS_VERSION),
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "cms.middleware.user.CurrentUserMiddleware",  # required to run django CMS
@@ -1003,13 +1006,13 @@ else:
         "permissions": 3600,  # default: 3600
     }
 
-CMS_TEMPLATE_HOME = "cms_home.html"
+# CMS_TEMPLATE_HOME = "cms_home.html"
 CMS_TEMPLATE_PAGE = "cms_page.html"
 CMS_TEMPLATE_SUB_PAGE = "cms_subpage.html"
 CMS_TEMPLATES = (
     (CMS_TEMPLATE_SUB_PAGE, gettext("Internal page with menu on left")),
     (CMS_TEMPLATE_PAGE, gettext("Internal page")),
-    (CMS_TEMPLATE_HOME, gettext("Home page")),
+    # (CMS_TEMPLATE_HOME, gettext("Home page")),
 )
 CMS_TEMPLATE_INHERITANCE = False
 
@@ -1021,102 +1024,99 @@ CMS_TOOLBAR_HIDE = False
 CMS_PAGE_WIZARD_DEFAULT_TEMPLATE = CMS_TEMPLATE_SUB_PAGE
 CMS_PAGE_WIZARD_CONTENT_PLACEHOLDER = "subpage_content"
 
-CMS_TEMPLATE_HOME_HERO = """
-<h3>Lorem ipsum</h3>
-<p>Lorem ipsum.</p>
-<p class="text-muted">Lorem ipsum.</p>
-<h3>Lorem ipsum</h3>
-<p class="text-muted">Lorem ipsum.</p>
-"""
-
-CMS_TEMPLATE_HOME_COL_1 = """
-<div class="card border-info mb-3">
-    <div class="card-header bg-info text-dark"><h4>Lorem ipsum</h4></div>
-    <div class="card-body bg-white">
-        <ul class="list-group list-group-flush">
-            <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-            <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-        </ul>
-    </div>
-</div>
-"""
-
-CMS_TEMPLATE_HOME_COL_2 = """
-<div class="card border-danger mb-3">
-    <div class="card-header bg-danger text-white"><h4>Lorem ipsum</h4></div>
-    <div class="card-body bg-white">
-        <ul class="list-group list-group-flush">
-            <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-            <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-        </ul>
-    </div>
-</div>
-"""
-
-CMS_TEMPLATE_HOME_COL_3 = """
-<div class="card border-warning mb-3">
-    <div class="card-header bg-warning text-dark"><h4>Lorem ipsum</h4></div>
-    <div class="card-body bg-white">
-        <ul class="list-group list-group-flush">
-            <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-            <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-        </ul>
-    </div>
-</div>
-"""
+# CMS_TEMPLATE_HOME_HERO = """
+# <h3>Lorem ipsum</h3>
+# <p>Lorem ipsum.</p>
+# <p class="text-muted">Lorem ipsum.</p>
+# <h3>Lorem ipsum</h3>
+# <p class="text-muted">Lorem ipsum.</p>
+# """
+#
+# CMS_TEMPLATE_HOME_COL_1 = """
+# <div class="card border-info mb-3">
+#     <div class="card-header bg-info text-dark"><h4>Lorem ipsum</h4></div>
+#     <div class="card-body bg-white">
+#         <ul class="list-group list-group-flush">
+#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
+#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
+#         </ul>
+#     </div>
+# </div>
+# """
+#
+# CMS_TEMPLATE_HOME_COL_2 = """
+# <div class="card border-danger mb-3">
+#     <div class="card-header bg-danger text-white"><h4>Lorem ipsum</h4></div>
+#     <div class="card-body bg-white">
+#         <ul class="list-group list-group-flush">
+#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
+#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
+#         </ul>
+#     </div>
+# </div>
+# """
+#
+# CMS_TEMPLATE_HOME_COL_3 = """
+# <div class="card border-warning mb-3">
+#     <div class="card-header bg-warning text-dark"><h4>Lorem ipsum</h4></div>
+#     <div class="card-body bg-white">
+#         <ul class="list-group list-group-flush">
+#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
+#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
+#         </ul>
+#     </div>
+# </div>
+# """
 
 CMS_TEMPLATE_FOOTER = """
 Lorem ipsum dolor sit amet
 """
 
+CMS_TEMPLATE_BODY = """
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed luctus tortor quis imperdiet egestas. Proin mollis sem ipsum, nec facilisis nibh cursus eu. Sed convallis cursus venenatis. Maecenas rutrum, elit ut ornare lobortis, mi dolor placerat elit, at laoreet sapien urna vitae arcu. Phasellus consectetur tincidunt ullamcorper. Sed et enim at lacus cursus rhoncus. Vestibulum porttitor velit non ante ullamcorper, ut gravida ipsum vestibulum. Aenean sed condimentum nisi. Quisque sagittis mauris non leo tincidunt vulputate. Ut euismod ante purus, sed pulvinar nisl volutpat quis. Maecenas consequat mi vitae libero egestas varius. Nam in tempor augue, sit amet pulvinar purus.</p>
+<p>Vestibulum sed elit mollis, dapibus ligula in, ultricies purus. Proin fermentum blandit ultrices. Suspendisse vitae nisi mollis, viverra ipsum vitae, adipiscing lorem. Curabitur vestibulum orci felis, nec pretium arcu elementum a. Curabitur blandit fermentum tellus at consequat. Sed eget tempor elit. Donec in elit purus.</p>
+<p>Morbi vulputate dolor sed nibh ullamcorper, eget molestie justo adipiscing. Fusce faucibus vel quam eu ultrices. Sed aliquet fringilla tristique. Vestibulum sit amet nunc tincidunt turpis tristique ullamcorper. Nam tempor mi felis, ac vulputate quam varius eget. Nunc blandit nulla vel metus lacinia, sit amet posuere lectus viverra. Praesent vel tortor facilisis, imperdiet orci sed, auctor erat.</p>
+"""
+
 CMS_PLACEHOLDER_CONF = {
-    "home-hero": {
-        "name": gettext("Hero"),
-        "plugins": ["TextPlugin", "MdHtmlPlugin"],
-        "text_only_plugins": text_only_plugins,
-        "default_plugins": [
-            {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_HERO}}
-        ],
-    },
-    "home-col-1": {
-        "name": gettext("Column 1"),
-        "plugins": ["TextPlugin", "MdHtmlPlugin"],
-        "text_only_plugins": text_only_plugins,
-        "default_plugins": [
-            {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_1}}
-        ],
-    },
-    "home-col-2": {
-        "name": gettext("Column 2"),
-        "plugins": ["TextPlugin", "MdHtmlPlugin"],
-        "text_only_plugins": text_only_plugins,
-        "default_plugins": [
-            {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_2}}
-        ],
-    },
-    "home-col-3": {
-        "name": gettext("Column 3"),
-        "plugins": ["TextPlugin", "MdHtmlPlugin"],
-        "text_only_plugins": text_only_plugins,
-        "default_plugins": [
-            {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_3}}
-        ],
-    },
+    # "home-hero": {
+    #     "name": gettext("Hero"),
+    #     "plugins": ["TextPlugin", "MdHtmlPlugin"],
+    #     "text_only_plugins": text_only_plugins,
+    #     "default_plugins": [
+    #         {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_HERO}}
+    #     ],
+    # },
+    # "home-col-1": {
+    #     "name": gettext("Column 1"),
+    #     "plugins": ["TextPlugin", "MdHtmlPlugin"],
+    #     "text_only_plugins": text_only_plugins,
+    #     "default_plugins": [
+    #         {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_1}}
+    #     ],
+    # },
+    # "home-col-2": {
+    #     "name": gettext("Column 2"),
+    #     "plugins": ["TextPlugin", "MdHtmlPlugin"],
+    #     "text_only_plugins": text_only_plugins,
+    #     "default_plugins": [
+    #         {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_2}}
+    #     ],
+    # },
+    # "home-col-3": {
+    #     "name": gettext("Column 3"),
+    #     "plugins": ["TextPlugin", "MdHtmlPlugin"],
+    #     "text_only_plugins": text_only_plugins,
+    #     "default_plugins": [
+    #         {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_3}}
+    #     ],
+    # },
     "subpage_content": {
         "name": gettext("Content"),
         "plugins": ["TextPlugin", "MdHtmlPlugin"],
         "text_only_plugins": text_only_plugins,
         "default_plugins": [
-            {
-                "plugin_type": "TextPlugin",
-                "values": {
-                    "body": """
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed luctus tortor quis imperdiet egestas. Proin mollis sem ipsum, nec facilisis nibh cursus eu. Sed convallis cursus venenatis. Maecenas rutrum, elit ut ornare lobortis, mi dolor placerat elit, at laoreet sapien urna vitae arcu. Phasellus consectetur tincidunt ullamcorper. Sed et enim at lacus cursus rhoncus. Vestibulum porttitor velit non ante ullamcorper, ut gravida ipsum vestibulum. Aenean sed condimentum nisi. Quisque sagittis mauris non leo tincidunt vulputate. Ut euismod ante purus, sed pulvinar nisl volutpat quis. Maecenas consequat mi vitae libero egestas varius. Nam in tempor augue, sit amet pulvinar purus.</p>
-                        <p>Vestibulum sed elit mollis, dapibus ligula in, ultricies purus. Proin fermentum blandit ultrices. Suspendisse vitae nisi mollis, viverra ipsum vitae, adipiscing lorem. Curabitur vestibulum orci felis, nec pretium arcu elementum a. Curabitur blandit fermentum tellus at consequat. Sed eget tempor elit. Donec in elit purus.</p>
-                        <p>Morbi vulputate dolor sed nibh ullamcorper, eget molestie justo adipiscing. Fusce faucibus vel quam eu ultrices. Sed aliquet fringilla tristique. Vestibulum sit amet nunc tincidunt turpis tristique ullamcorper. Nam tempor mi felis, ac vulputate quam varius eget. Nunc blandit nulla vel metus lacinia, sit amet posuere lectus viverra. Praesent vel tortor facilisis, imperdiet orci sed, auctor erat.</p>
-                        """
-                },
-            }
+            {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_BODY}}
         ],
     },
     "footer": {

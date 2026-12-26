@@ -9,7 +9,6 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST
 
 from repanier.auth_backend import RepanierAuthBackend
-from repanier.middleware import PASSPORT_COOKIE, PASSPORT_DOMAIN
 
 
 # require_POST: logging out is a state change - a plain GET link can be
@@ -28,9 +27,8 @@ def logout_view(request):
     # pages-root may be replaced by login_form to go to the login form instead of the home page
     # The reverse may be replaced by "/" to also go to the home page
     response = HttpResponseRedirect(reverse("pages-root"))
-    # Leaving one site of the family leaves them all: without the
-    # passport, no other site opens a session anymore.
-    response.delete_cookie(PASSPORT_COOKIE, domain=PASSPORT_DOMAIN)
+    # The federated cookies of the installed extensions (if any) are
+    # cleared by their own middleware, watching this response.
     return response
 
 

@@ -710,6 +710,22 @@ class BankAccountAdmin(PerPageAdminMixin, ImportExportMixin, admin.ModelAdmin):
     def has_delete_permission(self, request, bank_account=None):
         return False
 
+    def has_view_permission(self, request, obj=None):
+        # Bank movements are financial data: invoice-manager level only.
+        # The coordination group carries view_bankaccount (for the menu),
+        # but the changelist/read pages stay reserved (audit point 1).
+        from repanier.auth_backend import may_manage_invoices
+
+        return may_manage_invoices(request.user) and super().has_view_permission(
+            request, obj
+        )
+
+    def has_export_permission(self, request):
+        # The ImportExportMixin export follows the same policy.
+        from repanier.auth_backend import may_manage_invoices
+
+        return may_manage_invoices(request.user) and super().has_export_permission(request)
+
     def has_add_permission(self, request):
         if not AccountingPolicy.manage_bank_account():
             return False

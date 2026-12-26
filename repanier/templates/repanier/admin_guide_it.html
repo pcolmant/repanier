@@ -32,7 +32,7 @@
           <li><a href="#facturation">Fatturazione e chiusura</a></li>
           <li><a href="#banque">Movimenti bancari</a></li>
           <li><a href="#parametres">Parametri</a></li>
-          <li><a href="#passeport">Passaporto Repanier</a></li>
+          <li><a href="#arrivals">Arrivi da un altro sito</a></li>
           <li><a href="#permanences">Permanenze / offerte</a></li>
           <li class="ms-3"><a href="#confirmation-commande">Conferma dell'ordine</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Liste degli ordini (xlsx)</a></li>
@@ -225,38 +225,11 @@
         <div class="alert alert-info"><strong>Esempio:</strong> il vostro gruppo distribuisce il martedì alla "Casa di quartiere" e il giovedì alla "Scuola". Create due punti di consegna. Nelle permanenze interessate, gli ordini sono preparati e seguiti per punto di consegna, evitando scambi di panieri.</div>
       </section>
 
-      <section id="passeport" class="mb-5">
-        <h2>Passaporto Repanier</h2>
-        <p>Il <strong>Passaporto Repanier</strong> permette a un socio della famiglia di siti Repanier di accedere più facilmente a un altro sito della stessa famiglia, senza dover ricreare tutto. È utile quando un socio partecipa a più gruppi che usano Repanier.</p>
-        <h3>A cosa serve?</h3>
-        <ul>
-          <li><strong>Semplificare l'accesso:</strong> un socio già noto sul suo sito di origine può usare il passaporto per accedere a un altro sito della famiglia.</li>
-          <li><strong>Evitare doppie inserzioni:</strong> il sito di origine può trasmettere le informazioni di profilo necessarie, secondo le regole del passaporto.</li>
-          <li><strong>Facilitare l'accoglienza di soci di un altro gruppo:</strong> un gruppo può accettare i soci che arrivano tramite passaporto.</li>
-        </ul>
-        <h3>La scelta "Accetta i soci che arrivano con il passaporto Repanier"</h3>
-        <p>Questa impostazione si trova nella scheda <strong>Gruppo</strong>. Determina se un gruppo accetta i soci che arrivano tramite Passaporto Repanier da un altro sito della famiglia.</p>
-        <table class="table table-sm table-bordered"><thead><tr><th>Scelta</th><th>Effetto</th><th>Esempio</th></tr></thead><tbody>
-          <tr><td>Opzione attivata</td><td>Il gruppo accetta i soci che arrivano tramite passaporto. Un socio riconosciuto dal passaporto può essere inserito in questo gruppo secondo la configurazione sito di origine/gruppo specchio.</td><td>Il gruppo "Soci GasAth" accetta soci provenienti da un altro sito Repanier della famiglia.</td></tr>
-          <tr><td>Opzione disattivata</td><td>Il gruppo non accetta automaticamente questi arrivi tramite passaporto.</td><td>Un gruppo interno o temporaneo non vuole ricevere soci tramite passaporto.</td></tr>
-        </tbody></table>
-        <h3>Impatto da prevedere</h3>
-        <ul>
-          <li><strong>Accoglienza dei soci:</strong> attivare l'opzione permette a un gruppo di essere punto d'ingresso per soci provenienti da un altro sito Repanier.</li>
-          <li><strong>Organizzazione interna:</strong> verificare che il gruppo scelto corrisponda al pubblico previsto.</li>
-          <li><strong>Follow-up amministrativo:</strong> come per ogni nuovo socio, verificare poi contatti, diritto di ordinare e assegnazione al gruppo/punto di consegna corretto.</li>
-        </ul>
-        <h3>Come configurare</h3>
-        <ol>
-          <li>Andare in <strong>Gestione &gt; Gruppi</strong> (se i gruppi sono attivati).</li>
-          <li>Aprire il gruppo che deve accogliere i soci tramite passaporto.</li>
-          <li>Spuntare <strong>Accetta i soci che arrivano con il passaporto Repanier</strong>.</li>
-          <li>Salvare.</li>
-          <li>Testare con un socio interessato: l'accesso tramite passaporto deve indirizzarlo al sito/gruppo previsto.</li>
-        </ol>
-        <div class="alert alert-info"><strong>Esempio:</strong> un socio del "Sito A" partecipa occasionalmente al "Sito B". Se il "Sito B" ha un gruppo specchio configurato per accettare soci tramite passaporto, il socio può accedere più facilmente ed essere associato al gruppo previsto, senza ricreare manualmente tutta la sua scheda.</div>
-        <div class="alert alert-warning"><strong>Buon riflesso:</strong> attivare questa opzione solo sui gruppi destinati a ricevere questi soci. Verificare poi diritti di ordine e informazioni di contatto al primo arrivo.</div>
+      <section id="arrivals" class="mb-5">
+        <h2>Arrivi da un altro sito</h2>
+        <p>La casella <strong>Arrivi esterni</strong> nel modulo <strong>Gruppo</strong> indica se questo gruppo accetta membri che arrivano da un altro sito della famiglia. Il meccanismo di accesso federato è un'estensione privata di Repanier (fuori dal core open source): questa casella è ciò che legge.</p>
       </section>
+
 
       <section id="producteurs" class="mb-5">
         <h2>Produttori</h2>

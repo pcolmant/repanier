@@ -40,6 +40,11 @@ ALLOWED_UPLOAD_TO = frozenset(
     {"pictures", "customer", "product", "label", "permanence", "producer", "tmp"}
 )
 
+# Destinations used by the admin forms of the catalog/rounds: only a
+# staff member with a catalog or coordination role may write there - a
+# plain member must not be able to fill product/producer/permanence/label.
+STAFF_ONLY_UPLOAD_TO = frozenset({"product", "label", "permanence", "producer"})
+
 # Upload limits: a file bigger than this is rejected before Pillow even
 # opens it (nginx already caps the request body at 3M), and an image
 # whose header announces more pixels than this is rejected before the
@@ -75,25 +80,68 @@ def ajax_picture(request, upload_to=None, form_class=FileForm, size=SIZE_XS):
             msg = "{}".format(_("Wrong picture size."))
             return JsonResponse({"error": msg}, status=403)
 
-        # upload_to comes from the URL path: exactly one segment, from
-        # the whitelist of the destinations the picture widgets use.
+        # upload_to comes from the URL path: one whitelisted segment, or
+        # "customer/<id>" where <id> is the caller's OWN customer id (the
+        # profile page widget uploads there). Anything else is refused.
         segments = [s for s in (upload_to or "tmp").split("/") if s not in ("", ".")]
-        if len(segments) != 1 or segments[0] not in ALLOWED_UPLOAD_TO:
+        destination = segments[0] if segments else ""
+        if len(segments) == 1:
+            if destination not in ALLOWED_UPLOAD_TO:
+                msg = "{}".format(_("Wrong upload destination."))
+                return JsonResponse({"error": msg}, status=403)
+        elif len(segments) == 2 and destination == "customer":
+            from repanier.models.customer import Customer
+
+            own_customer_id = Customer.objects.filter(
+                user_id=request.user.id
+            ).values_list("id", flat=True).first()
+            if (
+                not segments[1].isdigit()
+                or own_customer_id is None
+                or int(segments[1]) != own_customer_id
+            ):
+                msg = "{}".format(_("Wrong upload destination."))
+                return JsonResponse({"error": msg}, status=403)
+            upload_to = "/".join(segments)
+        else:
             msg = "{}".format(_("Wrong upload destination."))
             return JsonResponse({"error": msg}, status=403)
-        upload_to = segments[0]
+
+        # Catalog/round destinations are staff-only (audit follow-up):
+        # product, label, permanence, producer pictures are encoded by the
+        # product/order/coordination roles, never by a plain member.
+        if destination in STAFF_ONLY_UPLOAD_TO:
+            user = request.user
+            if not (
+                user.is_staff
+                and (
+                    user.is_superuser
+                    or getattr(user, "is_product_manager", False)
+                    or getattr(user, "is_order_manager", False)
+                    or getattr(user, "is_repanier_admin", False)
+                )
+            ):
+                msg = "{}".format(_("Wrong upload destination."))
+                return JsonResponse({"error": msg}, status=403)
 
         # Per-user rate limit, counted in the shared file cache, per
-        # destination.
+        # destination. cache.add() is atomic (O_EXCL create): two
+        # concurrent requests cannot both take the first slot.
         max_uploads = UPLOAD_MAX_PER_HOUR_BY_DESTINATION.get(
-            upload_to, UPLOAD_MAX_PER_HOUR_DEFAULT
+            destination, UPLOAD_MAX_PER_HOUR_DEFAULT
         )
-        upload_key = "repanier:upload:{}:{}".format(request.user.id, upload_to)
-        uploads = cache.get(upload_key) or 0
-        if uploads >= max_uploads:
+        upload_key = "repanier:upload:{}:{}".format(request.user.id, destination)
+        if cache.add(upload_key, 1, timeout=UPLOAD_WINDOW_SECONDS):
+            uploads = 1
+        else:
+            try:
+                uploads = cache.incr(upload_key)
+            except ValueError:
+                uploads = 1
+                cache.add(upload_key, 1, timeout=UPLOAD_WINDOW_SECONDS)
+        if uploads > max_uploads:
             msg = "{}".format(_("Too many uploads, please try again later."))
             return JsonResponse({"error": msg}, status=403)
-        cache.set(upload_key, uploads + 1, timeout=UPLOAD_WINDOW_SECONDS)
 
         disk = os.statvfs(settings.MEDIA_ROOT)
         if disk.f_blocks > 0 and ((disk.f_bfree + 1.0) / disk.f_blocks) < 0.2:

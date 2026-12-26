@@ -794,3 +794,58 @@ class FinancialRoleSeparationTest(TestCase):
             self.assertEqual(self.client.get(url).status_code, 404)
             self.client.force_login(self.invoice_manager)
             self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class BankAccountAdminPermissionTest(TestCase):
+    """Bank movements are financial data: invoice-manager level only.
+
+    The coordination group carries view_bankaccount, but the admin
+    changelist/read pages and the import-export export must stay
+    reserved to the invoice manager (and the Repanier administrator,
+    whose flag implies the invoice manager flag) - audit point 1.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        from repanier.models.configuration import Configuration
+
+        Configuration.objects.create(group_name="Test", name="100")
+        cls.order_manager = create_staff_member(
+            "order@example.com", is_order_manager=True
+        )
+        cls.invoice_manager = create_staff_member(
+            "invoice@example.com", is_invoice_manager=True
+        )
+        cls.repanier_admin = create_staff_member(
+            "radm@example.com", is_repanier_admin=True
+        )
+        from repanier.auth_backend import RepanierAuthBackend
+
+        for user in (cls.order_manager, cls.invoice_manager, cls.repanier_admin):
+            RepanierAuthBackend.set_user_right(
+                user=user,
+                is_superuser=False,
+                customer=user.customer,
+                staff=user.customer.as_staff,
+            )
+
+    def _changelist(self):
+        return reverse("admin:repanier_bankaccount_changelist")
+
+    def _export(self):
+        return reverse("admin:repanier_bankaccount_export")
+
+    def test_order_manager_is_denied_changelist_and_export(self):
+        self.client.force_login(self.order_manager)
+        # No view permission: the changelist and the export are refused.
+        self.assertEqual(self.client.get(self._changelist()).status_code, 403)
+        self.assertEqual(self.client.get(self._export()).status_code, 403)
+
+    def test_invoice_manager_and_repanier_admin_may_view_and_export(self):
+        for user in (self.invoice_manager, self.repanier_admin):
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                self.assertEqual(self.client.get(self._changelist()).status_code, 200)
+                # GET on the export URL renders the export form (200);
+                # the data export itself is a POST, also allowed.
+                self.assertEqual(self.client.get(self._export()).status_code, 200)

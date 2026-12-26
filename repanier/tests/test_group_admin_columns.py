@@ -1,9 +1,9 @@
-"""The group list shows the passport state and the member counter.
+"""The group list shows the external-arrivals flag and the member counter.
 
-Two columns on the admin of the groups: the passport flag of the
-mirror group (Passeport) and the members it counts today (#
-passeports, an empty cell when there is none - like the other
-optional cells of the admin). The balance columns (Solde, Date de
+Two columns on the admin of the groups: the flag telling whether the
+group accepts the members arriving from another site (External
+arrivals) and the members it counts today (# members, an empty cell
+when there is none - like the other optional cells of the admin). The balance columns (Solde, Date de
 calcul du solde) are shown only with the INTERNAL_BANK accounting
 mode.
 """
@@ -51,17 +51,17 @@ class GroupAdminColumnsTest(TestCase):
         )
 
     def test_the_two_columns_belong_to_the_list(self):
-        self.assertIn("get_passport", group_admin().list_display)
-        self.assertIn("get_passport_members", group_admin().list_display)
+        self.assertIn("get_external_arrivals", group_admin().list_display)
+        self.assertIn("get_member_counter", group_admin().list_display)
 
-    def test_the_passport_column_follows_the_flag(self):
+    def test_the_external_arrivals_column_follows_the_flag(self):
         group = Group.objects.get(id=self.group.id)
-        self.assertIs(group_admin().get_passport(group), False)
+        self.assertIs(group_admin().get_external_arrivals(group), False)
         Customer.objects.filter(id=self.group.id).update(
             accepts_passport_members=True
         )
         group = Group.objects.get(id=self.group.id)
-        self.assertIs(group_admin().get_passport(group), True)
+        self.assertIs(group_admin().get_external_arrivals(group), True)
 
     def test_the_members_column_counts_without_one_query_per_row(self):
         request = RequestFactory().get("/")
@@ -70,7 +70,7 @@ class GroupAdminColumnsTest(TestCase):
         # The counter travels with the queryset: one query for the
         # whole list, not one per row - and it counts one member.
         self.assertEqual(group.member_counter, 1)
-        self.assertEqual(group_admin().get_passport_members(group), "1")
+        self.assertEqual(group_admin().get_member_counter(group), "1")
 
     def test_a_group_without_member_shows_an_empty_cell(self):
         Customer.objects.filter(id=self.member.id).update(group_id=None)
@@ -78,7 +78,7 @@ class GroupAdminColumnsTest(TestCase):
         query_set = group_admin().get_queryset(request)
         group = query_set.get(id=self.group.id)
         self.assertEqual(group.member_counter, 0)
-        self.assertEqual(group_admin().get_passport_members(group), "")
+        self.assertEqual(group_admin().get_member_counter(group), "")
 
 
 class GroupAdminBalanceColumnsTest(TestCase):
@@ -113,5 +113,5 @@ class GroupAdminBalanceColumnsTest(TestCase):
             self.assertNotIn("get_balance", fields, f"balance shown with {mode}")
             self.assertNotIn("date_balance", fields, f"balance date shown with {mode}")
             # The other columns stay, member counter included.
-            self.assertIn("get_passport_members", fields)
+            self.assertIn("get_member_counter", fields)
             self.assertIn("long_basket_name", fields)

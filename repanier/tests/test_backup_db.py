@@ -1,3 +1,4 @@
+import os
 import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -73,6 +74,20 @@ class BackupDbCommandTest(TestCase):
         self.assertEqual(mig.stat().st_mode & 0o777, 0o600)
         status_file = self.status_dir / f"{db_name}.status"
         self.assertEqual(status_file.stat().st_mode & 0o777, 0o600)
+
+    def test_files_are_created_owner_only_even_with_a_permissive_umask(self):
+        # The command sets umask 077 itself: pg_dump/tar/split create the
+        # files 0600 from the first byte, the after-the-fact chmod is only
+        # belt-and-braces (audit follow-up).
+        old_umask = os.umask(0o022)
+        self.addCleanup(os.umask, old_umask)
+        self._call()
+        db_name = settings.DJANGO_SETTINGS_DATABASE_NAME
+        site_dir = self.backup_dir / db_name
+        bak = next(site_dir.glob(f"{db_name}-db_*.bak"))
+        self.assertEqual(bak.stat().st_mode & 0o777, 0o600)
+        mig = next(site_dir.glob(f"{db_name}-mig_*.tar.gz"))
+        self.assertEqual(mig.stat().st_mode & 0o777, 0o600)
 
     def test_email_backup_opt_in_sends_dump_to_admins(self):
         self._call(None, "--email-backup")

@@ -72,6 +72,30 @@ class MyExtensionConfig(AppConfig):
         # with include((...), namespace=...) when it needs names.
     )
 
+    repanier_root_urlpatterns = (
+        # Appended to the UNPREFIXED root urlconf (mysite/urls.py),
+        # e.g. a .well-known document: path(".well-known/x.json", ...).
+    )
+
+    repanier_i18n_urlpatterns = (
+        # Appended to the language-prefixed block (i18n_patterns of
+        # mysite/urls.py), BEFORE the CMS catch-all: the extension
+        # routes are reachable at /<lang>/<path>.
+    )
+
+    repanier_middleware = (
+        # Dotted paths to MiddlewareMixin-style classes, chained by
+        # the core dispatcher repanier.middleware.extension_middleware
+        # (the single core MIDDLEWARE entry the extensions share).
+        "my_extension.middleware.MyMiddleware",
+    )
+
+    def repanier_login_context(self, request):
+        # Extra context of the core sign-in screen, merged in
+        # INSTALLED_APPS order; the core template renders the generic
+        # login_extra_links list ({label, url} dicts).
+        return {"login_extra_links": []}
+
     repanier_cards = (
         # Cards contributed to the closed taxonomy of the core, rendered
         # by {% extension_cards "..." %} / {% extension_card_section "..." %}.

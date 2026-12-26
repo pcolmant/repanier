@@ -141,42 +141,9 @@ Les points de livraison sont utilisés quand une permanence fonctionne avec des 
 
 > **Exemple :** votre groupement distribue le mardi à la "Maison de quartier" et le jeudi à "L'école". Vous créez deux points de livraison. Lors des permanences concernées, les commandes sont préparées et suivies par point de livraison, ce qui évite les mélanges de paniers.
 
-## Passeport Repanier
+## Arrivées d'un autre site
 
-Le **Passeport Repanier** permet à un membre de la famille de sites Repanier de se connecter plus facilement sur un autre site de la même famille, sans devoir tout recréer. C'est utile lorsqu'un membre participe à plusieurs groupements utilisant Repanier.
-
-### À quoi ça sert ?
-
-- **Simplifier l'accès :** un membre déjà connu sur son site d'origine peut utiliser son passeport pour accéder à un autre site de la famille.
-- **Éviter les doubles encodages :** le site d'accueil peut transmettre les informations de profil nécessaires, selon les règles du passeport.
-- **Faciliter l'accueil de membres d'un autre groupe :** un groupement peut accepter les membres arrivant par passeport.
-
-### Le choix "Accepte les membres arrivant par le passeport Repanier"
-
-Ce réglage se trouve sur la fiche **Groupe**. Il détermine si un groupe accepte les membres qui arrivent via le passeport Repanier depuis un autre site de la famille.
-
-| Choix | Effet | Exemple |
-| --- | --- | --- |
-| Option activée | Le groupe accepte les membres arrivant par passeport. Un membre reconnu par le passeport peut être placé dans ce groupe selon la configuration du site d'origine/groupe miroir. | Le groupe "Membres GasAth" accepte les membres venant d'un autre site Repanier de la famille. |
-| Option désactivée | Le groupe n'accepte pas automatiquement ces arrivées par passeport. | Un groupe interne ou temporaire ne souhaite pas recevoir des membres via le passeport. |
-
-### Impact à prévoir
-
-- **Accueil des membres :** activer l'option permet à un groupe d'être une porte d'entrée pour des membres venant d'un autre site Repanier.
-- **Organisation interne :** vérifiez que le groupe choisi correspond bien au public attendu (ex. groupe "Membres externes", "Visiteurs", ou groupe local adapté).
-- **Suivi administratif :** comme pour tout nouveau membre, vérifiez ensuite ses coordonnées, son droit de commander et son affectation au bon groupe/point de livraison.
-
-### Comment configurer
-
-1. Allez dans **Gérer > Groupes** (si les groupes sont activés).
-2. Ouvrez le groupe qui doit accueillir les membres arrivant par passeport.
-3. Cochez **Accepte les membres arrivant par le passeport Repanier**.
-4. Enregistrez.
-5. Testez avec un membre concerné : la connexion via passeport doit l'orienter vers le site/groupe prévu.
-
-> **Exemple :** un membre de "Site A" participe ponctuellement à "Site B". Si "Site B" a un groupe miroir configuré pour accepter les membres par passeport, le membre peut se connecter plus simplement et être rattaché au groupe prévu, sans recréer manuellement tout son dossier.
-
-> **Bon réflexe :** n'activez cette option que sur les groupes destinés à recevoir ces membres. Vérifiez ensuite les droits de commande et les informations de contact du membre lors de sa première arrivée.
+La case **Arrivées externes** du formulaire **Groupe** indique si ce groupe accepte des membres arrivant d'un autre site de la famille. Le mécanisme de connexion fédérée lui-même est une extension privée de Repanier (hors cœur open source) : c'est cette case qu'il consulte.
 
 ## Producteurs
 

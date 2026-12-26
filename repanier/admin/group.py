@@ -222,8 +222,8 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         "phone1",
         "get_email",
         "is_active",
-        "get_passport",
-        "get_passport_members",
+        "get_external_arrivals",
+        "get_member_counter",
     )
     search_fields = (
         "short_basket_name",
@@ -334,6 +334,15 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         else:
             # Clean data displayed
             email_field.initial = EMPTY_STRING
+        # Generic wording for the arrivals flag: the federated sign-in
+        # behind it is a private extension, the core only carries the flag.
+        arrivals_field = form.base_fields.get("accepts_passport_members")
+        if arrivals_field is not None:
+            arrivals_field.label = _("External arrivals")
+            arrivals_field.help_text = _(
+                "Only a group which accepts them sees its members arriving "
+                "from another site of the family placed here."
+            )
         return form
 
     def get_queryset(self, request):
@@ -348,27 +357,27 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         if not AccountingPolicy.is_internal_bank():
             # Without the internal bank flow, balances are not tracked:
             # hide the "Balance" and "Balance date" columns. The member
-            # count stays available through the "# passeports" column.
+            # count stays available through the "# members" column.
             fields = [f for f in fields if f not in ("get_balance", "date_balance")]
         return fields
 
-    def get_passport(self, group):
-        # The passport state of the mirror group: does it accept the
-        # members arriving from the other sites of the family?
+    def get_external_arrivals(self, group):
+        # Does this group accept the members arriving from another site
+        # (the federated door of a private extension reads this flag)?
         return group.accepts_passport_members
 
-    get_passport.short_description = _("Passeport")
-    get_passport.boolean = True
-    get_passport.admin_order_field = "accepts_passport_members"
+    get_external_arrivals.short_description = _("External arrivals")
+    get_external_arrivals.boolean = True
+    get_external_arrivals.admin_order_field = "accepts_passport_members"
 
-    def get_passport_members(self, group):
-        # How many members the group counts today (mirrors: the ones
-        # the passport placed here). An empty cell when there is none.
+    def get_member_counter(self, group):
+        # How many members the group counts today. An empty cell when
+        # there is none.
         counter = getattr(group, "member_counter", 0) or 0
         return str(counter) if counter else EMPTY_STRING
 
-    get_passport_members.short_description = _("# passeports")
-    get_passport_members.admin_order_field = "member_counter"
+    get_member_counter.short_description = _("# members")
+    get_member_counter.admin_order_field = "member_counter"
 
     def save_model(self, request, group, form, change):
         group.user = form.user

@@ -289,8 +289,23 @@
                             .catch(error => console.error('Erreur chargement description produit:', error));
                     });
 
-                    var lien = '{% url 'repanier:order_init_ajax' %}?pe={{ permanence.id|unlocalize }}{% if communication %}&co={{ communication }}{% endif %}{% if is_basket %}&ba=yes{% endif %}';
-                    fetch(lien, { cache: 'no-store' })
+                    // The order init mutates (it opens the member's order for
+                    // this permanence): POST with the parameters in the body,
+                    // not in the URL (audit point 2).
+                    var initParams = new URLSearchParams();
+                    initParams.set("pe", "{{ permanence.id|unlocalize }}");
+                    {% if communication %}initParams.set("co", "{{ communication }}");{% endif %}
+                    {% if is_basket %}initParams.set("ba", "yes");{% endif %}
+                    fetch("{% url 'repanier:order_init_ajax' %}", {
+                        method: "POST",
+                        cache: "no-store",
+                        credentials: "same-origin",
+                        headers: {
+                            "X-CSRFToken": window.repanierCsrfToken(),
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: initParams.toString()
+                    })
                         .then(response => response.json())
                         .then(result => {
                             for (var key in result) {

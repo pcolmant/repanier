@@ -42,7 +42,7 @@
           <li><a href="#sondages">Polls / decisions</a></li>
           <li><a href="#producteurs">Producers</a></li>
           <li><a href="#produits">Products and product types</a></li>
-          <li><a href="#passeport">Repanier Passport</a></li>
+          <li><a href="#arrivals">Arrivals from another site</a></li>
           <li><a href="#exports">Reports / lists</a></li>
           <li><a href="#modes">Three use cases</a></li>
           <li><a href="#astuces">Tips and best practices</a></li>
@@ -245,39 +245,23 @@
         <div class="alert alert-info"><strong>Example:</strong> your group distributes on Tuesday at "Community house" and Thursday at "School". You create two delivery points. For the relevant permanences, orders are prepared and tracked by delivery point, avoiding basket mix-ups.</div>
       </section>
 
-      <section id="passeport" class="mb-5">
-        <h2>Repanier Passport</h2>
-        <p>The <strong>Repanier Passport</strong> allows a member of the Repanier site family to sign in more easily on another site in the same family, without recreating everything. It is useful when a member participates in several groups using Repanier.</p>
-        <h3>What is it for?</h3>
-        <ul>
-          <li><strong>Simplify access:</strong> a member already known on their home site can use their passport to access another family site.</li>
-          <li><strong>Avoid double entry:</strong> the home site can transmit the necessary profile information, according to passport rules.</li>
-          <li><strong>Facilitate welcoming members from another group:</strong> a group can accept members arriving by passport.</li>
-        </ul>
-        <h3>The "Accept members arriving with the Repanier passport" choice</h3>
-        <p>This setting is on the <strong>Group</strong> form. It determines whether a group accepts members arriving via Repanier Passport from another family site.</p>
+      <section id="arrivals" class="mb-5">
+        <h2>Arrivals from another site</h2>
+        <p>The <strong>External arrivals</strong> flag on the <strong>Group</strong> form tells whether this group accepts members arriving from another site of the family. The federated sign-in mechanism itself is a private extension of Repanier (not part of the open-source core); this flag is what it reads.</p>
         <table class="table table-sm table-bordered">
           <thead><tr><th>Choice</th><th>Effect</th><th>Example</th></tr></thead>
           <tbody>
-            <tr><td>Option enabled</td><td>The group accepts members arriving by passport. A passport-recognised member can be placed in this group according to the home site/mirror group configuration.</td><td>The "GasAth Members" group accepts members coming from another Repanier family site.</td></tr>
-            <tr><td>Option disabled</td><td>The group does not automatically accept these passport arrivals.</td><td>An internal or temporary group does not want to receive members via passport.</td></tr>
+            <tr><td>Option enabled</td><td>The group accepts members arriving from another family site; an arriving member can be placed in this group according to the home site/mirror group configuration.</td><td>The "GasAth Members" group accepts members coming from another site of the family.</td></tr>
+            <tr><td>Option disabled</td><td>The group does not automatically accept these arrivals.</td><td>An internal or temporary group does not want to receive them.</td></tr>
           </tbody>
         </table>
-        <h3>Impact to anticipate</h3>
-        <ul>
-          <li><strong>Member welcome:</strong> enabling the option allows a group to be an entry point for members coming from another Repanier site.</li>
-          <li><strong>Internal organisation:</strong> check that the chosen group matches the expected audience.</li>
-          <li><strong>Administrative follow-up:</strong> as with any new member, verify contact details, ordering rights and assignment to the correct group/delivery point.</li>
-        </ul>
         <h3>How to configure</h3>
         <ol>
           <li>Go to <strong>Manage &gt; Groups</strong> (if groups are enabled).</li>
-          <li>Open the group that should welcome passport members.</li>
-          <li>Check <strong>Accept members arriving with the Repanier passport</strong>.</li>
+          <li>Open the group that should welcome the arriving members.</li>
+          <li>Check <strong>External arrivals</strong>.</li>
           <li>Save.</li>
-          <li>Test with a concerned member: passport login should route them to the expected site/group.</li>
         </ol>
-        <div class="alert alert-info"><strong>Example:</strong> a member from "Site A" occasionally participates in "Site B". If "Site B" has a mirror group configured to accept passport members, the member can sign in more easily and be attached to the expected group, without manually recreating their whole profile.</div>
         <div class="alert alert-warning"><strong>Good reflex:</strong> enable this option only on groups intended to receive these members. Then verify ordering rights and contact information on first arrival.</div>
       </section>
 

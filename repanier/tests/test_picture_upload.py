@@ -232,3 +232,63 @@ class AjaxPictureUploadTest(TestCase):
             UPLOAD_MAX_PER_HOUR_BY_DESTINATION["product"],
             UPLOAD_MAX_PER_HOUR_DEFAULT,
         )
+
+    def test_member_cannot_upload_to_catalog_destinations(self):
+        # A plain member may upload a profile photo (customer) but must
+        # not write into the catalog/round destinations (audit follow-up).
+        for dest in ("product", "producer", "permanence", "label"):
+            url = reverse("repanier:ajax_picture", args=[dest, 48])
+            resp = self.client.post(
+                url,
+                {
+                    "file": SimpleUploadedFile(
+                        "a.gif", make_gif(), content_type="image/gif"
+                    )
+                },
+            )
+            self.assertEqual(resp.status_code, 403, dest)
+            self.assertFalse(default_storage.exists("{}/a.gif".format(dest)))
+
+    def test_catalog_staff_may_upload_to_product(self):
+        from repanier.auth_backend import RepanierAuthBackend
+        from repanier.tests.test_admin_permissions import create_staff_member
+
+        staff = create_staff_member("catalog@example.com", is_product_manager=True)
+        RepanierAuthBackend.set_user_right(
+            user=staff,
+            is_superuser=False,
+            customer=staff.customer,
+            staff=staff.customer.as_staff,
+        )
+        self.client.force_login(staff)
+        url = reverse("repanier:ajax_picture", args=["product", 48])
+        resp = self.client.post(
+            url,
+            {"file": SimpleUploadedFile("a.gif", make_gif(), content_type="image/gif")},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(default_storage.exists("product/a.gif"))
+
+    def test_customer_subdir_is_allowed_only_for_the_own_profile(self):
+        own = self.member.customer.id
+        other = own + 1000
+        # Own subdir: accepted (this is where the profile widget posts).
+        url = reverse("repanier:ajax_picture", args=["customer/{}".format(own), 48])
+        resp = self.client.post(
+            url,
+            {"file": SimpleUploadedFile("me.gif", make_gif(), content_type="image/gif")},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(default_storage.exists("customer/{}/me.gif".format(own)))
+        # Someone else's subdir, or a non-numeric one: refused.
+        for bad in ("customer/{}".format(other), "customer/abc", "pictures/x"):
+            url = reverse("repanier:ajax_picture", args=[bad, 48])
+            resp = self.client.post(
+                url,
+                {
+                    "file": SimpleUploadedFile(
+                        "x.gif", make_gif(), content_type="image/gif"
+                    )
+                },
+            )
+            self.assertEqual(resp.status_code, 403, bad)

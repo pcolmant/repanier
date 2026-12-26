@@ -77,6 +77,12 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        # The dump, the migration archive and the split parts hold the
+        # whole database: create them owner-only from the first byte,
+        # whatever the umask of the cron user was. The chmod calls below
+        # stay as belt-and-braces (audit follow-up: a chmod AFTER pg_dump
+        # leaves a window where the file is readable per the umask).
+        old_umask = os.umask(0o077)
         db_name = settings.DJANGO_SETTINGS_DATABASE_NAME
         db_user = settings.DJANGO_SETTINGS_DATABASE_USER
         db_password = settings.DJANGO_SETTINGS_DATABASE_PASSWORD
@@ -297,5 +303,6 @@ class Command(BaseCommand):
             write_status("ERROR", str(e)[:200])
             raise
         finally:
+            os.umask(old_umask)
             if temp_dir:
                 temp_dir.cleanup()

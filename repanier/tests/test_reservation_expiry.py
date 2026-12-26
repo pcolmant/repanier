@@ -388,7 +388,7 @@ class OrderInitWithoutAtomicRequestTest(TransactionTestCase):
         )
 
         self.client.force_login(self.customer.user)
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_init_ajax"),
             {"pe": self.permanence.id, "ba": "yes"},
         )

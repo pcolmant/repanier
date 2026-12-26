@@ -287,7 +287,8 @@ class DistributionPickupTest(TestCase):
             status=SaleStatus.OPENED,
         )
         self.client.force_login(user)
-        response = self.client.get(reverse("repanier:order_init_ajax"), {
+        response = self.client.post(
+            reverse("repanier:order_init_ajax"), {
             "pe": self.permanence.id, "ba": "true",
         })
         self.assertEqual(response.status_code, 200)
@@ -310,7 +311,8 @@ class DistributionPickupTest(TestCase):
             status=SaleStatus.OPENED,
         )
         self.client.force_login(user)
-        response = self.client.get(reverse("repanier:order_init_ajax"), {
+        response = self.client.post(
+            reverse("repanier:order_init_ajax"), {
             "pe": self.permanence.id, "ba": "true",
         })
         self.assertEqual(response.status_code, 200)
@@ -375,7 +377,8 @@ class DistributionPickupTest(TestCase):
             status=SaleStatus.INVOICED,
         )
         self.client.force_login(user)
-        response = self.client.get(reverse("repanier:order_init_ajax"), {
+        response = self.client.post(
+            reverse("repanier:order_init_ajax"), {
             "pe": self.permanence.id, "ba": "true",
         })
         self.assertEqual(response.status_code, 200)

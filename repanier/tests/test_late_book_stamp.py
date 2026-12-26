@@ -38,7 +38,7 @@ class LateBookStampTest(AccountingJourneyMixin, TestCase):
             user=user, short_basket_name="Late", may_order=True
         )
         self.client.login(username="late@example.com", password="x")
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_init_ajax"),
             {"pe": self.permanence.id},
             follow=True,
@@ -63,7 +63,7 @@ class LateBookStampTest(AccountingJourneyMixin, TestCase):
             user=user, short_basket_name="Early", may_order=True
         )
         self.client.login(username="early@example.com", password="x")
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_init_ajax"),
             {"pe": opened.id},
             follow=True,

@@ -37,7 +37,7 @@
           <li><a href="#banque">Movimientos bancarios</a></li>
           <li><a href="#dashboard">Panel de control</a></li>
           <li><a href="#parametres">Parámetros</a></li>
-          <li><a href="#passeport">Pasaporte Repanier</a></li>
+          <li><a href="#arrivals">Llegadas desde otro sitio</a></li>
           <li><a href="#permanences">Permanencias / ofertas</a></li>
           <li class="ms-3"><a href="#confirmation-commande">Confirmación del pedido</a></li>
           <li class="ms-3"><a href="#listes-xlsx">Listas de pedidos (xlsx)</a></li>
@@ -245,41 +245,11 @@
         <div class="alert alert-info"><strong>Ejemplo:</strong> su grupo distribuye el martes en el "Centro social" y el jueves en la "Escuela". Crea dos puntos de entrega. En las permanencias correspondientes, los pedidos se preparan y siguen por punto de entrega, evitando mezclas de cestas.</div>
       </section>
 
-      <section id="passeport" class="mb-5">
-        <h2>Pasaporte Repanier</h2>
-        <p>El <strong>Pasaporte Repanier</strong> permite a un socio de la familia de sitios Repanier acceder más fácilmente a otro sitio de la misma familia, sin tener que volver a crear todo. Es útil cuando un socio participa en varios grupos que usan Repanier.</p>
-        <h3>¿Para qué sirve?</h3>
-        <ul>
-          <li><strong>Simplificar el acceso:</strong> un socio ya conocido en su sitio de origen puede usar su pasaporte para acceder a otro sitio de la familia.</li>
-          <li><strong>Evitar dobles registros:</strong> el sitio de origen puede transmitir la información de perfil necesaria, según las reglas del pasaporte.</li>
-          <li><strong>Facilitar la acogida de socios de otro grupo:</strong> un grupo puede aceptar socios que llegan por pasaporte.</li>
-        </ul>
-        <h3>La opción "Acepta socios que llegan con el pasaporte Repanier"</h3>
-        <p>Este ajuste se encuentra en la ficha <strong>Grupo</strong>. Determina si un grupo acepta socios que llegan mediante el Pasaporte Repanier desde otro sitio de la familia.</p>
-        <table class="table table-sm table-bordered">
-          <thead><tr><th>Opción</th><th>Efecto</th><th>Ejemplo</th></tr></thead>
-          <tbody>
-            <tr><td>Opción activada</td><td>El grupo acepta socios que llegan por pasaporte. Un socio reconocido por el pasaporte puede colocarse en este grupo según la configuración del sitio de origen/grupo espejo.</td><td>El grupo "Socios GasAth" acepta socios procedentes de otro sitio Repanier de la familia.</td></tr>
-            <tr><td>Opción desactivada</td><td>El grupo no acepta automáticamente estas llegadas por pasaporte.</td><td>Un grupo interno o temporal no desea recibir socios por pasaporte.</td></tr>
-          </tbody>
-        </table>
-        <h3>Impacto a prever</h3>
-        <ul>
-          <li><strong>Acogida de socios:</strong> activar la opción permite que un grupo sea punto de entrada para socios de otro sitio Repanier.</li>
-          <li><strong>Organización interna:</strong> verifique que el grupo elegido corresponda al público esperado.</li>
-          <li><strong>Seguimiento administrativo:</strong> como con cualquier nuevo socio, verifique después sus datos de contacto, derecho a pedir y asignación al grupo/punto de entrega correcto.</li>
-        </ul>
-        <h3>Cómo configurarlo</h3>
-        <ol>
-          <li>Vaya a <strong>Gestionar &gt; Grupos</strong> (si los grupos están activados).</li>
-          <li>Abra el grupo que debe acoger a los socios que llegan por pasaporte.</li>
-          <li>Marque <strong>Acepta socios que llegan con el pasaporte Repanier</strong>.</li>
-          <li>Guarde.</li>
-          <li>Pruebe con un socio afectado: el acceso por pasaporte debe dirigirlo al sitio/grupo previsto.</li>
-        </ol>
-        <div class="alert alert-info"><strong>Ejemplo:</strong> un socio del "Sitio A" participa ocasionalmente en el "Sitio B". Si el "Sitio B" tiene un grupo espejo configurado para aceptar socios por pasaporte, el socio puede acceder más fácilmente y quedar vinculado al grupo previsto, sin recrear manualmente toda su ficha.</div>
-        <div class="alert alert-warning"><strong>Buen reflejo:</strong> active esta opción solo en los grupos destinados a recibir a estos socios. Verifique luego los derechos de pedido y los datos de contacto en su primera llegada.</div>
+      <section id="arrivals" class="mb-5">
+        <h2>Llegadas desde otro sitio</h2>
+        <p>La casilla <strong>Llegadas externas</strong> del formulario <strong>Grupo</strong> indica si este grupo acepta miembros que llegan desde otro sitio de la familia. El mecanismo de inicio de sesión federado es una extensión privada de Repanier (fuera del núcleo de código abierto): esta casilla es la que lee.</p>
       </section>
+
 
       <section id="producteurs" class="mb-5">
         <h2>Productores</h2>

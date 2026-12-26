@@ -73,11 +73,20 @@
             return;
         }
         // Both reservation endpoints mutate state (expire / extend):
-        // POST with the CSRF token (audit point 2).
-        window.fetch(url, {
+        // POST with the CSRF token AND the parameters (pe, ba) in the
+        // body - the view reads request.POST, a bare POST would carry
+        // nothing (audit point 2).
+        var u = new URL(url, window.location.origin);
+        var body = u.searchParams.toString();
+        u.search = "";
+        window.fetch(u.toString(), {
             method: "POST",
             credentials: "same-origin",
-            headers: { "X-CSRFToken": window.repanierCsrfToken() }
+            headers: {
+                "X-CSRFToken": window.repanierCsrfToken(),
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: body
         })
             .then(function (response) {
                 if (!response.ok) throw new Error("reservation call " + response.status);

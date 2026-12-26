@@ -7,7 +7,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_POST
 from django.conf import settings
 from repanier.const import (
     DECIMAL_ZERO,
@@ -29,14 +29,14 @@ from repanier.tools import (
 
 
 @never_cache
-@require_GET
+@require_POST
 @login_required
 def order_init_ajax(request):
     """
     Open an order for a customer when arriving at the order page (i.e. create the corresponding `CustomerInvoice`)
     """
     # print("####### order_init_ajax")
-    permanence_id = sint(request.GET.get("pe", 0))
+    permanence_id = sint(request.POST.get("pe", 0))
     permanence = Permanence.objects.filter(id=permanence_id).first()
     permanence_ok_or_404(permanence)
     user = request.user
@@ -131,7 +131,7 @@ def order_init_ajax(request):
                 ):
                     customer_invoice.set_pickup_slot(slots[0])
 
-    basket = sboolean(request.GET.get("ba", False))
+    basket = sboolean(request.POST.get("ba", False))
     if customer_invoice.delivery is not None:
         status = customer_invoice.delivery.status
     else:
@@ -160,7 +160,7 @@ def order_init_ajax(request):
     ).only("total_price_with_tax", "status"):
         json_dict.update(producer_invoice.get_order_json())
 
-    communication = sboolean(request.GET.get("co", False))
+    communication = sboolean(request.POST.get("co", False))
     if communication:
         html_communication_message = get_html_communication_message(customer)
         if html_communication_message:

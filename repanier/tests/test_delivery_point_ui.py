@@ -87,7 +87,7 @@ class DeliveryPointDropdownTest(TestCase):
 
     def test_order_init_renders_a_bootstrap_dropdown(self):
         self._login()
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_init_ajax"),
             {"pe": self.permanence.id, "ba": "yes"},
             follow=True,
@@ -109,7 +109,7 @@ class DeliveryPointDropdownTest(TestCase):
 
     def test_order_init_carries_permanence_and_basket_flag(self):
         self._login()
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_init_ajax"),
             {"pe": self.permanence.id, "ba": "yes"},
             follow=True,
@@ -162,7 +162,7 @@ class DeliveryPointDropdownTest(TestCase):
     def test_without_any_open_delivery_point_the_dropdown_is_disabled(self):
         DeliveryBoard.objects.filter(permanence=self.permanence).delete()
         self._login()
-        response = self.client.get(
+        response = self.client.post(
             reverse("repanier:order_init_ajax"),
             {"pe": self.permanence.id, "ba": "yes"},
             follow=True,

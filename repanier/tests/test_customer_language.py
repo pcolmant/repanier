@@ -151,15 +151,13 @@ class MyProfileLanguageTest(TestCase):
     SECURE_SSL_REDIRECT=False,
     SESSION_COOKIE_SECURE=False,
     CSRF_COOKIE_SECURE=False,
-    ALLOWED_HOSTS=["testserver", "courtcircuit.repanier.be"],
-    REPANIER_SETTINGS_PASSPORT_SIGNING_KEY="shared-family-key",
+    ALLOWED_HOSTS=["testserver"],
     LANGUAGES=[("fr", "Français"), ("nl", "Nederlands")],
 )
 class SessionLanguageCookieTest(TestCase):
     """The site speaks the language of the member it just welcomed.
 
-    Every opening of a member session - a sign in by hand, a passport
-    arrival, the passport login door - plants his language as a host
+    Every opening of a member session plants his language as a host
     only cookie: each site keeps its own, the future visits follow
     him. A language this site does not run changes nothing: the CMS
     and the browser stay in charge, the fallback of the site applies.
@@ -213,22 +211,3 @@ class SessionLanguageCookieTest(TestCase):
         self.assertEqual(response.status_code, 302)
         cookie = response.cookies.get(settings.LANGUAGE_COOKIE_NAME)
         self.assertNotEqual((cookie.value if cookie else None), "sv")
-
-    def test_a_passport_arrival_plants_the_language_too(self):
-        # The same block runs for every opening of a member session:
-        # here, the passport of the family opens the door - on a real
-        # page, because an unprefixed 404 is swapped into a redirect
-        # by the locale middleware, cookies and all.
-        Customer.objects.filter(id=self.customer.id).update(language="nl")
-        from repanier.middleware import PASSPORT_COOKIE, get_passport_signer
-
-        self.client.cookies[PASSPORT_COOKIE] = get_passport_signer().sign(
-            "melanie@example.com|gasath"
-        )
-        response = self.client.get(
-            "/fr/repanier/go_repanier/", HTTP_HOST="courtcircuit.repanier.be"
-        )
-        self.assertIn(settings.LANGUAGE_COOKIE_NAME, response.cookies)
-        self.assertEqual(
-            response.cookies[settings.LANGUAGE_COOKIE_NAME].value, "nl"
-        )

@@ -1,7 +1,6 @@
 import logging
 import random
 import time
-import uuid
 
 from django import forms
 from django.conf import settings
@@ -59,12 +58,17 @@ LOGIN_LOCK_MAIL_THROTTLE_SECONDS = 60 * 60
 LOGIN_FAILURE_DELAY_MIN_SECONDS = 0.5
 LOGIN_FAILURE_DELAY_SPREAD_SECONDS = 1.0
 
-# The lock of a private door (superuser) carries no timer: its cache
-# key embeds this boot id, so the lock is lifted by a restart of the
-# application (a new boot id makes the old keys unreachable) and by
-# nothing else. The TTL below is only a janitor for orphaned keys.
-LOGIN_SUPERUSER_LOCK_TIMEOUT_SECONDS = 30 * 24 * 60 * 60
-_BOOT_ID = uuid.uuid4().hex
+# The lock of a private door (superuser) is time-boxed like any other
+# lock - 24 hours, not "until the next restart": a permanent lock on
+# the admin account is a trivial denial of service (audit follow-up).
+# The warning mail still tells the owner and the coordinator.
+LOGIN_SUPERUSER_LOCK_MINUTES = 24 * 60
+
+# One single message for every failed sign in - unknown address, wrong
+# password, locked account, throttled address: a distinct message would
+# tell an attacker whether the account exists. The lock warning mail
+# (throttled to one per account per hour) informs the owner instead.
+LOGIN_FAILURE_MESSAGE = _("Invalid e-mail address or password.")
 
 
 def _login_failure_delay():
@@ -79,11 +83,10 @@ def _login_account_cache_keys(username):
     customer profile (in practice a superuser) live in the shared
     file cache, per username: one private door locked by a guesser
     must never lock the other doors - the shared Configuration row
-    the old code used did exactly that. The lock key embeds the boot
-    id, so only an application restart lifts it."""
+    the old code used did exactly that."""
     return (
         "repanier:login:attempts:{}".format(username),
-        "repanier:login:locked:{}:{}".format(_BOOT_ID, username),
+        "repanier:login:locked:{}".format(username),
     )
 
 
@@ -152,38 +155,24 @@ class RepanierAuthBackend(ModelBackend):
             login_locked_on = customer.login_locked_on
 
         if login_locked_on is not None:
-            if customer is None:
-                # A private door (superuser) never unlocks on a timer:
-                # the lock key embeds the boot id, so only a restart of
-                # the application lifts it.
-                time.sleep(_login_failure_delay())
-                raise forms.ValidationError(
-                    _(
-                        "Your account is locked: the administrator must "
-                        "restart the application to reopen it."
-                    ),
-                    code="login_lock",
-                )
+            # A private door (superuser) locks for 24 hours, a member
+            # account for a quarter of an hour - a time-boxed lock, so
+            # a guesser cannot park the admin account forever (audit
+            # follow-up: no more "until the next restart").
+            lock_minutes = (
+                LOGIN_SUPERUSER_LOCK_MINUTES if customer is None else LOGIN_LOCK_MINUTES
+            )
             locked_until = login_locked_on + timezone.timedelta(
-                minutes=int(LOGIN_LOCK_MINUTES)
+                minutes=int(lock_minutes)
             )
             now = timezone.now()
             if now < locked_until:
                 time.sleep(_login_failure_delay())
-                # The temporary lock: three failed attempts closed the
-                # account for a quarter of an hour, correct password
-                # included - the guesser waits, the legitimate user sees
-                # when the door reopens.
-                minutes_left = int((locked_until - now).total_seconds() // 60) + 1
-                raise forms.ValidationError(
-                    _(
-                        "Your account is locked after too many failed attempts: "
-                        "try again in %(minutes)d minutes, or ask for a new password "
-                        "right now."
-                    )
-                    % {"minutes": minutes_left},
-                    code="login_lock",
-                )
+                # The same generic message as every other failed sign
+                # in: a distinct "locked" wording would tell an
+                # attacker that the account exists. The warning mail
+                # informs the owner.
+                raise forms.ValidationError(LOGIN_FAILURE_MESSAGE, code="login_lock")
             # The lock expired: clean slate, the failed attempts of a
             # quarter hour ago do not poison the new episode.
             self._reset_attempts(customer, username)
@@ -213,35 +202,28 @@ class RepanierAuthBackend(ModelBackend):
                     attempts_key, min(counter, 20), timeout=LOGIN_LOCK_WINDOW_SECONDS
                 )
                 if counter >= LOGIN_LOCK_ATTEMPTS and login_locked_on is None:
-                    # No timer lifts this lock: the key embeds the boot
-                    # id, so only a restart of the application reopens
-                    # the door.
+                    # Time-boxed like any lock: 24 hours for a private
+                    # door, so a guesser cannot park it forever.
                     cache.set(
                         lock_key,
                         timezone.now(),
-                        timeout=LOGIN_SUPERUSER_LOCK_TIMEOUT_SECONDS,
+                        timeout=LOGIN_SUPERUSER_LOCK_MINUTES * 60,
                     )
             if ip_key is not None:
                 # The per-IP counter grows on every failure, account
                 # state untouched: past the threshold the door answers
                 # the generic refusal at the top of this method.
-                cache.set(
-                    ip_key,
-                    (cache.get(ip_key) or 0) + 1,
-                    timeout=LOGIN_LOCK_WINDOW_SECONDS,
-                )
+                # cache.add() is atomic (O_EXCL): two concurrent
+                # failures cannot both take the first slot.
+                if not cache.add(ip_key, 1, timeout=LOGIN_LOCK_WINDOW_SECONDS):
+                    try:
+                        cache.incr(ip_key)
+                    except ValueError:
+                        cache.add(ip_key, 1, timeout=LOGIN_LOCK_WINDOW_SECONDS)
             if counter >= LOGIN_LOCK_ATTEMPTS:
                 if login_locked_on is None:
                     self._warn_account_owner(user_username)
-                raise forms.ValidationError(
-                    _(
-                        "Your account is locked after too many failed attempts: "
-                        "try again in %(minutes)d minutes, or ask for a new password "
-                        "right now."
-                    )
-                    % {"minutes": int(LOGIN_LOCK_MINUTES)},
-                    code="login_lock",
-                )
+                raise forms.ValidationError(LOGIN_FAILURE_MESSAGE, code="login_lock")
         else:
             # The password is correct: an authentication that succeeds
             # proves the credentials, whatever the failures that came
