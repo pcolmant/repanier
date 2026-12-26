@@ -7,15 +7,22 @@ caller-supplied file extension, and must never store non-image bytes
 MEDIA_ROOT and served from MEDIA_URL as active content).
 """
 import io
+import struct
 import tempfile
+import zlib
 
 from PIL import Image
+from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.functional import empty
 
+from repanier.picture.views import (
+    UPLOAD_MAX_PER_HOUR_BY_DESTINATION,
+    UPLOAD_MAX_PER_HOUR_DEFAULT,
+)
 from repanier.tests.test_admin_permissions import create_member
 
 
@@ -23,6 +30,15 @@ def make_gif(extra=b""):
     buf = io.BytesIO()
     Image.new("RGB", (10, 10), "red").save(buf, format="GIF")
     return buf.getvalue() + extra
+
+
+def make_png_header(width, height):
+    """A minimal PNG announcing the given dimensions in its IHDR chunk:
+    Pillow reads the header without decoding the (absent) pixel data."""
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    chunk = struct.pack(">I", len(ihdr)) + b"IHDR" + ihdr
+    chunk += struct.pack(">I", zlib.crc32(b"IHDR" + ihdr) & 0xFFFFFFFF)
+    return b"\x89PNG\r\n\x1a\n" + chunk
 
 
 @override_settings(
@@ -43,6 +59,8 @@ class AjaxPictureUploadTest(TestCase):
         self.member = create_member("pic@example.com")
         self.client.force_login(self.member)
         self.url = reverse("repanier:ajax_picture", args=["pictures", 48])
+        # The per-user upload counter lives in the shared file cache
+        cache.clear()
 
     def _reset_storage(self):
         default_storage._wrapped = empty
@@ -140,3 +158,77 @@ class AjaxPictureUploadTest(TestCase):
             {"file": SimpleUploadedFile("a.gif", make_gif(), content_type="image/gif")},
         )
         self.assertEqual(resp.status_code, 403)
+
+    def test_upload_to_outside_the_whitelist_is_rejected(self):
+        # Neither an arbitrary directory, nor a nested path: only the
+        # destinations of the picture widgets are accepted.
+        for bad in ("collect-static", "pictures/x", "static"):
+            url = reverse("repanier:ajax_picture", args=[bad, 48])
+            resp = self.client.post(
+                url,
+                {
+                    "file": SimpleUploadedFile(
+                        "a.gif", make_gif(), content_type="image/gif"
+                    )
+                },
+            )
+            self.assertEqual(resp.status_code, 403, bad)
+        self.assertFalse(default_storage.exists("collect-static/a.gif"))
+
+    def test_oversized_file_is_rejected_before_pillow_opens_it(self):
+        big = SimpleUploadedFile(
+            "big.gif", b"\x00" * (3 * 1024 * 1024 + 1), content_type="image/gif"
+        )
+        resp = self.client.post(self.url, {"file": big})
+        self.assertEqual(resp.status_code, 403)
+        self.assertFalse(default_storage.exists("pictures/big.gif"))
+
+    def test_decompression_bomb_is_rejected_before_the_full_decode(self):
+        # A PNG header announcing 30000x30000 pixels: the dimension and
+        # pixel checks run on the header, before image.load() would
+        # decode (or explode on) the pixels.
+        bomb = make_png_header(30000, 30000)
+        resp = self.client.post(
+            self.url,
+            {
+                "file": SimpleUploadedFile(
+                    "bomb.png", bomb, content_type="image/png"
+                )
+            },
+        )
+        self.assertEqual(resp.status_code, 403)
+        self.assertFalse(default_storage.exists("pictures/bomb.png"))
+
+    def test_per_user_upload_rate_limit(self):
+        # The counter is per user AND per destination: a profile photo
+        # (customer) allows very few uploads, encoding product sheets
+        # (product) gets headroom.
+        cache.set(
+            "repanier:upload:{}:pictures".format(self.member.id),
+            UPLOAD_MAX_PER_HOUR_BY_DESTINATION["pictures"],
+            timeout=3600,
+        )
+        resp = self.client.post(
+            self.url,
+            {"file": SimpleUploadedFile("a.gif", make_gif(), content_type="image/gif")},
+        )
+        self.assertEqual(resp.status_code, 403)
+        self.assertFalse(default_storage.exists("pictures/a.gif"))
+        # Another destination has its own counter: still allowed there
+        other_url = reverse("repanier:ajax_picture", args=["customer", 48])
+        resp = self.client.post(
+            other_url,
+            {"file": SimpleUploadedFile("a.gif", make_gif(), content_type="image/gif")},
+        )
+        self.assertEqual(resp.status_code, 200)
+
+    def test_the_destination_limits_match_their_use(self):
+        # A profile photo: 5 per hour. Product sheets: 100 per hour.
+        self.assertLess(
+            UPLOAD_MAX_PER_HOUR_BY_DESTINATION["customer"],
+            UPLOAD_MAX_PER_HOUR_DEFAULT,
+        )
+        self.assertGreater(
+            UPLOAD_MAX_PER_HOUR_BY_DESTINATION["product"],
+            UPLOAD_MAX_PER_HOUR_DEFAULT,
+        )
