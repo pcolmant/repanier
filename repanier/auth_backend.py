@@ -1,4 +1,7 @@
 import logging
+import random
+import time
+import uuid
 
 from django import forms
 from django.conf import settings
@@ -6,6 +9,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.models import Group
+from django.core.cache import cache
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -20,7 +24,7 @@ from repanier.const import (
 )
 from repanier.const import EmailNature
 from repanier.email.email import RepanierEmail
-from repanier.models import Customer, Configuration
+from repanier.models import Customer
 from repanier.tools import get_repanier_template_name
 
 UserModel = get_user_model()
@@ -35,6 +39,61 @@ UserModel = get_user_model()
 # legitimate user always knows when the door reopens.
 LOGIN_LOCK_ATTEMPTS = DECIMAL_THREE
 LOGIN_LOCK_MINUTES = 15
+LOGIN_LOCK_WINDOW_SECONDS = LOGIN_LOCK_MINUTES * 60
+
+# The per-IP throttle: failed attempts from one address are counted in
+# the shared file cache, without touching any account state. Above
+# this number within the lock window, the door answers the generic
+# refusal even for a correct password - a blind guesser's address
+# slows down, while the account-level lock stays the targeted guard.
+LOGIN_IP_MAX_ATTEMPTS = 30
+
+# One lock warning mail per account per hour at most: a guesser
+# re-locking a known address every quarter of an hour must not mail
+# the owner every quarter of an hour.
+LOGIN_LOCK_MAIL_THROTTLE_SECONDS = 60 * 60
+
+# Any invalid sign in - unknown address, wrong password, locked
+# account, throttled address - costs the same random delay, so the
+# response time never tells whether the account exists.
+LOGIN_FAILURE_DELAY_MIN_SECONDS = 0.5
+LOGIN_FAILURE_DELAY_SPREAD_SECONDS = 1.0
+
+# The lock of a private door (superuser) carries no timer: its cache
+# key embeds this boot id, so the lock is lifted by a restart of the
+# application (a new boot id makes the old keys unreachable) and by
+# nothing else. The TTL below is only a janitor for orphaned keys.
+LOGIN_SUPERUSER_LOCK_TIMEOUT_SECONDS = 30 * 24 * 60 * 60
+_BOOT_ID = uuid.uuid4().hex
+
+
+def _login_failure_delay():
+    return random.uniform(
+        LOGIN_FAILURE_DELAY_MIN_SECONDS,
+        LOGIN_FAILURE_DELAY_MIN_SECONDS + LOGIN_FAILURE_DELAY_SPREAD_SECONDS,
+    )
+
+
+def _login_account_cache_keys(username):
+    """The attempt counter and the lock of an account without a
+    customer profile (in practice a superuser) live in the shared
+    file cache, per username: one private door locked by a guesser
+    must never lock the other doors - the shared Configuration row
+    the old code used did exactly that. The lock key embeds the boot
+    id, so only an application restart lifts it."""
+    return (
+        "repanier:login:attempts:{}".format(username),
+        "repanier:login:locked:{}:{}".format(_BOOT_ID, username),
+    )
+
+
+def _login_ip_cache_key(request):
+    if request is None:
+        return None
+    ip = request.META.get("REMOTE_ADDR")
+    if not ip:
+        return None
+    return "repanier:login:ip:{}".format(ip)
 
 
 class RepanierAuthBackend(ModelBackend):
@@ -42,6 +101,13 @@ class RepanierAuthBackend(ModelBackend):
         super().__init__()
 
     def authenticate(self, request, username=None, password=None, **kwargs):
+        # The per-IP throttle comes first: an address which already
+        # failed too often in this window gets the generic refusal,
+        # whatever the password - and no account state is touched.
+        ip_key = _login_ip_cache_key(request)
+        if ip_key is not None and (cache.get(ip_key) or 0) >= LOGIN_IP_MAX_ATTEMPTS:
+            time.sleep(_login_failure_delay())
+            return None
         # The sign in happens with the e-mail address only: the short
         # and long names display an identity, they never open a door.
         user_username = (
@@ -60,6 +126,10 @@ class RepanierAuthBackend(ModelBackend):
             if user_by_name is None or Customer.objects.filter(
                 user_id=user_by_name.id
             ).exists():
+                # Unknown credential: the same random delay as every
+                # other invalid sign in, so the response time does not
+                # tell whether the account exists.
+                time.sleep(_login_failure_delay())
                 return None
             user_username = user_by_name
         is_superuser = False
@@ -67,31 +137,39 @@ class RepanierAuthBackend(ModelBackend):
         login_attempt_counter = DECIMAL_ZERO
         login_locked_on = None
         username = user_username.username
+        attempts_key = lock_key = None
         customer = Customer.objects.filter(user_id=user_username.id).first()
         if customer is None:
             is_superuser = True
-            configuration = (
-                Configuration.objects.filter(id=DECIMAL_ONE)
-                .only("login_attempt_counter", "login_locked_on")
-                .first()
-            )
-            if configuration is None:
-                configuration = Configuration.objects.only(
-                    "login_attempt_counter", "login_locked_on"
-                ).first()
-            if configuration is not None:
-                login_attempt_counter = configuration.login_attempt_counter
-                login_locked_on = configuration.login_locked_on
+            # No customer profile: the counter and the lock live in
+            # the shared file cache, per username - never in the
+            # Configuration row shared by every such account.
+            attempts_key, lock_key = _login_account_cache_keys(username)
+            login_attempt_counter = cache.get(attempts_key) or DECIMAL_ZERO
+            login_locked_on = cache.get(lock_key)
         else:
             login_attempt_counter = customer.login_attempt_counter
             login_locked_on = customer.login_locked_on
 
         if login_locked_on is not None:
+            if customer is None:
+                # A private door (superuser) never unlocks on a timer:
+                # the lock key embeds the boot id, so only a restart of
+                # the application lifts it.
+                time.sleep(_login_failure_delay())
+                raise forms.ValidationError(
+                    _(
+                        "Your account is locked: the administrator must "
+                        "restart the application to reopen it."
+                    ),
+                    code="login_lock",
+                )
             locked_until = login_locked_on + timezone.timedelta(
                 minutes=int(LOGIN_LOCK_MINUTES)
             )
             now = timezone.now()
             if now < locked_until:
+                time.sleep(_login_failure_delay())
                 # The temporary lock: three failed attempts closed the
                 # account for a quarter of an hour, correct password
                 # included - the guesser waits, the legitimate user sees
@@ -108,13 +186,15 @@ class RepanierAuthBackend(ModelBackend):
                 )
             # The lock expired: clean slate, the failed attempts of a
             # quarter hour ago do not poison the new episode.
-            self._reset_attempts(customer, is_superuser)
+            self._reset_attempts(customer, username)
             login_locked_on = None
             login_attempt_counter = DECIMAL_ZERO
 
         user = super().authenticate(request, username=username, password=password)
         if user is None:
-            # Failed to log in
+            # Failed to log in: the same random delay as every other
+            # invalid sign in, whatever the reason.
+            time.sleep(_login_failure_delay())
             counter = login_attempt_counter + DECIMAL_ONE
             if customer is not None:
                 # The lock engages on the third failed attempt - and
@@ -129,20 +209,27 @@ class RepanierAuthBackend(ModelBackend):
                     ),
                 )
             elif is_superuser:
-                configuration = (
-                    Configuration.objects.filter(id=DECIMAL_ONE).first()
-                    or Configuration.objects.first()
+                cache.set(
+                    attempts_key, min(counter, 20), timeout=LOGIN_LOCK_WINDOW_SECONDS
                 )
-                if configuration is not None:
-                    Configuration.objects.filter(id=configuration.id).update(
-                        login_attempt_counter=min(counter, 20),
-                        **(
-                            {"login_locked_on": timezone.now()}
-                            if counter >= LOGIN_LOCK_ATTEMPTS
-                            and login_locked_on is None
-                            else {}
-                        ),
+                if counter >= LOGIN_LOCK_ATTEMPTS and login_locked_on is None:
+                    # No timer lifts this lock: the key embeds the boot
+                    # id, so only a restart of the application reopens
+                    # the door.
+                    cache.set(
+                        lock_key,
+                        timezone.now(),
+                        timeout=LOGIN_SUPERUSER_LOCK_TIMEOUT_SECONDS,
                     )
+            if ip_key is not None:
+                # The per-IP counter grows on every failure, account
+                # state untouched: past the threshold the door answers
+                # the generic refusal at the top of this method.
+                cache.set(
+                    ip_key,
+                    (cache.get(ip_key) or 0) + 1,
+                    timeout=LOGIN_LOCK_WINDOW_SECONDS,
+                )
             if counter >= LOGIN_LOCK_ATTEMPTS:
                 if login_locked_on is None:
                     self._warn_account_owner(user_username)
@@ -164,10 +251,10 @@ class RepanierAuthBackend(ModelBackend):
             # a password by hand is one too. Locking a correct password
             # out trapped the customers in a login loop, with no code
             # path left to lift the lock.
-            self._reset_attempts(customer, is_superuser)
+            self._reset_attempts(customer, username)
             return self.get_user(user.id)
 
-    def _reset_attempts(self, customer, is_superuser):
+    def _reset_attempts(self, customer, username=None):
         if customer is not None and (
             customer.login_attempt_counter > DECIMAL_ZERO
             or customer.login_locked_on is not None
@@ -175,19 +262,10 @@ class RepanierAuthBackend(ModelBackend):
             Customer.objects.filter(id=customer.id).update(
                 login_attempt_counter=DECIMAL_ZERO, login_locked_on=None
             )
-        elif is_superuser:
-            configuration = Configuration.objects.filter(id=DECIMAL_ONE).only(
-                "login_attempt_counter", "login_locked_on"
-            ).first() or Configuration.objects.only(
-                "login_attempt_counter", "login_locked_on"
-            ).first()
-            if configuration is not None and (
-                configuration.login_attempt_counter > DECIMAL_ZERO
-                or configuration.login_locked_on is not None
-            ):
-                Configuration.objects.filter(id=configuration.id).update(
-                    login_attempt_counter=DECIMAL_ZERO, login_locked_on=None
-                )
+        elif customer is None and username:
+            attempts_key, lock_key = _login_account_cache_keys(username)
+            cache.delete(attempts_key)
+            cache.delete(lock_key)
 
     def _warn_account_owner(self, user):
         """One mail per lock episode: the account owner must know that
@@ -203,6 +281,12 @@ class RepanierAuthBackend(ModelBackend):
                 return
             to_email = user.email
             if not to_email:
+                return
+            # One warning mail per account per hour at most: an
+            # attacker re-locking a known address every quarter of an
+            # hour must not mail the owner every quarter of an hour.
+            mail_key = "repanier:login:lockmail:{}".format(user.id or user.username)
+            if not cache.add(mail_key, True, timeout=LOGIN_LOCK_MAIL_THROTTLE_SECONDS):
                 return
             html_body = render_to_string(
                 get_repanier_template_name("registration/login_locked_email.html"),

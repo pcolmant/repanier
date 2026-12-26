@@ -13,8 +13,24 @@ from django.utils.translation import gettext, override
 
 from unittest.mock import patch
 
+from django.core.cache import cache
+
+from repanier.auth_backend import LOGIN_IP_MAX_ATTEMPTS, _login_account_cache_keys
 from repanier.models.customer import Customer
 from repanier.models.configuration import Configuration
+
+class LoginCacheIsolationMixin:
+    """The login lock counters and throttles live in the shared file
+    cache: every test starts with a clean cache, like a fresh window.
+    The random failure delay of invalid sign ins is neutralized too:
+    the tests assert it through the mock, they do not wait for it."""
+
+    def setUp(self):
+        cache.clear()
+        sleep_patcher = patch("repanier.auth_backend.time.sleep")
+        self.sleep_mock = sleep_patcher.start()
+        self.addCleanup(sleep_patcher.stop)
+
 
 # The login view redirects the browser; in these settings the site uses
 # https only, which would turn every assertion below into a 301.
@@ -127,7 +143,7 @@ class ToolbarEditParamTest(TestCase):
 @override_settings(
     SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
 )
-class LoginAttemptCounterTest(TestCase):
+class LoginAttemptCounterTest(LoginCacheIsolationMixin, TestCase):
     """The attempt counter slows down guessing on a wrong password -
     it never locks a correct password out: an administrator resetting a
     password by hand does not run the mail reset flow, and no code
@@ -187,7 +203,7 @@ class LoginAttemptCounterTest(TestCase):
 @override_settings(
     SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
 )
-class LoginTemporaryLockTest(TestCase):
+class LoginTemporaryLockTest(LoginCacheIsolationMixin, TestCase):
     """Three failed attempts close the account for a quarter of an
     hour, correct password included - the guesser waits, the
     legitimate user reads when the door reopens and receives one
@@ -268,7 +284,9 @@ class LoginTemporaryLockTest(TestCase):
         mail.outbox.clear()
         # A fresh lock episode with the member now unsubscribed: the
         # warning leaves anyway - it is a security mail, not an
-        # announcement
+        # announcement. The cache is cleared so the per-hour mail
+        # throttle of the first episode does not swallow this one.
+        cache.clear()
         Customer.objects.filter(id=self.customer.id).update(
             login_locked_on=None, login_attempt_counter=0
         )
@@ -370,7 +388,7 @@ class LoginTemporaryLockTest(TestCase):
 @override_settings(
     SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
 )
-class EmailOnlySignInTest(TestCase):
+class EmailOnlySignInTest(LoginCacheIsolationMixin, TestCase):
     """The sign in happens with the e-mail address only: the long
     name, an identity displayed everywhere, never opens a door."""
 
@@ -445,10 +463,11 @@ class EmailOnlySignInTest(TestCase):
         )
         self.assertIn("_auth_user_id", self.client.session)
 
-    def test_a_wrong_password_on_the_private_door_locks_the_configuration(self):
-        # The private door leans on the same lock and counter machinery
-        # as the public one - the Configuration row for the accounts
-        # without a customer profile
+    def test_a_wrong_password_on_the_private_door_counts_per_username(self):
+        # The private door leans on the same lock machinery as the
+        # public one, but its counter lives in the shared cache, keyed
+        # by username: the Configuration row stays out of it, so one
+        # locked private door never locks the other ones.
         superuser = User.objects.create_user(
             username="pi", email="public-contact@example.com", password="right-password"
         )
@@ -459,8 +478,10 @@ class EmailOnlySignInTest(TestCase):
             follow=True,
         )
         self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(cache.get("repanier:login:attempts:pi"), 1)
+        self.assertIsNone(cache.get(_login_account_cache_keys("pi")[1]))
         configuration = Configuration.objects.first()
-        self.assertEqual(configuration.login_attempt_counter, 1)
+        self.assertEqual(configuration.login_attempt_counter, 0)
         self.assertIsNone(configuration.login_locked_on)
 
     def test_the_email_address_stays_the_only_key(self):
@@ -471,7 +492,7 @@ class EmailOnlySignInTest(TestCase):
 @override_settings(
     SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
 )
-class AdminSignInNotificationTest(TestCase):
+class AdminSignInNotificationTest(LoginCacheIsolationMixin, TestCase):
     """Every opening of a superuser session - whatever the door, the
     sign in form or /admin/ - leaves a short mail to the admins: the
     site, the account, the visible address, the moment. A connection
@@ -527,7 +548,7 @@ class AdminSignInNotificationTest(TestCase):
 @override_settings(
     SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
 )
-class SingleStaffRowLoginTest(TestCase):
+class SingleStaffRowLoginTest(LoginCacheIsolationMixin, TestCase):
     """The role chooser only appears when the member holds several
     active staff rows; with a single row the role is activated
     directly."""
@@ -565,3 +586,130 @@ class SingleStaffRowLoginTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.as_staff_id, self.staff.id)
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False, SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False
+)
+class LoginLockoutHardeningTest(LoginCacheIsolationMixin, TestCase):
+    """The lockout must not become a denial of service: the private
+    doors (accounts without a customer profile) count per username in
+    the shared cache - never in the Configuration row they used to
+    share - the failures of one address are throttled per IP, and the
+    warning mail leaves at most once per account per hour."""
+
+    @classmethod
+    def setUpTestData(cls):
+        Configuration.objects.create(
+            group_name="Test Group",
+            name="100",
+            bank_account="BE99 9999 9999 9999",
+            currency="100",
+        )
+        cls.pi = User.objects.create_user(
+            username="pi", email="pi-box@example.com", password="right-password"
+        )
+        User.objects.filter(id=cls.pi.id).update(is_superuser=True)
+        cls.pierre = User.objects.create_user(
+            username="pierre", email="pierre-box@example.com", password="right-password"
+        )
+        User.objects.filter(id=cls.pierre.id).update(is_superuser=True)
+        cls.user = User.objects.create_user(
+            username="toto@example.com", email="toto@example.com", password="right-password"
+        )
+        cls.customer = Customer.objects.create(
+            user=cls.user, short_basket_name="Toto", may_order=True
+        )
+
+    def _post_login(self, username, password):
+        return self.client.post(
+            "/fr/repanier/go_repanier/",
+            data={"username": username, "password": password},
+            follow=True,
+        )
+
+    def test_one_locked_private_door_never_locks_the_others(self):
+        for attempt in ("wrong-1", "wrong-2", "wrong-3"):
+            self._post_login("pi", attempt)
+        # pi is locked, in his own cache keys only
+        self.assertIsNotNone(cache.get(_login_account_cache_keys("pi")[1]))
+        self.assertEqual(cache.get("repanier:login:attempts:pi"), 3)
+        self.assertIsNone(cache.get(_login_account_cache_keys("pierre")[1]))
+        # The Configuration row shared by the old code stays clean
+        configuration = Configuration.objects.first()
+        self.assertEqual(configuration.login_attempt_counter, 0)
+        self.assertIsNone(configuration.login_locked_on)
+        # pierre still opens his door with the correct password
+        self._post_login("pierre", "right-password")
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_a_locked_private_door_unlocks_only_on_a_restart(self):
+        for attempt in ("wrong-1", "wrong-2", "wrong-3"):
+            self._post_login("pi", attempt)
+        # Even the correct password bounces, with the restart
+        # guidance - no timer is mentioned
+        response = self._post_login("pi", "right-password")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        with override("fr"):
+            restart_message = escape(
+                gettext(
+                    "Your account is locked: the administrator must "
+                    "restart the application to reopen it."
+                )
+            )
+        self.assertContains(response, restart_message)
+        # A restart (a new boot id) makes the old lock key
+        # unreachable: the door reopens, without any timer.
+        with patch("repanier.auth_backend._BOOT_ID", "a-new-boot-id"):
+            self._post_login("pi", "right-password")
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_every_invalid_sign_in_costs_the_random_delay(self):
+        # Unknown address, wrong password, throttled address: the
+        # same sleep runs on every invalid sign in, so the response
+        # time never tells whether the account exists.
+        self._post_login("nobody@example.com", "whatever")
+        self.assertEqual(self.sleep_mock.call_count, 1)
+        self._post_login("toto@example.com", "wrong-password")
+        self.assertEqual(self.sleep_mock.call_count, 2)
+        cache.set("repanier:login:ip:127.0.0.1", LOGIN_IP_MAX_ATTEMPTS, timeout=900)
+        self._post_login("toto@example.com", "right-password")
+        self.assertEqual(self.sleep_mock.call_count, 3)
+        # A valid sign in costs no delay
+        cache.delete("repanier:login:ip:127.0.0.1")
+        self._post_login("toto@example.com", "right-password")
+        self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(self.sleep_mock.call_count, 3)
+
+    def test_the_ip_throttle_refuses_before_the_password(self):
+        # The address already failed too often in this window: even a
+        # correct password gets the generic refusal, and the account
+        # counter is not touched.
+        cache.set(
+            "repanier:login:ip:127.0.0.1",
+            LOGIN_IP_MAX_ATTEMPTS,
+            timeout=900,
+        )
+        self._post_login("toto@example.com", "right-password")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.login_attempt_counter, 0)
+        self.assertIsNone(self.customer.login_locked_on)
+
+    def test_the_lock_mail_leaves_once_per_account_per_hour(self):
+        for attempt in ("wrong-1", "wrong-2", "wrong-3"):
+            self._post_login("toto@example.com", attempt)
+        self.customer.refresh_from_db()
+        self.assertIsNotNone(self.customer.login_locked_on)
+        self.assertEqual(len(mail.outbox), 2)
+        # A second lock episode within the hour: the account locks
+        # again, but the warning mail does not leave twice.
+        mail.outbox.clear()
+        Customer.objects.filter(id=self.customer.id).update(
+            login_locked_on=None, login_attempt_counter=0
+        )
+        for attempt in ("wrong-4", "wrong-5", "wrong-6"):
+            self._post_login("toto@example.com", attempt)
+        self.customer.refresh_from_db()
+        self.assertIsNotNone(self.customer.login_locked_on)
+        self.assertEqual(len(mail.outbox), 0)
