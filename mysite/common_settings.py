@@ -180,6 +180,11 @@ REPANIER_SETTINGS_IS_REPANIER_SITE = config.getboolean(
     "REPANIER_SETTINGS_IS_REPANIER_SITE",
     fallback=True,
 )
+# Ini-only setting (not editable from the admin UI): the bank account
+# displayed on invoices. Read here so the value is live from boot.
+REPANIER_SETTINGS_BANK_ACCOUNT = config.get(
+    "REPANIER_SETTINGS", "REPANIER_SETTINGS_BANK_ACCOUNT", fallback=None
+)
 DEFAULT_FROM_EMAIL = "{} <{}>".format(
     REPANIER_SETTINGS_GROUP_NAME, REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO
 )
