@@ -13,6 +13,18 @@ from repanier.const import DECIMAL_ZERO
 from repanier.models.customer import Customer
 
 
+def _secure_dir(path):
+    """A backup directory holds a full database dump: owner-only,
+    whatever the umask of the cron user was."""
+    path.mkdir(parents=True, exist_ok=True)
+    path.chmod(0o700)
+
+
+def _secure_file(path):
+    """A backup or status file holds the whole database: owner-only."""
+    path.chmod(0o600)
+
+
 class Command(BaseCommand):
     help = (
         "Backup database and migrations locally and to the rclone remote, then "
@@ -79,22 +91,24 @@ class Command(BaseCommand):
         if status_dir is None and backup_dir_opt:
             status_dir = str(Path(backup_dir_opt) / "status")
         if status_dir:
-            Path(status_dir).mkdir(parents=True, exist_ok=True)
+            _secure_dir(Path(status_dir))
 
         def write_status(status, message=""):
             if not status_dir:
                 return
             stamp = datetime.now().isoformat(timespec="seconds")
-            (Path(status_dir) / f"{db_name}.status").write_text(
+            status_file = Path(status_dir) / f"{db_name}.status"
+            status_file.write_text(
                 f"{status} {stamp} {message}\n", encoding="utf-8"
             )
+            _secure_file(status_file)
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         temp_dir = None
 
         if backup_dir_opt:
             site_backup_dir = Path(backup_dir_opt) / db_name
-            site_backup_dir.mkdir(parents=True, exist_ok=True)
+            _secure_dir(site_backup_dir)
         else:
             temp_dir = tempfile.TemporaryDirectory()
             site_backup_dir = Path(temp_dir.name)
@@ -121,6 +135,8 @@ class Command(BaseCommand):
             if res_db.returncode != 0 or not db_backup_path.exists() or db_backup_path.stat().st_size == 0:
                 write_status("ERROR", f"pg_dump failed: {res_db.stderr.strip()[:200]}")
                 raise CommandError(f"Database backup failed: {res_db.stderr}")
+            # The dump holds the whole database: owner-only right away.
+            _secure_file(db_backup_path)
 
             # 2. Archive des migrations du site
             repanier_path = Path(settings.PROJECT_DIR).parent / "repanier"
@@ -140,6 +156,7 @@ class Command(BaseCommand):
                 if res_mig.returncode != 0:
                     write_status("ERROR", f"migration backup failed: {res_mig.stderr.strip()[:200]}")
                     raise CommandError(f"Migration backup failed: {res_mig.stderr}")
+                _secure_file(mig_backup_path)
 
             # 2b. Envoi vers Google Drive via rclone
             rclone_remote = options["rclone_remote"]

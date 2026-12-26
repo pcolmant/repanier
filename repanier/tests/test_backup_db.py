@@ -59,6 +59,21 @@ class BackupDbCommandTest(TestCase):
         # Opt-in: without --email-backup, no dump is mailed (quota saving).
         self.assertEqual(mail.outbox, [])
 
+    def test_backup_files_and_dirs_are_owner_only(self):
+        # The backups and the status files hold the whole database:
+        # directories 0700, files 0600, whatever the umask was.
+        self._call()
+        db_name = settings.DJANGO_SETTINGS_DATABASE_NAME
+        self.assertEqual(self.status_dir.stat().st_mode & 0o777, 0o700)
+        site_dir = self.backup_dir / db_name
+        self.assertEqual(site_dir.stat().st_mode & 0o777, 0o700)
+        bak = next(site_dir.glob(f"{db_name}-db_*.bak"))
+        self.assertEqual(bak.stat().st_mode & 0o777, 0o600)
+        mig = next(site_dir.glob(f"{db_name}-mig_*.tar.gz"))
+        self.assertEqual(mig.stat().st_mode & 0o777, 0o600)
+        status_file = self.status_dir / f"{db_name}.status"
+        self.assertEqual(status_file.stat().st_mode & 0o777, 0o600)
+
     def test_email_backup_opt_in_sends_dump_to_admins(self):
         self._call(None, "--email-backup")
         self.assertTrue(self._status_line().startswith("OK "))
