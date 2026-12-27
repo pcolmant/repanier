@@ -12,6 +12,7 @@ cache
 /mysite/mysite.ini
 /mysite/_a_dev_site.ini
 /mysite/_b_dev_site.ini
+/mysite/_c_dev_site.ini
 /requirements/requirement-4.2.old.txt
 /repanier/migrations/
 
