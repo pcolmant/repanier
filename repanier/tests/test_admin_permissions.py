@@ -796,6 +796,13 @@ class FinancialRoleSeparationTest(TestCase):
             self.assertEqual(self.client.get(url).status_code, 200)
 
 
+# Same override as the other classes above: production settings force an
+# https redirect, the plain test client needs it off.
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
 class BankAccountAdminPermissionTest(TestCase):
     """Bank movements are financial data: invoice-manager level only.
 
