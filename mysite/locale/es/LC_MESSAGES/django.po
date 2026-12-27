@@ -21,15 +21,15 @@ msgstr ""
 
 #: _a_dev_site/common_settings.py:539
 msgid "django CMS guide"
-msgstr ""
+msgstr "Guía de django CMS"
 
 #: _a_dev_site/common_settings.py:1002
 msgid "Internal page with menu on left"
-msgstr ""
+msgstr "Página interna con menú a la izquierda"
 
 #: _a_dev_site/common_settings.py:1003
 msgid "Internal page"
-msgstr ""
+msgstr "Página interna"
 
 #: _a_dev_site/common_settings.py:1004
 msgid "Home page"
@@ -53,8 +53,8 @@ msgstr ""
 
 #: _a_dev_site/common_settings.py:1098
 msgid "Content"
-msgstr ""
+msgstr "Contenido"
 
 #: _a_dev_site/common_settings.py:1115
 msgid "Footer"
-msgstr ""
+msgstr "Pie de página"

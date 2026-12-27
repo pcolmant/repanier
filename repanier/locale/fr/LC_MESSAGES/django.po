@@ -2411,9 +2411,10 @@ msgstr "Une valeur de 0 désactive le rappel automatique avant la clôture."
 
 #: models/configuration.py:112
 msgid "Send the pre-closing reminder only to members who clicked 'Remind me'"
-msgstr "Envoyer le rappel de pré-clôture uniquement aux membres ayant cliqué sur « M'avertir »"
-"Envoyer le rappel avant la clôture uniquement aux membres qui ont cliqué sur"
-" « Me rappeler »"
+msgstr ""
+"Envoyer le rappel de pré-clôture uniquement aux membres ayant cliqué sur « "
+"M'avertir »Envoyer le rappel avant la clôture uniquement aux membres qui ont"
+" cliqué sur « Me rappeler »"
 
 #: models/configuration.py:116 models/producer.py:70
 msgid "Bank account"
@@ -2429,8 +2430,9 @@ msgstr "Mois couverts"
 
 #: models/configuration.py:129
 msgid "Number of months. 0 means: no membership fee."
-msgstr "Nombre de mois. 0 signifie : pas de cotisation."
-"Nombre de mois couvert(s) par la cotisation. 0 signifie : pas de cotisation."
+msgstr ""
+"Nombre de mois. 0 signifie : pas de cotisation.Nombre de mois couvert(s) par"
+" la cotisation. 0 signifie : pas de cotisation."
 
 #: models/configuration.py:136
 msgid "Forced membership fee on"
@@ -2454,8 +2456,10 @@ msgstr ""
 
 #: models/configuration.py:166
 msgid "Send the order opening email only to members who read their emails"
-msgstr "Envoyer l'e-mail d'ouverture de commande uniquement aux membres qui lisent leurs e-mails"
-"Envoyer l'e-mail d'ouverture uniquement aux membres qui lisent leurs e-mails"
+msgstr ""
+"Envoyer l'e-mail d'ouverture de commande uniquement aux membres qui lisent "
+"leurs e-mailsEnvoyer l'e-mail d'ouverture uniquement aux membres qui lisent "
+"leurs e-mails"
 
 #: models/configuration.py:169
 msgid ""
@@ -2482,7 +2486,8 @@ msgstr ""
 
 #: models/configuration.py:183
 msgid "Content of the order confirmation email sent to the concerned groups"
-msgstr "Contenu du mail de confirmation des paniers envoyé aux groupes concernés"
+msgstr ""
+"Contenu du mail de confirmation des paniers envoyé aux groupes concernés"
 
 #: models/configuration.py:200
 #: templates/repanier/admin/confirm_open_order.html:87
@@ -2535,8 +2540,10 @@ msgstr "Activer la préparation des producteurs par panier"
 
 #: models/configuration.py:243
 msgid "Displays the 'preparation by basket' option on producer records."
-msgstr "Affiche l'option « préparation par panier » sur les fiches des producteurs."
-"Affiche l'option « préparation par panier » sur les fiches producteurs."
+msgstr ""
+"Affiche l'option « préparation par panier » sur les fiches des "
+"producteurs.Affiche l'option « préparation par panier » sur les fiches "
+"producteurs."
 
 #: models/configuration.py:247
 msgid "Enable returnable deposits"
@@ -2544,9 +2551,10 @@ msgstr "Activer les consignes"
 
 #: models/configuration.py:250
 msgid "Displays deposit fields and columns on products, orders and exports."
-msgstr "Affiche les champs et colonnes de consigne sur les produits, les commandes et les exports."
-"Affiche les champs et colonnes de consigne sur les produits, commandes et "
-"exports."
+msgstr ""
+"Affiche les champs et colonnes de consigne sur les produits, les commandes "
+"et les exports.Affiche les champs et colonnes de consigne sur les produits, "
+"commandes et exports."
 
 #: models/configuration.py:254
 msgid "Enable mobile preparation"
@@ -2558,15 +2566,17 @@ msgstr "Active la page de préparation GSM signée."
 
 #: models/configuration.py:268
 msgid "Preparation by basket cannot be enabled in simple orders mode."
-msgstr "La préparation par panier ne peut pas être activée en mode commandes simples."
+msgstr ""
 "La préparation par panier ne peut pas être activée en mode commandes "
-"simples."
+"simples.La préparation par panier ne peut pas être activée en mode commandes"
+" simples."
 
 #: models/configuration.py:272
 msgid "Mobile preparation cannot be used for closure in simple orders mode."
-msgstr "La préparation mobile ne peut pas être utilisée pour la clôture en mode commandes simples."
+msgstr ""
 "La préparation mobile ne peut pas être utilisée pour la clôture en mode "
-"commandes simples."
+"commandes simples.La préparation mobile ne peut pas être utilisée pour la "
+"clôture en mode commandes simples."
 
 #: models/configuration.py:439 templates/admin/cms/page/tree/base_PCO.html:23
 #: templates/admin/delete_confirmation.html:9
@@ -4907,9 +4917,10 @@ msgstr "avertissement(s)"
 
 #: templates/repanier/admin/confirm_invoice.html:121
 msgid "I agree to invoice; member provisions are recorded in the bank account"
-msgstr "J'accepte de facturer ; les provisions des membres sont enregistrées sur le compte bancaire"
-"Je marque mon accord pour facturer, les provisions des membres sont "
-"enregistrées dans le compte bancaire"
+msgstr ""
+"J'accepte de facturer ; les provisions des membres sont enregistrées sur le "
+"compte bancaireJe marque mon accord pour facturer, les provisions des "
+"membres sont enregistrées dans le compte bancaire"
 
 #: templates/repanier/admin/confirm_invoice.html:122
 msgid "Closing balance: blocking findings."
@@ -8048,31 +8059,44 @@ msgstr "Ces produits ont déjà été fusionnés."
 msgid "The duplicate product is no longer active: nothing to merge."
 msgstr "Le produit doublon n'est plus actif : il n'y a plus rien à fusionner."
 
-msgid "The product is duplicated. Please review the reference of the new product."
+msgid ""
+"The product is duplicated. Please review the reference of the new product."
 msgstr "Le produit est dupliqué. Vérifiez la référence du nouveau produit."
 
-msgid "The product reference will be cleared on the copy. Please fill in the reference on the new product after duplication."
-msgstr "La référence du produit sera vidée sur la copie. Pensez à renseigner la référence du nouveau produit après la duplication."
+msgid ""
+"The product reference will be cleared on the copy. Please fill in the "
+"reference on the new product after duplication."
+msgstr ""
+"La référence du produit sera vidée sur la copie. Pensez à renseigner la "
+"référence du nouveau produit après la duplication."
 
 msgid "Product duplicate review"
 msgstr "Révision des doublons produits"
 
-msgid "Review these pairs and export decisions as JSON to help refine duplicate detection rules. No data is saved automatically."
-msgstr "Passez en revue ces paires et exportez les décisions en JSON pour aider à affiner les règles de détection des doublons. Aucune donnée n'est enregistrée automatiquement."
+msgid ""
+"Review these pairs and export decisions as JSON to help refine duplicate "
+"detection rules. No data is saved automatically."
+msgstr ""
+"Passez en revue ces paires et exportez les décisions en JSON pour aider à "
+"affiner les règles de détection des doublons. Aucune donnée n'est "
+"enregistrée automatiquement."
 
-msgid "Daily limit reached: you can send to at most 5 recipients per day (remaining today: %(remaining)s)."
-msgstr "Limite quotidienne atteinte : vous pouvez envoyer à 5 destinataires maximum par jour (reste aujourd'hui : %(remaining)s)."
+msgid ""
+"Daily limit reached: you can send to at most 5 recipients per day (remaining"
+" today: %(remaining)s)."
+msgstr ""
+"Limite quotidienne atteinte : vous pouvez envoyer à 5 destinataires maximum "
+"par jour (reste aujourd'hui : %(remaining)s)."
 
-msgid "Scan limited to %(n)s products to keep the report responsive. Select a producer to scan that producer fully."
-msgstr "Analyse limitée à %(n)s produits pour garder l'affichage réactif. Sélectionnez un producteur pour analyser ce producteur complètement."
+msgid ""
+"Scan limited to %(n)s products to keep the report responsive. Select a "
+"producer to scan that producer fully."
+msgstr ""
+"Analyse limitée à %(n)s produits pour garder l'affichage réactif. "
+"Sélectionnez un producteur pour analyser ce producteur complètement."
 
 msgid "Invalid or unreadable Excel file."
 msgstr "Fichier Excel invalide ou illisible."
-
-
-
-
-
 
 msgid "Reports"
 msgstr "Rapports"
@@ -8101,8 +8125,13 @@ msgstr "Saut de page sur le contrôle client"
 msgid "Preparation lists"
 msgstr "Listes de préparation"
 
-msgid "The preparation lists are reserved to the members on duty for this permanence. If you think this is a mistake, please contact the coordinators."
-msgstr "Les listes de préparation sont réservées aux membres de service pour cette permanence. Si vous pensez qu'il s'agit d'une erreur, veuillez contacter les coordinateurs."
+msgid ""
+"The preparation lists are reserved to the members on duty for this "
+"permanence. If you think this is a mistake, please contact the coordinators."
+msgstr ""
+"Les listes de préparation sont réservées aux membres de service pour cette "
+"permanence. Si vous pensez qu'il s'agit d'une erreur, veuillez contacter les"
+" coordinateurs."
 
 msgid "Download the preparation list (xlsx)"
 msgstr "Télécharger la liste de préparation (xlsx)"
@@ -8110,11 +8139,15 @@ msgstr "Télécharger la liste de préparation (xlsx)"
 msgid "Preparation document generated on"
 msgstr "Document de préparation généré le"
 
-msgid "This link expires 30 days after the preparation list was made available."
-msgstr "Ce lien expire 30 jours après la mise à disposition de la liste de préparation."
+msgid ""
+"This link expires 30 days after the preparation list was made available."
+msgstr ""
+"Ce lien expire 30 jours après la mise à disposition de la liste de "
+"préparation."
 
 msgid "The preparation list will be available here after the order closes."
-msgstr "La liste de préparation sera disponible ici après la clôture des commandes."
+msgstr ""
+"La liste de préparation sera disponible ici après la clôture des commandes."
 
 msgid "Planned closure"
 msgstr "Clôture prévue"
@@ -8312,13 +8345,18 @@ msgid "Deprecated aliases"
 msgstr "Alias dépréciés"
 
 msgid "still work and are rewritten to the canonical tag at send time"
-msgstr "fonctionnent toujours et sont réécrits vers la balise canonique à l'envoi"
+msgstr ""
+"fonctionnent toujours et sont réécrits vers la balise canonique à l'envoi"
 
 msgid "Removed tags"
 msgstr "Balises retirées"
 
-msgid "still accepted in existing templates but rendered empty; a warning is shown in the admin preview"
-msgstr "toujours acceptées dans les modèles existants mais rendues vides ; un avertissement s'affiche dans l'aperçu admin"
+msgid ""
+"still accepted in existing templates but rendered empty; a warning is shown "
+"in the admin preview"
+msgstr ""
+"toujours acceptées dans les modèles existants mais rendues vides ; un "
+"avertissement s'affiche dans l'aperçu admin"
 
 msgid "required: automatically re-inserted if missing"
 msgstr "requise : réinsérée automatiquement si absente"
@@ -8329,14 +8367,117 @@ msgstr "Balises requises"
 msgid "Customer must confirm the order"
 msgstr "Les commandes doivent être confirmées"
 
-msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
-msgstr "Les membres doivent confirmer explicitement leur commande ; une commande non confirmée ne réserve le stock que pendant le délai de grâce ci-dessous."
+msgid ""
+"Members must explicitly confirm their order; an unconfirmed order reserves "
+"the stock only for the grace period below."
+msgstr ""
+"Les membres doivent confirmer explicitement leur commande ; une commande non"
+" confirmée ne réserve le stock que pendant le délai de grâce ci-dessous."
 
 msgid "Order confirmation grace (in minutes)"
 msgstr "Délai de grâce de confirmation de commande (en minutes)"
 
 msgid "0 means: no countdown, the reservation expires immediately."
-msgstr "0 signifie : pas de compte à rebours, la réservation expire immédiatement."
+msgstr ""
+"0 signifie : pas de compte à rebours, la réservation expire immédiatement."
 
 msgid "Minimum: 30 minutes."
 msgstr "Minimum : 30 minutes."
+
+msgid "# members"
+msgstr "# membres"
+
+msgid "%(counter)s pair."
+msgstr "%(counter)s paire."
+
+msgid "%(counter)s potential duplicate pair found."
+msgstr "%(counter)s paire de doublons potentiels trouvée."
+
+msgid "Bank account (site .ini, read-only)"
+msgstr "Compte bancaire (ini du site, lecture seule)"
+
+msgid "Confirm the reminder"
+msgstr "Confirmer le rappel"
+
+msgid "External arrivals"
+msgstr "Arrivées externes"
+
+msgid ""
+"Hello %(name)s, please confirm that you want a reminder for this order."
+msgstr ""
+"Bonjour %(name)s, veuillez confirmer que vous souhaitez un rappel pour cette"
+" commande."
+
+msgid "Increment is smaller than minimum quantity."
+msgstr "L'incrément est inférieur à la quantité minimale."
+
+msgid "Invalid e-mail address or password."
+msgstr "Adresse e-mail ou mot de passe invalide."
+
+msgid "Invalid value: %(value)s"
+msgstr "Valeur invalide : %(value)s"
+
+msgid "Learning"
+msgstr "Apprentissage"
+
+msgid "Minimum order quantity should be greater than zero."
+msgstr "La quantité minimale de commande doit être supérieure à zéro."
+
+msgid ""
+"Minimum quantity is greater than available quantity/stock: members will see "
+"\"Sold out\"."
+msgstr ""
+"La quantité minimale dépasse la quantité disponible/stock : les membres "
+"verront « Épuisé »."
+
+msgid "Not set - define REPANIER_SETTINGS_BANK_ACCOUNT in the site .ini"
+msgstr ""
+"Non défini - définissez REPANIER_SETTINGS_BANK_ACCOUNT dans le .ini du site"
+
+msgid ""
+"Not wrapped: member will be asked for the actual weight/amount at ordering."
+msgstr ""
+"Non emballé : le membre devra indiquer le poids/la quantité réelle lors de "
+"la commande."
+
+msgid ""
+"Only a group which accepts them sees its members arriving from another site "
+"of the family placed here."
+msgstr ""
+"Seul un groupe qui les accepte voit ses membres arrivant d'un autre site de "
+"la famille placés ici."
+
+msgid "Order increment should be greater than zero."
+msgstr "L'incrément de commande doit être supérieur à zéro."
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid ""
+"The selected accounting entry can no longer be cancelled (latest total "
+"mismatch or concurrent change)."
+msgstr ""
+"L'écriture comptable sélectionnée ne peut plus être annulée (total le plus "
+"récent incohérent ou changement concurrent)."
+
+msgid "The stock must be greater than or equal to zero."
+msgstr "Le stock doit être supérieur ou égal à zéro."
+
+msgid "Too many uploads, please try again later."
+msgstr "Trop de téléversements, veuillez réessayer plus tard."
+
+msgid "Wrong upload destination."
+msgstr "Destination de téléversement incorrecte."
+
+msgid ""
+"You currently receive the general mails of the group. Your order "
+"confirmations follow your orders in both states."
+msgstr ""
+"Vous recevez actuellement les mails généraux du groupe. Vos confirmations de"
+" commande suivent vos commandes dans les deux états."
+
+msgid "{{ %(tag)s }}: removed variable, rendered empty."
+msgstr "{{ %(tag)s }} : variable supprimée, affichée vide."
+
+msgid "{{ %(tag)s }}: unknown variable, rendered empty."
+msgstr "{{ %(tag)s }} : variable inconnue, affichée vide."

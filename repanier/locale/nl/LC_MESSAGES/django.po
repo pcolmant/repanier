@@ -8206,7 +8206,8 @@ msgid "Access the preparation lists: {{ exports_link }}."
 msgstr "Ga naar de voorbereidingslijsten: {{ exports_link }}."
 
 msgid "Link to activate a reminder, if reminder feature is active."
-msgstr "Link om een herinnering te activeren, als de herinneringsfunctie actief is."
+msgstr ""
+"Link om een herinnering te activeren, als de herinneringsfunctie actief is."
 
 msgid "\"Need a reminder? {{ reminder_link }}\"."
 msgstr "\"Herinnering nodig? {{ reminder_link }}\"."
@@ -8329,13 +8330,18 @@ msgid "Deprecated aliases"
 msgstr "Afgekeurde aliassen"
 
 msgid "still work and are rewritten to the canonical tag at send time"
-msgstr "werken nog steeds en worden bij verzending omgezet naar de canonieke tag"
+msgstr ""
+"werken nog steeds en worden bij verzending omgezet naar de canonieke tag"
 
 msgid "Removed tags"
 msgstr "Verwijderde tags"
 
-msgid "still accepted in existing templates but rendered empty; a warning is shown in the admin preview"
-msgstr "nog geaccepteerd in bestaande sjablonen maar leeg weergegeven; er verschijnt een waarschuwing in de admin-voorvertoning"
+msgid ""
+"still accepted in existing templates but rendered empty; a warning is shown "
+"in the admin preview"
+msgstr ""
+"nog geaccepteerd in bestaande sjablonen maar leeg weergegeven; er verschijnt"
+" een waarschuwing in de admin-voorvertoning"
 
 msgid "required: automatically re-inserted if missing"
 msgstr "vereist: wordt automatisch opnieuw ingevoegd als deze ontbreekt"
@@ -8346,8 +8352,13 @@ msgstr "Vereiste tags"
 msgid "Customer must confirm the order"
 msgstr "De klant moet de bestelling bevestigen"
 
-msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
-msgstr "Leden moeten hun bestelling nadrukkelijk bevestigen; een onbevestigde bestelling reserveert de voorraad alleen voor de hieronder vermelde respijttermijn."
+msgid ""
+"Members must explicitly confirm their order; an unconfirmed order reserves "
+"the stock only for the grace period below."
+msgstr ""
+"Leden moeten hun bestelling nadrukkelijk bevestigen; een onbevestigde "
+"bestelling reserveert de voorraad alleen voor de hieronder vermelde "
+"respijttermijn."
 
 msgid "Order confirmation grace (in minutes)"
 msgstr "Respijttermijn voor orderbevestiging (in minuten)"
@@ -8357,3 +8368,103 @@ msgstr "0 betekent: geen aftellen, de reservering verloopt onmiddellijk."
 
 msgid "Minimum: 30 minutes."
 msgstr "Minimum: 30 minuten."
+
+msgid "# members"
+msgstr "# leden"
+
+msgid "%(counter)s pair."
+msgstr "%(counter)s paar."
+
+msgid "%(counter)s potential duplicate pair found."
+msgstr "%(counter)s mogelijk paar van duplicaten gevonden."
+
+msgid "Bank account (site .ini, read-only)"
+msgstr "Bankrekening (site-.ini, alleen-lezen)"
+
+msgid "Confirm the reminder"
+msgstr "Bevestig de herinnering"
+
+msgid "External arrivals"
+msgstr "Externe aankomsten"
+
+msgid ""
+"Hello %(name)s, please confirm that you want a reminder for this order."
+msgstr ""
+"Hallo %(name)s, bevestig dat u een herinnering wilt voor deze bestelling."
+
+msgid "Increment is smaller than minimum quantity."
+msgstr "De stap is kleiner dan de minimumhoeveelheid."
+
+msgid "Invalid e-mail address or password."
+msgstr "Ongeldig e-mailadres of wachtwoord."
+
+msgid "Invalid value: %(value)s"
+msgstr "Ongeldige waarde: %(value)s"
+
+msgid "Learning"
+msgstr "Leren"
+
+msgid "Minimum order quantity should be greater than zero."
+msgstr "De minimum bestelhoeveelheid moet groter dan nul zijn."
+
+msgid ""
+"Minimum quantity is greater than available quantity/stock: members will see "
+"\"Sold out\"."
+msgstr ""
+"De minimumhoeveelheid is groter dan de beschikbare hoeveelheid/voorraad: "
+"leden zien \"Uitverkocht\"."
+
+msgid "Not set - define REPANIER_SETTINGS_BANK_ACCOUNT in the site .ini"
+msgstr ""
+"Niet ingesteld - definieer REPANIER_SETTINGS_BANK_ACCOUNT in de site-.ini"
+
+msgid ""
+"Not wrapped: member will be asked for the actual weight/amount at ordering."
+msgstr ""
+"Niet verpakt: het lid wordt bij de bestelling om het werkelijke "
+"gewicht/aantal gevraagd."
+
+msgid ""
+"Only a group which accepts them sees its members arriving from another site "
+"of the family placed here."
+msgstr ""
+"Alleen een groep die ze accepte ziet haar leden uit een andere site van de "
+"familie hier geplaatst worden."
+
+msgid "Order increment should be greater than zero."
+msgstr "De bestelstap moet groter dan nul zijn."
+
+msgid "Product encoding manager"
+msgstr "Beheerder van de productcatalogus"
+
+msgid "Saved"
+msgstr "Opgeslagen"
+
+msgid ""
+"The selected accounting entry can no longer be cancelled (latest total "
+"mismatch or concurrent change)."
+msgstr ""
+"De geselecteerde boekingspost kan niet meer worden geannuleerd (laatste "
+"totaal komt niet overeen of gelijktijdige wijziging)."
+
+msgid "The stock must be greater than or equal to zero."
+msgstr "De voorraad moet groter dan of gelijk aan nul zijn."
+
+msgid "Too many uploads, please try again later."
+msgstr "Te veel uploads, probeer het later opnieuw."
+
+msgid "Wrong upload destination."
+msgstr "Onjuist uploaddoel."
+
+msgid ""
+"You currently receive the general mails of the group. Your order "
+"confirmations follow your orders in both states."
+msgstr ""
+"U ontvangt momenteel de algemene mails van de groep. Uw orderbevestigingen "
+"volgen uw bestellingen in beide statussen."
+
+msgid "{{ %(tag)s }}: removed variable, rendered empty."
+msgstr "{{ %(tag)s }}: verwijderde variabele, wordt leeg weergegeven."
+
+msgid "{{ %(tag)s }}: unknown variable, rendered empty."
+msgstr "{{ %(tag)s }}: onbekende variabele, wordt leeg weergegeven."

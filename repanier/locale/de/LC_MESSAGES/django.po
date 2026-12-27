@@ -8245,13 +8245,15 @@ msgid "Access the preparation lists: {{ exports_link }}."
 msgstr "Zu den Vorbereitungslisten: {{ exports_link }}."
 
 msgid "Link to activate a reminder, if reminder feature is active."
-msgstr "Link zur Aktivierung einer Erinnerung, wenn Erinnerungsfunktion aktiv ist."
+msgstr ""
+"Link zur Aktivierung einer Erinnerung, wenn Erinnerungsfunktion aktiv ist."
 
 msgid "\"Need a reminder? {{ reminder_link }}\"."
 msgstr "\"Erinnerung nötig? {{ reminder_link }}\"."
 
 msgid "Reminder of tasks/permanences the member is registered for."
-msgstr "Erinnerung an Aufgaben/Permanenzen, für die das Mitglied eingetragen ist."
+msgstr ""
+"Erinnerung an Aufgaben/Permanenzen, für die das Mitglied eingetragen ist."
 
 msgid "Automatically display \"You are registered for reception\"."
 msgstr "Automatisch anzeigen \"Sie sind für Empfang eingetragen\"."
@@ -8329,7 +8331,8 @@ msgid "Condition: warn that a duplicate is attached."
 msgstr "Bedingung: warnen, dass ein Duplikat beigefügt ist."
 
 msgid "Button to download the producer's order sheet (xlsx)."
-msgstr "Schaltfläche zum Herunterladen des Bestellscheins des Erzeugers (xlsx)."
+msgstr ""
+"Schaltfläche zum Herunterladen des Bestellscheins des Erzeugers (xlsx)."
 
 msgid "Download your order sheet: {{ order_download_link }}."
 msgstr "Bestellschein herunterladen: {{ order_download_link }}."
@@ -8368,13 +8371,19 @@ msgid "Deprecated aliases"
 msgstr "Veraltete Aliasse"
 
 msgid "still work and are rewritten to the canonical tag at send time"
-msgstr "funktionieren weiterhin und werden beim Versand in den kanonischen Tag umgeschrieben"
+msgstr ""
+"funktionieren weiterhin und werden beim Versand in den kanonischen Tag "
+"umgeschrieben"
 
 msgid "Removed tags"
 msgstr "Entfernte Tags"
 
-msgid "still accepted in existing templates but rendered empty; a warning is shown in the admin preview"
-msgstr "in bestehenden Vorlagen noch akzeptiert, werden aber leer gerendert; im Admin-Vorschaufenster wird eine Warnung angezeigt"
+msgid ""
+"still accepted in existing templates but rendered empty; a warning is shown "
+"in the admin preview"
+msgstr ""
+"in bestehenden Vorlagen noch akzeptiert, werden aber leer gerendert; im "
+"Admin-Vorschaufenster wird eine Warnung angezeigt"
 
 msgid "required: automatically re-inserted if missing"
 msgstr "erforderlich: wird automatisch wieder eingefügt, falls fehlt"
@@ -8385,8 +8394,12 @@ msgstr "Erforderliche Tags"
 msgid "Customer must confirm the order"
 msgstr "Kunde muss die Bestellung bestätigen"
 
-msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
-msgstr "Mitglieder müssen ihre Bestellung ausdrücklich bestätigen; eine unbestätigte Bestellung reserviert den Bestand nur für die unten angegebene Gnadenfrist."
+msgid ""
+"Members must explicitly confirm their order; an unconfirmed order reserves "
+"the stock only for the grace period below."
+msgstr ""
+"Mitglieder müssen ihre Bestellung ausdrücklich bestätigen; eine unbestätigte"
+" Bestellung reserviert den Bestand nur für die unten angegebene Gnadenfrist."
 
 msgid "Order confirmation grace (in minutes)"
 msgstr "Gnadenfrist für die Bestellbestätigung (in Minuten)"
@@ -8396,3 +8409,105 @@ msgstr "0 bedeutet: kein Countdown, die Reservierung läuft sofort ab."
 
 msgid "Minimum: 30 minutes."
 msgstr "Mindestens: 30 Minuten."
+
+msgid "# members"
+msgstr "# Mitglieder"
+
+msgid "%(counter)s pair."
+msgstr "%(counter)s Paar."
+
+msgid "%(counter)s potential duplicate pair found."
+msgstr "%(counter)s potenzielles Duplikatpaar gefunden."
+
+msgid "Bank account (site .ini, read-only)"
+msgstr "Bankkonto (Site-ini, schreibgeschützt)"
+
+msgid "Confirm the reminder"
+msgstr "Erinnerung bestätigen"
+
+msgid "External arrivals"
+msgstr "Externe Zugänge"
+
+msgid ""
+"Hello %(name)s, please confirm that you want a reminder for this order."
+msgstr ""
+"Hallo %(name)s, bitte bestätigen Sie, dass Sie eine Erinnerung zu dieser "
+"Bestellung wünschen."
+
+msgid "Increment is smaller than minimum quantity."
+msgstr "Das Inkrement ist kleiner als die Mindestmenge."
+
+msgid "Invalid e-mail address or password."
+msgstr "Ungültige E-Mail-Adresse oder ungültiges Passwort."
+
+msgid "Invalid value: %(value)s"
+msgstr "Ungültiger Wert: %(value)s"
+
+msgid "Learning"
+msgstr "Lernen"
+
+msgid "Minimum order quantity should be greater than zero."
+msgstr "Die Mindestbestellmenge muss größer als null sein."
+
+msgid ""
+"Minimum quantity is greater than available quantity/stock: members will see "
+"\"Sold out\"."
+msgstr ""
+"Die Mindestmenge übersteigt den verfügbaren Bestand: Mitglieder sehen "
+"\"Ausverkauft\"."
+
+msgid "Not set - define REPANIER_SETTINGS_BANK_ACCOUNT in the site .ini"
+msgstr ""
+"Nicht gesetzt - definieren Sie REPANIER_SETTINGS_BANK_ACCOUNT in der Site-"
+"ini"
+
+msgid ""
+"Not wrapped: member will be asked for the actual weight/amount at ordering."
+msgstr ""
+"Nicht abgepackt: Das Mitglied wird bei der Bestellung nach Gewicht/Menge "
+"gefragt."
+
+msgid ""
+"Only a group which accepts them sees its members arriving from another site "
+"of the family placed here."
+msgstr ""
+"Nur eine Gruppe, die sie akzeptiert, sieht ihre Mitglieder aus einer anderen"
+" Site der Familie hier ankommen."
+
+msgid "Order increment should be greater than zero."
+msgstr "Das Bestellinkrement muss größer als null sein."
+
+msgid "Product encoding manager"
+msgstr "Produktkatalog-Verwalter"
+
+msgid "Saved"
+msgstr "Gespeichert"
+
+msgid ""
+"The selected accounting entry can no longer be cancelled (latest total "
+"mismatch or concurrent change)."
+msgstr ""
+"Der ausgewählte Buchungseintrag kann nicht mehr storniert werden (neueste "
+"Gesamtsumme weicht ab oder gleichzeitige Änderung)."
+
+msgid "The stock must be greater than or equal to zero."
+msgstr "Der Bestand muss größer oder gleich null sein."
+
+msgid "Too many uploads, please try again later."
+msgstr "Zu viele Uploads, bitte versuchen Sie es später erneut."
+
+msgid "Wrong upload destination."
+msgstr "Falsches Upload-Ziel."
+
+msgid ""
+"You currently receive the general mails of the group. Your order "
+"confirmations follow your orders in both states."
+msgstr ""
+"Sie erhalten derzeit die allgemeinen E-Mails der Gruppe. Ihre "
+"Bestellbestätigungen folgen Ihren Bestellungen in beiden Status."
+
+msgid "{{ %(tag)s }}: removed variable, rendered empty."
+msgstr "{{ %(tag)s }}: entfernte Variable, wird leer dargestellt."
+
+msgid "{{ %(tag)s }}: unknown variable, rendered empty."
+msgstr "{{ %(tag)s }}: unbekannte Variable, wird leer dargestellt."

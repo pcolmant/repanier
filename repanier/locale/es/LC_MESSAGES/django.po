@@ -8167,7 +8167,8 @@ msgid "\"Need a reminder? {{ reminder_link }}\"."
 msgstr "\"¿Necesita un recordatorio? {{ reminder_link }}\"."
 
 msgid "Reminder of tasks/permanences the member is registered for."
-msgstr "Recordatorio de tareas/permanencias en las que el socio está inscrito."
+msgstr ""
+"Recordatorio de tareas/permanencias en las que el socio está inscrito."
 
 msgid "Automatically display \"You are registered for reception\"."
 msgstr "Mostrar automáticamente \"Está inscrito en la recepción\"."
@@ -8272,13 +8273,13 @@ msgid "Mail to producer"
 msgstr "Correo al productor"
 
 msgid "Tag"
-msgstr ""
+msgstr "Etiqueta"
 
 msgid "What it displays"
-msgstr ""
+msgstr "Qué muestra"
 
 msgid "Usage example"
-msgstr ""
+msgstr "Ejemplo de uso"
 
 msgid "Deprecated aliases"
 msgstr "Alias obsoletos"
@@ -8289,8 +8290,12 @@ msgstr "siguen funcionando y se reescriben a la etiqueta canónica en el envío"
 msgid "Removed tags"
 msgstr "Etiquetas eliminadas"
 
-msgid "still accepted in existing templates but rendered empty; a warning is shown in the admin preview"
-msgstr "aún se aceptan en las plantillas existentes pero se renderizan vacías; se muestra una advertencia en la vista previa de administración"
+msgid ""
+"still accepted in existing templates but rendered empty; a warning is shown "
+"in the admin preview"
+msgstr ""
+"aún se aceptan en las plantillas existentes pero se renderizan vacías; se "
+"muestra una advertencia en la vista previa de administración"
 
 msgid "required: automatically re-inserted if missing"
 msgstr "obligatoria: se reinserta automáticamente si falta"
@@ -8301,8 +8306,12 @@ msgstr "Etiquetas obligatorias"
 msgid "Customer must confirm the order"
 msgstr "El cliente debe confirmar el pedido"
 
-msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
-msgstr "Los socios deben confirmar explícitamente su pedido; un pedido no confirmado reserva el stock solo durante el período de gracia indicado abajo."
+msgid ""
+"Members must explicitly confirm their order; an unconfirmed order reserves "
+"the stock only for the grace period below."
+msgstr ""
+"Los socios deben confirmar explícitamente su pedido; un pedido no confirmado"
+" reserva el stock solo durante el período de gracia indicado abajo."
 
 msgid "Order confirmation grace (in minutes)"
 msgstr "Plazo de gracia de confirmación del pedido (en minutos)"
@@ -8312,3 +8321,100 @@ msgstr "0 significa: sin cuenta atrás, la reserva caduca inmediatamente."
 
 msgid "Minimum: 30 minutes."
 msgstr "Mínimo: 30 minutos."
+
+msgid "# members"
+msgstr "# miembros"
+
+msgid "%(counter)s pair."
+msgstr "%(counter)s par."
+
+msgid "%(counter)s potential duplicate pair found."
+msgstr "Se encontró %(counter)s par potencial de duplicados."
+
+msgid "Bank account (site .ini, read-only)"
+msgstr "Cuenta bancaria (ini del sitio, solo lectura)"
+
+msgid "Confirm the reminder"
+msgstr "Confirmar el recordatorio"
+
+msgid "External arrivals"
+msgstr "Llegadas externas"
+
+msgid ""
+"Hello %(name)s, please confirm that you want a reminder for this order."
+msgstr "Hola %(name)s, confirma que deseas un recordatorio para este pedido."
+
+msgid "Increment is smaller than minimum quantity."
+msgstr "El incremento es menor que la cantidad mínima."
+
+msgid "Invalid e-mail address or password."
+msgstr "Dirección de correo o contraseña no válidos."
+
+msgid "Invalid value: %(value)s"
+msgstr "Valor no válido: %(value)s"
+
+msgid "Learning"
+msgstr "Aprendizaje"
+
+msgid "Minimum order quantity should be greater than zero."
+msgstr "La cantidad mínima de pedido debe ser mayor que cero."
+
+msgid ""
+"Minimum quantity is greater than available quantity/stock: members will see "
+"\"Sold out\"."
+msgstr ""
+"La cantidad mínima supera la cantidad disponible/existencias: los miembros "
+"verán \"Agotado\"."
+
+msgid "Not set - define REPANIER_SETTINGS_BANK_ACCOUNT in the site .ini"
+msgstr ""
+"No definido - define REPANIER_SETTINGS_BANK_ACCOUNT en el .ini del sitio"
+
+msgid ""
+"Not wrapped: member will be asked for the actual weight/amount at ordering."
+msgstr "Sin envasar: al pedir se preguntará al miembro el peso/cantidad real."
+
+msgid ""
+"Only a group which accepts them sees its members arriving from another site "
+"of the family placed here."
+msgstr ""
+"Solo un grupo que los acepte ve a sus miembros llegados de otro sitio de la "
+"familia colocados aquí."
+
+msgid "Order increment should be greater than zero."
+msgstr "El incremento del pedido debe ser mayor que cero."
+
+msgid "Product encoding manager"
+msgstr "Responsable del catálogo de productos"
+
+msgid "Saved"
+msgstr "Guardado"
+
+msgid ""
+"The selected accounting entry can no longer be cancelled (latest total "
+"mismatch or concurrent change)."
+msgstr ""
+"El asiento contable seleccionado ya no se puede cancelar (el total más "
+"reciente no coincide o hay un cambio concurrente)."
+
+msgid "The stock must be greater than or equal to zero."
+msgstr "Las existencias deben ser mayores o iguales a cero."
+
+msgid "Too many uploads, please try again later."
+msgstr "Demasiadas subidas, inténtalo más tarde."
+
+msgid "Wrong upload destination."
+msgstr "Destino de subida incorrecto."
+
+msgid ""
+"You currently receive the general mails of the group. Your order "
+"confirmations follow your orders in both states."
+msgstr ""
+"Actualmente recibes los correos generales del grupo. Tus confirmaciones de "
+"pedido siguen a tus pedidos en ambos estados."
+
+msgid "{{ %(tag)s }}: removed variable, rendered empty."
+msgstr "{{ %(tag)s }}: variable eliminada, se muestra vacía."
+
+msgid "{{ %(tag)s }}: unknown variable, rendered empty."
+msgstr "{{ %(tag)s }}: variable desconocida, se muestra vacía."

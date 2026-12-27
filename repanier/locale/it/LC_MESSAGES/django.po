@@ -8286,13 +8286,18 @@ msgid "Deprecated aliases"
 msgstr "Alias deprecati"
 
 msgid "still work and are rewritten to the canonical tag at send time"
-msgstr "continuano a funzionare e vengono riscritti nel tag canonico all'invio"
+msgstr ""
+"continuano a funzionare e vengono riscritti nel tag canonico all'invio"
 
 msgid "Removed tags"
 msgstr "Tag rimossi"
 
-msgid "still accepted in existing templates but rendered empty; a warning is shown in the admin preview"
-msgstr "ancora accettate nei modelli esistenti ma rese vuote; un avviso viene mostrato nell'anteprima admin"
+msgid ""
+"still accepted in existing templates but rendered empty; a warning is shown "
+"in the admin preview"
+msgstr ""
+"ancora accettate nei modelli esistenti ma rese vuote; un avviso viene "
+"mostrato nell'anteprima admin"
 
 msgid "required: automatically re-inserted if missing"
 msgstr "obbligatoria: reinserita automaticamente se mancante"
@@ -8303,14 +8308,119 @@ msgstr "Tag obbligatori"
 msgid "Customer must confirm the order"
 msgstr "Il cliente deve confermare l'ordine"
 
-msgid "Members must explicitly confirm their order; an unconfirmed order reserves the stock only for the grace period below."
-msgstr "I soci devono confermare esplicitamente il loro ordine; un ordine non confermato reserva lo stock solo per il periodo di grazia indicato sotto."
+msgid ""
+"Members must explicitly confirm their order; an unconfirmed order reserves "
+"the stock only for the grace period below."
+msgstr ""
+"I soci devono confermare esplicitamente il loro ordine; un ordine non "
+"confermato reserva lo stock solo per il periodo di grazia indicato sotto."
 
 msgid "Order confirmation grace (in minutes)"
 msgstr "Periodo di grazia per la conferma dell'ordine (in minuti)"
 
 msgid "0 means: no countdown, the reservation expires immediately."
-msgstr "0 significa: nessun conto alla rovescia, la prenotazione scade immediatamente."
+msgstr ""
+"0 significa: nessun conto alla rovescia, la prenotazione scade "
+"immediatamente."
 
 msgid "Minimum: 30 minutes."
 msgstr "Minimo: 30 minuti."
+
+msgid "# members"
+msgstr "# membri"
+
+msgid "%(counter)s pair."
+msgstr "%(counter)s coppia."
+
+msgid "%(counter)s potential duplicate pair found."
+msgstr "Trovata %(counter)s coppia di probabili duplicati."
+
+msgid "Bank account (site .ini, read-only)"
+msgstr "Conto bancario (ini del sito, sola lettura)"
+
+msgid "Confirm the reminder"
+msgstr "Conferma il promemoria"
+
+msgid "External arrivals"
+msgstr "Arrivi esterni"
+
+msgid ""
+"Hello %(name)s, please confirm that you want a reminder for this order."
+msgstr "Ciao %(name)s, conferma di volere un promemoria per questo ordine."
+
+msgid "Increment is smaller than minimum quantity."
+msgstr "L'incremento è inferiore alla quantità minima."
+
+msgid "Invalid e-mail address or password."
+msgstr "Indirizzo e-mail o password non validi."
+
+msgid "Invalid value: %(value)s"
+msgstr "Valore non valido: %(value)s"
+
+msgid "Learning"
+msgstr "Apprendimento"
+
+msgid "Minimum order quantity should be greater than zero."
+msgstr "La quantità minima dell'ordine deve essere maggiore di zero."
+
+msgid ""
+"Minimum quantity is greater than available quantity/stock: members will see "
+"\"Sold out\"."
+msgstr ""
+"La quantità minima supera la quantità disponibile: i membri vedranno "
+"\"Esaurito\"."
+
+msgid "Not set - define REPANIER_SETTINGS_BANK_ACCOUNT in the site .ini"
+msgstr ""
+"Non impostato - definisci REPANIER_SETTINGS_BANK_ACCOUNT nel .ini del sito"
+
+msgid ""
+"Not wrapped: member will be asked for the actual weight/amount at ordering."
+msgstr ""
+"Non confezionato: al momento dell'ordine verrà chiesto il peso/quantità "
+"effettivo."
+
+msgid ""
+"Only a group which accepts them sees its members arriving from another site "
+"of the family placed here."
+msgstr ""
+"Solo un gruppo che li accetta vede i propri membri arrivare da un altro sito"
+" della famiglia qui."
+
+msgid "Order increment should be greater than zero."
+msgstr "L'incremento dell'ordine deve essere maggiore di zero."
+
+msgid "Product encoding manager"
+msgstr "Responsabile del catalogo prodotti"
+
+msgid "Saved"
+msgstr "Salvato"
+
+msgid ""
+"The selected accounting entry can no longer be cancelled (latest total "
+"mismatch or concurrent change)."
+msgstr ""
+"La scrittura contabile selezionata non può più essere annullata (l'ultimo "
+"totale non corrisponde o modifica contemporanea)."
+
+msgid "The stock must be greater than or equal to zero."
+msgstr "Le scorte devono essere maggiori o uguali a zero."
+
+msgid "Too many uploads, please try again later."
+msgstr "Troppi caricamenti, riprova più tardi."
+
+msgid "Wrong upload destination."
+msgstr "Destinazione di caricamento errata."
+
+msgid ""
+"You currently receive the general mails of the group. Your order "
+"confirmations follow your orders in both states."
+msgstr ""
+"Attualmente ricevi le email generali del gruppo. Le conferme d'ordine "
+"seguono i tuoi ordini in entrambi gli stati."
+
+msgid "{{ %(tag)s }}: removed variable, rendered empty."
+msgstr "{{ %(tag)s }}: variabile rimossa, mostrata vuota."
+
+msgid "{{ %(tag)s }}: unknown variable, rendered empty."
+msgstr "{{ %(tag)s }}: variabile sconosciuta, mostrata vuota."
