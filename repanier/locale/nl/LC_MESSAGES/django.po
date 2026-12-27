@@ -8468,3 +8468,16 @@ msgstr "{{ %(tag)s }}: verwijderde variabele, wordt leeg weergegeven."
 
 msgid "{{ %(tag)s }}: unknown variable, rendered empty."
 msgstr "{{ %(tag)s }}: onbekende variabele, wordt leeg weergegeven."
+
+msgid "Enable the Repanier passport for this group"
+msgstr "Repanier-passeport inschakelen voor deze groep"
+
+msgid ""
+"Members of another Repanier site of the family can then sign in here with "
+"the account of their home site."
+msgstr ""
+"Leden van een andere Repanier-site van de familie kunnen zich dan hier "
+"aanmelden met het account van hun thuissite."
+
+msgid "Passport"
+msgstr "Paspoort"

@@ -139,7 +139,13 @@ def login_view(
             )
             return _get_redirect_response(redirect_to, request)
 
-        form = authentication_form(request)
+        # OIDC-style login hint: an extension (the passport door) forwards
+        # the e-mail the member already typed on the target site, so he
+        # does not have to type it again here.
+        login_hint = (request.GET.get("login_hint") or EMPTY_STRING).strip()[:254]
+        form = authentication_form(
+            request, initial={"username": login_hint} if login_hint else None
+        )
 
     if user.is_anonymous:
         from django.utils.safestring import mark_safe

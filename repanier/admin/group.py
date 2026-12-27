@@ -9,6 +9,7 @@ from django.db.models import Count, Q
 from django.forms import Textarea, TextInput
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
+from repanier import extensions
 from repanier.const import EMPTY_STRING, DECIMAL_ONE
 from repanier.const import REPANIER_MONEY_ZERO
 from repanier.fields.RepanierMoneyField import FormRepanierMoneyField
@@ -179,24 +180,32 @@ class GroupWithUserDataForm(UserDataForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.id:
+            # The members of a group are the customers whose group FK
+            # points here - whether or not a delivery point exists yet
+            # (a mirror group fed by the passport may have none, and
+            # without this they would be invisible here and detached
+            # on the next save).
+            self.fields["customers"].initial = Customer.objects.filter(
+                group_id=self.instance.id
+            )
+            self.fields["customers"].queryset = Customer.objects.filter(
+                Q(may_order=True, group__isnull=True)
+                | Q(group_id=self.instance.id)
+            ).distinct()
             delivery_point = LUT_DeliveryPoint.objects.filter(
                 group_id=self.instance.id
             ).first()
             if delivery_point is not None:
-                self.fields["customers"].initial = Customer.objects.filter(
-                    group_id=delivery_point.group_id
-                )
-                self.fields["customers"].queryset = Customer.objects.filter(
-                    Q(may_order=True, group__isnull=True)
-                    | Q(group_id=delivery_point.group_id)
-                ).distinct()
                 self.fields["transport"].initial = delivery_point.transport
                 self.fields["min_transport"].initial = delivery_point.min_transport
-            else:
-                self.fields["customers"].initial = Customer.objects.none()
-                self.fields["customers"].queryset = Customer.objects.filter(
-                    Q(may_order=True, group_id__isnull=True)
-                )
+        else:
+            self.fields["customers"].initial = Customer.objects.none()
+            self.fields["customers"].queryset = Customer.objects.filter(
+                Q(may_order=True, group_id__isnull=True)
+            )
+        # extra fields contributed by the extensions (e.g. the passport
+        # home-site select of a mirror group)
+        extensions.group_admin_form_fields(self, self.instance)
 
     class Meta:
         widgets = {
@@ -296,6 +305,8 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
             "bank_account1",
             "bank_account2",
         ]
+        # let the extensions append their extra fields to the basic fieldset
+        extensions.group_admin_fieldsets(request, fields_basic, group)
         if group is not None:
             fields_advanced = ["get_admin_balance", "get_admin_date_balance"]
 
@@ -323,6 +334,9 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
 
     def get_form(self, request, group=None, **kwargs):
 
+        # let the extensions DECLARE their extra fields on the form class
+        # BEFORE the admin validates the fieldsets against it
+        extensions.group_admin_form_class_fields(GroupWithUserDataForm, group)
         form = super().get_form(request, group, **kwargs)
 
         email_field = form.base_fields["email"]
@@ -338,10 +352,10 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         # behind it is a private extension, the core only carries the flag.
         arrivals_field = form.base_fields.get("accepts_passport_members")
         if arrivals_field is not None:
-            arrivals_field.label = _("External arrivals")
+            arrivals_field.label = _("Enable the Repanier passport for this group")
             arrivals_field.help_text = _(
-                "Only a group which accepts them sees its members arriving "
-                "from another site of the family placed here."
+                "Members of another Repanier site of the family can then "
+                "sign in here with the account of their home site."
             )
         return form
 
@@ -366,7 +380,7 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         # (the federated door of a private extension reads this flag)?
         return group.accepts_passport_members
 
-    get_external_arrivals.short_description = _("External arrivals")
+    get_external_arrivals.short_description = _("Passport")
     get_external_arrivals.boolean = True
     get_external_arrivals.admin_order_field = "accepts_passport_members"
 
@@ -397,3 +411,5 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         Customer.objects.filter(id__in=form.cleaned_data["customers"]).update(
             group_id=group.id, price_list_multiplier=DECIMAL_ONE
         )
+        # let the extensions persist their extra fields
+        extensions.group_admin_save(request, group, form, change)

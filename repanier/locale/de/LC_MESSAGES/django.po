@@ -8511,3 +8511,16 @@ msgstr "{{ %(tag)s }}: entfernte Variable, wird leer dargestellt."
 
 msgid "{{ %(tag)s }}: unknown variable, rendered empty."
 msgstr "{{ %(tag)s }}: unbekannte Variable, wird leer dargestellt."
+
+msgid "Enable the Repanier passport for this group"
+msgstr "Repanier-Pass für diese Gruppe aktivieren"
+
+msgid ""
+"Members of another Repanier site of the family can then sign in here with "
+"the account of their home site."
+msgstr ""
+"Mitglieder einer anderen Repanier-Site der Familie können sich dann hier mit"
+" dem Konto ihrer Startseite anmelden."
+
+msgid "Passport"
+msgstr "Pass"

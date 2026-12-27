@@ -54,6 +54,64 @@ class GroupAdminColumnsTest(TestCase):
         self.assertIn("get_external_arrivals", group_admin().list_display)
         self.assertIn("get_member_counter", group_admin().list_display)
 
+    def test_the_member_widget_lists_members_even_without_delivery_point(self):
+        # Legacy mirror groups may predate the delivery-point signal: even
+        # without one, the form must list the members (and keep them on
+        # save), otherwise they would be invisible and detached.
+        from repanier.admin.group import GroupWithUserDataForm
+        from repanier.models import LUT_DeliveryPoint
+
+        LUT_DeliveryPoint.objects.filter(group_id=self.group.id).delete()
+        form = GroupWithUserDataForm(instance=Group.objects.get(id=self.group.id))
+        self.assertIn(
+            self.member.id, [c.id for c in form.fields["customers"].initial]
+        )
+        self.assertIn(
+            self.member.id,
+            form.fields["customers"].queryset.values_list("id", flat=True),
+        )
+
+    def test_the_group_admin_form_builds_with_all_fieldset_fields(self):
+        # Extensions may append extra fields to the group fieldsets
+        # (hook repanier_group_admin_fieldsets): the admin form must
+        # still build - it validates the fieldsets against the form class.
+        from django.contrib.admin.sites import AdminSite
+        from django.contrib.admin.utils import flatten_fieldsets
+        from django.test import RequestFactory
+        from repanier.admin.group import GroupWithUserDataAdmin
+
+        group = Group.objects.get(id=self.group.id)
+        model_admin = GroupWithUserDataAdmin(Group, AdminSite())
+        request = RequestFactory().get("/admin/")
+        fieldsets = model_admin.get_fieldsets(request, group)
+        form_class = model_admin.get_form(
+            request, group, change=True, fields=flatten_fieldsets(fieldsets)
+        )
+        self.assertTrue(form_class.base_fields)
+
+    def test_a_group_created_in_code_gets_its_delivery_point(self):
+        # Same behaviour as the group admin: a group created outside the
+        # admin (shell, fixture, passport mirror group) gets its delivery
+        # point on first save.
+        from repanier.models import LUT_DeliveryPoint
+
+        user = User.objects.create_user(
+            username="g2@example.com", email="g2@example.com", password="x"
+        )
+        group = Customer.objects.create(user=user, short_basket_name="G2", is_group=True)
+        delivery_point = LUT_DeliveryPoint.objects.filter(group_id=group.id).first()
+        self.assertIsNotNone(delivery_point)
+        self.assertEqual(delivery_point.short_name_v2, "G2")
+        self.assertTrue(delivery_point.is_active)
+        # same when created through the Group proxy
+        group2 = Group.objects.create(
+            user=User.objects.create_user(
+                username="g3@example.com", email="g3@example.com", password="x"
+            ),
+            short_basket_name="G3",
+        )
+        self.assertTrue(LUT_DeliveryPoint.objects.filter(group_id=group2.id).exists())
+
     def test_the_external_arrivals_column_follows_the_flag(self):
         group = Group.objects.get(id=self.group.id)
         self.assertIs(group_admin().get_external_arrivals(group), False)

@@ -40,7 +40,8 @@
                                             </div>
                                         {% endif %}
                                         <input type="text" class="form-control" id="id_username"
-                                               placeholder="{% translate "E-mail address" %}" name="username" autofocus>
+                                               placeholder="{% translate "E-mail address" %}" name="username" autofocus
+                                               value="{{ form.username.value|default_if_none:'' }}">
                                     </div>
 
                                     <div class="mb-3">

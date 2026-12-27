@@ -92,6 +92,10 @@ EXTENSION_MENU_ATTR = "repanier_menu"
 EXTENSION_GROUP_PERMISSIONS_ATTR = "repanier_group_permissions"
 EXTENSION_PERMISSION_APPS_ATTR = "repanier_permission_apps"
 EXTENSION_REQUIRES_CORE_ATTR = "repanier_requires_core"
+EXTENSION_GROUP_ADMIN_FIELDS_ATTR = "repanier_group_admin_form_fields"
+EXTENSION_GROUP_ADMIN_FORM_CLASS_FIELDS_ATTR = "repanier_group_admin_form_class_fields"
+EXTENSION_GROUP_ADMIN_FIELDSETS_ATTR = "repanier_group_admin_fieldsets"
+EXTENSION_GROUP_ADMIN_SAVE_ATTR = "repanier_group_admin_save"
 
 CORE_APP_NAME = "repanier"
 
@@ -602,6 +606,78 @@ def login_context(request):
                 "The login context hook of the extension %s failed", config.name
             )
     return context
+
+
+def group_admin_form_class_fields(form_class, group=None):
+    """Let extensions DECLARE extra fields on the group admin form CLASS
+    (``form_class.base_fields``), before the admin validates the fieldsets
+    against the form class.
+
+    Hook: ``repanier_group_admin_form_class_fields(form_class, group)``.
+    Fail-soft, like every hook."""
+    for config in iter_extensions():
+        hook = getattr(config, EXTENSION_GROUP_ADMIN_FORM_CLASS_FIELDS_ATTR, None)
+        if not callable(hook):
+            continue
+        try:
+            hook(form_class, group)
+        except Exception:
+            logger.exception(
+                "The group admin form class fields hook of the extension %s failed",
+                config.name,
+            )
+
+
+def group_admin_form_fields(form, group=None):
+    """Let extensions configure extra fields on a group admin form
+    INSTANCE (choices, initial...).
+
+    Hook: ``repanier_group_admin_form_fields(form, group)`` on the
+    extension AppConfig. Fail-soft, like every hook."""
+    for config in iter_extensions():
+        hook = getattr(config, EXTENSION_GROUP_ADMIN_FIELDS_ATTR, None)
+        if not callable(hook):
+            continue
+        try:
+            hook(form, group)
+        except Exception:
+            logger.exception(
+                "The group admin form fields hook of the extension %s failed",
+                config.name,
+            )
+
+
+def group_admin_fieldsets(request, fields, group=None):
+    """Let extensions append their extra field names to the basic
+    fieldset of the group admin (``repanier_group_admin_fieldsets(request,
+    fields, group)`` - ``fields`` is the mutable list). Fail-soft."""
+    for config in iter_extensions():
+        hook = getattr(config, EXTENSION_GROUP_ADMIN_FIELDSETS_ATTR, None)
+        if not callable(hook):
+            continue
+        try:
+            hook(request, fields, group)
+        except Exception:
+            logger.exception(
+                "The group admin fieldsets hook of the extension %s failed",
+                config.name,
+            )
+
+
+def group_admin_save(request, group, form, change):
+    """Let extensions persist their extra group admin fields
+    (``repanier_group_admin_save(request, group, form, change)``).
+    Fail-soft."""
+    for config in iter_extensions():
+        hook = getattr(config, EXTENSION_GROUP_ADMIN_SAVE_ATTR, None)
+        if not callable(hook):
+            continue
+        try:
+            hook(request, group, form, change)
+        except Exception:
+            logger.exception(
+                "The group admin save hook of the extension %s failed", config.name
+            )
 
 
 def group_permissions(group_name):
