@@ -468,7 +468,7 @@ Las plantillas de correo se configuran en **Configuración**. Las etiquetas entr
 <!-- email-tag-docs:begin -->
 #### Correo de apertura de pedidos
 
-| Balise | Ce qu'elle affiche | Exemple d'usage |
+| Etiqueta | Qué muestra | Ejemplo de uso |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Enlace clicable a la permanencia / pedido. | "Los pedidos para {{ permanence_link }} están abiertos." |
 | `{{ offer_description }}` | Descripción/mensaje de la oferta de la permanencia. | Mostrar un mensaje especial: "Atención, distribución aplazada." |
@@ -485,7 +485,7 @@ Las plantillas de correo se configuran en **Configuración**. Las etiquetas entr
 
 #### Correo de pedido / anulación de pedido al socio
 
-| Balise | Ce qu'elle affiche | Exemple d'usage |
+| Etiqueta | Qué muestra | Ejemplo de uso |
 | --- | --- | --- |
 | `{{ name }}` | Nombre del socio / nombre largo de cesta. | "Hola {{ name }}," |
 | `{{ basket_name }}` | Nombre corto de cesta. | "Su cesta {{ basket_name }} está registrada." |
@@ -499,7 +499,7 @@ Las plantillas de correo se configuran en **Configuración**. Las etiquetas entr
 
 #### Correo al productor
 
-| Balise | Ce qu'elle affiche | Exemple d'usage |
+| Etiqueta | Qué muestra | Ejemplo de uso |
 | --- | --- | --- |
 | `{{ name }}` | Nombre del productor. | "Hola {{ name }}," |
 | `{{ permanence }}` | Nombre de la permanencia. | "Para {{ permanence }}..." |
@@ -513,7 +513,7 @@ Las plantillas de correo se configuran en **Configuración**. Las etiquetas entr
 
 #### Correo al equipo de preparación
 
-| Balise | Ce qu'elle affiche | Exemple d'usage |
+| Etiqueta | Qué muestra | Ejemplo de uso |
 | --- | --- | --- |
 | `{{ permanence_link }}` | Enlace a la permanencia correspondiente. | "Preparación para {{ permanence_link }}." |
 | `{{ board_composition }}` | Composición del equipo inscrito. | "Equipo: {{ board_composition }}." |
