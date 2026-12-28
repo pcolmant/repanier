@@ -38,3 +38,13 @@ REPANIER_SETTINGS_COUNTRY=be
 ;TOURS_TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png
 ;TOURS_ROUTE_PROVIDER=none
 ;TOURS_TOMTOM_API_KEY=...   ; secret: never committed, never logged
+[REPANIER_SETTINGS]
+; Extension "repanier-passport" (per-site, private package). The two repository
+; pins are OPTIONAL since v3.2 phase B: when absent, the ROOT pin is read from
+; the DNSSEC-signed DNS TXT `_repanier-passport.<site_host>` = "v=RP1 root=<hex>"
+; (resolver must validate DNSSEC - AD bit required) and the ONLINE pin from the
+; repository's ROOT-signed /directory/keys.json. While present, the ini pins WIN.
+;REPANIER_SETTINGS_PASSPORT_REPO_SIGNING_PUBKEY=...   ; online pin (optional, transition)
+;REPANIER_SETTINGS_PASSPORT_REPO_ROOT_PUBKEY=...      ; offline-root pin (optional, transition)
+;REPANIER_SETTINGS_PASSPORT_CALLER_PRIVATE_KEY=...   ; this site's Ed25519 key (hex, secret)
+;REPANIER_SETTINGS_PASSPORT_PAIRWISE_KEY=...         ; separate HMAC key (secret)
