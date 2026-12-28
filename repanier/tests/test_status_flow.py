@@ -8,9 +8,11 @@ and copying ordered quantities into invoiced quantities
 """
 import datetime
 from decimal import Decimal
+from unittest import mock
 
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.db import connection
+from django.test import TestCase, TransactionTestCase, override_settings
 
 from repanier.const import SaleStatus, Vat
 from repanier.models.configuration import Configuration
@@ -173,3 +175,25 @@ class SetStatusGuardTest(TestCase):
         )
         self.permanence.refresh_from_db()
         self.assertEqual(self.permanence.highest_status, SaleStatus.CLOSED)
+
+
+class SetStatusWithoutAtomicRequestTest(TransactionTestCase):
+    def setUp(self):
+        self.permanence = Permanence.objects.create(
+            permanence_date=datetime.date.today(),
+            status=SaleStatus.PLANNED,
+            highest_status=SaleStatus.PLANNED,
+        )
+
+    @mock.patch("repanier.models.permanence_lifecycle.menu_pool.clear")
+    def test_set_status_owns_its_transaction(self, clear_menu):
+        clear_menu.side_effect = lambda *args, **kwargs: self.assertTrue(
+            connection.in_atomic_block
+        )
+
+        self.permanence.set_status(
+            old_status=SaleStatus.PLANNED, new_status=SaleStatus.WAIT_FOR_OPEN
+        )
+
+        self.permanence.refresh_from_db()
+        self.assertEqual(self.permanence.status, SaleStatus.WAIT_FOR_OPEN)

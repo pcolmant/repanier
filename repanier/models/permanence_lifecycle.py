@@ -38,6 +38,7 @@ from repanier.tools import cap, create_or_update_one_purchase, debug_parameters
 
 
 class PermanenceLifecycleMixin:
+    @transaction.atomic
     def set_status(
             self,
             old_status: SaleStatus,
