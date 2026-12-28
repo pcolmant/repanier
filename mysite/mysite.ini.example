@@ -8,6 +8,18 @@ DJANGO_SETTINGS_EMAIL_HOST=email_host
 DJANGO_SETTINGS_EMAIL_HOST_PASSWORD=email_host_password
 DJANGO_SETTINGS_EMAIL_HOST_USER=email_host_user
 DJANGO_SETTINGS_LANGUAGE=fr
+; Prod keeps https with the secure defaults below. Set
+; DJANGO_SETTINGS_SECURE_SSL_REDIRECT=false only for a plain-http runserver
+; click-through in dev: the redirect stops, but the secure cookies stay on
+; unless overridden (see the two keys below).
+;DJANGO_SETTINGS_SECURE_SSL_REDIRECT=true
+; Session cookie flags. Defaults: Secure follows SECURE_SSL_REDIRECT, and
+; SameSite=None when the cookie is Secure (else Lax). The passport sign-in
+; returns with a cross-site POST, so a site served over https needs
+; SameSite=None - which browsers only accept on a Secure cookie. A dev site
+; behind nginx-https with SECURE_SSL_REDIRECT=false therefore sets both:
+;DJANGO_SETTINGS_SESSION_COOKIE_SECURE=true
+;DJANGO_SETTINGS_SESSION_COOKIE_SAMESITE=None
 ;DJANGO_SETTINGS_INSTALLED_EXTENSIONS=my_extension.apps.MyExtensionConfig
 [REPANIER_SETTINGS]
 ; Set to false for a CMS-only site (no ordering/permanence menus)
