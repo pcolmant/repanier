@@ -29,16 +29,6 @@ REPANIER_SETTINGS_COORDINATOR_EMAIL=coordinatore@mail.be
 REPANIER_SETTINGS_COORDINATOR_NAME=Coordinator Name
 REPANIER_SETTINGS_COORDINATOR_PHONE=0456/12.34.56
 REPANIER_SETTINGS_COUNTRY=be
-[ALLOWED_HOSTS]
-1:example.com
-[REPANIER_TASKS]
-; Extension "repanier-tasks" (per-site, private package). Inert while
-; DJANGO_SETTINGS_INSTALLED_EXTENSIONS is commented out above.
-;TOURS_ENABLED=true
-;TOURS_TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png
-;TOURS_ROUTE_PROVIDER=none
-;TOURS_TOMTOM_API_KEY=...   ; secret: never committed, never logged
-[REPANIER_SETTINGS]
 ; Extension "repanier-passport" (per-site, private package). The two repository
 ; pins are OPTIONAL since v3.2 phase B: when absent, the ROOT pin is read from
 ; the DNSSEC-signed DNS TXT `_repanier-passport.<site_host>` = "v=RP1 root=<hex>"
@@ -48,3 +38,12 @@ REPANIER_SETTINGS_COUNTRY=be
 ;REPANIER_SETTINGS_PASSPORT_REPO_ROOT_PUBKEY=...      ; offline-root pin (optional, transition)
 ;REPANIER_SETTINGS_PASSPORT_CALLER_PRIVATE_KEY=...   ; this site's Ed25519 key (hex, secret)
 ;REPANIER_SETTINGS_PASSPORT_PAIRWISE_KEY=...         ; separate HMAC key (secret)
+[ALLOWED_HOSTS]
+1:example.com
+[REPANIER_TASKS]
+; Extension "repanier-tasks" (per-site, private package). Inert while
+; DJANGO_SETTINGS_INSTALLED_EXTENSIONS is commented out above.
+;TOURS_ENABLED=true
+;TOURS_TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png
+;TOURS_ROUTE_PROVIDER=none
+;TOURS_TOMTOM_API_KEY=...   ; secret: never committed, never logged
