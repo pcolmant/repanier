@@ -307,20 +307,96 @@ class GroupWithUserDataAdmin(admin.ModelAdmin):
         ]
         # let the extensions append their extra fields to the basic fieldset
         extensions.group_admin_fieldsets(request, fields_basic, group)
+
+        identity = []
+        contact = []
+        delivery = []
+        members = []
+        access = []
+        bank = []
+        section_for = {
+            "short_basket_name": identity,
+            "long_basket_name": identity,
+            "is_active": identity,
+            "email": contact,
+            "phone1": contact,
+            "phone2": contact,
+            "price_list_multiplier": delivery,
+            ("transport", "min_transport"): delivery,
+            "memo": delivery,
+            "customers": members,
+            "accepts_passport_members": access,
+            "bank_account1": bank,
+            "bank_account2": bank,
+        }
+        for field in fields_basic:
+            section_for.get(field, access).append(field)
+
+        fieldsets = [
+            (
+                _("Identity"),
+                {
+                    "fields": identity,
+                    "description": _("Name shown to members and status of this group."),
+                },
+            ),
+            (
+                _("Contact"),
+                {
+                    "fields": contact,
+                    "description": _("How to reach the person responsible for the group."),
+                },
+            ),
+            (
+                _("Ordering & delivery"),
+                {
+                    "fields": delivery,
+                    "description": _(
+                        "Pricing and delivery settings applied to orders for this group."
+                    ),
+                },
+            ),
+            (
+                _("Members"),
+                {
+                    "fields": members,
+                    "description": _(
+                        "Select the customers who belong to this group. "
+                        "A customer can belong to only one group."
+                    ),
+                },
+            ),
+            (
+                _("Access & passport"),
+                {
+                    "fields": access,
+                    "description": _(
+                        "Control whether this group is active for external access "
+                        "and link it to a family site when needed."
+                    ),
+                },
+            ),
+            (
+                _("Bank details"),
+                {
+                    "fields": bank,
+                    "description": _("Bank accounts used to identify payments for this group."),
+                },
+            ),
+        ]
+        # Drop empty sections (defensive).
+        fieldsets = [(name, opts) for name, opts in fieldsets if opts["fields"]]
+
         if group is not None:
             fields_advanced = ["get_admin_balance", "get_admin_date_balance"]
-
-        if fields_advanced is None:
-            fieldsets = ((None, {"fields": fields_basic}),)
-        else:
-            fieldsets = (
-                (None, {"fields": fields_basic}),
+        if fields_advanced is not None:
+            fieldsets.append(
                 (
                     _("Advanced options"),
                     {"classes": ("collapse",), "fields": fields_advanced},
-                ),
+                )
             )
-        return fieldsets
+        return tuple(fieldsets)
 
     def get_readonly_fields(self, request, group=None):
         if group is not None:
