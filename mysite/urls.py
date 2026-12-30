@@ -15,7 +15,6 @@ Including another URLconf
 """
 
 from cms.sitemaps import CMSSitemap
-from django.conf import settings
 from django.conf.urls import include
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
@@ -72,10 +71,5 @@ urlpatterns += i18n_patterns(
     ),
     path("", include("cms.urls")),
 )
-
-if settings.DJANGO_SETTINGS_DEBUG_TOOLBAR:
-    import debug_toolbar
-
-    urlpatterns = [path("__debug__/", include(debug_toolbar.urls))] + urlpatterns
 
 # urlpatterns += staticfiles_urlpatterns()
