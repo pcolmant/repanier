@@ -1,3 +1,7 @@
+# ===========================================================================
+# Imports, helpers, project paths & site .ini loading
+# ===========================================================================
+
 import configparser
 import datetime
 import os
@@ -8,12 +12,8 @@ from .settings import *
 
 EMPTY_STRING = ""
 REPANIER_SETTINGS_VERSION = "repanier"
-# LOGGING is ignored in Django settings.py :
-# https://stackoverflow.com/questions/53014435/why-is-logging-in-my-django-settings-py-ignored
-
 
 from django.utils.translation import gettext_lazy
-
 
 def gettext(s):
     # The translation machinery cannot run while the settings module is
@@ -24,13 +24,11 @@ def gettext(s):
     # django.mo in mysite/locale) is up to date.
     return gettext_lazy(s)
 
-
 def get_group_name(site_name):
     try:
         return (site_name.split(".")[0]).capitalize()
     except:
         return "Repanier"
-
 
 # os.path.realpath resolves symlinks and os.path.abspath doesn't.
 PROJECT_DIR = Path(__file__).parent
@@ -52,6 +50,10 @@ config.read(conf_file_name, encoding="utf-8")
 # The shared parser of the site .ini: read by repanier.extensions.ini_setting
 # so extensions do not build their own configparser.
 SITE_INI_CONFIG = config
+
+# ===========================================================================
+# Site .ini - [DJANGO_SETTINGS]: identity, database, cache dir, email, flags
+# ===========================================================================
 
 ADMIN_EMAIL = config.get("DJANGO_SETTINGS", "DJANGO_SETTINGS_ADMIN_EMAIL")
 ADMIN_NAME = config.get("DJANGO_SETTINGS", "DJANGO_SETTINGS_ADMIN_NAME")
@@ -79,10 +81,7 @@ DJANGO_SETTINGS_DATABASE_USER = config.get(
     "DJANGO_SETTINGS", "DJANGO_SETTINGS_DATABASE_USER"
 )
 DEBUG = config.getboolean("DJANGO_SETTINGS", "DJANGO_SETTINGS_DEBUG", fallback=False)
-# NO debug tool if not in debug mode
-DJANGO_SETTINGS_DEBUG_TOOLBAR = DEBUG and config.getboolean(
-    "DJANGO_SETTINGS", "DJANGO_SETTINGS_DEBUG_TOOLBAR", fallback=False
-)
+# )
 EMAIL_HOST = config.get("DJANGO_SETTINGS", "DJANGO_SETTINGS_EMAIL_HOST")
 EMAIL_HOST_PASSWORD = config.get(
     "DJANGO_SETTINGS", "DJANGO_SETTINGS_EMAIL_HOST_PASSWORD"
@@ -105,6 +104,10 @@ DJANGO_SETTINGS_LOGGING = config.getboolean(
 DJANGO_SETTINGS_SESSION = config.get(
     "DJANGO_SETTINGS", "DJANGO_SETTINGS_SESSION", fallback="/var/tmp/django-session"
 )
+
+# ===========================================================================
+# Site .ini - [ALLOWED_HOSTS] & [REPANIER_SETTINGS]: site, coordinator, business
+# ===========================================================================
 
 REPANIER_SETTINGS_COORDINATOR_EMAIL = config.get(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_COORDINATOR_EMAIL", fallback=ADMIN_EMAIL
@@ -150,16 +153,12 @@ REPANIER_SETTINGS_REPLY_ALL_EMAIL_TO = config.get(
 REPANIER_SETTINGS_ROUND_INVOICES = config.getboolean(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_ROUND_INVOICES", fallback=False
 )
-REPANIER_SETTINGS_BOOTSTRAP_CSS = config.get(
-    "REPANIER_SETTINGS", "REPANIER_SETTINGS_BOOTSTRAP_CSS", fallback="bootstrap.css"
-)
 REPANIER_SETTINGS_SEND_AN_EMAIL_ON_START_UP = config.get(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_SEND_AN_EMAIL_ON_START_UP", fallback=False
 )
 REPANIER_SETTINGS_REPANIER_POLL_ENABLED = config.get(
     "REPANIER_SETTINGS", "REPANIER_SETTINGS_REPANIER_POLL_ENABLED", fallback=False
 )
-
 
 ALLOWED_HOSTS = []
 for name in config.options("ALLOWED_HOSTS"):
@@ -189,10 +188,9 @@ SILENCED_SYSTEM_CHECKS = [
     "treebeard.E001",
 ]
 
-DJANGO_SETTINGS_DATES_SEPARATOR = ","
-DJANGO_SETTINGS_DAY_MONTH = "%d-%m"
-DJANGO_SETTINGS_DATE = "%d-%m-%Y"
-DJANGO_SETTINGS_DATETIME = "%d-%m-%Y %H:%M"
+# ===========================================================================
+# Paths, storages & static/media files
+# ===========================================================================
 
 # Since Django 5.1 STATICFILES_STORAGE has been removed in favor of the
 # STORAGES dict below. The staticfiles storage produces checksummed
@@ -217,13 +215,321 @@ STATIC_DIR = PROJECT_DIR / "collect-static"
 STATIC_ROOT = STATIC_DIR
 STATIC_URL = "/static/"
 
+STATICFILES_FINDERS = (
+    "django.contrib.staticfiles.finders.FileSystemFinder",
+    "django.contrib.staticfiles.finders.AppDirectoriesFinder",
+)
+
+# ===========================================================================
+# Database & caches
+# ===========================================================================
+
+DATABASES = {
+    "default": {
+        "ENGINE": DJANGO_SETTINGS_DATABASE_ENGINE,
+        "NAME": DJANGO_SETTINGS_DATABASE_NAME,  # Or path to database file if using sqlite3.
+        "USER": DJANGO_SETTINGS_DATABASE_USER,
+        "PASSWORD": DJANGO_SETTINGS_DATABASE_PASSWORD,
+        "HOST": DJANGO_SETTINGS_DATABASE_HOST,
+        "PORT": DJANGO_SETTINGS_DATABASE_PORT,  # Set to empty string for default.
+        # The test database must match the encoding of the real
+        # database: JSON values may contain non-ASCII characters, and
+        # PostgreSQL refuses Unicode escapes when the server encoding
+        # is SQL_ASCII (the template1 default).
+        "TEST": {"CHARSET": "UTF8", "TEMPLATE": "template0"},
+    }
+}
+
+if DEBUG:
+    CACHE_MIDDLEWARE_ALIAS = "default"
+    CACHE_MIDDLEWARE_SECONDS = 1
+
+    CACHES = {
+        "default": {
+            "BACKEND": "repanier.cache.SafeFileBasedCache",
+            "LOCATION": os.path.join(DJANGO_SETTINGS_CACHE, ALLOWED_HOSTS[0]),
+            "TIMEOUT": 1,
+            "OPTIONS": {"MAX_ENTRIES": 10000, "CULL_FREQUENCY": 3},
+        }
+    }
+else:
+    CACHE_MIDDLEWARE_ALIAS = "default"
+    CACHE_MIDDLEWARE_SECONDS = 3600
+
+# ===========================================================================
+# Core Django settings
+# ===========================================================================
+
+ADMINS = ((ADMIN_NAME, ADMIN_EMAIL),)
+
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+
+SITE_ID = 1
+ROOT_URLCONF = "{}.urls".format(DJANGO_SETTINGS_SITE_NAME)
+WSGI_APPLICATION = "{}.wsgi.application".format(DJANGO_SETTINGS_SITE_NAME)
+
+USE_X_FORWARDED_HOST = True
+
+# Django 3.0
+X_FRAME_OPTIONS = "SAMEORIGIN"  # required to run django CMS
+
+# https://www.caktusgroup.com/blog/2018/06/18/make-all-your-django-forms-better/
+# The default form renderer is the DjangoTemplates renderer uses its own template engine,
+# separate from the project settings.
+# It will load the default widgets first and then look in the project settings for widget templates
+# for all custom widgets.
+#
+# The TemplateSettings renderer, instead, loads templates exactly as the rest of the project.
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
+
+# ===========================================================================
+# Sessions, cookies & HTTPS security
+# ===========================================================================
+
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_FILE_PATH = DJANGO_SETTINGS_SESSION
+# HTTPS enforcement. Prod keeps the secure defaults (fallback=True); a dev
+# ini can set DJANGO_SETTINGS_SECURE_SSL_REDIRECT=False to click through the
+# site over plain http with runserver (cookies Secure are disabled too,
+# otherwise the browser would not send them over http).
+SECURE_SSL_REDIRECT = config.getboolean(
+    "DJANGO_SETTINGS", "DJANGO_SETTINGS_SECURE_SSL_REDIRECT", fallback=True
+)
+# Secure cookies follow SECURE_SSL_REDIRECT by default, but can be forced
+# per site in the .ini: a site served over https by nginx may keep
+# SECURE_SSL_REDIRECT=False (plain-http click-through) and still need
+# Secure cookies. Per-site keys:
+# DJANGO_SETTINGS_SESSION_COOKIE_SECURE / DJANGO_SETTINGS_SESSION_COOKIE_SAMESITE.
+SESSION_COOKIE_SECURE = config.getboolean(
+    "DJANGO_SETTINGS",
+    "DJANGO_SETTINGS_SESSION_COOKIE_SECURE",
+    fallback=SECURE_SSL_REDIRECT,
+)
+# The passport form_post return is a cross-site POST (home site -> target
+# site): the session cookie must ride on it, hence SameSite=None. Browsers
+# only accept SameSite=None together with a Secure cookie, so when the
+# session cookie is not Secure (plain-http runserver) fall back to the
+# Django default Lax.
+SESSION_COOKIE_SAMESITE = config.get(
+    "DJANGO_SETTINGS",
+    "DJANGO_SETTINGS_SESSION_COOKIE_SAMESITE",
+    fallback="None" if SESSION_COOKIE_SECURE else "Lax",
+)
+
+CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT
+SECURE_HSTS_SECONDS = 31536000  # 1 year (1s was only for the https rollout)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+SECURE_REFERRER_POLICY = "same-origin"
+
+# ===========================================================================
+# Internationalization, date/number formats & languages
+# ===========================================================================
+
+DJANGO_SETTINGS_DATES_SEPARATOR = ","
+DJANGO_SETTINGS_DAY_MONTH = "%d-%m"
+DJANGO_SETTINGS_DATE = "%d-%m-%Y"
+DJANGO_SETTINGS_DATETIME = "%d-%m-%Y %H:%M"
+
+TIME_ZONE = "Europe/Brussels"
+USE_TZ = True
+USE_L10N = True
+USE_THOUSAND_SEPARATOR = True
+THOUSAND_SEPARATOR = "."
+NUMBER_GROUPING = 3
+DECIMAL_SEPARATOR = ","
+
+LOCALE_PATHS = (PROJECT_DIR / "locale", REPANIER_DIR / "locale")
+
+DATE_INPUT_FORMATS = (DJANGO_SETTINGS_DATE, "%d/%m/%Y", "%Y-%m-%d")
+DATETIME_INPUT_FORMATS = (DJANGO_SETTINGS_DATETIME,)
+
+LANGUAGE_CODE = "fr"
+LANGUAGES = [("fr", get_language_info("fr")["name_local"])]
+CMS_LANGUAGES = {
+    SITE_ID: [
+        {
+            "code": "fr",
+            "name": get_language_info("fr")["name"],
+            "public": True,
+            "hide_untranslated": False,
+        }
+    ]
+}
+PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
+PARLER_LANGUAGES = {
+    SITE_ID: ({"code": LANGUAGE_CODE},),
+    "default": {
+        "fallbacks": [LANGUAGE_CODE],  # defaults to PARLER_DEFAULT_LANGUAGE_CODE
+        "hide_untranslated": False,  # the default; let .active_translations() return fallbacks too.
+    },
+}
+
+if DJANGO_SETTINGS_LANGUAGE == "fr-nl":
+    LANGUAGE_CODE = "fr"
+    LANGUAGES = [
+        ("fr", get_language_info("fr")["name_local"]),
+        ("nl", get_language_info("nl")["name_local"]),
+    ]
+    CMS_LANGUAGES = {
+        SITE_ID: [
+            {
+                "code": "fr",
+                "name": get_language_info("fr")["name"],
+                "public": True,
+                "redirect_on_fallback": False,
+                "hide_untranslated": False,
+            },
+            {
+                "code": "nl",
+                "name": get_language_info("nl")["name"],
+                "fallbacks": ["en", LANGUAGE_CODE],
+                "public": True,
+            },
+        ]
+    }
+    PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
+    PARLER_LANGUAGES = {
+        SITE_ID: ({"code": "fr"}, {"code": "nl"}),
+        "default": {"fallbacks": [LANGUAGE_CODE], "hide_untranslated": False},
+    }
+
+if DJANGO_SETTINGS_LANGUAGE == "fr-de-en-nl-sv":
+    LANGUAGE_CODE = "fr"
+    LANGUAGES = [
+        ("fr", get_language_info("fr")["name_local"]),
+        ("de", get_language_info("de")["name_local"]),
+        ("en", get_language_info("en")["name_local"]),
+        ("nl", get_language_info("nl")["name_local"]),
+        ("sv", get_language_info("sv")["name_local"]),
+    ]
+    CMS_LANGUAGES = {
+        SITE_ID: [
+            {
+                "code": "fr",
+                "name": get_language_info("fr")["name"],
+                "public": True,
+                "redirect_on_fallback": False,
+                "hide_untranslated": False,
+            },
+            {
+                "code": "de",
+                "name": get_language_info("de")["name"],
+                "fallbacks": ["en", LANGUAGE_CODE],
+                "public": True,
+            },
+            {
+                "code": "en",
+                "name": get_language_info("en")["name"],
+                "fallbacks": ["de", LANGUAGE_CODE],
+                "public": True,
+            },
+            {
+                "code": "nl",
+                "name": get_language_info("nl")["name"],
+                "fallbacks": ["en", LANGUAGE_CODE],
+                "public": True,
+            },
+            {
+                "code": "sv",
+                "name": get_language_info("sv")["name"],
+                "fallbacks": ["en", "de", LANGUAGE_CODE],
+                "public": True,
+            },
+        ]
+    }
+    PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
+    PARLER_LANGUAGES = {
+        SITE_ID: (
+            {"code": "fr"},
+            {"code": "de"},
+            {"code": "en"},
+            {"code": "nl"},
+            {"code": "sv"},
+        ),
+        "default": {"fallbacks": [LANGUAGE_CODE], "hide_untranslated": False},
+    }
+
+if DJANGO_SETTINGS_LANGUAGE == "fr-nl-de-en-it-es":
+    LANGUAGE_CODE = "fr"
+    LANGUAGES = [
+        ("fr", get_language_info("fr")["name_local"]),
+        ("nl", get_language_info("nl")["name_local"]),
+        ("de", get_language_info("de")["name_local"]),
+        ("en", get_language_info("en")["name_local"]),
+        ("it", get_language_info("it")["name_local"]),
+        ("es", get_language_info("es")["name_local"]),
+    ]
+    CMS_LANGUAGES = {
+        SITE_ID: [
+            {
+                "code": "fr",
+                "name": get_language_info("fr")["name"],
+                "public": True,
+                "redirect_on_fallback": False,
+                "hide_untranslated": False,
+            },
+            {
+                "code": "nl",
+                "name": get_language_info("nl")["name"],
+                "fallbacks": [LANGUAGE_CODE],
+                "public": True,
+            },
+            {
+                "code": "de",
+                "name": get_language_info("de")["name"],
+                "fallbacks": [LANGUAGE_CODE],
+                "public": True,
+            },
+            {
+                "code": "en",
+                "name": get_language_info("en")["name"],
+                "fallbacks": [LANGUAGE_CODE],
+                "public": True,
+            },
+            {
+                "code": "it",
+                "name": get_language_info("it")["name"],
+                "fallbacks": [LANGUAGE_CODE],
+                "public": True,
+            },
+            {
+                "code": "es",
+                "name": get_language_info("es")["name"],
+                "fallbacks": [LANGUAGE_CODE],
+                "public": True,
+            },
+        ]
+    }
+    PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
+    PARLER_LANGUAGES = {
+        SITE_ID: (
+            {"code": "fr"},
+            {"code": "nl"},
+            {"code": "de"},
+            {"code": "en"},
+            {"code": "it"},
+            {"code": "es"},
+        ),
+        "default": {"fallbacks": [LANGUAGE_CODE], "hide_untranslated": False},
+    }
+
+DJANGO_SETTINGS_MULTIPLE_LANGUAGE = len(LANGUAGES) > 1
+
+# ===========================================================================
+# Frontend assets (crispy-forms, bootstrap, htmx)
+# ===========================================================================
+
+REPANIER_SETTINGS_BOOTSTRAP_CSS = config.get(
+    "REPANIER_SETTINGS", "REPANIER_SETTINGS_BOOTSTRAP_CSS", fallback="bootstrap.css"
+)
 
 def get_repanier_css_name(template_name):
     return os.path.join(
         REPANIER_SETTINGS_VERSION, template_name
     )
-
-
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
@@ -268,6 +574,10 @@ REPANIER_SETTINGS_HTMX_PATH = get_repanier_css_name(
     os.path.join("htmx", "js", "htmx.min.js")
 )
 
+# ===========================================================================
+# Debug
+# ===========================================================================
+
 if DEBUG:
     print("---- common_settings.py - settings file is : <{}>".format(conf_file_name))
     print(
@@ -276,8 +586,12 @@ if DEBUG:
         )
     )
 
+DEBUG_PROPAGATE_EXCEPTIONS = DEBUG
 
-###################### LUT_CONFIRM
+# ===========================================================================
+# Repanier business settings
+# ===========================================================================
+
 if REPANIER_SETTINGS_CUSTOMER_MUST_CONFIRM_ORDER:
     LOCK_UNICODE = "📧"  # "🔑"  # "✓"  # "✉" "📧" "🔏"
 else:
@@ -285,66 +599,9 @@ else:
 
 LUT_CONFIRM = ((True, LOCK_UNICODE), (False, EMPTY_STRING))
 
-###################### DEBUG
-DEBUG_PROPAGATE_EXCEPTIONS = DEBUG
-
-ADMINS = ((ADMIN_NAME, ADMIN_EMAIL),)
-######################
-
-DATABASES = {
-    "default": {
-        "ENGINE": DJANGO_SETTINGS_DATABASE_ENGINE,
-        "NAME": DJANGO_SETTINGS_DATABASE_NAME,  # Or path to database file if using sqlite3.
-        "USER": DJANGO_SETTINGS_DATABASE_USER,
-        "PASSWORD": DJANGO_SETTINGS_DATABASE_PASSWORD,
-        "HOST": DJANGO_SETTINGS_DATABASE_HOST,
-        "PORT": DJANGO_SETTINGS_DATABASE_PORT,  # Set to empty string for default.
-        # The test database must match the encoding of the real
-        # database: JSON values may contain non-ASCII characters, and
-        # PostgreSQL refuses Unicode escapes when the server encoding
-        # is SQL_ASCII (the template1 default).
-        "TEST": {"CHARSET": "UTF8", "TEMPLATE": "template0"},
-    }
-}
-
-DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
-
-###################### I18N
-
-TIME_ZONE = "Europe/Brussels"
-USE_TZ = True
-USE_L10N = True
-USE_THOUSAND_SEPARATOR = True
-THOUSAND_SEPARATOR = "."
-NUMBER_GROUPING = 3
-DECIMAL_SEPARATOR = ","
-
-SITE_ID = 1
-ROOT_URLCONF = "{}.urls".format(DJANGO_SETTINGS_SITE_NAME)
-WSGI_APPLICATION = "{}.wsgi.application".format(DJANGO_SETTINGS_SITE_NAME)
-
-USE_X_FORWARDED_HOST = True
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
-SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
-SESSION_COOKIE_HTTPONLY = True
-SESSION_FILE_PATH = DJANGO_SETTINGS_SESSION
-# HTTPS enforcement. Prod keeps the secure defaults (fallback=True); a dev
-# ini can set DJANGO_SETTINGS_SECURE_SSL_REDIRECT=False to click through the
-# site over plain http with runserver (cookies Secure are disabled too,
-# otherwise the browser would not send them over http).
-SECURE_SSL_REDIRECT = config.getboolean(
-    "DJANGO_SETTINGS", "DJANGO_SETTINGS_SECURE_SSL_REDIRECT", fallback=True
-)
-SESSION_COOKIE_SECURE = SECURE_SSL_REDIRECT
-CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT
-SECURE_HSTS_SECONDS = 31536000  # 1 year (1s was only for the https rollout)
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD = True
-SECURE_REFERRER_POLICY = "same-origin"
-
-
-##################### Application definition : Django & Django CMS
-LOCALE_PATHS = (PROJECT_DIR / "locale", REPANIER_DIR / "locale")
+# ===========================================================================
+# Applications, middleware & templates
+# ===========================================================================
 
 # The extensions activated on this instance: a comma-separated list of
 # app config paths read from the .ini of the site. They are loaded
@@ -374,13 +631,8 @@ INSTALLED_APPS = (
     "django.contrib.sitemaps",
     "django.contrib.staticfiles",
     "django.contrib.messages",
-    "django.contrib.postgres",
     "djangocms_text_ckeditor",  # note this needs to be above the 'cms' entry, required to run django CMS
     "admin_auto_filters",  # django-admin-autocomplete-filter
-    "djangocms_link",
-    "djangocms_file",
-    "djangocms_picture",
-    # "djangocms_video",
     "djangocms_alias",  # required to run django CMS
     "cms",  # required to run django CMS
     "menus",  # required to run django CMS
@@ -391,27 +643,15 @@ INSTALLED_APPS = (
     "sekizai",  # required to run django CMS
     "mptt",
     "django_mptt_admin",
-    "reversion",
     "parler",
     "import_export",
     "easy_select2",
     "recurrence",
     "crispy_forms",
-    "crispy_bootstrap3",  # activated or not below, see : TEMPLATE_PACK
     "crispy_bootstrap5",  # activated or not below, see : TEMPLATE_PACK
     *DJANGO_SETTINGS_INSTALLED_EXTENSIONS,  # the extensions of this site
     "django.forms",  # must be last! because of the FORM_RENDERER setting below.
 )
-
-# set djangocms and filer plugins as cmsplugin for ckeditor
-# and such remove access to cmsplugin_filer and cmsplugin_cascade plugins from ckeditor cmsplugin
-text_only_plugins = [
-    "LinkPlugin",  # djangocms_link
-    "PicturePlugin",  # djangocms_picture
-    "FilePlugin",  # filer
-    "FolderPlugin",  # filer
-    # "VideoPlayerPlugin",  # djangocms_video
-]
 
 MIGRATION_MODULES = {
     REPANIER_SETTINGS_VERSION: "{}.migrations.{}".format(
@@ -420,7 +660,6 @@ MIGRATION_MODULES = {
 }
 
 # http://docs.django-cms.org/en/develop/how_to/caching.html
-
 MIDDLEWARE = (
     "django.middleware.cache.UpdateCacheMiddleware",
     "django.middleware.security.SecurityMiddleware",
@@ -448,11 +687,6 @@ MIDDLEWARE = (
     "django.middleware.cache.FetchFromCacheMiddleware",
 )
 
-if DJANGO_SETTINGS_DEBUG_TOOLBAR:
-    INSTALLED_APPS += ("debug_toolbar",)
-    INTERNAL_IPS = ["10.0.2.2"]
-    MIDDLEWARE = ("debug_toolbar.middleware.DebugToolbarMiddleware",) + MIDDLEWARE
-
 CONTEXT_PROCESSORS = [
     "django.template.context_processors.debug",
     "django.template.context_processors.request",
@@ -467,19 +701,6 @@ CONTEXT_PROCESSORS = [
     "cms.context_processors.cms_settings",  # required to run django CMS
     "{}.context_processors.repanier_settings".format(REPANIER_SETTINGS_VERSION),
 ]
-
-# Django 3.0
-X_FRAME_OPTIONS = "SAMEORIGIN"  # required to run django CMS
-
-# https://www.caktusgroup.com/blog/2018/06/18/make-all-your-django-forms-better/
-# The default form renderer is the DjangoTemplates renderer uses its own template engine,
-# separate from the project settings.
-# It will load the default widgets first and then look in the project settings for widget templates
-# for all custom widgets.
-#
-# The TemplateSettings renderer, instead, loads templates exactly as the rest of the project.
-
-FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 if DEBUG:
     TEMPLATES = [
@@ -529,6 +750,20 @@ else:
         }
     ]
 
+# ===========================================================================
+# Authentication & login URLs
+# ===========================================================================
+
+AUTHENTICATION_BACKENDS = (
+    "{}.auth_backend.RepanierAuthBackend".format(REPANIER_SETTINGS_VERSION),
+)
+LOGIN_URL = "/repanier/go_repanier/"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_URL = "/repanier/leave_repanier/"
+
+# ===========================================================================
+# django CMS, text editor & placeholders
+# ===========================================================================
 
 CMS_PERMISSION = False
 CMS_PUBLIC_FOR = "all"
@@ -555,117 +790,77 @@ CMS_CONFIRM_VERSION4 = True
 
 DJANGOCMS_PICTURE_RESPONSIVE_IMAGES = True
 
-CKEDITOR_SETTINGS = {
-    "language": "{{ language }}",
-    "toolbar_CMS": [
-        [
-            "Undo",
-            "Redo",
-            "cmsplugins",
-            "ShowBlocks",
-            "Format",
-            "TextColor",
-            "BGColor",
-            "Smiley",
-            "PasteText",
-            "Maximize",
-            "Bold",
-            "Italic",
-            "Underline",
-            "Subscript",
-            "Superscript",
-            "RemoveFormat",
-            "JustifyLeft",
-            "JustifyCenter",
-            "JustifyRight",
-            "HorizontalRule",
-            "NumberedList",
-            "BulletedList",
-            "Outdent",
-            "Indent",
-            "Table",
-            "Source",
-        ]
-    ],
-    "toolbar_HTMLField": [
-        "Format",
-        "Bold",
-        "Italic",
-        "TextColor",
-        "Smiley",
-        "-",
-        "NumberedList",
-        "BulletedList",
-        "RemoveFormat",
-        "Preview",
-        "Cut",
-        "Copy",
-        "PasteText",
-        "Link",
-        "-",
-        "Undo",
-        "Redo",
-        "Source",
-    ],
-    "forcePasteAsPlainText": "true",
-    "format_tags": "p;h2;h3;h4;h5",
-    "contentsCss": "{}{}".format(STATIC_URL, REPANIER_SETTINGS_BOOTSTRAP_CSS_PATH),
-    "basicEntities": False,
-    "entities": False,
-    "enterMode": 2,
-    "removePlugins": "elementspath",
-    # Autoriser les balises <style> et les attributs style inline dans l'éditeur (CKEditor ACF)
-    "extraAllowedContent": "style[*]{*}(*);*[style]",
-}
-
-CKEDITOR_SETTINGS_MODEL2 = {
-    "language": "{{ language }}",
-    "toolbar_HTMLField": [
-        [
-            "Bold",
-            "Italic",
-            "TextColor",
-            "Smiley",
-            "-",
-            "NumberedList",
-            "BulletedList",
-            "RemoveFormat",
-        ],
-        [
-            "Preview",
-            "Cut",
-            "Copy",
-            "PasteText",
-            "Simplebox",
-            "Link",
-            "-",
-            "Undo",
-            "Redo",
-        ],
-        ["Source"],
-    ],
-    "forcePasteAsPlainText": "true",
-    "contentsCss": "{}{}".format(STATIC_URL, REPANIER_SETTINGS_BOOTSTRAP_CSS_PATH),
-    "removeFormatTags": "iframe,big,code,del,dfn,em,font,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,u,var",
-    "basicEntities": False,
-    "entities": False,
-    "enterMode": 2,
-    "removePlugins": "elementspath",
-    # Même règle ACF que CKEDITOR_SETTINGS
-    "extraAllowedContent": "style[*]{*}(*);*[style]",
-}
-
-# djangocms-text-ckeditor 5.1.7 : format dict (TEXT_ADDITIONAL_TAGS supprimé)
-TEXT_ADDITIONAL_ATTRIBUTES = {
-    "*": {"class", "id", "style", "scrolling", "allowfullscreen", "frameborder"},
-    "a": {"href", "target", "rel", "title", "class", "id"},
-    "span": set(),
-    "iframe": set(),
-    "style": {"type", "media"},
-}
-
 TEXT_HTML_SANITIZE = True
 TEXT_INLINE_EDITING = False
+
+if DEBUG:
+    CMS_CACHE_DURATIONS = {
+        "content": 1,  # default 60
+        "menus": 1,  # default 3600
+        "permissions": 1,  # default: 3600
+    }
+else:
+    CMS_CACHE_DURATIONS = {
+        "content": 60,  # default 60
+        "menus": 60,  # default 3600
+        "permissions": 3600,  # default: 3600
+    }
+
+CMS_TEMPLATE_PAGE = "cms_page.html"
+CMS_TEMPLATE_SUB_PAGE = "cms_subpage.html"
+CMS_TEMPLATES = (
+    (CMS_TEMPLATE_PAGE, gettext("Internal page")),
+    (CMS_TEMPLATE_SUB_PAGE, gettext("Internal page with menu on left")),
+)
+
+CMS_PLACEHOLDER_FOOTER = """
+Lorem ipsum dolor sit amet
+"""
+
+CMS_PLACEHOLDER_BODY = """
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed luctus tortor quis imperdiet egestas. Proin mollis sem ipsum, nec facilisis nibh cursus eu. Sed convallis cursus venenatis. Maecenas rutrum, elit ut ornare lobortis, mi dolor placerat elit, at laoreet sapien urna vitae arcu. Phasellus consectetur tincidunt ullamcorper. Sed et enim at lacus cursus rhoncus. Vestibulum porttitor velit non ante ullamcorper, ut gravida ipsum vestibulum. Aenean sed condimentum nisi. Quisque sagittis mauris non leo tincidunt vulputate. Ut euismod ante purus, sed pulvinar nisl volutpat quis. Maecenas consequat mi vitae libero egestas varius. Nam in tempor augue, sit amet pulvinar purus.</p>
+<p>Vestibulum sed elit mollis, dapibus ligula in, ultricies purus. Proin fermentum blandit ultrices. Suspendisse vitae nisi mollis, viverra ipsum vitae, adipiscing lorem. Curabitur vestibulum orci felis, nec pretium arcu elementum a. Curabitur blandit fermentum tellus at consequat. Sed eget tempor elit. Donec in elit purus.</p>
+<p>Morbi vulputate dolor sed nibh ullamcorper, eget molestie justo adipiscing. Fusce faucibus vel quam eu ultrices. Sed aliquet fringilla tristique. Vestibulum sit amet nunc tincidunt turpis tristique ullamcorper. Nam tempor mi felis, ac vulputate quam varius eget. Nunc blandit nulla vel metus lacinia, sit amet posuere lectus viverra. Praesent vel tortor facilisis, imperdiet orci sed, auctor erat.</p>
+"""
+
+CMS_TEMPLATE_INHERITANCE = False
+
+CMS_PAGE_CACHE = True
+CMS_PLACEHOLDER_CACHE = True
+CMS_PLUGIN_CACHE = True
+CMS_TOOLBAR_ANONYMOUS_ON = False
+CMS_TOOLBAR_HIDE = False
+CMS_PAGE_WIZARD_DEFAULT_TEMPLATE = CMS_TEMPLATE_PAGE
+CMS_PAGE_WIZARD_CONTENT_PLACEHOLDER = CMS_PLACEHOLDER_BODY
+
+CMS_PLACEHOLDER_CONF = {
+    CMS_TEMPLATE_PAGE: {
+        "name": gettext("Content"),
+        "plugins": ["MdHtmlPlugin", ],
+        "default_plugins": [
+            {"plugin_type": "MdHtmlPlugin", "values": {"body": CMS_PLACEHOLDER_BODY}}
+        ],
+    },
+    CMS_TEMPLATE_SUB_PAGE: {
+        "name": gettext("Content"),
+        "plugins": ["MdHtmlPlugin",],
+        "default_plugins": [
+            {"plugin_type": "MdHtmlPlugin", "values": {"body": CMS_PLACEHOLDER_BODY}}
+        ],
+    },
+    "footer": {
+        "name": gettext("Footer"),
+        "plugins": ["MdHtmlPlugin",],
+        "default_plugins": [
+            {"plugin_type": "MdHtmlPlugin", "values": {"body": CMS_PLACEHOLDER_FOOTER}}
+        ],
+    },
+}
+
+# ===========================================================================
+# Filer & thumbnails (easy_thumbnails)
+# ===========================================================================
+
 FILER_ENABLE_LOGGING = False
 FILER_IMAGE_USE_ICON = True
 FILER_ALLOW_REGULAR_USERS_TO_ADD_ROOT_FOLDERS = True
@@ -693,27 +888,19 @@ THUMBNAIL_OPTIMIZE_COMMAND = {
 }
 THUMBNAIL_DEBUG = FILER_DEBUG
 
-##################### Repanier
-AUTHENTICATION_BACKENDS = (
-    "{}.auth_backend.RepanierAuthBackend".format(REPANIER_SETTINGS_VERSION),
-)
-LOGIN_URL = "/repanier/go_repanier/"
-LOGIN_REDIRECT_URL = "/"
-LOGOUT_URL = "/repanier/leave_repanier/"
+# ===========================================================================
+# Import/export
+# ===========================================================================
 
-##### From : django/conf/global_settings.py
-STATICFILES_FINDERS = (
-    "django.contrib.staticfiles.finders.FileSystemFinder",
-    "django.contrib.staticfiles.finders.AppDirectoriesFinder",
-)
-
-##################### DJANGO IMPORT EXPORT
 IMPORT_EXPORT_USE_TRANSACTIONS = True
 
-DATE_INPUT_FORMATS = (DJANGO_SETTINGS_DATE, "%d/%m/%Y", "%Y-%m-%d")
-DATETIME_INPUT_FORMATS = (DJANGO_SETTINGS_DATETIME,)
+# ===========================================================================
+# Logging (throttled admin mails)
+# ===========================================================================
 
-##################### LOGGING
+# LOGGING is ignored in Django settings.py :
+# https://stackoverflow.com/questions/53014435/why-is-logging-in-my-django-settings-py-ignored
+
 # Always defined (even when DJANGO_SETTINGS_LOGGING is False, where Django
 # would otherwise fall back to DEFAULT_LOGGING with an unthrottled
 # mail_admins handler): django.request errors are mailed to the admins at
@@ -786,346 +973,3 @@ if DJANGO_SETTINGS_LOGGING:
             },
         }
     )
-
-####################### LANGUAGE
-
-LANGUAGE_CODE = "fr"
-LANGUAGES = [("fr", get_language_info("fr")["name_local"])]
-CMS_LANGUAGES = {
-    SITE_ID: [
-        {
-            "code": "fr",
-            "name": get_language_info("fr")["name"],
-            "public": True,
-            "hide_untranslated": False,
-        }
-    ]
-}
-PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
-PARLER_LANGUAGES = {
-    SITE_ID: ({"code": LANGUAGE_CODE},),
-    "default": {
-        "fallbacks": [LANGUAGE_CODE],  # defaults to PARLER_DEFAULT_LANGUAGE_CODE
-        "hide_untranslated": False,  # the default; let .active_translations() return fallbacks too.
-    },
-}
-
-if DJANGO_SETTINGS_LANGUAGE == "fr-nl":
-
-    LANGUAGE_CODE = "fr"
-    LANGUAGES = [
-        ("fr", get_language_info("fr")["name_local"]),
-        ("nl", get_language_info("nl")["name_local"]),
-    ]
-    CMS_LANGUAGES = {
-        SITE_ID: [
-            {
-                "code": "fr",
-                "name": get_language_info("fr")["name"],
-                "public": True,
-                "redirect_on_fallback": False,
-                "hide_untranslated": False,
-            },
-            {
-                "code": "nl",
-                "name": get_language_info("nl")["name"],
-                "fallbacks": ["en", LANGUAGE_CODE],
-                "public": True,
-            },
-        ]
-    }
-    PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
-    PARLER_LANGUAGES = {
-        SITE_ID: ({"code": "fr"}, {"code": "nl"}),
-        "default": {"fallbacks": [LANGUAGE_CODE], "hide_untranslated": False},
-    }
-
-if DJANGO_SETTINGS_LANGUAGE == "fr-de-en-nl-sv":
-
-    LANGUAGE_CODE = "fr"
-    LANGUAGES = [
-        ("fr", get_language_info("fr")["name_local"]),
-        ("de", get_language_info("de")["name_local"]),
-        ("en", get_language_info("en")["name_local"]),
-        ("nl", get_language_info("nl")["name_local"]),
-        ("sv", get_language_info("sv")["name_local"]),
-    ]
-    CMS_LANGUAGES = {
-        SITE_ID: [
-            {
-                "code": "fr",
-                "name": get_language_info("fr")["name"],
-                "public": True,
-                "redirect_on_fallback": False,
-                "hide_untranslated": False,
-            },
-            {
-                "code": "de",
-                "name": get_language_info("de")["name"],
-                "fallbacks": ["en", LANGUAGE_CODE],
-                "public": True,
-            },
-            {
-                "code": "en",
-                "name": get_language_info("en")["name"],
-                "fallbacks": ["de", LANGUAGE_CODE],
-                "public": True,
-            },
-            {
-                "code": "nl",
-                "name": get_language_info("nl")["name"],
-                "fallbacks": ["en", LANGUAGE_CODE],
-                "public": True,
-            },
-            {
-                "code": "sv",
-                "name": get_language_info("sv")["name"],
-                "fallbacks": ["en", "de", LANGUAGE_CODE],
-                "public": True,
-            },
-        ]
-    }
-    PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
-    PARLER_LANGUAGES = {
-        SITE_ID: (
-            {"code": "fr"},
-            {"code": "de"},
-            {"code": "en"},
-            {"code": "nl"},
-            {"code": "sv"},
-        ),
-        "default": {"fallbacks": [LANGUAGE_CODE], "hide_untranslated": False},
-    }
-
-if DJANGO_SETTINGS_LANGUAGE == "fr-nl-de-en-it-es":
-
-    LANGUAGE_CODE = "fr"
-    LANGUAGES = [
-        ("fr", get_language_info("fr")["name_local"]),
-        ("nl", get_language_info("nl")["name_local"]),
-        ("de", get_language_info("de")["name_local"]),
-        ("en", get_language_info("en")["name_local"]),
-        ("it", get_language_info("it")["name_local"]),
-        ("es", get_language_info("es")["name_local"]),
-    ]
-    CMS_LANGUAGES = {
-        SITE_ID: [
-            {
-                "code": "fr",
-                "name": get_language_info("fr")["name"],
-                "public": True,
-                "redirect_on_fallback": False,
-                "hide_untranslated": False,
-            },
-            {
-                "code": "nl",
-                "name": get_language_info("nl")["name"],
-                "fallbacks": [LANGUAGE_CODE],
-                "public": True,
-            },
-            {
-                "code": "de",
-                "name": get_language_info("de")["name"],
-                "fallbacks": [LANGUAGE_CODE],
-                "public": True,
-            },
-            {
-                "code": "en",
-                "name": get_language_info("en")["name"],
-                "fallbacks": [LANGUAGE_CODE],
-                "public": True,
-            },
-            {
-                "code": "it",
-                "name": get_language_info("it")["name"],
-                "fallbacks": [LANGUAGE_CODE],
-                "public": True,
-            },
-            {
-                "code": "es",
-                "name": get_language_info("es")["name"],
-                "fallbacks": [LANGUAGE_CODE],
-                "public": True,
-            },
-        ]
-    }
-    PARLER_DEFAULT_LANGUAGE_CODE = LANGUAGE_CODE
-    PARLER_LANGUAGES = {
-        SITE_ID: (
-            {"code": "fr"},
-            {"code": "nl"},
-            {"code": "de"},
-            {"code": "en"},
-            {"code": "it"},
-            {"code": "es"},
-        ),
-        "default": {"fallbacks": [LANGUAGE_CODE], "hide_untranslated": False},
-    }
-
-DJANGO_SETTINGS_MULTIPLE_LANGUAGE = len(LANGUAGES) > 1
-
-###################### Django : Cache setup (https://docs.djangoproject.com/en/dev/topics/cache/)
-
-if DEBUG:
-    CACHE_MIDDLEWARE_ALIAS = "default"
-    CACHE_MIDDLEWARE_SECONDS = 1
-
-    CACHES = {
-        "default": {
-            "BACKEND": "repanier.cache.SafeFileBasedCache",
-            "LOCATION": os.path.join(DJANGO_SETTINGS_CACHE, ALLOWED_HOSTS[0]),
-            "TIMEOUT": 1,
-            "OPTIONS": {"MAX_ENTRIES": 10000, "CULL_FREQUENCY": 3},
-        }
-    }
-else:
-    CACHE_MIDDLEWARE_ALIAS = "default"
-    CACHE_MIDDLEWARE_SECONDS = 3600
-
-    CACHES = {
-        "default": {
-            "BACKEND": "repanier.cache.SafeFileBasedCache",
-            "LOCATION": os.path.join(DJANGO_SETTINGS_CACHE, ALLOWED_HOSTS[0]),
-            "TIMEOUT": 3000,
-            "OPTIONS": {"MAX_ENTRIES": 10000, "CULL_FREQUENCY": 3},
-        }
-    }
-
-######################## CMS
-
-if DEBUG:
-    CMS_CACHE_DURATIONS = {
-        "content": 1,  # default 60
-        "menus": 1,  # default 3600
-        "permissions": 1,  # default: 3600
-    }
-else:
-    CMS_CACHE_DURATIONS = {
-        "content": 60,  # default 60
-        "menus": 60,  # default 3600
-        "permissions": 3600,  # default: 3600
-    }
-
-# CMS_TEMPLATE_HOME = "cms_home.html"
-CMS_TEMPLATE_PAGE = "cms_page.html"
-CMS_TEMPLATE_SUB_PAGE = "cms_subpage.html"
-CMS_TEMPLATES = (
-    (CMS_TEMPLATE_SUB_PAGE, gettext("Internal page with menu on left")),
-    (CMS_TEMPLATE_PAGE, gettext("Internal page")),
-    # (CMS_TEMPLATE_HOME, gettext("Home page")),
-)
-CMS_TEMPLATE_INHERITANCE = False
-
-CMS_PAGE_CACHE = True
-CMS_PLACEHOLDER_CACHE = True
-CMS_PLUGIN_CACHE = True
-CMS_TOOLBAR_ANONYMOUS_ON = False
-CMS_TOOLBAR_HIDE = False
-CMS_PAGE_WIZARD_DEFAULT_TEMPLATE = CMS_TEMPLATE_SUB_PAGE
-CMS_PAGE_WIZARD_CONTENT_PLACEHOLDER = "subpage_content"
-
-# CMS_TEMPLATE_HOME_HERO = """
-# <h3>Lorem ipsum</h3>
-# <p>Lorem ipsum.</p>
-# <p class="text-muted">Lorem ipsum.</p>
-# <h3>Lorem ipsum</h3>
-# <p class="text-muted">Lorem ipsum.</p>
-# """
-#
-# CMS_TEMPLATE_HOME_COL_1 = """
-# <div class="card border-info mb-3">
-#     <div class="card-header bg-info text-dark"><h4>Lorem ipsum</h4></div>
-#     <div class="card-body bg-white">
-#         <ul class="list-group list-group-flush">
-#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-#         </ul>
-#     </div>
-# </div>
-# """
-#
-# CMS_TEMPLATE_HOME_COL_2 = """
-# <div class="card border-danger mb-3">
-#     <div class="card-header bg-danger text-white"><h4>Lorem ipsum</h4></div>
-#     <div class="card-body bg-white">
-#         <ul class="list-group list-group-flush">
-#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-#         </ul>
-#     </div>
-# </div>
-# """
-#
-# CMS_TEMPLATE_HOME_COL_3 = """
-# <div class="card border-warning mb-3">
-#     <div class="card-header bg-warning text-dark"><h4>Lorem ipsum</h4></div>
-#     <div class="card-body bg-white">
-#         <ul class="list-group list-group-flush">
-#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-#             <li class="list-group-item bg-white text-dark">Lorem ipsum.</li>
-#         </ul>
-#     </div>
-# </div>
-# """
-
-CMS_TEMPLATE_FOOTER = """
-Lorem ipsum dolor sit amet
-"""
-
-CMS_TEMPLATE_BODY = """
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed luctus tortor quis imperdiet egestas. Proin mollis sem ipsum, nec facilisis nibh cursus eu. Sed convallis cursus venenatis. Maecenas rutrum, elit ut ornare lobortis, mi dolor placerat elit, at laoreet sapien urna vitae arcu. Phasellus consectetur tincidunt ullamcorper. Sed et enim at lacus cursus rhoncus. Vestibulum porttitor velit non ante ullamcorper, ut gravida ipsum vestibulum. Aenean sed condimentum nisi. Quisque sagittis mauris non leo tincidunt vulputate. Ut euismod ante purus, sed pulvinar nisl volutpat quis. Maecenas consequat mi vitae libero egestas varius. Nam in tempor augue, sit amet pulvinar purus.</p>
-<p>Vestibulum sed elit mollis, dapibus ligula in, ultricies purus. Proin fermentum blandit ultrices. Suspendisse vitae nisi mollis, viverra ipsum vitae, adipiscing lorem. Curabitur vestibulum orci felis, nec pretium arcu elementum a. Curabitur blandit fermentum tellus at consequat. Sed eget tempor elit. Donec in elit purus.</p>
-<p>Morbi vulputate dolor sed nibh ullamcorper, eget molestie justo adipiscing. Fusce faucibus vel quam eu ultrices. Sed aliquet fringilla tristique. Vestibulum sit amet nunc tincidunt turpis tristique ullamcorper. Nam tempor mi felis, ac vulputate quam varius eget. Nunc blandit nulla vel metus lacinia, sit amet posuere lectus viverra. Praesent vel tortor facilisis, imperdiet orci sed, auctor erat.</p>
-"""
-
-CMS_PLACEHOLDER_CONF = {
-    # "home-hero": {
-    #     "name": gettext("Hero"),
-    #     "plugins": ["TextPlugin", "MdHtmlPlugin"],
-    #     "text_only_plugins": text_only_plugins,
-    #     "default_plugins": [
-    #         {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_HERO}}
-    #     ],
-    # },
-    # "home-col-1": {
-    #     "name": gettext("Column 1"),
-    #     "plugins": ["TextPlugin", "MdHtmlPlugin"],
-    #     "text_only_plugins": text_only_plugins,
-    #     "default_plugins": [
-    #         {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_1}}
-    #     ],
-    # },
-    # "home-col-2": {
-    #     "name": gettext("Column 2"),
-    #     "plugins": ["TextPlugin", "MdHtmlPlugin"],
-    #     "text_only_plugins": text_only_plugins,
-    #     "default_plugins": [
-    #         {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_2}}
-    #     ],
-    # },
-    # "home-col-3": {
-    #     "name": gettext("Column 3"),
-    #     "plugins": ["TextPlugin", "MdHtmlPlugin"],
-    #     "text_only_plugins": text_only_plugins,
-    #     "default_plugins": [
-    #         {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_HOME_COL_3}}
-    #     ],
-    # },
-    "subpage_content": {
-        "name": gettext("Content"),
-        "plugins": ["TextPlugin", "MdHtmlPlugin"],
-        "text_only_plugins": text_only_plugins,
-        "default_plugins": [
-            {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_BODY}}
-        ],
-    },
-    "footer": {
-        "name": gettext("Footer"),
-        "plugins": ["TextPlugin", "MdHtmlPlugin"],
-        "text_only_plugins": text_only_plugins,
-        "limits": {"TextPlugin": 1},
-        "default_plugins": [
-            {"plugin_type": "TextPlugin", "values": {"body": CMS_TEMPLATE_FOOTER}}
-        ],
-    },
-}

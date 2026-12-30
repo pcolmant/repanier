@@ -29,7 +29,6 @@ django-mptt-admin==3.1.0			# ** https://github.com/mbraak/django-mptt-admin/blob
 django-parler==2.4 					# from djangocms-alias
 django-polymorphic==4.11.7			# ???
 django-recurrence==1.14			# ** https://github.com/jazzband/django-recurrence/blob/master/pyproject.toml, dependencies
-django-reversion==6.4.0				# ** https://github.com/etianen/django-reversion/blob/master/setup.py, install_requires
 django-sekizai==4.1.0				# from django-cms
 django-select2==8.4.8           	# ** https://github.com/codingjoe/django-select2
 django-treebeard==5.3.1			# from django-cms, djangocms-googlemap
@@ -39,11 +38,11 @@ djangocms-attributes-field==4.1.2 	# from djangocms-frontend, djangocms-file, dj
 djangocms-file==3.0.1				# ** https://github.com/django-cms/djangocms-file/blob/master/setup.py, REQUIREMENTS
 # djangocms-frontend==2.5.3 			# ** https://github.com/django-cms/djangocms-frontend/blob/master/setup.py - REQUIREMENTS, EXTRA_REQUIREMENTS
 # djangocms-googlemap==2.2.0			# ** https://github.com/django-cms/djangocms-googlemap/blob/master/setup.py, REQUIREMENTS
-djangocms-link==5.2.0				# ** https://github.com/django-cms/djangocms-link/blob/master/setup.py, REQUIREMENTS
-djangocms-picture==4.1.1			# ** https://github.com/django-cms/djangocms-picture/blob/master/setup.py, REQUIREMENTS
-djangocms-text-ckeditor==5.1.7 		# ** https://github.com/django-cms/djangocms-text-ckeditor/blob/master/setup.py - REQUIREMENTS
+#djangocms-link==5.2.0				# ** https://github.com/django-cms/djangocms-link/blob/master/setup.py, REQUIREMENTS
+#djangocms-picture==4.1.1			# ** https://github.com/django-cms/djangocms-picture/blob/master/setup.py, REQUIREMENTS
+#djangocms-text-ckeditor==5.1.7 		# ** https://github.com/django-cms/djangocms-text-ckeditor/blob/master/setup.py - REQUIREMENTS
 # djangocms-text==1.0.2           	# ** https://github.com/django-cms/djangocms-text/blob/main/pyproject.toml, dependencies
-djangocms-video==3.2.0				# ** https://github.com/django-cms/djangocms-video/blob/master/setup.py, REQUIREMENTS
+#djangocms-video==3.2.0				# ** https://github.com/django-cms/djangocms-video/blob/master/setup.py, REQUIREMENTS
 easy-thumbnails==2.10.1				# from djangocms-frontend, djangocms-picture
 html5lib==1.1 						# from djangocms-text-ckeditor ** https://github.com/html5lib/html5lib-python/blob/master/setup.py - install_requires & extra_require
 lxml==6.1.3							# from openpyxl, djangocms-text
