@@ -8494,3 +8494,43 @@ msgstr ""
 
 msgid "Passport"
 msgstr "Passport"
+
+#: repanier/admin/group.py
+msgid "Identity"
+msgstr "Identité"
+
+#: repanier/admin/group.py
+msgid "Name shown to members and status of this group."
+msgstr "Nom affiché aux membres et statut de ce groupe."
+
+#: repanier/admin/group.py
+msgid "Contact"
+msgstr "Contact"
+
+#: repanier/admin/group.py
+msgid "How to reach the person responsible for the group."
+msgstr "Comment joindre le responsable du groupe."
+
+#: repanier/admin/group.py
+msgid "Ordering & delivery"
+msgstr "Commande & livraison"
+
+#: repanier/admin/group.py
+msgid "Pricing and delivery settings applied to orders for this group."
+msgstr "Paramètres de tarification et de livraison appliqués aux commandes de ce groupe."
+
+#: repanier/admin/group.py
+msgid "Access & passport"
+msgstr "Accès & passport"
+
+#: repanier/admin/group.py
+msgid "Control whether this group is active for external access and link it to a family site when needed."
+msgstr "Contrôle si ce groupe est actif pour l'accès externe et permet de le lier à un site de la famille si nécessaire."
+
+#: repanier/admin/group.py
+msgid "Bank details"
+msgstr "Coordonnées bancaires"
+
+#: repanier/admin/group.py
+msgid "Bank accounts used to identify payments for this group."
+msgstr "Comptes bancaires utilisés pour identifier les paiements de ce groupe."
