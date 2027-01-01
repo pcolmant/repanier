@@ -82,6 +82,15 @@ class ThrottledAdminEmailHandler(AdminEmailHandler):
         return False
 
     def emit(self, record):
+        # Deliberate fail-closed 503s (repository /directory/* endpoints when
+        # nothing is signed/imported yet) are expected states, not faults:
+        # Django logs every >=400 response and 5xx as ERROR on django.request,
+        # which would mail the admins for each monitor hit. Never mail those.
+        if getattr(record, "status_code", None) == 503:
+            request = getattr(record, "request", None)
+            path = getattr(request, "path", "") if request is not None else ""
+            if path.startswith("/directory/"):
+                return
         try:
             signature = self._signature(record)
         except Exception:
