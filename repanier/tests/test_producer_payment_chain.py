@@ -42,7 +42,7 @@ from repanier.task import task_order
 from repanier.tools import create_or_update_one_cart_item
 
 D = Decimal
-PAYMENT_DATE = datetime.date(2026, 12, 31)
+PAYMENT_DATE = datetime.date.today()
 
 
 def utc_today():

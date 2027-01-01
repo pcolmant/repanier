@@ -37,6 +37,10 @@ from repanier.tests.test_accounting_chain import AccountingJourneyMixin, PAYMENT
 
 D = Decimal
 
+# The era used by the --since tests starts the day after the round, so it
+# stays in the future whatever day the suite runs on.
+ERA_START = datetime.date.today() + datetime.timedelta(days=1)
+
 
 class AuditAccountingTestCaseMixin(AccountingJourneyMixin):
     def snapshot(self):
@@ -319,17 +323,17 @@ class AuditEraAndDrillDownTest(AuditAccountingTestCaseMixin, TestCase):
         self.scratch_alice_book()
         self.assertEqual(
             self.run_audit(
-                audit_invoice_purchase_totals, None, datetime.date(2027, 1, 1)
+                audit_invoice_purchase_totals, None, ERA_START
             ),
             [],
         )
         self.assertEqual(
-            self.run_audit(audit_permanence_totals, None, datetime.date(2027, 1, 1)),
+            self.run_audit(audit_permanence_totals, None, ERA_START),
             [],
         )
         self.assertEqual(
             self.run_audit(
-                audit_permanence_closure, None, datetime.date(2027, 1, 1)
+                audit_permanence_closure, None, ERA_START
             ),
             [],
         )
@@ -341,12 +345,12 @@ class AuditEraAndDrillDownTest(AuditAccountingTestCaseMixin, TestCase):
 
     def test_since_scopes_the_command_but_the_identities_stay_lifetime(self):
         self.scratch_alice_book()
-        # The era of 2027 starts after the round: the book classes stay
+        # The era starts after the round: the book classes stay
         # silent, but the balance is an identity over the whole history
         # - the CommandError carries the identity finding, no C1.
         stdout = io.StringIO()
         with self.assertRaises(CommandError):
-            call_command("audit_accounting", since="2027-01-01", stdout=stdout)
+            call_command("audit_accounting", since=ERA_START.isoformat(), stdout=stdout)
         output = stdout.getvalue()
         self.assertNotIn("C1", output)
         self.assertIn("A1", output)
